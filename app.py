@@ -6,7 +6,9 @@ Two separate surfaces, as in the architecture doc:
 """
 from __future__ import annotations
 
+import asyncio
 import json
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -15,8 +17,8 @@ HERE = Path(__file__).resolve().parent
 # Real environment variables win over .env (override=False), so tests can force settings.
 load_dotenv(HERE / ".env", override=False)
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
@@ -24,6 +26,7 @@ from sqlalchemy import text
 
 from dcta import bank, config
 from dcta.db import read_session
+from dcta.events import PAUSE_EVENTS
 from dcta.gateway import GatewayRejected
 from dcta.orchestrator import Orchestrator
 from dcta.money import fmt, to_cents
@@ -36,6 +39,7 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 class StartReq(BaseModel):
     text: str
+    wait: bool = True   # False: return at once (state "checking") and follow GET /api/sessions/{id}/events
 
 
 class AnswerReq(BaseModel):
@@ -43,6 +47,7 @@ class AnswerReq(BaseModel):
     answers: dict[str, str] | None = None
     clarification_id: str | None = None
     text: str | None = Field(default=None, max_length=500)
+    wait: bool = True
 
     @model_validator(mode="after")
     def _one_form(self):
@@ -140,7 +145,51 @@ def switch_customer(req: SwitchReq):
 
 @app.post("/api/sessions")
 def start(req: StartReq):
-    return orc.start(req.text).view()
+    return orc.start(req.text, wait=req.wait).view()
+
+
+SSE_POLL_S, SSE_KEEPALIVE_S, SSE_MAX_S = 0.1, 15.0, 120.0
+
+
+def _frame(event: str, data: dict, seq: int | None = None) -> str:
+    head = f"id: {seq}\n" if seq is not None else ""
+    return f"{head}event: {event}\ndata: {json.dumps(data, separators=(',', ':'))}\n\n"
+
+
+@app.get("/api/sessions/{sid}/events")
+async def session_events(sid: str, request: Request, after: int = 0,
+                         last_event_id: str | None = Header(default=None)):
+    """Server-sent progress events (docs/05). Replays everything after `after` / Last-Event-ID, then follows
+    the run live. Closes after an event that waits for the customer, or with `done` if nothing is running."""
+    if orc.get_session(sid) is None:
+        raise HTTPException(404, "unknown session")
+    seq = max(after, int(last_event_id) if (last_event_id or "").isdigit() else 0)
+
+    async def stream():
+        nonlocal seq
+        started = last_sent = time.monotonic()
+        while True:
+            running = orc.events.is_open(sid)          # read before the events: see events.EventHub.close
+            for e in orc.events.events_after(sid, seq):
+                seq = e["seq"]
+                yield _frame(e["event"], e["data"], seq)
+                last_sent = time.monotonic()
+                if e["event"] in PAUSE_EVENTS:
+                    return
+            if not running:
+                s = orc.get_session(sid)
+                yield _frame("done", {"state": s.state.value if s else "unknown", "message": s.message if s else ""})
+                return
+            now = time.monotonic()
+            if now - started > SSE_MAX_S or await request.is_disconnected():
+                return
+            if now - last_sent > SSE_KEEPALIVE_S:
+                yield ": keep-alive\n\n"
+                last_sent = now
+            await asyncio.sleep(SSE_POLL_S)
+
+    return StreamingResponse(stream(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.get("/api/sessions/{sid}")
@@ -154,8 +203,8 @@ def get_session(sid: str):
 @app.post("/api/sessions/{sid}/answer")
 def answer(sid: str, req: AnswerReq):
     if req.answers is not None:
-        return _wrap(orc.answer, sid, req.answers)
-    return _wrap(orc.answer_text, sid, req.clarification_id, req.text)
+        return _wrap(orc.answer, sid, req.answers, req.wait)
+    return _wrap(orc.answer_text, sid, req.clarification_id, req.text, req.wait)
 
 
 @app.post("/api/sessions/{sid}/biometric")

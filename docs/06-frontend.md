@@ -3,15 +3,17 @@
 One page (`static/index.html`), plain JavaScript, no build step. Layout like a typical online-banking
 portal: top bar, left menu, accounts in the middle, **assistant panel docked right (360 px)**.
 The chat never shows a Pay button; money moves only from a separate confirmation modal.
-The owner was happy with the mock-ups in the design doc; this file describes them in words.
+The visual reference is `docs/mockups/*.png` (14 states, 01-idle to 14-presenter-drawer); this file describes
+them in words. Where mock-up text differs from a decision (banner wording, freeze message wording), the decision wins.
 
 ## Look and feel
 | Element | Choice |
 |---|---|
-| Primary colour | Teal `#0F766E` (buttons, mic, active states). Prototype uses `#E4002B`: switch to teal |
-| Neutrals | White page, `#F5F5F5` panels, `#1A1A1A` text, `#6B6B6B` secondary |
+| Primary colour | Blue `#2A78D6`: wordmark, buttons, links, mic, user chat bubbles, active nav bar |
+| Dark / tint | Dark `#1B5BAE`: demo banner, button hover. Tint `#EAF2FC`: active nav background, highlights |
+| Neutrals | White page, borders `#E5E7EB`, text `#111827`, secondary text `#6B7280`, assistant panel `#F7F8FA` |
 | Status | Green = passed check; amber = step-up; dark red + icon + words = frozen/blocked |
-| Type | Inter or Open Sans (system fallback ok), tabular figures for amounts |
+| Type | Inter from Google Fonts with a system sans-serif fallback; bold button labels; tabular figures for amounts |
 | Logo | Text wordmark "VoicePay demo" |
 | Banner | Always visible: "Demo, play money. Not a bank and not affiliated with any bank." |
 | Width | 1280-1440 px desktop, no mobile layout |
@@ -20,7 +22,7 @@ The owner was happy with the mock-ups in the design doc; this file describes the
 Top bar (wordmark, customer name, "Demo: behind the scenes" button), left menu (Accounts, Pay & Transfer,
 Cards, Audit), centre: account cards with masked numbers and balances + recent transactions.
 Assistant panel: greeting, suggestion chips ("Pay my SP bill", "Send mum 200", "Move 1,000 to savings"),
-text box and teal mic button.
+text box and blue mic button.
 
 ## Assistant panel states
 1. **Speaking:** mic pulses, live captions appear in the text box (M5).

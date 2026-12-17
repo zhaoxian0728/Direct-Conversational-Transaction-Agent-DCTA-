@@ -46,7 +46,7 @@ class RiskEngine:
         blocked, step_up = [], []
         kyc = bank.customer["kyc_status"]
         if kyc != "Verified":
-            blocked.append(f"KYC status is {kyc}")
+            blocked.append(f"Your KYC status is {kyc}, so payments are paused until your identity check is complete.")
         if bank.customer["risk_rating"] == "High":
             step_up.append("Customer risk rating is High: every payment needs a one-time code")
 

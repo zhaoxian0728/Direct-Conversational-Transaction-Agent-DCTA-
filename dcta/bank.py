@@ -96,7 +96,8 @@ def load(customer_id: str, path: Path | None = None, db: Session | None = None) 
     if default is None:
         raise ValueError(f"{customer_id} has no default account")
     return BankView(
-        customer={"customer_id": c.id, "name": c.name, "kyc_status": c.kyc_status, "risk_rating": c.risk_rating},
+        customer={"customer_id": c.id, "name": c.name, "kyc_status": c.kyc_status, "risk_rating": c.risk_rating,
+                  "preferred_name": c.preferred_name or c.name},
         accounts=[_account(a) for a in accts],
         payees=[_payee(p, now) for p in sorted(payees, key=lambda p: (p.added_at, p.id))],
         paynow={p.proxy: (p.masked_name, p.scam_flag) for p in paynow},

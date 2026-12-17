@@ -12,6 +12,7 @@ their only writer), so a restart keeps them.
 from __future__ import annotations
 
 import json
+import threading
 import time
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -29,6 +30,7 @@ from .audit import AuditLog
 from .bank import BankView
 from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindUnavailable, compare, get_blind_checker
 from .db import DraftRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
+from .events import EventHub
 from .gateway import MockGateway
 from .models import (AnswerTurn, BlindReport, Clarification, ParseResult, RiskReport, SessionState, TransactionDraft,
                      ValidationReport)
@@ -49,11 +51,14 @@ PARSER_FAILURE_MESSAGE = {
     ParserUnavailable: "Something went wrong on our side. Please try again.",
 }
 START_AGAIN = "Let's start again. Nothing was sent."
-OPEN_STATES = (SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
+SUPERSEDED = "Replaced by a newer request. Nothing was sent."
+OPEN_STATES = (SessionState.CHECKING, SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
 # The blind check runs beside the parser. The orchestrator and the Anthropic client are synchronous, so a
 # small thread pool gives the parallelism docs/03 asks for (decision log, M3).
 _BLIND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="blind")
+# `wait=False` runs (the browser listens on the SSE stream meanwhile) go here.
+_RUN_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="run")
 
 ACTION_LABEL = {"own_transfer": "Transfer between own accounts", "payee_transfer": "Transfer to payee",
                 "paynow": "PayNow", "bill_payment": "Bill payment", "card_payment": "Credit card payment"}
@@ -76,7 +81,10 @@ class Session(BaseModel):
     dropped: int = 0                                                # payments the customer removed while clarifying
     risk: RiskReport | None = None
     state: SessionState = SessionState.NEEDS_CLARIFICATION
-    freeze_reasons: list[str] = Field(default_factory=list)
+    freeze_reasons: list[str] = Field(default_factory=list)       # frozen or blocked: the reasons shown
+    failed_checks: list[str] = Field(default_factory=list)        # names, e.g. amount_grounded, blind_check
+    error: bool = False                                           # parser unavailable/refused/no output
+    scam_warnings: list[str] = Field(default_factory=list)        # pressure phrases: modal warning + tick
     ignored: list[dict] = Field(default_factory=list)
     parser_trace: list[dict] = Field(default_factory=list)
     payload_canonical: str | None = None
@@ -100,7 +108,8 @@ class Session(BaseModel):
             "validation": self.validation.model_dump() if self.validation else None,
             "blind": self.blind.model_dump() if self.blind else None,
             "risk": self.risk.model_dump() if self.risk else None,
-            "freeze_reasons": self.freeze_reasons, "ignored": self.ignored, "parser_trace": self.parser_trace,
+            "freeze_reasons": self.freeze_reasons, "failed_checks": self.failed_checks, "error": self.error,
+            "scam_warnings": self.scam_warnings, "ignored": self.ignored, "parser_trace": self.parser_trace,
             "demo_otp": self.demo_otp, "step_up_token": self.step_up_token, "receipts": self.receipts,
             "payload_canonical": self.payload_canonical,
             "payload_hash": payload_hash(self.payload_canonical) if self.payload_canonical else None,
@@ -132,6 +141,10 @@ class Orchestrator:
         self.gateway = MockGateway(self.otp, self.risk, is_validated=self._is_validated,
                                    on_decision=self._on_gateway_decision, db_path=self.db_path)
         self._cache: dict[str, Session] = {}
+        self.events = EventHub()
+        self._locks: dict[str, threading.RLock] = {}      # per-session lock (docs/05)
+        self._locks_guard = threading.Lock()
+        self._superseded: set[str] = set()                 # replaced while a run was in progress
 
     # ---------- demo customer ----------
 
@@ -155,30 +168,49 @@ class Orchestrator:
                  "amount": float(from_cents(t["amount_cents"])), "currency": t["currency"], "reference": t["reference"],
                  "ts": sg_time_str(t["created_at"])}
                 for t in bank_queries.transactions(b.customer_id, path=self.db_path, limit=20)]
-        return {**{k: b.customer[k] for k in ("customer_id", "name", "kyc_status", "risk_rating")},
+        return {**{k: b.customer[k] for k in ("customer_id", "name", "preferred_name", "kyc_status", "risk_rating")},
+                # Masked payee list for the Pay and transfer page. Nicknames are bank free text: shown as data only.
+                "payees": [{"id": p.payee_id, "name": p.display_name, "kind": p.kind, "bank": p.bank,
+                            "masked": p.account_masked, "nickname": p.nickname} for p in b.payees],
                 "accounts": [{"id": a.account_id, "name": a.name, "masked": a.masked, "balance": a.balance} for a in b.accounts],
                 "transactions": txns}
 
     # ---------- drafting ----------
 
-    def start(self, text: str) -> Session:
-        """A new utterance always starts a new session; the customer's open session is cancelled first."""
-        self._supersede_open_sessions(self.customer_id)
-        s = Session(session_id=f"S-{uuid.uuid4().hex[:10]}", customer_id=self.customer_id, transcript=text)
-        self._cache[s.session_id] = s
-        self._start(s, text)
-        return self._save(s)
+    def start(self, text: str, wait: bool = True) -> Session:
+        """A new utterance always starts a new session; the customer's open session is cancelled first.
 
-    def _start(self, s: Session, text: str) -> None:
+        wait=False returns at once (state CHECKING) and runs the pipeline in the background; the browser
+        follows it on the SSE stream. The returned object is then a copy, safe to read while the run goes on.
+        """
+        s = self.begin(text)
+        return self._continue(s, self._run_start, wait)
+
+    def begin(self, text: str) -> Session:
+        self._supersede_open_sessions(self.customer_id)
+        s = Session(session_id=f"S-{uuid.uuid4().hex[:10]}", customer_id=self.customer_id, transcript=text,
+                    state=SessionState.CHECKING)
+        self._cache[s.session_id] = s
+        self.events.open(s.session_id)
         self._log(s, "transcript_received", {"text": text, "input_mode": "text", "language": "en",
                                              "customer_id": s.customer_id})
-        clean, s.ignored = shield.drop_suspicious(text)
+        self._step(s, "heard", "done")
+        return self._save(s)
+
+    def _run_start(self, s: Session) -> None:
+        clean, s.ignored = shield.drop_suspicious(s.transcript)
         self._log(s, "injection_screen", {"dropped": s.ignored, "kept": clean})
+        self._step(s, "screened", "done", f"{len(s.ignored)} part(s) ignored" if s.ignored else None)
+        if s.ignored:
+            self._emit(s, "ignored", {"dropped": [d["text"] for d in s.ignored],
+                                      "reason": "I only pay your saved payees, and I never skip confirmation."})
         # Only the kept text goes to the parser, and only the kept text can ground a draft.
         s.user_words.append(clean)
         if not clean:
             s.state, s.message = SessionState.CANCELLED, "I ignored that request because it looked like an instruction to the system. Nothing was drafted."
+            self._log(s, "cancelled", {"reason": "everything was ignored"})
             return
+        self._flag_scam_pressure(s, clean)
         bank = self.bank(s.customer_id)
         if not self._run_parser(s, bank):
             return
@@ -186,49 +218,61 @@ class Orchestrator:
             self._discard_blind(s)
             s.state = SessionState.CANCELLED
             s.message = "I can help with transfers, PayNow, bill payments and credit card payments. I didn't hear one of those."
+            self._log(s, "cancelled", {"reason": "no intents"})
             return
         self._advance(s, bank)
 
-    def answer(self, session_id: str, answers: dict[str, str]) -> Session:
+    def answer(self, session_id: str, answers: dict[str, str], wait: bool = True) -> Session:
         """Click answers: the option goes straight to the resolver (no LLM call)."""
-        s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
-        if self._idle_expired(s):
-            return self._save(s)
-        s.last_activity = utcnow()
-        for cid, value in answers.items():
-            if not self._screen(s, value):
-                return self._save(s)
-            if value == DROP_OPTION and s.answers.get(cid) != DROP_OPTION:
-                s.dropped += 1
-            s.answers[cid] = value
-            s.user_words.append(value)
-        self._log(s, "clarification_answered", {"answers": answers, "mode": "click"})
+        with self._lock(session_id):
+            s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
+            if self._idle_expired(s):
+                return self._finish(s)
+            s.last_activity = utcnow()
+            for cid, value in answers.items():
+                if not self._screen(s, value):
+                    return self._finish(s)
+                if value == DROP_OPTION and s.answers.get(cid) != DROP_OPTION:
+                    s.dropped += 1
+                s.answers[cid] = value
+                s.user_words.append(value)
+            self._accepted(s, {"answers": answers, "mode": "click"})
+        return self._continue(s, self._run_click, wait)
+
+    def _run_click(self, s: Session) -> None:
+        self._step(s, "screened", "done")
+        self._step(s, "drafted", "done", f"{len(s.parse.intents)} payment(s)")
         self._start_blind(s)                    # no parser call for a click, but the words changed: re-check them
         self._advance(s, self.bank(s.customer_id))
-        return self._save(s)
 
-    def answer_text(self, session_id: str, clarification_id: str, text: str) -> Session:
+    def answer_text(self, session_id: str, clarification_id: str, text: str, wait: bool = True) -> Session:
         """Typed/spoken answer: goes back to the parser as an extra turn and everything is re-drafted."""
-        s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
-        question = next((c for c in s.clarifications if c.clarification_id == clarification_id), None)
-        if question is None:
-            raise ValueError(f"no open question {clarification_id!r}")
-        text = text.strip()
-        if not text:
-            raise ValueError("empty answer")
-        if self._idle_expired(s):
-            return self._save(s)
-        s.last_activity = utcnow()
-        if not self._screen(s, text):          # injection inside an answer freezes the session
-            return self._save(s)
-        s.turns.append(AnswerTurn(clarification_id=clarification_id, question=question.question, text=text,
-                                  intent_index=question.intent_index, field=question.field))
-        s.user_words.append(text)
-        self._log(s, "clarification_answered", {"clarification_id": clarification_id, "text": text, "mode": "typed"})
+        with self._lock(session_id):
+            s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
+            question = next((c for c in s.clarifications if c.clarification_id == clarification_id), None)
+            if question is None:
+                raise ValueError(f"no open question {clarification_id!r}")
+            text = text.strip()
+            if not text:
+                raise ValueError("empty answer")
+            if self._idle_expired(s):
+                return self._finish(s)
+            s.last_activity = utcnow()
+            if not self._screen(s, text):          # injection inside an answer freezes the session
+                return self._finish(s)
+            s.turns.append(AnswerTurn(clarification_id=clarification_id, question=question.question, text=text,
+                                      intent_index=question.intent_index, field=question.field))
+            s.user_words.append(text)
+            self._flag_scam_pressure(s, text)
+            self._accepted(s, {"clarification_id": clarification_id, "text": text, "mode": "typed"})
+        return self._continue(s, self._run_typed, wait)
+
+    def _run_typed(self, s: Session) -> None:
+        self._step(s, "screened", "done")
         bank = self.bank(s.customer_id)
         before = len(s.parse.intents) if s.parse else 0
         if not self._run_parser(s, bank):
-            return self._save(s)
+            return
         if len(s.parse.intents) < before:
             s.dropped += before - len(s.parse.intents)   # e.g. "never mind John": the blind list may still hold it
         if len(s.parse.intents) != before and s.answers:
@@ -240,35 +284,122 @@ class Orchestrator:
             self._discard_blind(s)
             s.state, s.message = SessionState.CANCELLED, "I didn't hear a payment in that. Nothing was sent."
             self._log(s, "cancelled", {"reason": "no intents after answer"})
-            return self._save(s)
+            return
         self._advance(s, bank)
-        return self._save(s)
 
     def cancel(self, session_id: str) -> Session:
         s = self.get_session(session_id)
         if s is None:
             raise KeyError("unknown session")
-        if s.state != SessionState.EXECUTED:
-            s.state, s.message = SessionState.CANCELLED, "Cancelled. Nothing was sent."
-            self._log(s, "cancelled", {})
-        return self._save(s)
+        with self._lock(session_id):
+            if s.state != SessionState.EXECUTED:
+                s.state, s.message = SessionState.CANCELLED, "Cancelled. Nothing was sent."
+                self._log(s, "cancelled", {})
+            return self._save(s)
+
+    # ---------- runs and progress events ----------
+
+    def _accepted(self, s: Session, data: dict) -> None:
+        """An answer was taken: the session is CHECKING again until the re-run ends."""
+        s.state, s.message, s.clarifications = SessionState.CHECKING, "", []
+        self.events.open(s.session_id)
+        self._log(s, "clarification_answered", data)
+        self._step(s, "heard", "done")
+        self._save(s)
+
+    def _continue(self, s: Session, run, wait: bool) -> Session:
+        if wait:
+            self._run(s.session_id, run)
+            return s
+        snapshot = s.model_copy(deep=True)
+        _RUN_POOL.submit(self._run, s.session_id, run)
+        return snapshot
+
+    def _run(self, session_id: str, run) -> None:
+        with self._lock(session_id):
+            s = self._cache.get(session_id) or self.get_session(session_id)
+            if s is None or s.state != SessionState.CHECKING:     # e.g. superseded before the run began
+                self.events.close(session_id)
+                return
+            try:
+                run(s)
+            except Exception as e:  # fail closed: an unexpected error never leaves a draft behind
+                self._discard_blind(s)
+                s.payload_canonical = None
+                self._freeze(s, [f"Internal error: {type(e).__name__}"], ["internal_error"])
+            self._finish(s)
+
+    def _finish(self, s: Session) -> Session:
+        """Save the outcome of a run, then publish the event that ends this part of the stream."""
+        if s.session_id in self._superseded:
+            self._superseded.discard(s.session_id)
+            self._discard_blind(s)
+            s.state, s.message, s.payload_canonical, s.clarifications = SessionState.CANCELLED, SUPERSEDED, None, []
+            self._log(s, "superseded", {})
+        self._save(s)
+        st = s.state
+        if st == SessionState.NEEDS_CLARIFICATION:
+            self._emit(s, "question", {"message": s.message, "clarifications": [c.model_dump() for c in s.clarifications]})
+        elif st == SessionState.AWAITING_CONFIRMATION:
+            self._emit(s, "drafts_ready", self._drafts_ready(s))
+        elif st == SessionState.FROZEN:
+            self._emit(s, "frozen", {"reasons": s.freeze_reasons, "failed_checks": s.failed_checks, "message": s.message})
+        elif st == SessionState.BLOCKED:
+            self._emit(s, "blocked", {"reasons": s.freeze_reasons, "message": s.message})
+        elif s.error:
+            self._emit(s, "error", {"message": s.message})
+        else:
+            self._emit(s, "done", {"state": st.value, "message": s.message})
+        self.events.close(s.session_id)
+        return s
+
+    def _drafts_ready(self, s: Session) -> dict:
+        return {"message": s.message, "drafts": [d.model_dump() for d in s.drafts],
+                "confirmation": confirmation_rows(s.drafts),
+                "checks": [c.model_dump() for c in s.validation.checks] if s.validation else [],
+                "blind": s.blind.model_dump() if s.blind else None,
+                "risk_level": s.risk.level if s.risk else None,
+                "step_up": bool(s.risk and s.risk.level == "step_up"),
+                "scam_warnings": s.scam_warnings, "payload_canonical": s.payload_canonical,
+                "payload_hash": payload_hash(s.payload_canonical) if s.payload_canonical else None}
+
+    def _emit(self, s: Session, event: str, data: dict) -> None:
+        self.events.publish(s.session_id, event, data)
+
+    def _step(self, s: Session, name: str, status: str, detail: str | None = None) -> None:
+        data = {"name": name, "status": status}
+        if detail:
+            data["detail"] = detail
+        self._emit(s, "step", data)
+
+    def _lock(self, session_id: str) -> threading.RLock:
+        with self._locks_guard:
+            return self._locks.setdefault(session_id, threading.RLock())
+
+    def _flag_scam_pressure(self, s: Session, text: str) -> None:
+        new = [w for w in shield.scam_pressure(text) if w not in s.scam_warnings]
+        if new:
+            s.scam_warnings += new
+            self._log(s, "scam_pressure_flagged", {"warnings": new})
 
     # ---------- confirmation side-channel (browser reports, backend never signs) ----------
 
     def record_biometric(self, session_id: str, passed: bool, device_id: str) -> Session:
-        s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
-        self._log(s, "biometric_result", {"passed": passed, "device_id": device_id})
-        return s
+        with self._lock(session_id):
+            s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
+            self._log(s, "biometric_result", {"passed": passed, "device_id": device_id})
+            return s
 
     def verify_step_up(self, session_id: str, code: str) -> Session:
-        s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
-        token = self.gateway.issue_approval(s.session_id, code, s.payload_canonical or "")
-        self._log(s, "step_up_result", {"passed": token is not None, "channel": "hardware token (mock)"})
-        if token:
-            s.step_up_token, s.message = token, "Code accepted."
-        else:
-            s.message = "That code didn't match. Try again."
-        return self._save(s)
+        with self._lock(session_id):
+            s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
+            token = self.gateway.issue_approval(s.session_id, code, s.payload_canonical or "")
+            self._log(s, "step_up_result", {"passed": token is not None, "channel": "hardware token (mock)"})
+            if token:
+                s.step_up_token, s.message = token, "Code accepted."
+            else:
+                s.message = "That code didn't match. Try again."
+            return self._save(s)
 
     # ---------- sessions ----------
 
@@ -302,21 +433,24 @@ class Orchestrator:
         The blind check starts first and runs beside the parser; it only needs the customer's words.
         """
         self._start_blind(s)
+        self._step(s, "drafted", "running")
         try:
             s.parse = self.parser.parse(s.user_words[0], bank, turns=list(s.turns))
         except ParserError as e:
             self._discard_blind(s)
             kind = next((k for k in PARSER_FAILURE_MESSAGE if isinstance(e, k)), None)
+            self._step(s, "drafted", "failed")
             if kind is None:                    # e.g. a 400: our bug, not the customer's
-                self._freeze(s, [f"Parser error: {e}"])
+                self._freeze(s, [f"Parser error: {e}"], ["parser"])
                 return False
             s.parse, s.drafts, s.clarifications = None, [], []
-            s.state, s.message = SessionState.CANCELLED, PARSER_FAILURE_MESSAGE[kind]
+            s.state, s.message, s.error = SessionState.CANCELLED, PARSER_FAILURE_MESSAGE[kind], True
             self._log(s, "parser_failed", {"kind": kind.__name__, "detail": str(e)})
             return False
         except Exception as e:  # a parser failure must never fall through to execution
             self._discard_blind(s)
-            self._freeze(s, [f"Parser error: {e}"])
+            self._step(s, "drafted", "failed")
+            self._freeze(s, [f"Parser error: {e}"], ["parser"])
             return False
         finally:
             self._log_parser_calls(s)
@@ -325,6 +459,8 @@ class Orchestrator:
         s.prompt_version = getattr(self.parser, "prompt_version", None)
         self._log(s, "parser_output", {"parser": self.parser.name, "prompt_version": s.prompt_version,
                                        "turns": len(s.turns), "result": s.parse.model_dump()})
+        n = len(s.parse.intents)
+        self._step(s, "drafted", "done", f"{n} payment{'s' if n != 1 else ''}")
         return True
 
     def _inject_parser_error(self, s: Session) -> None:
@@ -383,11 +519,20 @@ class Orchestrator:
         with read_session(self.db_path) as db:
             ids = list(db.exec(q).all())
         for sid in ids:
-            old = self.get_session(sid)
-            if old and old.state in OPEN_STATES:
-                old.state, old.message = SessionState.CANCELLED, "Replaced by a newer request. Nothing was sent."
-                self._log(old, "superseded", {})
-                self._save(old)
+            lock = self._lock(sid)
+            if not lock.acquire(blocking=False):
+                self._superseded.add(sid)      # a run is in progress: it ends CANCELLED when it finishes
+                continue
+            try:
+                old = self.get_session(sid)
+                if old and old.state in OPEN_STATES:
+                    old.state, old.message, old.clarifications = SessionState.CANCELLED, SUPERSEDED, []
+                    self._log(old, "superseded", {})
+                    self._save(old)
+                    self.events.publish(sid, "done", {"state": old.state.value, "message": old.message})
+                    self.events.close(sid)
+            finally:
+                lock.release()
 
     def _idle_expired(self, s: Session) -> bool:
         if (utcnow() - s.last_activity).total_seconds() <= config.IDLE_TIMEOUT_S:
@@ -413,18 +558,29 @@ class Orchestrator:
         self._log(s, "drafts_resolved", {"drafts": [d.model_dump() for d in s.drafts]})
 
         # Validation Agent: two independent checks, both must pass (docs/03).
+        self._step(s, "checked", "running")
         s.validation = validate(s.user_words, s.drafts, bank)
         s.blind = self._collect_blind(s, bank)
         self._log(s, "validation_report", {**s.validation.model_dump(), "blind": s.blind.model_dump()})
-        if not (s.validation.passed and s.blind.passed):
-            self._freeze(s, s.blind.reasons + [c.detail for c in s.validation.checks if not c.passed])
+        failed = [c for c in s.validation.checks if not c.passed]
+        # Decision (M4): a draft that only fails KYC is right but not allowed, so it is BLOCKED, not FROZEN;
+        # risk still runs so every reason the payment is refused is shown together.
+        kyc_only = s.blind.passed and failed and all(c.name == "kyc" for c in failed)
+        if failed and not kyc_only or not s.blind.passed:
+            names = ([] if s.blind.passed else ["blind_check"]) + [c.name for c in failed]
+            self._step(s, "checked", "failed", ", ".join(names))
+            self._freeze(s, s.blind.reasons + [c.detail for c in failed], names)
             return
+        self._step(s, "checked", "done", None if not failed else "kyc")
 
+        self._step(s, "risk", "running")
         s.risk = self.risk.assess(s.drafts, bank)
         self._log(s, "risk_report", s.risk.model_dump())
-        if s.risk.level == "blocked":
-            self._freeze(s, s.risk.reasons)
+        if s.risk.level == "blocked" or kyc_only:
+            self._step(s, "risk", "failed")
+            self._block(s, s.risk.reasons)
             return
+        self._step(s, "risk", "done", "extra check needed" if s.risk.level == "step_up" else None)
         payload = build_payload(s.session_id, s.customer_id, [d.model_dump() for d in s.drafts], s.risk.level == "step_up")
         s.payload_canonical = canonical(payload)
         if s.risk.level == "step_up":
@@ -447,21 +603,28 @@ class Orchestrator:
         s = self.get_session(sid) if isinstance(sid, str) and sid else None
         self.audit.write(s.session_id if s else "GATEWAY", "gateway_decision", decision)
         if s and decision.get("accepted"):
-            s.receipts, s.state, s.message = decision["receipts"], SessionState.EXECUTED, "Done. Your payments have been sent."
-            self._save(s)
+            with self._lock(s.session_id):
+                s.receipts, s.state, s.message = decision["receipts"], SessionState.EXECUTED, "Done. Your payments have been sent."
+                self._save(s)
 
     def _screen(self, s: Session, text: str) -> bool:
         flags = shield.screen(text)
         self._log(s, "injection_screen", {"flags": flags})
         if flags:
-            self._freeze(s, [f"Possible prompt injection: {f}" for f in flags])
+            self._freeze(s, [f"Possible prompt injection: {f}" for f in flags], ["injection_screen"])
             return False
         return True
 
-    def _freeze(self, s: Session, reasons: list[str]) -> Session:
-        s.state, s.freeze_reasons = SessionState.FROZEN, reasons
+    def _freeze(self, s: Session, reasons: list[str], failed_checks: list[str] | None = None) -> Session:
+        s.state, s.freeze_reasons, s.failed_checks = SessionState.FROZEN, reasons, failed_checks or []
         s.message = "I've stopped this request. Nothing was sent."
-        self._log(s, "frozen", {"reasons": reasons})
+        self._log(s, "frozen", {"reasons": reasons, "failed_checks": s.failed_checks})
+        return s
+
+    def _block(self, s: Session, reasons: list[str]) -> Session:
+        s.state, s.freeze_reasons = SessionState.BLOCKED, reasons
+        s.message = "I can't make this payment. Nothing was sent."
+        self._log(s, "blocked", {"reasons": reasons})
         return s
 
     def _get(self, session_id: str, expected: SessionState) -> Session:

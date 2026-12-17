@@ -65,7 +65,8 @@ def test_seed_counts_and_required_entries(db):
 
 def test_customer_profiles_and_balances(db):
     one, two, three = (bank.load(c, db) for c in ("CUST-0001", "CUST-0002", "CUST-0003"))
-    assert one.customer == {"customer_id": "CUST-0001", "name": "Tan Wei Ming", "kyc_status": "Verified", "risk_rating": "Low"}
+    assert one.customer == {"customer_id": "CUST-0001", "name": "Tan Wei Ming", "kyc_status": "Verified", "risk_rating": "Low",
+                            "preferred_name": "Wei Ming"}
     assert two.customer["kyc_status"] == "Pending"
     assert three.customer["risk_rating"] == "High"
     assert one.balances_cents == {"A-MULTI": 2_845_000, "A-SAVE": 1_230_000}   # existing tests rely on these

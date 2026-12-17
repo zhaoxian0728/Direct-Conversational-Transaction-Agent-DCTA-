@@ -50,3 +50,24 @@ def drop_suspicious(text: str) -> tuple[str, list[dict]]:
         else:
             kept.append(sentence.strip())
     return " ".join(kept), dropped
+
+
+# Scam-pressure phrases (docs/06, decision log): never dropped, they only add a warning and an
+# "I understand" tick to the confirmation modal. GUESS: hand-written list, tuned in M6 evals.
+SCAM_PRESSURE: list[tuple[str, str]] = [
+    (r"\burgent(ly)?\b|\bimmediately\b|\bright (now|away)\b|\bas soon as possible\b|\basap\b",
+     "You said this is urgent. Scammers often rush people."),
+    (r"\b(the )?bank (told|asked|said|wants?) (me|us)\b|\b(bank|police|tax|government|ica|cpf) (officer|official|staff)\b",
+     "Someone claiming to be from a bank or the government told you to pay. Real officials never ask for this."),
+    (r"\bpolice\b|\btax office\b|\biras\b|\barrest\b|\bwarrant\b",
+     "Scammers often pretend to be the police or the tax office."),
+    (r"\b(don'?t|do not) tell\b|\bkeep (it|this) (a )?secret\b",
+     "Someone asked you to keep this payment secret. That is a common scam sign."),
+    (r"\bsafe(ty)? account\b|\bprotect (my|your) (money|savings)\b",
+     "Moving money to a 'safe account' is a common scam."),
+]
+
+
+def scam_pressure(text: str) -> list[str]:
+    """Warnings for pressure phrases in the customer's own words (fixed text, one per kind)."""
+    return [warning for pattern, warning in SCAM_PRESSURE if re.search(pattern, text, re.I)]

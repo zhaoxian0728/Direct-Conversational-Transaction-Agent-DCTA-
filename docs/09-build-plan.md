@@ -43,7 +43,7 @@ Read: 03 (Validation Agent), 04.
 Read: 06, 05 (SSE events).
 - `dcta/events.py` + `GET /api/sessions/{id}/events` (SSE). Panel checklist ticks live.
 - Implement every state in 06: draft card, confirmation modal, biometric, step-up, success/frozen/blocked/ignored,
-  presenter drawer additions, audit timeline. Teal branding and banner. Page refresh restores state.
+  presenter drawer additions, audit timeline. Blue branding (docs/06, `docs/mockups/`) and banner. Page refresh restores state.
 **Done when:** demo scripts 1-5 work by hand in the browser; double-click Confirm shows the first result.
 
 ## M5. Speech (1 day; needs a free Deepgram account and key)

@@ -40,6 +40,7 @@ class CustomerRow(SQLModel, table=True):
     name: str
     kyc_status: str          # Verified | Pending | Expired
     risk_rating: str         # Low | High
+    preferred_name: Optional[str] = None   # greeting name ("Wei Ming"); GUESS: can't be derived from the name order
 
 
 class AccountRow(SQLModel, table=True):
@@ -247,6 +248,25 @@ def init_db(path: Path | None = None) -> None:
     p = Path(path or config.db_path())
     p.parent.mkdir(parents=True, exist_ok=True)
     SQLModel.metadata.create_all(engine(p, readonly=False))
+    _add_missing_columns(p)
+
+
+# Columns added after a table first shipped: create_all never alters an existing table.
+_ADDED_COLUMNS = {"customers": {"preferred_name": "VARCHAR"}}
+
+
+def _add_missing_columns(p: Path) -> None:
+    """Schema only (no rows): bring a DB built by an older version up to date."""
+    con = sqlite3.connect(p)
+    try:
+        for table, cols in _ADDED_COLUMNS.items():
+            have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+            for name, sql_type in cols.items():
+                if have and name not in have:
+                    con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}")
+        con.commit()
+    finally:
+        con.close()
 
 
 @contextmanager

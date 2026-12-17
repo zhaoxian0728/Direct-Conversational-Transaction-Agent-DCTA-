@@ -128,8 +128,10 @@ class RiskReport(BaseModel):
 
 
 class SessionState(str, Enum):
+    CHECKING = "checking"                 # a pipeline run is in progress (SSE progress events flow)
     NEEDS_CLARIFICATION = "needs_clarification"
-    FROZEN = "frozen"
+    FROZEN = "frozen"                     # the Validation Agent stopped it
+    BLOCKED = "blocked"                   # risk rules (KYC, scam list, rate limit) refused it
     AWAITING_CONFIRMATION = "awaiting_confirmation"
     EXECUTED = "executed"
     REJECTED = "rejected"

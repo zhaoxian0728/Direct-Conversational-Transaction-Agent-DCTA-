@@ -84,7 +84,7 @@ def test_drafts_table_mirrors_session(db, orc):
 def test_switch_to_kyc_pending_customer_blocks_payment(orc):
     orc.switch_customer("CUST-0002")
     s = orc.start("send mum 800")
-    assert s.customer_id == "CUST-0002" and s.state == SessionState.FROZEN
+    assert s.customer_id == "CUST-0002" and s.state == SessionState.BLOCKED  # M4: risk refusals are BLOCKED
     assert any("KYC status is Pending" in r for r in s.freeze_reasons)
     assert s.payload_canonical is None
 
@@ -260,7 +260,7 @@ def test_switch_endpoint_blocks_kyc_pending(client):
     v = c.post("/api/customer/switch", json={"customer_id": "CUST-0002"}).json()
     assert v["customer_id"] == "CUST-0002" and v["kyc_status"] == "Pending"
     s = c.post("/api/sessions", json={"text": "send mum 800"}).json()
-    assert s["state"] == "frozen" and any("KYC" in r for r in s["freeze_reasons"])
+    assert s["state"] == "blocked" and any("KYC" in r for r in s["freeze_reasons"])
 
 
 def test_audit_verify_endpoint_detects_hand_edit(client):

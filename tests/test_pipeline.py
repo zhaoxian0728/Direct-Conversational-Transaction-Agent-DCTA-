@@ -83,7 +83,7 @@ def test_paynow_unregistered_number_asks_again(orc):
 
 def test_paynow_scam_flagged_is_blocked(orc):
     s = orc.start("PayNow 200 to 8111 2222")
-    assert s.state == SessionState.FROZEN and "scam" in s.freeze_reasons[0]
+    assert s.state == SessionState.BLOCKED and "scam" in s.freeze_reasons[0]
 
 
 def test_card_and_bill_with_reference(orc):

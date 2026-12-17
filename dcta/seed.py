@@ -27,6 +27,7 @@ class SeedCustomer(BaseModel):
     name: str
     kyc_status: Literal["Verified", "Pending", "Expired"]
     risk_rating: Literal["Low", "High"]
+    preferred_name: str | None = None
 
 
 class SeedAccount(BaseModel):

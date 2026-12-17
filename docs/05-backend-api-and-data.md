@@ -4,13 +4,13 @@
 `/api` = agent backend (drafts only). `/gateway` = mock bank (only route that moves money).
 | Method and path | Body | Returns | Status |
 |---|---|---|---|
-| `GET /api/customer` | none | name, masked accounts, recent transactions | exists |
+| `GET /api/customer` | none | name, greeting name, masked accounts, masked saved payees, recent transactions | exists |
 | `POST /api/customer/switch` | `{customer_id}` | switches demo customer (presenter) | new |
 | `WS /api/voice` | audio chunks | live captions, final transcript, new `session_id` | new (M5) |
-| `POST /api/sessions` | `{text}` | `session_id` + first snapshot | exists |
-| `GET /api/sessions/{id}/events` | none | SSE stream | new |
+| `POST /api/sessions` | `{text, wait?}` | `session_id` + snapshot. `wait: false` returns at once in state `checking` and runs in the background | exists; `wait` M4 |
+| `GET /api/sessions/{id}/events?after=N` | none (`Last-Event-ID` header honoured) | SSE stream: replays events after N, follows the run, closes on a pause event | M4 |
 | `GET /api/sessions/{id}` | none | full snapshot (state, drafts, checks, questions) | exists |
-| `POST /api/sessions/{id}/answer` | `{clarification_id, option_id}` or `{clarification_id, text}` | new snapshot | exists; text answers new |
+| `POST /api/sessions/{id}/answer` | `{answers: {clarification_id: option}}` or `{clarification_id, text}`, plus `wait?` | new snapshot | exists |
 | `POST /api/sessions/{id}/biometric` | `{passed}` | logged | exists |
 | `POST /api/sessions/{id}/step-up` | `{code}` | approval token | exists |
 | `POST /api/sessions/{id}/cancel` | none | final snapshot | exists |
@@ -25,18 +25,24 @@
 ## SSE session events
 | Event | Data | Panel shows |
 |---|---|---|
-| `step` | `{name, status}` for heard, screened, drafted, checked, risk | tick or spinner per line |
+| `step` | `{name, status, detail?}` for heard, screened, drafted, checked, risk; status running/done/failed | tick or spinner per line |
 | `ignored` | dropped text + reason | "Part of request ignored" banner |
 | `question` | question + options | clarify bubble with buttons |
 | `drafts_ready` | drafts, checks, risk level, canonical payload | draft cards + "Review and confirm" |
 | `frozen` | failed check + message | stopped screen |
 | `blocked` | risk reasons | blocked message |
 | `error` | friendly message | "Please try again" |
+| `done` | `{state, message}` for every other end (nothing drafted, cancelled, superseded, timed out) | plain message |
+
+Every frame has `id:` = the session's event sequence number. The stream closes after `question`,
+`drafts_ready`, `frozen`, `blocked`, `error` or `done` (the session then waits for the customer); a client
+reconnects with `?after=<last id>`. Events are kept in memory only (`dcta/events.py`, 200 per session,
+500 sessions); after a restart the page restores from `GET /api/sessions/{id}`.
 
 ## Data schema (SQLModel, `data/dcta.db`; money in integer cents)
 | Table | Key columns |
 |---|---|
-| `customers` | `id`, `name`, `kyc_status` (Verified/Pending/Expired), `risk_rating` (Low/High) |
+| `customers` | `id`, `name`, `preferred_name` (greeting), `kyc_status` (Verified/Pending/Expired), `risk_rating` (Low/High) |
 | `accounts` | `id`, `customer_id`, `name`, `aliases` JSON, `number_masked`, `balance_cents`, `is_default` |
 | `payees` | `id`, `customer_id`, `kind` (person/biller/card), `display_name`, `aliases` JSON, `bank`, `account_masked`, `bill_ref`, `added_at` |
 | `paynow_directory` | `proxy`, `masked_name`, `scam_flag` |
