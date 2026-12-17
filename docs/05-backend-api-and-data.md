@@ -77,8 +77,8 @@ static/index.html       the page
 evals/                  data/*.yaml, run.py, results/
 tests/                  unit + API tests (offline)
 ```
-**Write permissions:** `orchestrator.py` -> sessions, drafts. `gateway.py` -> transactions,
-accounts.balance_cents, nonces, devices. `audit.py` -> audit_events (insert only). `seed.py` -> rebuild only.
+**Write permissions:** `orchestrator.py` -> sessions, drafts, llm_calls. `gateway.py` -> transactions,
+accounts.balance_cents, nonces, devices, step-up approval tokens. `audit.py` -> audit_events (insert only). `seed.py` -> rebuild only.
 Everything else: no writes. A test checks imports of write helpers.
 
 ## Failures (everything fails closed)

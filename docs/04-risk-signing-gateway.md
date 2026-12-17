@@ -8,10 +8,10 @@ The LLM is never told the thresholds.
 |---|---|
 | KYC status not Verified | Block |
 | PayNow number on scam list | Block + scam warning |
-| More than 5 payments in 10 minutes | Block, "try again later" |
+| More than 5 payments in 10 minutes (each draft counts as one payment) | Block, "try again later" |
 | Customer risk rating High | Step-up on every payment |
 | Single payment > S$10,000 | Step-up |
-| Today's total incl. this request > S$10,000 | Step-up |
+| Today's total (Asia/Singapore day) incl. this request > S$10,000 | Step-up |
 | First payment > S$1,000 to payee added in last 24 h | Step-up |
 Blocks win over step-ups. Thresholds live in `dcta/config.py`. "> 10,000" means 10,000.00 passes, 10,000.01 steps up.
 

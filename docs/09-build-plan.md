@@ -70,7 +70,7 @@ Read: 07 (B), 08.
 - **Deploy:** Docker on Render Starter (~US$7/mo + disk) or Fly.io; per-visitor 24 h sandbox customers;
   Cloudflare Turnstile; 20 requests/hour per sandbox; 30 s voice cap; spend limits in Anthropic and Deepgram
   consoles; keys as host env vars; privacy note + audio deleted after 7 days; CI runs tests + evals before deploy;
-  Sentry + uptime check on `/health`. SQLite on one instance is fine; Postgres only for multiple instances
+  Sentry + uptime check on `/health`; hide presenter attack buttons behind a demo flag; rate-limit device enrolment. SQLite on one instance is fine; Postgres only for multiple instances
   (SQLModel works with both).
 
 ## Prototype -> spec gap list (for reference)

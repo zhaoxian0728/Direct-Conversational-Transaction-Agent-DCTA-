@@ -8,6 +8,13 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+HERE = Path(__file__).resolve().parent
+# Real environment variables win over .env (override=False), so tests can force settings.
+load_dotenv(HERE / ".env", override=False)
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -19,9 +26,8 @@ from dcta.orchestrator import Orchestrator
 from dcta.signing import canonical
 
 app = FastAPI(title="DCTA prototype")
-orc = Orchestrator(audit_path=os.environ.get("DCTA_AUDIT_PATH", "data/audit.jsonl"))
-HERE = os.path.dirname(os.path.abspath(__file__))
-app.mount("/static", StaticFiles(directory=os.path.join(HERE, "static")), name="static")
+orc = Orchestrator(audit_path=os.environ.get("DCTA_AUDIT_PATH") or HERE / "data" / "audit.jsonl")
+app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 
 class StartReq(BaseModel):
@@ -68,7 +74,7 @@ def _wrap(fn, *a):
 
 @app.get("/")
 def index():
-    return FileResponse(os.path.join(HERE, "static", "index.html"))
+    return FileResponse(HERE / "static" / "index.html")
 
 
 @app.get("/api/info")

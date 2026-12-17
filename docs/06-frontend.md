@@ -13,7 +13,7 @@ The owner was happy with the mock-ups in the design doc; this file describes the
 | Status | Green = passed check; amber = step-up; dark red + icon + words = frozen/blocked |
 | Type | Inter or Open Sans (system fallback ok), tabular figures for amounts |
 | Logo | Text wordmark "VoicePay demo" |
-| Banner | Always visible: "Demo only. Play money. Not affiliated with any bank." |
+| Banner | Always visible: "Demo, play money. Not a bank and not affiliated with any bank." |
 | Width | 1280-1440 px desktop, no mobile layout |
 
 ## Page at rest
@@ -35,7 +35,8 @@ text box and teal mic button.
 - **Draft card** in the panel: one row per payment (payee, masked account, amount, rail) with the words
   used ("a grand") and a green "matches your words" tick per check. Its only button: "Review and confirm".
 - **Confirmation modal:** dims page; drawn by fixed code from the canonical payload; numbered steps,
-  amount in digits and words, source account, total, warnings (step-up, scam). Buttons: Confirm / Cancel.
+  amount in digits and words, source account, total, warnings (step-up, scam). A scam warning adds a
+  required "I understand" tick before Confirm is enabled. Buttons: Confirm / Cancel.
 - **Mock biometric:** dialog styled like a passkey/fingerprint prompt with "Pass" and "Fail" demo buttons.
 - **Step-up token screen:** only when a rule fires: explains why ("over S$10,000"), 6-digit code input,
   the mock token's code shown in the presenter drawer.

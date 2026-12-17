@@ -11,6 +11,7 @@ Every step writes to the audit log.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import uuid
 from dataclasses import dataclass, field
 
@@ -77,7 +78,7 @@ def confirmation_rows(drafts: list[TransactionDraft]) -> list[dict]:
 
 
 class Orchestrator:
-    def __init__(self, audit_path: str = "data/audit.jsonl", parser=None):
+    def __init__(self, audit_path: str | Path = Path(__file__).resolve().parent.parent / "data" / "audit.jsonl", parser=None):
         self.audit = AuditLog(audit_path)
         self.parser = parser or get_parser()
         self.balances = {a.account_id: a.balance for a in ACCOUNTS}

@@ -5,3 +5,5 @@ pydantic>=2.7
 cryptography>=42
 httpx>=0.27   # FastAPI TestClient
 pytest>=8
+sqlmodel>=0.0.22      # SQLite tables (M1)
+python-dotenv>=1.0    # load .env

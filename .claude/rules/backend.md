@@ -5,7 +5,8 @@ paths:
 ---
 # Backend rules
 - Respect the write rules in CLAUDE.md. Database write helpers may only be imported by
-  `orchestrator.py`, `gateway.py`, `audit.py` (and `seed.py`, which rebuilds the DB offline).
+  `orchestrator.py` (sessions, drafts, llm_calls), `gateway.py` (ledger, nonces, devices, step-up approval
+  tokens), `audit.py` (and `seed.py`, which rebuilds the DB offline).
 - Agent-side code gets a read-only DB session/connection.
 - Every session state change writes exactly one audit event (see docs/02-architecture.md).
 - Claude calls: use the Anthropic Python SDK. Parser: `claude-opus-5-5`, effort `medium`,

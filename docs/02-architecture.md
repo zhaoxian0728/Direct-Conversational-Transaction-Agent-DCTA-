@@ -11,7 +11,7 @@ A draft that fails validation never reaches the device. A request without the de
 never gets past the gateway. Clarifying questions loop back to the user before anything is signed.
 
 ## LLMs, agents, tools at a glance
-- One LLM provider (Claude), **two Claude calls per request**, one speech model, **4 read-only tools**, **no MCP servers**.
+- One LLM provider (Claude): **one parser tool loop (up to 6 calls) plus one blind check per request** (blind check re-runs after each clarification), one speech model, **4 read-only tools**, **no MCP servers**.
 | Piece | Kind | Tech | Tools | Moves money |
 |---|---|---|---|---|
 | Parser agent | Short LLM tool loop | `claude-opus-5-5` | 4 read-only bank tools | No |
@@ -38,7 +38,7 @@ the parser's misreading.
 10. `SUBMITTED`, then `COMPLETED` or `REJECTED` (with gateway code).
 The LLM decides what a draft says, never which state comes next.
 
-## Worked example (12 steps, 2 Claude calls, ~4 tool calls, money moves only at step 11)
+## Worked example (12 steps, parser loop + 1 blind check, ~4 tool calls, money moves only at step 11)
 "Move a grand to my savings and then pay my SP bill, 182 dollars 40."
 | # | Component | Output | Audit event |
 |---|---|---|---|

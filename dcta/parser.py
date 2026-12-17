@@ -179,11 +179,14 @@ class RuleParser:
 
 
 def get_parser():
-    """Use Claude when credentials are present, else the offline rule parser.
+    """Pick the parser from DCTA_PARSER: rules (default) | auto | claude.
 
-    Set DCTA_PARSER=rules to force the offline parser.
+    rules: offline RuleParser. auto: Claude if credentials are present, else rules. claude: force Claude.
+    An unknown value raises instead of silently picking a parser (fail closed).
     """
-    choice = os.environ.get("DCTA_PARSER", "auto")
+    choice = (os.environ.get("DCTA_PARSER") or "rules").strip().lower()
+    if choice not in ("rules", "auto", "claude"):
+        raise ValueError(f"DCTA_PARSER must be rules, auto or claude, not {choice!r}")
     if choice == "rules":
         return RuleParser()
     has_creds = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")

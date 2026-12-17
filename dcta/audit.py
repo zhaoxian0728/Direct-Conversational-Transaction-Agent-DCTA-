@@ -23,7 +23,7 @@ class AuditLog:
         if not self.path.exists():
             return "GENESIS"
         last = None
-        with self.path.open() as f:
+        with self.path.open(encoding="utf-8") as f:
             for line in f:
                 if line.strip():
                     last = line
@@ -34,14 +34,14 @@ class AuditLog:
             entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "session_id": session_id,
                      "event": event, "data": data, "prev_hash": self._last_hash()}
             entry["hash"] = hashlib.sha256(_canon(entry).encode()).hexdigest()
-            with self.path.open("a") as f:
+            with self.path.open("a", encoding="utf-8", newline="\n") as f:
                 f.write(_canon(entry) + "\n")
             return entry
 
     def entries(self, session_id: str | None = None) -> list[dict]:
         if not self.path.exists():
             return []
-        out = [json.loads(l) for l in self.path.read_text().splitlines() if l.strip()]
+        out = [json.loads(l) for l in self.path.read_text(encoding="utf-8").splitlines() if l.strip()]
         return [e for e in out if session_id is None or e["session_id"] == session_id]
 
     def verify(self) -> dict:

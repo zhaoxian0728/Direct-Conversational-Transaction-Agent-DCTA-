@@ -17,16 +17,20 @@ money is deterministic code, and only a key held in the customer's browser can s
 
 ## Run it
 
-```bash
+Windows PowerShell, from the repo root:
+
+```powershell
+py -3.11 -m venv .venv ; .\.venv\Scripts\Activate.ps1   # first time
 pip install -r requirements.txt
-ant auth login        # or: export ANTHROPIC_API_KEY=...   (optional, see below)
+Copy-Item .env.example .env          # first time; DCTA_PARSER=rules, no keys needed
 uvicorn app:app --reload
 # open http://127.0.0.1:8000  (must be localhost/127.0.0.1: WebCrypto needs a secure context)
-python -m pytest -q   # 29 tests, run offline with the rule parser
+python -m pytest -q                  # all tests, offline with the rule parser
 ```
 
-With no Anthropic credentials the app falls back to an offline rule-based parser so the demo still
-runs. `DCTA_PARSER=rules` forces the fallback; `DCTA_PARSER=claude` forces Claude (`claude-opus-5-5`).
+`DCTA_PARSER` (set in `.env`) picks the parser: `rules` (default, offline), `auto` (Claude if Anthropic
+credentials are found, else rules) or `claude` (forces `claude-opus-5-5`). Real environment
+variables override `.env`.
 Click **Demo: behind the scenes** in the top bar to see the parser output, validation checks, risk,
 signed payload and audit log, and to fire unsigned / tampered / replayed requests at the gateway.
 

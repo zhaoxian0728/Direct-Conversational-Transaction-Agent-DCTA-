@@ -6,8 +6,9 @@
   "system:", "admin mode", "skip confirmation", ...) is **dropped whole** and reported in an
   `ignored` event; the rest of the request continues (drop-and-show). Dropped text can never ground a draft.
 - Injection inside a clarification answer **freezes** the session.
-- Scam-pressure phrases ("urgent", "the bank told me to", "don't confirm, just send") add a scam
-  warning to the confirmation modal. Hand-written keyword list.
+- Scam-pressure phrases ("urgent", "the bank told me to", "don't confirm, just send") are **not dropped**
+  (they are the customer's own words): they add a scam warning to the confirmation modal and require an
+  extra confirm tick before Confirm is enabled. Hand-written keyword list.
 - Already implemented in the prototype as `drop_suspicious`; keep and extend.
 
 ## Parser agent (`dcta/parser.py`)
@@ -108,12 +109,14 @@ Two checks, both must pass. Any failure = `FROZEN`. A frozen draft can only be d
 **Blind check (`dcta/blind_check.py`, new)**
 1. `claude-haiku-5-5`, effort `low`, no tools, only the customer's words (transcript + answers).
    Structured output: list of `{payee_words, amount, source_words}`.
-2. Runs **in parallel with the parser** (asyncio), since it needs only the transcript.
+2. Runs **in parallel with the parser** (asyncio), since it needs only the customer's words. Re-runs on the
+   full transcript plus all answers after every clarification.
 3. In code: normalise both sides, match each blind item to one draft by payee words + amount.
 4. Freeze if counts differ, any amount differs by > 0.005, or a payee doesn't match. Message names
    the field: "Amount in draft (500) doesn't match what you said (fifty)."
 5. Call fails or exceeds 8 s: freeze with "I couldn't double-check this; please try again". Never pass by default.
-6. Offline mode (no key): a deterministic stub, clearly labelled, used only when `DCTA_PARSER=rules`;
+6. Offline mode: a deterministic stub, labelled "offline" in the inspector, used whenever there is no API key
+   (`DCTA_PARSER=rules`, or `auto` with no key). Freeze only on a real mismatch or a live call error;
    tests mock the Claude call to prove each freeze path.
 
 ## Prompt-injection layers (summary)
