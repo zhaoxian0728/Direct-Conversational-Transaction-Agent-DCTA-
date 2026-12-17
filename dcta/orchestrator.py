@@ -30,7 +30,7 @@ from . import config, shield
 from .audit import AuditLog
 from .bank import BankView
 from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindUnavailable, compare, get_blind_checker
-from .db import DraftRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
+from .db import DraftRow, LlmCallRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
 from .events import EventHub
 from .gateway import MockGateway
 from .models import (AnswerTurn, BlindReport, Clarification, ParseResult, RiskReport, SessionState, TransactionDraft,
@@ -92,6 +92,7 @@ class Session(BaseModel):
     step_up_token: str | None = None
     demo_otp: str | None = None
     receipts: list[dict] = Field(default_factory=list)
+    run_ms: list[int] = Field(default_factory=list)               # each pipeline run's duration (for /api/stats)
     message: str = ""
     created_at: datetime = Field(default_factory=utcnow)
     last_activity: datetime = Field(default_factory=utcnow)
@@ -330,12 +331,14 @@ class Orchestrator:
             if s is None or s.state != SessionState.CHECKING:     # e.g. superseded before the run began
                 self.events.close(session_id)
                 return
+            started = time.perf_counter()
             try:
                 run(s)
             except Exception as e:  # fail closed: an unexpected error never leaves a draft behind
                 self._discard_blind(s)
                 s.payload_canonical = None
                 self._freeze(s, [f"Internal error: {type(e).__name__}"], ["internal_error"])
+            s.run_ms.append(round((time.perf_counter() - started) * 1000))
             self._finish(s)
 
     def _finish(self, s: Session) -> Session:
@@ -509,12 +512,10 @@ class Orchestrator:
             self._log(s, "blind_check_failed", {"error": f"no answer within {config.BLIND_TIMEOUT_S} s"})
             return BlindReport(mode=mode, passed=False, reasons=[FAIL_MESSAGE])
         except Exception as e:  # BlindUnavailable, or anything unexpected: never pass by default
-            for call in getattr(e, "calls", []) if isinstance(e, BlindUnavailable) else []:
-                self._log(s, "llm_call", call)
+            self._record_llm_calls(s, getattr(e, "calls", []) if isinstance(e, BlindUnavailable) else [])
             self._log(s, "blind_check_failed", {"error": f"{type(e).__name__}: {e}"})
             return BlindReport(mode=mode, passed=False, reasons=[FAIL_MESSAGE])
-        for call in out.calls:
-            self._log(s, "llm_call", call)          # the llm_calls table comes in M6
+        self._record_llm_calls(s, out.calls)
         try:
             reasons = compare(out.result.items, s.drafts, bank, s.dropped)
         except Exception as e:  # e.g. a draft ref that no longer exists: fail closed
@@ -527,8 +528,32 @@ class Orchestrator:
         s.parser_trace = trace
         for call in trace:
             self._log(s, "parser_tool_call", call)
-        for call in getattr(self.parser, "last_calls", []) or []:
-            self._log(s, "llm_call", call)          # the llm_calls table comes in M6
+        self._record_llm_calls(s, getattr(self.parser, "last_calls", []) or [])
+
+    def _record_llm_calls(self, s: Session, calls: list[dict]) -> None:
+        """One `llm_calls` row per Claude call (docs/05), plus the `llm_call` audit event (tamper-evident copy).
+
+        GUESS: a failed stats-row write is audited and ignored; it moves no money and the audit event
+        already holds the same numbers.
+        """
+        if not calls:
+            return
+        for call in calls:
+            self._log(s, "llm_call", call)
+        now = utcnow()
+        try:
+            with write_session("orchestrator", self.db_path) as db:
+                for c in calls:
+                    db.add(LlmCallRow(session_id=s.session_id, model=str(c.get("model") or "unknown"),
+                                      purpose=str(c.get("purpose") or "unknown"),
+                                      input_tokens=_int(c.get("input_tokens")), output_tokens=_int(c.get("output_tokens")),
+                                      cache_read_tokens=_int(c.get("cache_read_tokens")),
+                                      cache_creation_tokens=_int(c.get("cache_creation_tokens")),
+                                      ms=_int(c.get("ms")), stop_reason=c.get("stop_reason"),
+                                      prompt_version=c.get("prompt_version"), fell_back=bool(c.get("fell_back")),
+                                      created_at=now))
+        except Exception as e:  # noqa: BLE001 - logging only, see docstring
+            self._log(s, "llm_calls_write_failed", {"error": f"{type(e).__name__}: {e}"})
 
     def _supersede_open_sessions(self, customer_id: str) -> None:
         q = select(SessionRow.id).where(SessionRow.customer_id == customer_id,
@@ -677,6 +702,11 @@ class Orchestrator:
 
 def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _int(value) -> int:
+    """Usage numbers can be None (or a mock's attribute); store 0 then."""
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
 def _input_mode(voice: dict | None) -> dict:

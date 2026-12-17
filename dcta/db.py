@@ -132,6 +132,11 @@ class LlmCallRow(SQLModel, table=True):
     cache_read_tokens: int = 0
     ms: int = 0
     stop_reason: Optional[str] = None
+    # M6 additions (docs/05 lists the columns above): needed for "cost today" and cache-write pricing.
+    cache_creation_tokens: int = 0
+    prompt_version: Optional[str] = None
+    fell_back: bool = False
+    created_at: Optional[datetime] = Field(default=None, index=True)
 
 
 # ---------------- gateway ----------------
@@ -252,7 +257,9 @@ def init_db(path: Path | None = None) -> None:
 
 
 # Columns added after a table first shipped: create_all never alters an existing table.
-_ADDED_COLUMNS = {"customers": {"preferred_name": "VARCHAR"}}
+_ADDED_COLUMNS = {"customers": {"preferred_name": "VARCHAR"},
+                  "llm_calls": {"cache_creation_tokens": "INTEGER NOT NULL DEFAULT 0", "prompt_version": "VARCHAR",
+                                "fell_back": "BOOLEAN NOT NULL DEFAULT 0", "created_at": "DATETIME"}}
 
 
 def _add_missing_columns(p: Path) -> None:

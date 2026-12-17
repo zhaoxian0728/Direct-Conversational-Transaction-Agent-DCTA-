@@ -1087,12 +1087,31 @@ async function drawInspector() {
       <div class="custline">Customer: <select id="custSelect">${customers.map(c => `<option value="${esc(c.customer_id)}"${customer && c.customer_id === customer.customer_id ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
       <span class="note">(${customers.map(c => c.kyc_status !== "Verified" ? "KYC pending" : c.risk_rating === "High" ? "high risk" : "normal").join(" · ")})</span></div>`));
   parts.push(sec("Demo lines", `<div class="demolines">${DEMO_LINES.map(([n, t, pre]) => `<button data-line="${esc(t)}"><b>${n}</b> ${esc(t)}${pre ? ` <span class="note">(${esc(pre)})</span>` : ""}</button>`).join("")}</div>`));
+  parts.push(sec("Stats today", `<div id="statsLine" class="note">…</div>`));
   parts.push(sec("Audit chain", `<div id="chainLine" class="note">…</div>`));
   $("#inspector").innerHTML = parts.join("");
   wireDrawer();
+  drawStats();
   const a = await api("/api/audit" + (current ? `?session_id=${encodeURIComponent(current.session_id)}` : "")).catch(() => null);
   if (a && $("#chainLine")) $("#chainLine").innerHTML = `${a.entries.length} events · ${a.chain.ok ? `<span class="okc">chain valid</span>` : `<span class="badc">chain broken at #${esc(a.chain.broken_at)}</span>`} · <a href="#" id="verifyLink">Verify</a>`;
   if ($("#verifyLink")) $("#verifyLink").onclick = async (e) => { e.preventDefault(); const c = await api("/api/audit/verify"); toast(c.ok ? `Whole chain valid: ${c.entries} events` : `Chain broken at event #${c.broken_at}`); };
+}
+// GET /api/stats (M6): request latency from each pipeline run, Claude usage and cost from llm_calls.
+async function drawStats() {
+  const st = await api("/api/stats").catch(() => null);
+  const el = $("#statsLine");
+  if (!el) return;
+  if (!st) { el.textContent = "Stats unavailable."; return; }
+  const secs = ms => ms == null ? "–" : `${(ms / 1000).toFixed(1)} s`;
+  const lat = st.latency_ms, llm = st.llm, p = llm.by_purpose;
+  const lines = [`${plural(st.requests_today, "request", "requests")} · median ${secs(lat.median)} · slowest ${secs(lat.slowest)}`];
+  if (llm.calls) {
+    const cacheNote = p.parser.calls > 1 && !p.parser.cache_read_tokens ? ` · <span class="badc">no cache reads</span>` : "";
+    lines.push(`Claude: ${plural(llm.calls, "call", "calls")} (parser ${p.parser.calls}, blind ${p.blind.calls}) · ` +
+      `${llm.input_tokens.toLocaleString()} in / ${llm.output_tokens.toLocaleString()} out / ${llm.cache_read_tokens.toLocaleString()} cache read${cacheNote}`);
+    lines.push(`Cost today US$${st.cost_usd_today.toFixed(4)}`);
+  } else lines.push(st.parser === "rules" ? "No Claude calls: offline rules parser, cost US$0.00" : "No Claude calls yet today");
+  el.innerHTML = lines.join("<br>");
 }
 function sec(title, body) { return `<div class="sec"><div class="k">${esc(title)}</div>${body}</div>`; }
 function wireDrawer() {
