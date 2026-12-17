@@ -72,3 +72,27 @@ LIMITS_CENTS = {
 }
 MAX_PAYMENTS_PER_10_MIN = 5
 NEW_PAYEE_HOURS = 24
+
+# Speech (M5): Deepgram Nova-3 streaming. Tests replace the client with a fake; the key never leaves the backend.
+DEEPGRAM_URL = "wss://api.deepgram.com/v1/listen"
+DEEPGRAM_MODEL = "nova-3"
+DEEPGRAM_ENDPOINTING_MS = 300
+DEEPGRAM_CONNECT_TIMEOUT_S = 5
+DEEPGRAM_FINALIZE_TIMEOUT_S = 5   # after CloseStream: wait this long for the last results, then fail closed
+VOICE_MAX_S = 30                  # one recording; the server stops it here even if the page does not
+VOICE_MAX_BYTES = 2_000_000       # ~30 s of opus is ~150 KB; anything far bigger is not a mic
+MAX_KEYTERMS = 50                 # Deepgram allows 500 tokens in total; its guide suggests 20-50 terms
+AUDIO_MIME = "audio/webm"
+
+
+def deepgram_key() -> str:
+    return (os.environ.get("DEEPGRAM_API_KEY") or "").strip()
+
+
+def voice_enabled() -> bool:
+    return bool(deepgram_key())
+
+
+def audio_dir() -> Path:
+    """Saved recordings, `<sha256>.webm`. `DCTA_AUDIO_DIR` overrides (tests point it at a tmp dir)."""
+    return Path(os.environ.get("DCTA_AUDIO_DIR") or DATA_DIR / "audio")

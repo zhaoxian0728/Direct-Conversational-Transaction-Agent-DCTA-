@@ -17,14 +17,14 @@ HERE = Path(__file__).resolve().parent
 # Real environment variables win over .env (override=False), so tests can force settings.
 load_dotenv(HERE / ".env", override=False)
 
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request, WebSocket
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
 from sqlalchemy import text
 
-from dcta import bank, config
+from dcta import bank, config, speech
 from dcta.db import read_session
 from dcta.events import PAUSE_EVENTS
 from dcta.gateway import GatewayRejected
@@ -35,6 +35,7 @@ from dcta.signing import canonical
 app = FastAPI(title="VoicePay demo (DCTA)")
 orc = Orchestrator(db_path=config.db_path())   # DCTA_DB_PATH overrides; seeds the DB on first run
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+app.state.stt_factory = speech.open_deepgram   # tests swap in a fake speech-to-text stream
 
 
 class StartReq(BaseModel):
@@ -109,7 +110,8 @@ def index():
 @app.get("/api/info")
 def info():
     return {"parser": orc.parser.name, "blind_mode": getattr(orc.blind, "mode", "live"),
-            "simulate_parser_error": orc.simulate_parser_error}
+            "simulate_parser_error": orc.simulate_parser_error,
+            "voice": "deepgram" if config.voice_enabled() else "off"}
 
 
 @app.get("/health")
@@ -190,6 +192,13 @@ async def session_events(sid: str, request: Request, after: int = 0,
 
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.websocket("/api/voice")
+async def voice(ws: WebSocket):
+    """One recording per socket: audio in, live captions out, then the final transcript starts a session
+    (or answers the open question). Protocol in dcta/speech.py. Drafts nothing by itself."""
+    await speech.relay(ws, orc, app.state.stt_factory)
 
 
 @app.get("/api/sessions")

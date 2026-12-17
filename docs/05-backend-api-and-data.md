@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `GET /api/customer` | none | name, greeting name, masked accounts, masked saved payees, recent transactions | exists |
 | `POST /api/customer/switch` | `{customer_id}` | switches demo customer (presenter) | new |
-| `WS /api/voice` | audio chunks | live captions, final transcript, new `session_id` | new (M5) |
+| `WS /api/voice` | `{type:start, session_id?, clarification_id?}`, binary webm/opus chunks, `{type:stop}` | `ready`, `caption {text, final}`, `stopping {reason}`, `final {transcript, session}`, `empty`, `error {message, partial}` | M5 |
 | `POST /api/sessions` | `{text, wait?}` | `session_id` + snapshot. `wait: false` returns at once in state `checking` and runs in the background | exists; `wait` M4 |
 | `GET /api/sessions/{id}/events?after=N` | none (`Last-Event-ID` header honoured) | SSE stream: replays events after N, follows the run, closes on a pause event | M4 |
 | `GET /api/sessions/{id}` | none | full snapshot (state, drafts, checks, questions) | exists |

@@ -11,6 +11,7 @@ their only writer), so a restart keeps them.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 import time
@@ -177,23 +178,26 @@ class Orchestrator:
 
     # ---------- drafting ----------
 
-    def start(self, text: str, wait: bool = True) -> Session:
+    def start(self, text: str, wait: bool = True, voice: dict | None = None) -> Session:
         """A new utterance always starts a new session; the customer's open session is cancelled first.
 
         wait=False returns at once (state CHECKING) and runs the pipeline in the background; the browser
         follows it on the SSE stream. The returned object is then a copy, safe to read while the run goes on.
+        `voice` (from dcta.speech) = the recording's audit data; a spoken request then logs `audio_received` first.
         """
-        s = self.begin(text)
+        s = self.begin(text, voice)
         return self._continue(s, self._run_start, wait)
 
-    def begin(self, text: str) -> Session:
+    def begin(self, text: str, voice: dict | None = None) -> Session:
         self._supersede_open_sessions(self.customer_id)
         s = Session(session_id=f"S-{uuid.uuid4().hex[:10]}", customer_id=self.customer_id, transcript=text,
                     state=SessionState.CHECKING)
         self._cache[s.session_id] = s
         self.events.open(s.session_id)
-        self._log(s, "transcript_received", {"text": text, "input_mode": "text", "language": "en",
-                                             "customer_id": s.customer_id})
+        if voice:
+            self._log(s, "audio_received", voice)
+        self._log(s, "transcript_received", {"text": text, "text_sha256": _sha256(text), **_input_mode(voice),
+                                             "language": "en", "customer_id": s.customer_id})
         self._step(s, "heard", "done")
         return self._save(s)
 
@@ -245,8 +249,10 @@ class Orchestrator:
         self._start_blind(s)                    # no parser call for a click, but the words changed: re-check them
         self._advance(s, self.bank(s.customer_id))
 
-    def answer_text(self, session_id: str, clarification_id: str, text: str, wait: bool = True) -> Session:
-        """Typed/spoken answer: goes back to the parser as an extra turn and everything is re-drafted."""
+    def answer_text(self, session_id: str, clarification_id: str, text: str, wait: bool = True,
+                    voice: dict | None = None) -> Session:
+        """Typed/spoken answer: goes back to the parser as an extra turn and everything is re-drafted.
+        `voice` = the recording's audit data when the answer was spoken (logged as `audio_received`)."""
         with self._lock(session_id):
             s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
             question = next((c for c in s.clarifications if c.clarification_id == clarification_id), None)
@@ -255,6 +261,8 @@ class Orchestrator:
             text = text.strip()
             if not text:
                 raise ValueError("empty answer")
+            if voice:                              # logged even if the answer is then refused: the file exists
+                self._log(s, "audio_received", voice)
             if self._idle_expired(s):
                 return self._finish(s)
             s.last_activity = utcnow()
@@ -264,7 +272,8 @@ class Orchestrator:
                                       intent_index=question.intent_index, field=question.field))
             s.user_words.append(text)
             self._flag_scam_pressure(s, text)
-            self._accepted(s, {"clarification_id": clarification_id, "text": text, "mode": "typed"})
+            self._accepted(s, {"clarification_id": clarification_id, "text": text, "text_sha256": _sha256(text),
+                               "mode": "voice" if voice else "typed", **({"audio_sha256": voice["audio_sha256"]} if voice else {})})
         return self._continue(s, self._run_typed, wait)
 
     def _run_typed(self, s: Session) -> None:
@@ -664,3 +673,11 @@ class Orchestrator:
 
     def _log(self, s: Session, event: str, data: dict):
         self.audit.write(s.session_id, event, data)
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _input_mode(voice: dict | None) -> dict:
+    return {"input_mode": "voice", "audio_sha256": voice["audio_sha256"]} if voice else {"input_mode": "text"}
