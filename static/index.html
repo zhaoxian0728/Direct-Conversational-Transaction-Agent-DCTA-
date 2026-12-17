@@ -146,6 +146,21 @@
   .inputwrap.typing .hint { display:block; }
   .mic { width:46px; height:46px; flex:none; border-radius:50%; border:0; background:var(--primary); display:grid; place-items:center; }
   .mic:hover { background:var(--primary-dark); }
+  .mic.on { box-shadow:0 0 0 4px var(--tint); }
+  /* Speaking (mock-up 02) */
+  .listen { align-self:stretch; display:flex; flex-direction:column; align-items:center; gap:12px; padding-top:6px; }
+  .listen .ring { width:120px; height:120px; position:relative; display:grid; place-items:center; }
+  .listen .ring::before, .listen .ring::after { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--primary); opacity:0; animation:pulse 1.8s ease-out infinite; }
+  .listen .ring::after { animation-delay:.9s; }
+  .listen .core { width:60px; height:60px; border-radius:50%; background:var(--primary); display:grid; place-items:center; box-shadow:0 0 0 9px var(--tint); }
+  .listen.finishing .ring::before, .listen.finishing .ring::after { animation:none; }
+  .listen .st { font-weight:700; font-size:14px; }
+  .listen .cap { align-self:stretch; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:10px 14px; font-size:14px; min-height:42px; }
+  .listen .cap:empty::before { content:"Say something like \201CPay my SP bill\201D"; color:var(--muted); }
+  .listen .note { align-self:flex-start; color:var(--muted); font-size:12.5px; }
+  @keyframes pulse { from { transform:scale(.55); opacity:.55; } to { transform:scale(1.08); opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .listen .ring::before, .listen .ring::after { animation:none; opacity:.25; } }
+  .consentbtns { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; white-space:normal; }
   .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:9px 16px; border-radius:999px; font-size:13.5px; z-index:50; opacity:0; transition:opacity .2s; pointer-events:none; }
   .toast.show { opacity:1; }
 
@@ -520,10 +535,116 @@ function leaveIdle() { if (chat().dataset.idle === "1") { chat().innerHTML = "";
 function retire() { chat().querySelectorAll("[data-live] button, [data-live] input").forEach(b => b.disabled = true); chat().querySelectorAll("[data-live]").forEach(n => delete n.dataset.live); }
 function typingHint() { $("#inputwrap").classList.toggle("typing", $("#text").value.trim().length > 0); }
 $("#text").addEventListener("input", typingHint);
-// Voice arrives in M5 (Deepgram); until then the mic says so instead of pretending to listen.
-$("#micBtn").onclick = () => { leaveIdle(); bubble("Voice input arrives in a later version of this demo. Please type your request for now.", "bot"); };
+/* ---------- speaking (mock-up 02): mic -> WS /api/voice -> Deepgram -> captions ----------
+   One socket per recording. The final transcript goes into the same pipeline as typing (a new request, or the
+   answer to the open question). If voice fails, what was heard goes into the text box to finish by typing. */
+const VOICE_CONSENT = "dcta-voice-consent";
+const VOICE_MAX_MS = 30000;
+const VOICE_FAILED = "Voice stopped working. What I heard is in the box; finish it by typing.";
+const MIC_SVG = $("#micBtn").innerHTML;
+let voice = null;   // the recording in progress
+$("#micBtn").onclick = () => voice ? stopVoice() : micClicked();
+function micClicked() {
+  if (chat().dataset.idle === "1") {        // mock-up 02 keeps the greeting; the "Try saying" chips go
+    chat().querySelectorAll(".trysay, .chips").forEach(n => n.remove()); chat().dataset.idle = "0";
+  }
+  if (info.voice !== "deepgram") { bubble("Voice isn't set up here. Please type your request.", "bot"); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder || !voiceMime()) {
+    bubble("This browser can't record audio here. Please type your request.", "bot"); return;
+  }
+  if (localStorage.getItem(VOICE_CONSENT) === "yes") startVoice(); else askVoiceConsent();
+}
+function voiceMime() { return ["audio/webm;codecs=opus", "audio/webm"].find(m => MediaRecorder.isTypeSupported(m)) || ""; }
+function askVoiceConsent() {
+  const b = bubble(`Your voice is sent to Deepgram to turn it into text, and the recording is kept in this demo's audit trail. Play money only.<div class="consentbtns"><button type="button" class="btn out">Not now</button><button type="button" class="btn">Allow</button></div>`, "bot");
+  b.dataset.live = "1";
+  const [no, yes] = b.querySelectorAll("button");
+  const close = () => { b.querySelectorAll("button").forEach(x => x.disabled = true); delete b.dataset.live; };
+  no.onclick = () => { close(); $("#text").focus(); };
+  yes.onclick = () => { close(); localStorage.setItem(VOICE_CONSENT, "yes"); startVoice(); };
+}
+function listenBox() {
+  const box = add(el("div", "listen", `<div class="ring"><div class="core">${MIC_SVG}</div></div><div class="st">Starting the microphone...</div><div class="cap"></div><div class="note">Live captions. Click the mic again to stop.</div>`));
+  return {
+    el: box,
+    status(t) { box.querySelector(".st").textContent = t; },
+    caption(text) { box.querySelector(".cap").textContent = text; scrollChat(); },
+    finishing() { box.classList.add("finishing"); this.status("Finishing..."); },
+  };
+}
+function setListening(on) {
+  const mic = $("#micBtn"), input = $("#text");
+  mic.classList.toggle("on", on); mic.setAttribute("aria-pressed", on ? "true" : "false");
+  mic.title = on ? "Stop listening" : "Speak a request";
+  input.disabled = on;
+  if (on) input.placeholder = "Listening..."; else setComposer();
+}
+async function startVoice() {
+  const q = openQuestion;                 // an open question: the spoken words answer it
+  let media;
+  try { media = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { bubble("I can't use the microphone (permission was not given). You can type instead.", "bot"); return; }
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/voice`);
+  const v = voice = { ws, media, q, rec: null, box: listenBox(), heard: "", done: false, stopping: false, timer: null };
+  setListening(true);
+  ws.onopen = () => ws.send(JSON.stringify(q ? { type: "start", session_id: q.sid, clarification_id: q.c.clarification_id } : { type: "start" }));
+  ws.onmessage = (ev) => { try { voiceFrame(v, JSON.parse(ev.data)); } catch (e) { voiceFailed(v, VOICE_FAILED, v.heard); } };
+  ws.onclose = () => { if (!v.done) voiceFailed(v, VOICE_FAILED, v.heard); };
+}
+function voiceFrame(v, f) {
+  if (v.done) return;
+  if (f.type === "ready") {
+    v.rec = new MediaRecorder(v.media, { mimeType: voiceMime() });
+    v.rec.ondataavailable = (e) => { if (e.data.size && v.ws.readyState === WebSocket.OPEN) v.ws.send(e.data); };
+    v.rec.onstop = () => { if (v.ws.readyState === WebSocket.OPEN) v.ws.send(JSON.stringify({ type: "stop" })); };
+    v.rec.start(250);                     // a chunk every 250 ms keeps Deepgram's stream alive
+    v.box.status("Listening...");
+    v.timer = setTimeout(stopVoice, VOICE_MAX_MS);
+  } else if (f.type === "caption") {
+    v.heard = f.text; v.box.caption(f.text);
+  } else if (f.type === "stopping") {      // the server hit the 30 s / size cap
+    stopVoice();
+  } else if (f.type === "final") {
+    endVoice(v); v.box.el.remove();
+    voiceHeard(v.q, f.transcript, f.session);
+  } else if (f.type === "empty") {
+    endVoice(v); v.box.el.remove(); bubble(esc(f.message), "bot");
+  } else if (f.type === "error") {
+    voiceFailed(v, f.message, f.partial);
+  }
+}
+function stopVoice() {
+  const v = voice;
+  if (!v || v.stopping) return;
+  v.stopping = true; clearTimeout(v.timer);
+  v.box.finishing();
+  if (v.rec && v.rec.state !== "inactive") v.rec.stop();   // the last chunk, then {type: stop}
+  else cancelVoice();                                       // not recording yet: just give up
+}
+function endVoice(v) {
+  v.done = true; clearTimeout(v.timer);
+  if (v.rec && v.rec.state !== "inactive") { v.rec.onstop = null; v.rec.stop(); }
+  v.media.getTracks().forEach(t => t.stop());
+  if (v.ws.readyState <= WebSocket.OPEN) v.ws.close();
+  if (voice === v) voice = null;
+  setListening(false);
+}
+function cancelVoice() { const v = voice; if (v) { endVoice(v); v.box.el.remove(); } }
+function voiceFailed(v, message, partial) {
+  endVoice(v); v.box.el.remove();
+  bubble(esc(message), "bot");
+  if (partial) { $("#text").value = partial; typingHint(); }
+  $("#text").focus();
+}
+// The spoken words are now exactly like typed ones: same bubble, same checklist, same run.
+function voiceHeard(q, transcript, session) {
+  if (q) Object.keys(pending).forEach(k => delete pending[k]);
+  retire(); openQuestion = null; setComposer();
+  bubble(esc(transcript), "me");
+  startedRun(session, checklist(!!q));
+}
 function remember(sid) { if (sid) sessionStorage.setItem(STORE, sid); else sessionStorage.removeItem(STORE); }
-function startAgain() { if (stream) { stream.close(); stream = null; } current = null; remember(null); showIdle(); $("#text").focus(); drawInspector(); }
+function startAgain() { cancelVoice(); if (stream) { stream.close(); stream = null; } current = null; remember(null); showIdle(); $("#text").focus(); drawInspector(); }
 
 /* ---------- checking: live checklist from the SSE stream ---------- */
 const STEP_ORDER = ["heard", "screened", "drafted", "checked", "risk"];
@@ -577,6 +698,7 @@ async function finishRun(sid, card) {
 async function send(text) {
   text = (text || "").trim();
   if (!text) return;
+  cancelVoice();
   leaveIdle(); retire(); openQuestion = null; setComposer();
   bubble(esc(text), "me"); $("#text").value = ""; typingHint();
   const card = checklist(false);
@@ -590,6 +712,7 @@ function startedRun(s, card) {
 }
 $("#composer").onsubmit = (e) => {
   e.preventDefault();
+  if (voice) return;
   const text = $("#text").value;
   if (openQuestion) answerTyped(openQuestion, text); else send(text);
 };

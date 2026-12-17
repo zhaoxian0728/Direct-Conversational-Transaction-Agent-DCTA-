@@ -34,7 +34,10 @@ Assistant panel: "Assistant / Pay by voice or text. Nothing is sent until you co
 round blue mic button.
 
 ## Assistant panel states
-1. **Speaking (mock-up 02):** M5. Until then the mic says voice arrives in a later version.
+1. **Speaking (mock-up 02):** first mic click shows the consent text (Allow / Not now). Listening: pulsing mic,
+   "Listening...", live caption card, "Live captions. Click the mic again to stop.", box placeholder "Listening...".
+   Stop -> "Finishing..." -> the transcript is sent like a typed request (or answers the open question).
+   If voice fails, what was heard goes into the text box with "Voice stopped working...". Stops by itself at 30 s.
 2. **Typing (03):** "Enter to send" hint inside the box.
 3. **Checking (04):** user bubble, then a checklist ticking live from SSE `step` events: Heard you /
    Screened for unsafe instructions / Drafted N payments / Double-checked drafts against your words /
