@@ -12,7 +12,12 @@ TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seve
 SCALES = {"hundred": 100, "thousand": 1_000, "k": 1_000, "grand": 1_000, "million": 1_000_000, "mil": 1_000_000, "m": 1_000_000}
 NUMBER_WORDS = set(UNITS) | set(TENS) | set(SCALES) | {"and"}
 
-_DIGIT_RE = re.compile(r"(?:s\$|\$|sgd\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(k|m|grand|thousand|million|mil)?\b", re.I)
+# digits, then cents either as ".40" or spoken ("182 dollars 40", "5 dollars and 5 cents"), then an optional scale
+_DIGIT_RE = re.compile(
+    r"(?:s\$|\$|sgd\s*)?(\d{1,3}(?:,\d{3})+|\d+)"
+    r"(?:\.(\d{1,2})"
+    r"|\s+dollars?\s+(?:and\s+)?(\d{1,2})(?:\s*cents?)?(?!\d|[.,]\d|\s*(?:dollars?|bucks|k|grand|thousand|million|mil)\b))?"
+    r"\s*(k|m|grand|thousand|million|mil)?\b", re.I)
 
 
 def _words_to_number(tokens: list[str]) -> float | None:
@@ -48,8 +53,10 @@ def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
         value = float(m.group(1).replace(",", ""))
         if m.group(2):
             value += float("0." + m.group(2))
-        if m.group(3):
-            value *= SCALES[m.group(3).lower()]
+        if m.group(3):                      # spoken cents: "dollars 40" is 0.40, "dollars 5" is 0.05
+            value += int(m.group(3)) / 100
+        if m.group(4):
+            value *= SCALES[m.group(4).lower()]
         words = m.group(0).strip()
         start = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
         found.append((value, words, start, start + len(words)))

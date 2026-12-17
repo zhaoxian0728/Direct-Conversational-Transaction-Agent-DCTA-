@@ -253,6 +253,12 @@ class RuleParser:
 
         for clause in [c.strip() for c in self._SPLIT.split(transcript) if c and c.strip()]:
             if not self._VERB.search(clause):
+                # "pay my Singtel bill, 65 dollars": a bare amount after a payment with no amount belongs to it.
+                bare = extract_amounts(clause)
+                rest = re.sub(r"\b(dollars?|cents?|sgd|bucks|and|of|for)\b|[$.,]", " ", clause, flags=re.I)
+                if intents and intents[-1].amount is None and len(bare) == 1 and not re.sub(r"[\d\s]", "", rest.replace(bare[0][1], "")):
+                    intents[-1] = intents[-1].model_copy(update={"amount": bare[0][0], "amount_text": bare[0][1]})
+                    continue
                 other.append(clause)
                 continue
             ref = self._REF.search(clause)

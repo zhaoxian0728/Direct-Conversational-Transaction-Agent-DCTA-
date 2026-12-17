@@ -98,7 +98,7 @@ class Session(BaseModel):
     def view(self) -> dict:
         return {
             "session_id": self.session_id, "customer_id": self.customer_id, "state": self.state.value,
-            "message": self.message, "user_words": self.user_words,
+            "message": self.message, "transcript": self.transcript, "user_words": self.user_words,
             "parser_output": self.parse.model_dump() if self.parse else None, "prompt_version": self.prompt_version,
             "typed_answers": [t.model_dump() for t in self.turns], "clarify_rounds": self.clarify_rounds,
             "non_transaction_requests": self.parse.non_transaction_requests if self.parse else [],

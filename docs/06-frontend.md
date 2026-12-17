@@ -18,42 +18,71 @@ them in words. Where mock-up text differs from a decision (banner wording, freez
 | Banner | Always visible: "Demo, play money. Not a bank and not affiliated with any bank." |
 | Width | 1280-1440 px desktop, no mobile layout |
 
-## Page at rest
-Top bar (wordmark, customer name, "Demo: behind the scenes" button), left menu (Accounts, Pay & Transfer,
-Cards, Audit), centre: account cards with masked numbers and balances + recent transactions.
-Assistant panel: greeting, suggestion chips ("Pay my SP bill", "Send mum 200", "Move 1,000 to savings"),
-text box and blue mic button.
+## Page at rest (mock-up 01)
+Top bar: wordmark "VoicePay demo", "Customer: {name}" (plus "(KYC pending)"), "Demo: behind the scenes" pill,
+"Log out" (demo toast: there is no login). Dark-blue banner with the decided wording. Left menu:
+Overview, Pay and transfer, Cards, Audit trail (active item: tint background and blue left bar).
+- **Overview:** "Good morning/afternoon/evening, {preferred name}" (Singapore time), account cards
+  (name, masked number, S$ balance, "Available balance · default account"), recent transactions
+  ("15 Dec · SP Group · bill payment · -120.35", "Today" for today), "Pay and transfer" / "Pay a bill"
+  buttons that prefill the assistant box.
+- **Pay and transfer:** saved payees (name, type, bank, masked account); payments are made in the assistant.
+- **Cards:** the VoicePay Credit Card, masked.
+- **Audit trail:** pick a request (newest 30), its events with time, type, short summary and hash; Verify chain.
+Assistant panel: "Assistant / Pay by voice or text. Nothing is sent until you confirm.", greeting bubble,
+"Try saying" chips ("Pay my SP bill", "Send mum 200", "Move 1,000 to my savings"), rounded text box and
+round blue mic button.
 
 ## Assistant panel states
-1. **Speaking:** mic pulses, live captions appear in the text box (M5).
-2. **Typing:** same panel, Enter sends.
-3. **Checking:** checklist that ticks live from SSE `step` events: Heard you -> Screened -> Drafted ->
-   Double-checked -> Risk checked. A 4-8 s wait reads as care, not lag.
-4. **Clarifying:** question bubble with one button per option (e.g. "John Tan ...4521", "John Lim ...8892")
-   plus a text field for a typed answer.
-5. **Ignored banner:** "Part of your request was ignored" quoting the dropped sentence and why.
+1. **Speaking (mock-up 02):** M5. Until then the mic says voice arrives in a later version.
+2. **Typing (03):** "Enter to send" hint inside the box.
+3. **Checking (04):** user bubble, then a checklist ticking live from SSE `step` events: Heard you /
+   Screened for unsafe instructions / Drafted N payments / Double-checked drafts against your words /
+   Limits and account checks (spinner on the running line). Removed once the result shows.
+4. **Clarifying (05):** question bubble, one full-width option per choice (name left, bank and masked
+   account right), "Answer by clicking, typing or speaking." A typed answer goes in the main box
+   (placeholder "Type your answer"). "Cancel request" link.
+5. **Ignored (12):** amber card "Part of your request was ignored", why, the quoted dropped text, and
+   inside it the drafts and "Review and confirm" (or the question / message that follows).
 
 ## Draft, confirmation, biometric, step-up
-- **Draft card** in the panel: one row per payment (payee, masked account, amount, rail) with the words
-  used ("a grand") and a green "matches your words" tick per check. Its only button: "Review and confirm".
-- **Confirmation modal:** dims page; drawn by fixed code from the canonical payload; numbered steps,
-  amount in digits and words, source account, total, warnings (step-up, scam). A scam warning adds a
-  required "I understand" tick before Confirm is enabled. Buttons: Confirm / Cancel.
-- **Mock biometric:** dialog styled like a passkey/fingerprint prompt with "Pass" and "Fail" demo buttons.
-- **Step-up token screen:** only when a rule fires: explains why ("over S$10,000"), 6-digit code input,
-  the mock token's code shown in the presenter drawer.
+- **Draft ready (06):** "Here are N payments. Nothing is sent until you confirm." One card per payment:
+  "1 · Own-account transfer  S$ 1,000.00", "Everyday ...678-1 to Savings ...345-0 · Internal",
+  You said "a grand", green "Matches your words" (rules and blind check passed). Only button:
+  "Review and confirm". Step-up needed: an amber line under it.
+- **Confirmation modal (07):** dims page; drawn by fixed code from `JSON.parse(payload_canonical)` only:
+  "Confirm N payments", numbered rows (destination, amount; type, source, rail; You said "..." (amount
+  in words)), Total. Step-up note. Scam-pressure warnings (session's fixed texts) add a required
+  "I understand" tick before "Confirm and sign" is enabled. Buttons: Cancel / Confirm and sign
+  (disabled after the first click).
+- **Mock biometric (08):** fingerprint icon, "Verify it's you", "Signs payload hash 9f2c41...e1a7"
+  (SHA-256 computed in the browser), Fail (demo) / Pass (demo), "Demo only: no biometric data is read."
+  Pass signs with the device key; Fail says nothing was signed and allows a retry.
+- **Step-up token (09), after the biometric:** "Extra check needed" badge, "Enter your token code",
+  the risk reasons, six digit boxes (paste fills all), "The code is shown in the presenter drawer.
+  It expires in 2 minutes.", Cancel / Verify and send. A wrong code clears the boxes and asks again.
 
 ## Result screens
-- **Success:** references per payment, updated balances, link to audit timeline.
-- **Frozen:** plain-words mismatch ("Amount in draft (500) doesn't match what you said (fifty)"),
-  "Nothing was sent", Start again.
-- **Blocked:** reason (KYC pending, scam-flagged number, too many payments).
-- **Partly ignored:** success/draft plus the quoted dropped text.
+- **Success (10):** green tick, "N payments sent", one row per payment with its reference, "Signed by this
+  device's key ...XXXX", "View audit trail"; balances and transactions refresh.
+- **Frozen (11):** red "Payment stopped", the reasons in a red box, "Nothing was sent.", "This was logged
+  for review. Check: {failed checks}." and "Say it again".
+- **Blocked (13):** "I can't make this payment", reasons (KYC pending, scam-flagged number, too many
+  payments), "Nothing was sent." (+ "Complete your identity check, then try again." for KYC), "Start again".
+- **Not sent:** gateway reject (expired, insufficient funds, ...) in plain words with the code; never resubmitted.
+  A double submit that gets `REPLAY` shows the first result instead.
+- **Error / nothing drafted / cancelled:** plain bubble; a parser failure adds "Try again".
+- **Refresh:** the open request (sessionStorage) is restored from `GET /api/sessions/{id}`; a run still
+  `checking` reconnects to its stream.
 
-## Presenter drawer ("Demo: behind the scenes")
-Parser output and tool calls, validation results (rules + blind), risk, canonical payload and signature,
-audit chain with Verify, attack buttons (unsigned / tampered / replayed), "simulate parser error 50->500"
-toggle, customer switcher (3 customers), mock token code, `/api/stats`.
+## Presenter drawer ("Demo: behind the scenes", mock-up 14)
+One scrolling panel over a dimmed page: "Presenter view · session {id}"; Parser (model or "offline rules
+now") with tool calls and intents; Validation Agent (rules N/N, one tick per rule, blind check mode and
+diff); Risk (level, total, step-up and mock token code); Canonical payload (short form, full payload and
+SHA-256 on demand); Attacks on the gateway (unsigned / tamper / replay, with the code returned); Controls
+(simulate parser error switch, customer switcher); Demo lines (scripts 1-5, one click); Audit chain
+(events, valid/broken, Verify). `/api/stats` comes in M6.
 
 ## Audit timeline
-Per session, one row per audit event with time, type, short summary and hash; Verify button.
+The Audit trail page: per session, one row per audit event with time (Singapore), type, short summary and
+hash; Verify chain button.
