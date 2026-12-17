@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 import uuid
 
-from .bank import ACCOUNTS, DEFAULT_SOURCE, PAYEES, PAYNOW_DIRECTORY, account_by_id
+from .bank import BankView
 from .models import Account, Clarification, ParsedIntent, Payee, TransactionDraft
 from .numbers import extract_amounts, extract_proxies, is_bare_small_word_amount, normalise_proxy
 
@@ -46,7 +46,8 @@ def _new_draft(**kw) -> TransactionDraft:
     return TransactionDraft(draft_id=f"D-{uuid.uuid4().hex[:8]}", **kw)
 
 
-def resolve(intents: list[ParsedIntent], answers: dict[str, str]) -> tuple[list[TransactionDraft], list[Clarification]]:
+def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView) -> tuple[list[TransactionDraft], list[Clarification]]:
+    accounts, payees, paynow = bank.accounts, bank.payees, bank.paynow
     drafts: list[TransactionDraft] = []
     questions: list[Clarification] = []
 
@@ -71,36 +72,36 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str]) -> tuple[list[
                 proxy = found[0] if found else ""
             if not proxy:
                 ask("payee", "Which mobile number, NRIC/FIN or UEN should I PayNow to?", [])
-            elif proxy not in PAYNOW_DIRECTORY:
+            elif proxy not in paynow:
                 ask("payee", f"{paynow_display(proxy)} isn't registered with PayNow. Please say the number again.", [])
                 proxy = None
         else:
             cid = f"c{i}-payee"
             if cid in answers:
-                dest_payee = next((p for p in PAYEES if payee_option(p) == answers[cid]), None)
-                dest_account = next((a for a in ACCOUNTS if account_option(a) == answers[cid]), None)
+                dest_payee = next((p for p in payees if payee_option(p) == answers[cid]), None)
+                dest_account = next((a for a in accounts if account_option(a) == answers[cid]), None)
             if not (dest_payee or dest_account) and intent.payee_ref:
                 # A ref the parser got from a lookup tool. Re-checked here: it must be one of this
                 # customer's own entries, and the Validation Agent still checks it was named.
                 if action == "own_transfer":
-                    dest_account = next((a for a in ACCOUNTS if a.account_id == intent.payee_ref), None)
+                    dest_account = next((a for a in accounts if a.account_id == intent.payee_ref), None)
                 else:
-                    dest_payee = next((p for p in PAYEES if p.payee_id == intent.payee_ref), None)
+                    dest_payee = next((p for p in payees if p.payee_id == intent.payee_ref), None)
             if not (dest_payee or dest_account):
                 if action == "own_transfer":
-                    accts = [a for a in ACCOUNTS if _matches(intent.payee_name, a.aliases, a.name)]
+                    accts = [a for a in accounts if _matches(intent.payee_name, a.aliases, a.name)]
                     if len(accts) == 1:
                         dest_account = accts[0]
                     else:
-                        ask("payee", "Which of your accounts should receive this?", [account_option(a) for a in ACCOUNTS])
+                        ask("payee", "Which of your accounts should receive this?", [account_option(a) for a in accounts])
                 else:
-                    cands = [p for p in PAYEES if _matches(intent.payee_name, p.aliases, p.display_name)]
+                    cands = [p for p in payees if _matches(intent.payee_name, p.aliases, p.display_name)]
                     same_kind = [p for p in cands if p.kind == KIND_FOR_ACTION[action]]
                     cands = same_kind or cands
                     if len(cands) == 1:
                         dest_payee = cands[0]
                     else:
-                        pool = cands or [p for p in PAYEES if p.kind == KIND_FOR_ACTION[action]]
+                        pool = cands or [p for p in payees if p.kind == KIND_FOR_ACTION[action]]
                         if cands:
                             q = f"You have {len(cands)} saved payees called '{intent.payee_name}'. Which one?"
                         elif intent.payee_name:
@@ -117,19 +118,19 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str]) -> tuple[list[
         source: Account | None = None
         sid = f"c{i}-source"
         if sid in answers:
-            source = next((a for a in ACCOUNTS if account_option(a) == answers[sid]), None)
-        elif intent.from_account_ref and any(a.account_id == intent.from_account_ref for a in ACCOUNTS):
-            source = account_by_id(intent.from_account_ref)
+            source = next((a for a in accounts if account_option(a) == answers[sid]), None)
+        elif intent.from_account_ref and any(a.account_id == intent.from_account_ref for a in accounts):
+            source = bank.account_by_id(intent.from_account_ref)
         elif intent.from_account:
-            srcs = [a for a in ACCOUNTS if _matches(intent.from_account, a.aliases, a.name)]
+            srcs = [a for a in accounts if _matches(intent.from_account, a.aliases, a.name)]
             if len(srcs) == 1:
                 source = srcs[0]
             else:
-                ask("source", f"Which account should I pay from? (I heard '{intent.from_account}')", [account_option(a) for a in ACCOUNTS])
+                ask("source", f"Which account should I pay from? (I heard '{intent.from_account}')", [account_option(a) for a in accounts])
         else:
-            source = account_by_id(DEFAULT_SOURCE)
+            source = bank.account_by_id(bank.default_source)
             if dest_account and dest_account.account_id == source.account_id:
-                source = next(a for a in ACCOUNTS if a.account_id != dest_account.account_id)
+                source = next(a for a in accounts if a.account_id != dest_account.account_id)
 
         # ---------- amount ----------
         amount, heard_amount = intent.amount, intent.amount_text
@@ -160,7 +161,7 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str]) -> tuple[list[
                       reference=intent.reference, heard_payee=intent.payee_name or (intent.paynow_proxy or ""), heard_amount=heard_amount)
         if action == "paynow":
             drafts.append(_new_draft(action="paynow", rail="PayNow", payee_id=f"PN-{proxy}",
-                                     payee_display=f"{PAYNOW_DIRECTORY[proxy][0]} (PayNow)", payee_account_masked=paynow_display(proxy), **common))
+                                     payee_display=f"{paynow[proxy][0]} (PayNow)", payee_account_masked=paynow_display(proxy), **common))
         elif dest_account:
             drafts.append(_new_draft(action="own_transfer", rail="Internal", payee_id=dest_account.account_id,
                                      payee_display=dest_account.name, payee_account_masked=dest_account.masked, **common))

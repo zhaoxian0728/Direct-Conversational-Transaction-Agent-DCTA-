@@ -7,7 +7,6 @@ Two separate surfaces, as in the architecture doc:
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -17,16 +16,20 @@ HERE = Path(__file__).resolve().parent
 load_dotenv(HERE / ".env", override=False)
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from sqlalchemy import text
+
+from dcta import bank, config
+from dcta.db import read_session
 from dcta.gateway import GatewayRejected
 from dcta.orchestrator import Orchestrator
 from dcta.signing import canonical
 
-app = FastAPI(title="DCTA prototype")
-orc = Orchestrator(audit_path=os.environ.get("DCTA_AUDIT_PATH") or HERE / "data" / "audit.jsonl")
+app = FastAPI(title="VoicePay demo (DCTA)")
+orc = Orchestrator(db_path=config.db_path())   # DCTA_DB_PATH overrides; seeds the DB on first run
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 
@@ -59,6 +62,10 @@ class PaymentReq(BaseModel):
     step_up_token: str | None = None
 
 
+class SwitchReq(BaseModel):
+    customer_id: str
+
+
 class AttackReq(BaseModel):
     kind: str  # unsigned | tampered | replay
 
@@ -82,9 +89,35 @@ def info():
     return {"parser": orc.parser.name}
 
 
+@app.get("/health")
+def health():
+    try:
+        with read_session(orc.db_path) as s:
+            s.exec(text("SELECT 1")).one()
+    except Exception:
+        return JSONResponse({"status": "error"}, status_code=503)
+    return {"status": "ok"}
+
+
 @app.get("/api/customer")
 def customer():
-    return {**orc.customer_view(), "transactions": list(reversed(orc.gateway.ledger))}
+    return orc.customer_view()
+
+
+@app.get("/api/customers")
+def customers():
+    """Demo customers for the presenter switcher."""
+    return {"active": orc.customer_id, "customers": bank.list_customers(orc.db_path)}
+
+
+@app.post("/api/customer/switch")
+def switch_customer(req: SwitchReq):
+    """Presenter control: change the demo customer. Existing sessions keep their own customer."""
+    try:
+        orc.switch_customer(req.customer_id)
+    except KeyError:
+        raise HTTPException(404, "unknown customer")
+    return orc.customer_view()
 
 
 @app.post("/api/sessions")
@@ -94,9 +127,10 @@ def start(req: StartReq):
 
 @app.get("/api/sessions/{sid}")
 def get_session(sid: str):
-    if sid not in orc.sessions:
+    s = orc.get_session(sid)
+    if s is None:
         raise HTTPException(404, "unknown session")
-    return orc.sessions[sid].view()
+    return s.view()
 
 
 @app.post("/api/sessions/{sid}/answer")
@@ -122,6 +156,12 @@ def cancel(sid: str):
 @app.get("/api/audit")
 def audit(session_id: str | None = None):
     return {"entries": orc.audit.entries(session_id), "chain": orc.audit.verify()}
+
+
+@app.get("/api/audit/verify")
+def audit_verify():
+    """Recompute the whole hash chain: {ok: true, entries} or {ok: false, broken_at, reason}."""
+    return orc.audit.verify()
 
 
 # ---------------- mock bank gateway ----------------
@@ -152,8 +192,8 @@ def attack(req: AttackReq):
     if req.kind != "unsigned" and last is None:
         raise HTTPException(400, "Complete one signed payment first")
     if req.kind == "unsigned":
-        pending = next((s for s in reversed(list(orc.sessions.values())) if s.payload_canonical), None)
-        request = {"payload_canonical": pending.payload_canonical if pending else canonical({"session_id": "S-forged", "nonce": "x", "drafts": []})}
+        pending = orc.latest_payload()
+        request = {"payload_canonical": pending or canonical({"session_id": "S-forged", "nonce": "x", "drafts": []})}
     elif req.kind == "tampered":
         p = json.loads(last["payload_canonical"])
         p["drafts"][0]["amount"] = round(p["drafts"][0]["amount"] * 100, 2)

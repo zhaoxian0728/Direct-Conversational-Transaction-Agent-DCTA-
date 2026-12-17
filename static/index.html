@@ -88,6 +88,8 @@
   .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
   .arow { font-size:12.5px; border-bottom:1px solid var(--line); padding:6px 0; } .arow code { color:var(--muted); }
   .attacks { border-top:1px solid var(--line); padding:12px 16px; font-size:13px; }
+  .custsw { padding:10px 16px; border-bottom:1px solid var(--line); font-size:13px; display:flex; align-items:center; gap:8px; }
+  .custsw select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:4px; flex:1; }
   .attacks button { border:1px solid var(--line); background:#fff; border-radius:4px; padding:5px 10px; margin:4px 4px 0 0; font-size:12.5px; }
 </style>
 </head>
@@ -100,7 +102,7 @@
   <div class="who"><b id="custName">…</b><br><small id="custKyc"></small></div>
   <button class="topbtn">Log out</button>
 </div>
-<div class="playbanner">Demo only · play money · VoicePay is not a bank and no real payments are made</div>
+<div class="playbanner">Demo, play money. Not a bank and not affiliated with any bank.</div>
 <div class="subbar"><span>Conversational payments prototype · English only</span><span id="parserInfo"></span><span id="deviceInfo"></span></div>
 
 <div class="wrap">
@@ -146,6 +148,7 @@
 
 <aside class="drawer" id="drawer">
   <div class="dh"><b style="flex:1">Behind the scenes</b><button class="btn sec" id="closeDrawer">Close</button></div>
+  <div class="custsw"><label for="custSelect">Demo customer</label><select id="custSelect"></select></div>
   <div class="tabs" id="tabs"></div>
   <div id="inspector"></div>
   <div class="attacks">Send a bad request straight to the payment gateway:<br>
@@ -331,7 +334,7 @@ async function drawInspector() {
   const s = current, el = $("#inspector");
   if (tab === "audit") {
     const a = await api("/api/audit" + (s ? `?session_id=${s.session_id}` : ""));
-    el.innerHTML = `<p class="${a.chain.ok ? "ok" : "bad"}">Hash chain ${a.chain.ok ? "intact" : "BROKEN at entry " + a.chain.broken_at} (${a.chain.entries ?? "?"} entries in total)</p>` +
+    el.innerHTML = `<p class="${a.chain.ok ? "ok" : "bad"}">Hash chain ${a.chain.ok ? `intact (${a.chain.entries} entries in total)` : `BROKEN at event #${esc(a.chain.broken_at)}: ${esc(a.chain.reason)}`}</p>` +
       a.entries.map(e => `<div class="arow"><b>${esc(e.event)}</b> <code>${esc(e.ts)} · ${esc(e.hash.slice(0, 12))}…</code><pre>${esc(JSON.stringify(e.data, null, 1))}</pre></div>`).join("");
     return;
   }
@@ -355,8 +358,25 @@ document.querySelectorAll("[data-attack]").forEach(b => b.onclick = async () => 
   if (tab === "audit") drawInspector();
 });
 
+/* ---------- presenter: demo customer switcher ---------- */
+async function loadCustomers() {
+  const r = await api("/api/customers");
+  $("#custSelect").innerHTML = r.customers.map(c => `<option value="${esc(c.customer_id)}"${c.customer_id === r.active ? " selected" : ""}>${esc(c.customer_id)} · ${esc(c.name)} (KYC ${esc(c.kyc_status)}, risk ${esc(c.risk_rating)})</option>`).join("");
+}
+$("#custSelect").onchange = async (ev) => {
+  try {
+    const c = await api("/api/customer/switch", { customer_id: ev.target.value });
+    current = null;  // the open request belonged to the previous customer
+    document.querySelectorAll(".backdrop.show").forEach(m => m.classList.remove("show"));
+    bubble(`Demo customer is now <b>${esc(c.name)}</b> (KYC ${esc(c.kyc_status)}, risk ${esc(c.risk_rating)}).`, "bot");
+    await loadCustomer();
+    drawInspector();
+  } catch (e) { bubble("Error: " + esc(e.message), "bot frozen"); loadCustomers(); }
+};
+
 api("/api/info").then(i => $("#parserInfo").textContent = "Parser: " + (i.parser === "claude" ? "Claude" : "offline rules (no API key)"));
 loadCustomer();
+loadCustomers();
 initDevice().catch(e => { $("#deviceInfo").innerHTML = `<span class="bad">Device key unavailable: ${esc(e.message)} (open via http://localhost or 127.0.0.1)</span>`; });
 </script>
 </body>

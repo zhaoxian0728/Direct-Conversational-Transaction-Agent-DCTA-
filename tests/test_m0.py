@@ -11,12 +11,12 @@ from dcta.parser import RuleParser, get_parser
 
 
 def test_audit_round_trips_non_ascii(tmp_path):
-    log = AuditLog(tmp_path / "audit.jsonl")
+    log = AuditLog(tmp_path / "audit.db")
     log.write("S-1", "transcript_received", {"text": "café — S$50 ✓"})
     log.write("S-1", "note", {"text": "日本語"})
     assert log.entries()[0]["data"]["text"] == "café — S$50 ✓"
+    assert log.entries()[1]["data"]["text"] == "日本語"
     assert log.verify() == {"ok": True, "entries": 2}
-    assert b"\r\n" not in (tmp_path / "audit.jsonl").read_bytes()
 
 
 def test_parser_defaults_to_rules_when_unset(monkeypatch):
@@ -46,7 +46,7 @@ def test_dotenv_does_not_override_real_env(tmp_path, monkeypatch):
 def test_m0_script_sp_bill_completes(tmp_path, monkeypatch):
     """M0 'done when': typed 'pay my SP bill 182.40' completes with the mock biometric."""
     monkeypatch.setenv("DCTA_PARSER", "rules")
-    monkeypatch.setenv("DCTA_AUDIT_PATH", str(tmp_path / "audit.jsonl"))
+    monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "t.db"))
     import app as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient

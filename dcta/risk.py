@@ -2,46 +2,78 @@
 
 - blocked: payment refused (rate limit, scam-flagged recipient, KYC not verified)
 - step_up: needs an out-of-band one-time code (mock hardware token) as well as the signature
+
+Rules read the ledger (`transactions` in SQLite), so a conversation cannot talk past them and they
+hold across restarts. All comparisons are in integer cents. Thresholds live in `dcta/config.py`.
 """
 from __future__ import annotations
 
-import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
-from .bank import CUSTOMER, LIMITS, PAYNOW_DIRECTORY, payee_by_id
+from . import config
+from .bank import BankView, transactions
+from .db import utcnow
 from .models import RiskReport, TransactionDraft
+from .money import from_cents, to_cents
+
+LIMITS = config.LIMITS_CENTS
+
+
+def _sgd(cents: int) -> str:
+    return f"SGD {from_cents(cents):,.2f}"
+
+
+def _sgd_whole(cents: int) -> str:
+    return f"SGD {from_cents(cents):,.0f}"
+
+
+def sg_day_start(now: datetime) -> datetime:
+    """Midnight today in Asia/Singapore, as a UTC datetime (decision: 'today' means the Singapore day)."""
+    local = now.astimezone(config.SG_TZ)
+    return local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
 
 
 class RiskEngine:
-    def __init__(self):
-        self.executed: list[tuple[float, float, str]] = []  # (timestamp, amount, payee_id)
+    def __init__(self, db_path: Path | None = None):
+        self.db_path = db_path
 
-    def record(self, drafts: list[TransactionDraft]):
-        now = time.time()
-        self.executed += [(now, d.amount, d.payee_id) for d in drafts]
-
-    def assess(self, drafts: list[TransactionDraft]) -> RiskReport:
-        now = time.time()
+    def assess(self, drafts: list[TransactionDraft], bank: BankView) -> RiskReport:
+        now = utcnow()
         blocked, step_up = [], []
-        if CUSTOMER["kyc_status"] != "Verified":
-            blocked.append(f"KYC status is {CUSTOMER['kyc_status']}")
-        if CUSTOMER["risk_rating"] == "High":
+        kyc = bank.customer["kyc_status"]
+        if kyc != "Verified":
+            blocked.append(f"KYC status is {kyc}")
+        if bank.customer["risk_rating"] == "High":
             step_up.append("Customer risk rating is High: every payment needs a one-time code")
+
+        ledger = transactions(bank.customer_id, since=now - timedelta(days=2), path=self.db_path)
+        paid_payees = {t["payee_id"] for t in transactions(bank.customer_id, path=self.db_path)}
         for d in drafts:
-            if d.action == "paynow" and PAYNOW_DIRECTORY.get(d.payee_id.removeprefix("PN-"), ("", False))[1]:
+            cents = to_cents(d.amount)
+            if d.action == "paynow" and bank.paynow.get(d.payee_id.removeprefix("PN-"), ("", False))[1]:
                 blocked.append(f"{d.payee_account_masked} is flagged in scam reports. This payment is blocked to protect you.")
-            if d.amount > LIMITS["step_up_single"]:
-                step_up.append(f"{d.payee_display}: SGD {d.amount:,.2f} is above the SGD {LIMITS['step_up_single']:,.0f} single-payment threshold")
+            if cents > LIMITS["step_up_single"]:
+                step_up.append(f"{d.payee_display}: {_sgd(cents)} is above the {_sgd_whole(LIMITS['step_up_single'])} single-payment threshold")
             if d.payee_id.startswith(("P-", "B-")):
-                p = payee_by_id(d.payee_id)
-                paid_before = any(pid == d.payee_id for _, _, pid in self.executed)
-                if p.added_days_ago * 24 < LIMITS["new_payee_hours"] and not paid_before and d.amount > LIMITS["new_payee_amount"]:
-                    step_up.append(f"{p.display_name} was added in the last {LIMITS['new_payee_hours']} hours and this first payment is above SGD {LIMITS['new_payee_amount']:,.0f}")
-        today = sum(a for t, a, _ in self.executed if now - t < 86_400) + sum(d.amount for d in drafts)
+                p = bank.payee_by_id(d.payee_id)
+                if (p.added_days_ago * 24 < config.NEW_PAYEE_HOURS and d.payee_id not in paid_payees
+                        and cents > LIMITS["new_payee_amount"]):
+                    step_up.append(f"{p.display_name} was added in the last {config.NEW_PAYEE_HOURS} hours and this first "
+                                   f"payment is above {_sgd_whole(LIMITS['new_payee_amount'])}")
+
+        day_start = sg_day_start(now)
+        today = sum(t["amount_cents"] for t in ledger if _aware(t["created_at"]) >= day_start) + sum(to_cents(d.amount) for d in drafts)
         if today > LIMITS["step_up_daily"]:
-            step_up.append(f"Today's total would be SGD {today:,.2f}, above the SGD {LIMITS['step_up_daily']:,.0f} daily threshold")
-        recent = sum(1 for t, _, _ in self.executed if now - t < 600) + len(drafts)
-        if recent > LIMITS["max_payments_per_10_min"]:
-            blocked.append(f"{recent} payments in 10 minutes is above the limit of {LIMITS['max_payments_per_10_min']}. Please try again later.")
+            step_up.append(f"Today's total would be {_sgd(today)}, above the {_sgd_whole(LIMITS['step_up_daily'])} daily threshold")
+
+        recent = sum(1 for t in ledger if _aware(t["created_at"]) >= now - timedelta(minutes=10)) + len(drafts)
+        if recent > config.MAX_PAYMENTS_PER_10_MIN:
+            blocked.append(f"{recent} payments in 10 minutes is above the limit of {config.MAX_PAYMENTS_PER_10_MIN}. Please try again later.")
         if blocked:
             return RiskReport(level="blocked", reasons=blocked + step_up)
         return RiskReport(level="step_up" if step_up else "low", reasons=step_up)
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)

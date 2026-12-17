@@ -10,7 +10,8 @@ import json
 import os
 import re
 
-from .bank import ACCOUNTS, PAYEES
+from . import config
+from .bank import BankView
 from .lookup import TOOLS, list_my_accounts, lookup_paynow, run_tool, search_payees
 from .models import ParsedIntent, ParseResult
 from .numbers import extract_amounts, extract_proxies
@@ -48,7 +49,7 @@ Rules:
 - currency is SGD unless the customer clearly says otherwise.
 """
 
-MAX_TOOL_ROUNDS = 6
+MAX_TOOL_ROUNDS = config.MAX_TOOL_ROUNDS
 
 
 class ClaudeParser:
@@ -56,14 +57,14 @@ class ClaudeParser:
 
     name = "claude"
 
-    def __init__(self, model: str = "claude-opus-5-5"):
+    def __init__(self, model: str = config.PARSER_MODEL):
         import anthropic
 
         self.client = anthropic.Anthropic()
         self.model = model
         self.last_trace: list[dict] = []
 
-    def parse(self, transcript: str) -> ParseResult:
+    def parse(self, transcript: str, bank: BankView) -> ParseResult:
         self.last_trace = []
         messages = [{"role": "user", "content": f"<transcript>\n{transcript}\n</transcript>"}]
         for _ in range(MAX_TOOL_ROUNDS):
@@ -89,7 +90,7 @@ class ClaudeParser:
             results = []
             for block in response.content:
                 if block.type == "tool_use":
-                    out = run_tool(block.name, block.input if isinstance(block.input, dict) else {})
+                    out = run_tool(block.name, block.input if isinstance(block.input, dict) else {}, bank)
                     self.last_trace.append({"tool": block.name, "input": block.input, "output": out})
                     results.append({"type": "tool_result", "tool_use_id": block.id, "content": json.dumps(out)})
             messages.append({"role": "user", "content": results})
@@ -107,13 +108,14 @@ class RuleParser:
     _REF = re.compile(r"\b(?:ref(?:erence)?|bill (?:no|number)|account (?:no|number))\.?\s*(?:no\.?|number)?\s*([A-Z0-9-]{3,})", re.I)
     _FROM = re.compile(r"\bfrom\s+((?:my\s+)?[a-z]+(?:\s+account)?)", re.I)
 
-    def parse(self, transcript: str) -> ParseResult:
+    def parse(self, transcript: str, bank: BankView) -> ParseResult:
         intents: list[ParsedIntent] = []
         other: list[str] = []
         self.last_trace = []
+        accounts, payees = bank.accounts, bank.payees
 
         def call(tool, fn, **kw):
-            out = fn(**kw)
+            out = fn(bank, **kw)
             self.last_trace.append({"tool": tool, "input": kw, "output": out})
             return out
 
@@ -124,7 +126,7 @@ class RuleParser:
             ref = self._REF.search(clause)
             body = self._REF.sub(" ", clause)
             frm = self._FROM.search(body)
-            from_hint = frm.group(1) if frm and self._match(frm.group(1), [(a.aliases, "account") for a in ACCOUNTS]) else None
+            from_hint = frm.group(1) if frm and self._match(frm.group(1), [(a.aliases, "account") for a in accounts]) else None
             if from_hint:
                 body = body.replace(frm.group(0), " ")
             proxies = extract_proxies(body)
@@ -133,8 +135,8 @@ class RuleParser:
             if proxies or re.search(r"\bpay\s?now\b", body, re.I):
                 action, payee_name = "paynow", ""
             else:
-                own = self._match(body, [(a.aliases, "account") for a in ACCOUNTS])
-                payee = self._match(body, [(p.aliases, p.kind) for p in PAYEES])
+                own = self._match(body, [(a.aliases, "account") for a in accounts])
+                payee = self._match(body, [(p.aliases, p.kind) for p in payees])
                 if payee and (not own or len(payee[0]) >= len(own[0])):
                     payee_name, kind = payee
                     action = {"person": "payee_transfer", "biller": "bill_payment", "card": "card_payment"}[kind]
@@ -146,10 +148,10 @@ class RuleParser:
             payee_ref = from_ref = None
             if from_hint or action == "own_transfer":
                 accts = call("list_my_accounts", list_my_accounts)["accounts"]
-                ids = {a.account_id for a in ACCOUNTS if from_hint and self._match(from_hint, [(a.aliases, "a")])}
+                ids = {a.account_id for a in accounts if from_hint and self._match(from_hint, [(a.aliases, "a")])}
                 from_ref = next((a["account_ref"] for a in accts if a["account_ref"] in ids), None)
                 if action == "own_transfer":
-                    payee_ref = next((a.account_id for a in ACCOUNTS if self._match(payee_name, [(a.aliases, "a")])), None)
+                    payee_ref = next((a.account_id for a in accounts if self._match(payee_name, [(a.aliases, "a")])), None)
             if action == "paynow" and proxies:
                 call("lookup_paynow", lookup_paynow, proxy=proxies[0])
             elif action != "own_transfer" and payee_name:

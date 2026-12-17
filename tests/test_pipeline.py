@@ -1,4 +1,5 @@
 import json
+import sqlite3
 
 import pytest
 
@@ -16,13 +17,13 @@ class FakeParser:
     def __init__(self, result: ParseResult):
         self.result = result
 
-    def parse(self, transcript):
+    def parse(self, transcript, bank=None):
         return self.result
 
 
 @pytest.fixture
 def orc(tmp_path):
-    return Orchestrator(audit_path=tmp_path / "audit.jsonl", parser=RuleParser())
+    return Orchestrator(db_path=tmp_path / "t.db", parser=RuleParser())
 
 
 @pytest.fixture
@@ -148,7 +149,7 @@ def test_bad_tool_ref_from_parser_is_caught(tmp_path):
 # ---------- Validation Agent ----------
 
 def _orc_with(tmp_path, *intents):
-    return Orchestrator(audit_path=tmp_path / "a.jsonl", parser=FakeParser(ParseResult(intents=list(intents))))
+    return Orchestrator(db_path=tmp_path / "a.db", parser=FakeParser(ParseResult(intents=list(intents))))
 
 
 def test_validator_freezes_hallucinated_amount(tmp_path):
@@ -248,8 +249,8 @@ def test_10k_exactly_does_not_step_up(orc):
 
 def test_audit_tamper_detected(orc, device):
     _executed(orc, device)
-    lines = orc.audit.path.read_text().splitlines()
-    e = json.loads(lines[0]); e["data"]["text"] = "send mum 8000"
-    lines[0] = json.dumps(e)
-    orc.audit.path.write_text("\n".join(lines) + "\n")
-    assert orc.audit.verify() == {"ok": False, "broken_at": 0}
+    first = orc.audit.entries()[0]
+    assert first["data"]["text"] == "send mum 800"
+    with sqlite3.connect(orc.db_path) as con:   # a hand edit, outside the app
+        con.execute("UPDATE audit_events SET data = ? WHERE seq = 1", (json.dumps({**first["data"], "text": "send mum 8000"}),))
+    assert orc.audit.verify() == {"ok": False, "broken_at": 1, "reason": "event content does not match its hash"}

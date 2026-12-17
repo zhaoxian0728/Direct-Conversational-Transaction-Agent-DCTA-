@@ -1,54 +1,83 @@
-"""Append-only, hash-chained audit trail (JSON Lines). Each entry stores the hash of the one before it,
-so any edit or deletion breaks the chain and `verify()` reports where."""
+"""Append-only, hash-chained audit trail in SQLite (`audit_events`). Insert only.
+
+Each event's hash covers its seq, time, session, type, data and the previous event's hash, so
+editing any row breaks the chain. `audit_head` keeps the event count and last hash, so deleting the
+newest event is caught too. `verify()` recomputes everything and reports the first broken seq.
+"""
 from __future__ import annotations
 
 import hashlib
 import json
-import threading
-import time
 from pathlib import Path
+
+from sqlmodel import col, select
+
+from .db import AuditEventRow, AuditHeadRow, init_db, read_session, utcnow, write_session
+
+GENESIS = "GENESIS"
 
 
 def _canon(obj) -> str:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str, ensure_ascii=False)
+
+
+def _hash(seq: int, created_at: str, session_id: str, type_: str, data: dict, prev_hash: str) -> str:
+    body = {"seq": seq, "created_at": created_at, "session_id": session_id, "type": type_, "data": data,
+            "prev_hash": prev_hash}
+    return hashlib.sha256(_canon(body).encode("utf-8")).hexdigest()
 
 
 class AuditLog:
-    def __init__(self, path: str | Path):
-        self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.Lock()
-
-    def _last_hash(self) -> str:
-        if not self.path.exists():
-            return "GENESIS"
-        last = None
-        with self.path.open(encoding="utf-8") as f:
-            for line in f:
-                if line.strip():
-                    last = line
-        return json.loads(last)["hash"] if last else "GENESIS"
+    def __init__(self, db_path: Path | None = None):
+        self.db_path = db_path
+        init_db(db_path)
 
     def write(self, session_id: str, event: str, data: dict) -> dict:
-        with self._lock:
-            entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "session_id": session_id,
-                     "event": event, "data": data, "prev_hash": self._last_hash()}
-            entry["hash"] = hashlib.sha256(_canon(entry).encode()).hexdigest()
-            with self.path.open("a", encoding="utf-8", newline="\n") as f:
-                f.write(_canon(entry) + "\n")
-            return entry
+        data = json.loads(_canon(data))     # store exactly what is hashed (plain JSON types)
+        with write_session("audit", self.db_path) as s:   # BEGIN IMMEDIATE: one writer at a time
+            head = s.get(AuditHeadRow, 1)
+            if head is None:
+                head = AuditHeadRow(id=1, count=0, last_hash=GENESIS)
+                s.add(head)
+            seq, prev = head.count + 1, head.last_hash
+            created_at = utcnow().isoformat(timespec="microseconds")
+            h = _hash(seq, created_at, session_id, event, data, prev)
+            s.add(AuditEventRow(seq=seq, session_id=session_id, type=event, data=data, prev_hash=prev, hash=h,
+                                created_at=created_at))
+            head.count, head.last_hash = seq, h
+        return _entry(seq, created_at, session_id, event, data, prev, h)
 
     def entries(self, session_id: str | None = None) -> list[dict]:
-        if not self.path.exists():
-            return []
-        out = [json.loads(l) for l in self.path.read_text(encoding="utf-8").splitlines() if l.strip()]
-        return [e for e in out if session_id is None or e["session_id"] == session_id]
+        q = select(AuditEventRow).order_by(col(AuditEventRow.seq))
+        if session_id is not None:
+            q = q.where(AuditEventRow.session_id == session_id)
+        with read_session(self.db_path) as s:
+            rows = s.exec(q).all()
+        return [_entry(r.seq, r.created_at, r.session_id, r.type, r.data, r.prev_hash, r.hash) for r in rows]
 
     def verify(self) -> dict:
-        prev = "GENESIS"
-        for i, e in enumerate(self.entries()):
-            body = {k: v for k, v in e.items() if k != "hash"}
-            if e["prev_hash"] != prev or hashlib.sha256(_canon(body).encode()).hexdigest() != e["hash"]:
-                return {"ok": False, "broken_at": i}
-            prev = e["hash"]
-        return {"ok": True, "entries": len(self.entries())}
+        with read_session(self.db_path) as s:
+            rows = s.exec(select(AuditEventRow).order_by(col(AuditEventRow.seq))).all()
+            head = s.get(AuditHeadRow, 1)
+        prev, expected = GENESIS, 1
+        for r in rows:
+            if r.seq != expected:
+                return _broken(expected, "event missing")
+            if r.prev_hash != prev:
+                return _broken(r.seq, "previous-hash link broken")
+            if _hash(r.seq, r.created_at, r.session_id, r.type, r.data, r.prev_hash) != r.hash:
+                return _broken(r.seq, "event content does not match its hash")
+            prev, expected = r.hash, expected + 1
+        count, last = (head.count, head.last_hash) if head else (0, GENESIS)
+        if count != len(rows) or last != prev:
+            return _broken(len(rows) + 1 if count > len(rows) else max(len(rows), 1), "newest events missing or head altered")
+        return {"ok": True, "entries": len(rows)}
+
+
+def _entry(seq, created_at, session_id, event, data, prev_hash, h) -> dict:
+    return {"seq": seq, "ts": created_at, "session_id": session_id, "event": event, "data": data,
+            "prev_hash": prev_hash, "hash": h}
+
+
+def _broken(seq: int, reason: str) -> dict:
+    return {"ok": False, "broken_at": seq, "reason": reason}

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from .bank import ACCOUNTS, PAYEES, PAYNOW_DIRECTORY
+from .bank import BankView
 from .numbers import normalise_proxy
 
 TOOLS = [
@@ -40,35 +40,37 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z ]", " ", s.lower())).strip()
 
 
-def list_my_accounts() -> dict:
-    return {"accounts": [{"account_ref": a.account_id, "name": a.name, "masked": a.masked} for a in ACCOUNTS]}
+def list_my_accounts(bank: BankView) -> dict:
+    return {"accounts": [{"account_ref": a.account_id, "name": a.name, "masked": a.masked} for a in bank.accounts]}
 
 
-def search_payees(name: str) -> dict:
+def search_payees(bank: BankView, name: str) -> dict:
     n = re.sub(r"^(?:my|the)\s+", "", _norm(name))
     if not n:
         return {"matches": []}
     hits = []
-    for p in PAYEES:
+    for p in bank.payees:
         names = [_norm(x) for x in p.aliases + [p.display_name]]
         if n in names or any(n in x.split() for x in names) or any(x in n.split() for x in names if " " not in x and len(x) > 2):
             hits.append({"payee_ref": p.payee_id, "display_name": p.display_name, "type": p.kind,
-                         "bank": p.bank, "account_masked": p.account_masked})
+                         "bank": p.bank, "account_masked": p.account_masked,
+                         # Free text from bank data goes back as a plain JSON string value: data, never instructions.
+                         "nickname": p.nickname or ""})
     return {"matches": hits}
 
 
-def lookup_paynow(proxy: str) -> dict:
+def lookup_paynow(bank: BankView, proxy: str) -> dict:
     p = normalise_proxy(proxy)
-    if p not in PAYNOW_DIRECTORY:
+    if p not in bank.paynow:
         return {"proxy": p, "registered": False}
-    return {"proxy": p, "registered": True, "registered_name": PAYNOW_DIRECTORY[p][0]}
+    return {"proxy": p, "registered": True, "registered_name": bank.paynow[p][0]}
 
 
-def run_tool(name: str, args: dict) -> dict:
+def run_tool(name: str, args: dict, bank: BankView) -> dict:
     if name == "list_my_accounts":
-        return list_my_accounts()
+        return list_my_accounts(bank)
     if name == "search_payees" and isinstance(args.get("name"), str):
-        return search_payees(args["name"])
+        return search_payees(bank, args["name"])
     if name == "lookup_paynow" and isinstance(args.get("proxy"), str):
-        return lookup_paynow(args["proxy"])
+        return lookup_paynow(bank, args["proxy"])
     return {"error": f"unknown tool or bad arguments: {name}"}

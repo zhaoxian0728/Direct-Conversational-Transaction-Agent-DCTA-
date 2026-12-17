@@ -6,24 +6,33 @@
   signs with its device key and sends the request straight to the gateway.
 
 The backend holds no signing key and cannot call the gateway on the customer's behalf.
-Every step writes to the audit log.
+Every step writes to the audit log. Sessions and drafts are stored in SQLite (this module is
+their only writer), so a restart keeps them.
 """
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import uuid
-from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
 
-from . import shield
+from pydantic import BaseModel, Field
+from sqlalchemy import delete
+from sqlmodel import col, select
+
+from . import bank as bank_queries
+from . import config, shield
 from .audit import AuditLog
-from .bank import ACCOUNTS, CUSTOMER
+from .bank import BankView
+from .db import DraftRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
 from .gateway import MockGateway
 from .models import Clarification, ParseResult, RiskReport, SessionState, TransactionDraft, ValidationReport
+from .money import from_cents
 from .numbers import amount_words
 from .parser import get_parser
 from .resolver import resolve
 from .risk import RiskEngine
+from .seed import ensure_seeded
 from .signing import OtpService, build_payload, canonical, payload_hash
 from .validator import validate
 
@@ -31,30 +40,32 @@ ACTION_LABEL = {"own_transfer": "Transfer between own accounts", "payee_transfer
                 "paynow": "PayNow", "bill_payment": "Bill payment", "card_payment": "Credit card payment"}
 
 
-@dataclass
-class Session:
+class Session(BaseModel):
     session_id: str
-    user_words: list[str] = field(default_factory=list)
+    customer_id: str
+    transcript: str = ""
+    user_words: list[str] = Field(default_factory=list)
     parse: ParseResult | None = None
-    answers: dict[str, str] = field(default_factory=dict)
-    drafts: list[TransactionDraft] = field(default_factory=list)
-    clarifications: list[Clarification] = field(default_factory=list)
+    answers: dict[str, str] = Field(default_factory=dict)
+    drafts: list[TransactionDraft] = Field(default_factory=list)
+    clarifications: list[Clarification] = Field(default_factory=list)
     validation: ValidationReport | None = None
     risk: RiskReport | None = None
     state: SessionState = SessionState.NEEDS_CLARIFICATION
-    freeze_reasons: list[str] = field(default_factory=list)
-    ignored: list[dict] = field(default_factory=list)
-    parser_trace: list[dict] = field(default_factory=list)
+    freeze_reasons: list[str] = Field(default_factory=list)
+    ignored: list[dict] = Field(default_factory=list)
+    parser_trace: list[dict] = Field(default_factory=list)
     payload_canonical: str | None = None
     step_up_token: str | None = None
     demo_otp: str | None = None
-    receipts: list[dict] = field(default_factory=list)
+    receipts: list[dict] = Field(default_factory=list)
     message: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
 
     def view(self) -> dict:
         return {
-            "session_id": self.session_id, "state": self.state.value, "message": self.message,
-            "user_words": self.user_words,
+            "session_id": self.session_id, "customer_id": self.customer_id, "state": self.state.value,
+            "message": self.message, "user_words": self.user_words,
             "parser_output": self.parse.model_dump() if self.parse else None,
             "non_transaction_requests": self.parse.non_transaction_requests if self.parse else [],
             "clarifications": [c.model_dump() for c in self.clarifications],
@@ -78,33 +89,69 @@ def confirmation_rows(drafts: list[TransactionDraft]) -> list[dict]:
 
 
 class Orchestrator:
-    def __init__(self, audit_path: str | Path = Path(__file__).resolve().parent.parent / "data" / "audit.jsonl", parser=None):
-        self.audit = AuditLog(audit_path)
+    def __init__(self, db_path: str | Path | None = None, parser=None):
+        self.db_path = Path(db_path) if db_path else config.db_path()
+        init_db(self.db_path)
+        ensure_seeded(self.db_path)
+        self.audit = AuditLog(self.db_path)
         self.parser = parser or get_parser()
-        self.balances = {a.account_id: a.balance for a in ACCOUNTS}
-        self.otp = OtpService()
-        self.risk = RiskEngine()
-        self.gateway = MockGateway(self.otp, self.risk, self.balances,
-                                   is_validated=self._is_validated, on_decision=self._on_gateway_decision)
-        self.sessions: dict[str, Session] = {}
+        self.customer_id = config.DEFAULT_CUSTOMER   # GUESS: active demo customer is in memory; resets on restart
+        self.otp = OtpService()                      # in memory for M1: a pending step-up fails closed after restart
+        self.risk = RiskEngine(self.db_path)
+        self.gateway = MockGateway(self.otp, self.risk, is_validated=self._is_validated,
+                                   on_decision=self._on_gateway_decision, db_path=self.db_path)
+        self._cache: dict[str, Session] = {}
+
+    # ---------- demo customer ----------
+
+    def switch_customer(self, customer_id: str) -> None:
+        if not bank_queries.customer_exists(customer_id, self.db_path):
+            raise KeyError(f"unknown customer {customer_id}")
+        self.customer_id = customer_id
+
+    def bank(self, customer_id: str | None = None) -> BankView:
+        return bank_queries.load(customer_id or self.customer_id, self.db_path)
+
+    @property
+    def balances(self) -> dict[str, float]:
+        return {k: float(from_cents(v)) for k, v in bank_queries.balances_cents(self.customer_id, self.db_path).items()}
+
+    def customer_view(self) -> dict:
+        b = self.bank()
+        names = {a.account_id: a.name for a in b.accounts}
+        txns = [{"txn_id": t["id"], "rail": t["rail"], "payee": t["payee_display"], "to": t["payee_account_masked"],
+                 "from": names.get(t["source_account_id"], t["source_account_id"]),
+                 "amount": float(from_cents(t["amount_cents"])), "currency": t["currency"], "reference": t["reference"],
+                 "ts": sg_time_str(t["created_at"])}
+                for t in bank_queries.transactions(b.customer_id, path=self.db_path, limit=20)]
+        return {**{k: b.customer[k] for k in ("customer_id", "name", "kyc_status", "risk_rating")},
+                "accounts": [{"id": a.account_id, "name": a.name, "masked": a.masked, "balance": a.balance} for a in b.accounts],
+                "transactions": txns}
 
     # ---------- drafting ----------
 
     def start(self, text: str) -> Session:
-        s = Session(session_id=f"S-{uuid.uuid4().hex[:10]}")
-        self.sessions[s.session_id] = s
-        self._log(s, "transcript_received", {"text": text, "input_mode": "text", "language": "en"})
+        s = Session(session_id=f"S-{uuid.uuid4().hex[:10]}", customer_id=self.customer_id, transcript=text)
+        self._cache[s.session_id] = s
+        self._start(s, text)
+        return self._save(s)
+
+    def _start(self, s: Session, text: str) -> None:
+        self._log(s, "transcript_received", {"text": text, "input_mode": "text", "language": "en",
+                                             "customer_id": s.customer_id})
         clean, s.ignored = shield.drop_suspicious(text)
         self._log(s, "injection_screen", {"dropped": s.ignored, "kept": clean})
         # Only the kept text goes to the parser, and only the kept text can ground a draft.
         s.user_words.append(clean)
         if not clean:
             s.state, s.message = SessionState.CANCELLED, "I ignored that request because it looked like an instruction to the system. Nothing was drafted."
-            return s
+            return
+        bank = self.bank(s.customer_id)
         try:
-            s.parse = self.parser.parse(clean)
+            s.parse = self.parser.parse(clean, bank)
         except Exception as e:  # a parser failure must never fall through to execution
-            return self._freeze(s, [f"Parser error: {e}"])
+            self._freeze(s, [f"Parser error: {e}"])
+            return
         s.parser_trace = list(getattr(self.parser, "last_trace", []) or [])
         for call in s.parser_trace:
             self._log(s, "parser_tool_call", call)
@@ -112,25 +159,28 @@ class Orchestrator:
         if not s.parse.intents:
             s.state = SessionState.CANCELLED
             s.message = "I can help with transfers, PayNow, bill payments and credit card payments. I didn't hear one of those."
-            return s
-        return self._advance(s)
+            return
+        self._advance(s, bank)
 
     def answer(self, session_id: str, answers: dict[str, str]) -> Session:
         s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
         for cid, value in answers.items():
             if not self._screen(s, value):
-                return s
+                return self._save(s)
             s.answers[cid] = value
             s.user_words.append(value)
         self._log(s, "clarification_answered", {"answers": answers})
-        return self._advance(s)
+        self._advance(s, self.bank(s.customer_id))
+        return self._save(s)
 
     def cancel(self, session_id: str) -> Session:
-        s = self.sessions[session_id]
+        s = self.get_session(session_id)
+        if s is None:
+            raise KeyError("unknown session")
         if s.state != SessionState.EXECUTED:
             s.state, s.message = SessionState.CANCELLED, "Cancelled. Nothing was sent."
             self._log(s, "cancelled", {})
-        return s
+        return self._save(s)
 
     # ---------- confirmation side-channel (browser reports, backend never signs) ----------
 
@@ -147,50 +197,77 @@ class Orchestrator:
             s.step_up_token, s.message = token, "Code accepted."
         else:
             s.message = "That code didn't match. Try again."
+        return self._save(s)
+
+    # ---------- sessions ----------
+
+    def get_session(self, session_id: str) -> Session | None:
+        """Memory first, then SQLite (so sessions survive a restart)."""
+        if session_id in self._cache:
+            return self._cache[session_id]
+        with read_session(self.db_path) as db:
+            row = db.get(SessionRow, session_id)
+        if row is None:
+            return None
+        s = Session.model_validate(row.snapshot)
+        self._cache[session_id] = s
         return s
+
+    def latest_payload(self) -> str | None:
+        """Newest session of the active customer that has a canonical payload (presenter attack helper)."""
+        q = (select(SessionRow).where(SessionRow.customer_id == self.customer_id)
+             .order_by(col(SessionRow.updated_at).desc()).limit(50))
+        with read_session(self.db_path) as db:
+            for row in db.exec(q).all():
+                if row.snapshot.get("payload_canonical"):
+                    return row.snapshot["payload_canonical"]
+        return None
 
     # ---------- internals ----------
 
-    def _advance(self, s: Session) -> Session:
-        s.drafts, s.clarifications = resolve(s.parse.intents, s.answers)
+    def _advance(self, s: Session, bank: BankView) -> None:
+        s.drafts, s.clarifications = resolve(s.parse.intents, s.answers, bank)
         if s.clarifications:
             s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
             self._log(s, "clarification_asked", {"questions": [c.model_dump() for c in s.clarifications]})
-            return s
+            return
         self._log(s, "drafts_resolved", {"drafts": [d.model_dump() for d in s.drafts]})
 
-        s.validation = validate(s.user_words, s.drafts, self.balances)
+        s.validation = validate(s.user_words, s.drafts, bank)
         self._log(s, "validation_report", s.validation.model_dump())
         if not s.validation.passed:
-            return self._freeze(s, [c.detail for c in s.validation.checks if not c.passed])
+            self._freeze(s, [c.detail for c in s.validation.checks if not c.passed])
+            return
 
-        s.risk = self.risk.assess(s.drafts)
+        s.risk = self.risk.assess(s.drafts, bank)
         self._log(s, "risk_report", s.risk.model_dump())
         if s.risk.level == "blocked":
-            return self._freeze(s, s.risk.reasons)
-        payload = build_payload(s.session_id, [d.model_dump() for d in s.drafts], s.risk.level == "step_up")
+            self._freeze(s, s.risk.reasons)
+            return
+        payload = build_payload(s.session_id, s.customer_id, [d.model_dump() for d in s.drafts], s.risk.level == "step_up")
         s.payload_canonical = canonical(payload)
         if s.risk.level == "step_up":
             s.demo_otp = self.otp.send(s.session_id)
             self._log(s, "step_up_sent", {"channel": "hardware token (mock)"})
         s.state, s.message = SessionState.AWAITING_CONFIRMATION, "Please review and confirm."
         self._log(s, "confirmation_shown", {"rows": confirmation_rows(s.drafts), "payload_hash": payload_hash(s.payload_canonical)})
-        return s
 
     def _is_validated(self, payload_canonical: str) -> bool:
         try:
             sid = json.loads(payload_canonical)["session_id"]
         except (KeyError, ValueError, TypeError):
             return False
-        s = self.sessions.get(sid)
+        s = self.get_session(sid) if isinstance(sid, str) else None
         return bool(s and s.state == SessionState.AWAITING_CONFIRMATION and s.validation and s.validation.passed
-                     and s.payload_canonical == payload_canonical)
+                    and s.payload_canonical == payload_canonical)
 
     def _on_gateway_decision(self, payload: dict | None, decision: dict):
-        s = self.sessions.get((payload or {}).get("session_id", ""))
+        sid = (payload or {}).get("session_id", "")
+        s = self.get_session(sid) if isinstance(sid, str) and sid else None
         self.audit.write(s.session_id if s else "GATEWAY", "gateway_decision", decision)
         if s and decision.get("accepted"):
             s.receipts, s.state, s.message = decision["receipts"], SessionState.EXECUTED, "Done. Your payments have been sent."
+            self._save(s)
 
     def _screen(self, s: Session, text: str) -> bool:
         flags = shield.screen(text)
@@ -207,16 +284,31 @@ class Orchestrator:
         return s
 
     def _get(self, session_id: str, expected: SessionState) -> Session:
-        s = self.sessions.get(session_id)
+        s = self.get_session(session_id)
         if s is None:
             raise KeyError("unknown session")
         if s.state != expected:
             raise ValueError(f"session is {s.state.value}, expected {expected.value}")
         return s
 
+    def _save(self, s: Session) -> Session:
+        """Persist the session row and its current drafts (one transaction)."""
+        now = utcnow()
+        snapshot = s.model_dump(mode="json")
+        with write_session("orchestrator", self.db_path) as db:
+            row = db.get(SessionRow, s.session_id)
+            if row is None:
+                row = SessionRow(id=s.session_id, customer_id=s.customer_id, state=s.state.value, created_at=s.created_at,
+                                 updated_at=now)
+                db.add(row)
+            row.state, row.transcript, row.updated_at = s.state.value, s.transcript, now
+            row.answers, row.ignored, row.snapshot = dict(s.answers), list(s.ignored), snapshot
+            db.execute(delete(DraftRow).where(DraftRow.session_id == s.session_id))
+            parse = s.parse.model_dump() if s.parse else None
+            for i, d in enumerate(s.drafts):
+                db.add(DraftRow(id=f"{s.session_id}:{d.draft_id}", session_id=s.session_id, seq=i + 1, draft=d.model_dump(),
+                                parser_output=parse, validation=snapshot["validation"], risk=snapshot["risk"]))
+        return s
+
     def _log(self, s: Session, event: str, data: dict):
         self.audit.write(s.session_id, event, data)
-
-    def customer_view(self) -> dict:
-        return {"name": CUSTOMER["name"], "kyc_status": CUSTOMER["kyc_status"], "risk_rating": CUSTOMER["risk_rating"],
-                "accounts": [{"id": a.account_id, "name": a.name, "masked": a.masked, "balance": self.balances[a.account_id]} for a in ACCOUNTS]}

@@ -18,6 +18,8 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature, encode_dss_signature
 
+from .config import PAYLOAD_TTL_S
+
 
 def canonical(obj) -> str:
     """Sorted keys, no whitespace, numbers as JSON floats. The exact string that is signed."""
@@ -28,9 +30,10 @@ def payload_hash(payload_canonical: str) -> str:
     return hashlib.sha256(payload_canonical.encode()).hexdigest()
 
 
-def build_payload(session_id: str, drafts: list[dict], step_up: bool, ttl_seconds: int = 120) -> dict:
+def build_payload(session_id: str, customer_id: str, drafts: list[dict], step_up: bool,
+                  ttl_seconds: int = PAYLOAD_TTL_S) -> dict:
     now = int(time.time())
-    return {"session_id": session_id, "drafts": drafts, "step_up_required": step_up,
+    return {"session_id": session_id, "customer_id": customer_id, "drafts": drafts, "step_up_required": step_up,
             "nonce": secrets.token_hex(12), "issued_at": now, "expires_at": now + ttl_seconds}
 
 

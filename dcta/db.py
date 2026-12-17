@@ -26,6 +26,12 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def sg_time_str(dt: datetime) -> str:
+    """'2026-12-17 18:05' in Singapore time, for display."""
+    aware = dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    return aware.astimezone(config.SG_TZ).strftime("%Y-%m-%d %H:%M")
+
+
 # ---------------- bank data (seeded; gateway updates balances) ----------------
 
 class CustomerRow(SQLModel, table=True):

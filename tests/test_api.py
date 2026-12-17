@@ -4,7 +4,7 @@ os.environ["DCTA_PARSER"] = "rules"
 
 
 def test_api_flow(tmp_path, monkeypatch):
-    monkeypatch.setenv("DCTA_AUDIT_PATH", str(tmp_path / "audit.jsonl"))
+    monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "t.db"))
     import importlib
 
     import app as app_module
