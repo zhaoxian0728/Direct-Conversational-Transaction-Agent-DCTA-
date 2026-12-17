@@ -1,0 +1,104 @@
+# 05. Backend API, events, data schema, code layout, failures, logging
+
+## Routes
+`/api` = agent backend (drafts only). `/gateway` = mock bank (only route that moves money).
+| Method and path | Body | Returns | Status |
+|---|---|---|---|
+| `GET /api/customer` | none | name, masked accounts, recent transactions | exists |
+| `POST /api/customer/switch` | `{customer_id}` | switches demo customer (presenter) | new |
+| `WS /api/voice` | audio chunks | live captions, final transcript, new `session_id` | new (M5) |
+| `POST /api/sessions` | `{text}` | `session_id` + first snapshot | exists |
+| `GET /api/sessions/{id}/events` | none | SSE stream | new |
+| `GET /api/sessions/{id}` | none | full snapshot (state, drafts, checks, questions) | exists |
+| `POST /api/sessions/{id}/answer` | `{clarification_id, option_id}` or `{clarification_id, text}` | new snapshot | exists; text answers new |
+| `POST /api/sessions/{id}/biometric` | `{passed}` | logged | exists |
+| `POST /api/sessions/{id}/step-up` | `{code}` | approval token | exists |
+| `POST /api/sessions/{id}/cancel` | none | final snapshot | exists |
+| `POST /gateway/devices` | `{device_id, public_key}` | enrolled | exists |
+| `POST /gateway/payments` | `{payload, signature, device_id, approval_token?}` | references or reject code | exists |
+| `GET /api/audit?session_id=` | none | hash-chained events | exists |
+| `GET /api/audit/verify` | none | chain valid, or first broken event | new |
+| `POST /api/demo/attack` | `{kind}` | gateway reply | exists, presenter |
+| `GET /api/stats` | none | median/slowest latency, cost today | new, presenter |
+| `GET /health` | none | ok | new |
+
+## SSE session events
+| Event | Data | Panel shows |
+|---|---|---|
+| `step` | `{name, status}` for heard, screened, drafted, checked, risk | tick or spinner per line |
+| `ignored` | dropped text + reason | "Part of request ignored" banner |
+| `question` | question + options | clarify bubble with buttons |
+| `drafts_ready` | drafts, checks, risk level, canonical payload | draft cards + "Review and confirm" |
+| `frozen` | failed check + message | stopped screen |
+| `blocked` | risk reasons | blocked message |
+| `error` | friendly message | "Please try again" |
+
+## Data schema (SQLModel, `data/dcta.db`; money in integer cents)
+| Table | Key columns |
+|---|---|
+| `customers` | `id`, `name`, `kyc_status` (Verified/Pending/Expired), `risk_rating` (Low/High) |
+| `accounts` | `id`, `customer_id`, `name`, `aliases` JSON, `number_masked`, `balance_cents`, `is_default` |
+| `payees` | `id`, `customer_id`, `kind` (person/biller/card), `display_name`, `aliases` JSON, `bank`, `account_masked`, `bill_ref`, `added_at` |
+| `paynow_directory` | `proxy`, `masked_name`, `scam_flag` |
+| `transactions` | `id`, `customer_id`, `source_account_id`, `payee_id`, `amount_cents`, `currency`, `rail`, `reference`, `session_id`, `created_at` |
+| `sessions` | `id`, `customer_id`, `state`, `transcript`, `answers` JSON, `ignored` JSON, `created_at`, `updated_at` |
+| `drafts` | `id`, `session_id`, `seq`, `draft` JSON, `parser_output` JSON, `validation` JSON, `risk` JSON |
+| `devices` | `device_id`, `customer_id`, `public_key`, `enrolled_at` |
+| `nonces` | `nonce`, `session_id`, `expires_at`, `used_at` |
+| `audit_events` | `seq`, `session_id`, `type`, `data` JSON, `prev_hash`, `hash`, `created_at` |
+| `llm_calls` | `id`, `session_id`, `model`, `purpose` (parser/blind), `input_tokens`, `output_tokens`, `cache_read_tokens`, `ms`, `stop_reason` |
+Audio: `data/audio/<sha256>.webm`. `data/` is gitignored. `python -m dcta.seed` rebuilds the DB from `seed/*.json`.
+
+## Code layout (keep prototype's `dcta/` package; new files marked)
+```
+app.py                  FastAPI routes for /api and /gateway
+dcta/
+  config.py       new   model ids, limits, timeouts, env vars
+  db.py           new   SQLModel tables, engine, read-only session helper
+  seed.py         new   rebuild DB from seed/*.json
+  bank.py               read-only queries over bank tables (data moves to seed JSON)
+  lookup.py             the 4 parser tools
+  prompts/        new   parser_v1.md, blind_v1.md
+  parser.py             ClaudeParser (tool loop) + offline RuleParser
+  shield.py             injection screen, drop-and-show
+  resolver.py           intents -> drafts or questions
+  numbers.py            spoken amounts -> numbers
+  validator.py          rule checks
+  blind_check.py  new   Haiku re-read + diff
+  risk.py               KYC, limits, velocity, scam list
+  signing.py            canonical JSON, payload, OTP service
+  gateway.py            10 gateway checks + ledger writes
+  orchestrator.py       session state machine
+  events.py       new   per-session SSE queue
+  speech.py       new   Deepgram relay (M5)
+  audit.py              hash-chained audit log
+seed/                   customers, accounts, payees, billers, paynow JSON; history script
+static/index.html       the page
+evals/                  data/*.yaml, run.py, results/
+tests/                  unit + API tests (offline)
+```
+**Write permissions:** `orchestrator.py` -> sessions, drafts. `gateway.py` -> transactions,
+accounts.balance_cents, nonces, devices. `audit.py` -> audit_events (insert only). `seed.py` -> rebuild only.
+Everything else: no writes. A test checks imports of write helpers.
+
+## Failures (everything fails closed)
+| Failure | Behaviour |
+|---|---|
+| Claude timeout / 5xx / 429 | SDK retries 2; then `error` event "Please try again"; session stays `TRANSCRIBED` so retry needs no new recording |
+| Refusal | Server-side fallback answers; if it also refuses: "Sorry, I can't help with that request" |
+| No valid parser output / 6 rounds used | "Could you say that another way?" |
+| Tool raises | Returned to Claude as error result; loop continues |
+| Blind check fails / 8 s timeout | Freeze |
+| Deepgram drops | Keep partial caption in text box to finish by typing |
+| Gateway reject | Code-specific message (e.g. `EXPIRED` -> "This took too long; please confirm again"); no auto-resubmit |
+| Double-click Confirm | Second hits `REPLAY`; page shows first result |
+| Page refresh | `GET /api/sessions/{id}` restores the panel |
+**Concurrency:** one active session per customer (new utterance cancels the old); per-session asyncio lock;
+gateway in one `BEGIN IMMEDIATE` transaction.
+
+## Logging, cost, latency
+- Target 4-7 s end of speech -> draft cards; ~US$0.05 per request (almost all parser). Measure via `llm_calls`.
+- One JSON log line per step: session_id, step, ms, outcome. No personal data in app logs
+  (transcripts/drafts go to the audit log only).
+- Cache-read tokens of zero on repeat calls = cached prefix broke.
+- Prices for reference: Opus 5.5 US$4 in / $20 out per M tokens, cache reads $0.20; Haiku 5.5 $0.10 / $0.50.
