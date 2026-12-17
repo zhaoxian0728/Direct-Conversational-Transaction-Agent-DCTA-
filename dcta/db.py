@@ -151,6 +151,16 @@ class NonceRow(SQLModel, table=True):
     used_at: Optional[datetime] = None
 
 
+class ApprovalRow(SQLModel, table=True):
+    """Step-up approval token (only its SHA-256 is stored), bound to one payload hash, single use."""
+    __tablename__ = "approvals"
+    token_hash: str = Field(primary_key=True)
+    payload_hash: str
+    session_id: str = Field(index=True)
+    expires_at: datetime
+    used_at: Optional[datetime] = None
+
+
 # ---------------- audit (insert only) ----------------
 
 class AuditEventRow(SQLModel, table=True):
@@ -179,8 +189,8 @@ WRITE_SCOPES: dict[str, dict[str, dict[str, Optional[frozenset[str]]]]] = {
     "orchestrator": {"insert": {t: None for t in ("sessions", "drafts", "llm_calls")},
                      "update": {t: None for t in ("sessions", "drafts", "llm_calls")},
                      "delete": {"drafts": None}},
-    "gateway": {"insert": {t: None for t in ("transactions", "nonces", "devices")},
-                "update": {"accounts": frozenset({"balance_cents"}), "nonces": None, "devices": None},
+    "gateway": {"insert": {t: None for t in ("transactions", "nonces", "devices", "approvals")},
+                "update": {"accounts": frozenset({"balance_cents"}), "nonces": None, "devices": None, "approvals": None},
                 "delete": {}},
     "audit": {"insert": {"audit_events": None, "audit_head": None},
               "update": {"audit_head": None},

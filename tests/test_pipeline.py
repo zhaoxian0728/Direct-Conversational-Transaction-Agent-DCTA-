@@ -207,7 +207,7 @@ def test_gateway_rejects_unknown_device(orc):
 
 def test_gateway_rejects_tampered(orc, device):
     _, last = _executed(orc, device)
-    p = json.loads(last["payload_canonical"]); p["drafts"][0]["amount"] = 80000.0
+    p = json.loads(last["payload_canonical"]); p["drafts"][0]["amount"] = "80000.00"
     with pytest.raises(GatewayRejected, match="BAD_SIGNATURE"):
         orc.gateway.submit({**last, "payload_canonical": canonical(p)})
 

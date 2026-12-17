@@ -26,6 +26,7 @@ from dcta import bank, config
 from dcta.db import read_session
 from dcta.gateway import GatewayRejected
 from dcta.orchestrator import Orchestrator
+from dcta.money import fmt, to_cents
 from dcta.signing import canonical
 
 app = FastAPI(title="VoicePay demo (DCTA)")
@@ -78,6 +79,10 @@ class SwitchReq(BaseModel):
     customer_id: str
 
 
+class ToggleReq(BaseModel):
+    enabled: bool
+
+
 class AttackReq(BaseModel):
     kind: str  # unsigned | tampered | replay
 
@@ -98,7 +103,8 @@ def index():
 
 @app.get("/api/info")
 def info():
-    return {"parser": orc.parser.name}
+    return {"parser": orc.parser.name, "blind_mode": getattr(orc.blind, "mode", "live"),
+            "simulate_parser_error": orc.simulate_parser_error}
 
 
 @app.get("/health")
@@ -195,8 +201,15 @@ def payments(req: PaymentReq):
     try:
         return orc.gateway.submit(req.model_dump())
     except GatewayRejected as e:
-        status = 401 if e.code in ("UNSIGNED", "BAD_SIGNATURE", "UNKNOWN_DEVICE") else 403
+        status = 401 if e.code in ("UNSIGNED", "BAD_SIGNATURE", "UNKNOWN_DEVICE") else 403   # incl. INSUFFICIENT_FUNDS
         raise HTTPException(status, {"code": e.code, "reason": e.message})
+
+
+@app.post("/api/demo/parser-error")
+def parser_error(req: ToggleReq):
+    """Presenter toggle: the parser writes 10x the amount (50 -> 500) so the Validation Agent can be seen freezing."""
+    orc.simulate_parser_error = req.enabled
+    return {"enabled": orc.simulate_parser_error}
 
 
 @app.post("/api/demo/attack")
@@ -210,7 +223,7 @@ def attack(req: AttackReq):
         request = {"payload_canonical": pending or canonical({"session_id": "S-forged", "nonce": "x", "drafts": []})}
     elif req.kind == "tampered":
         p = json.loads(last["payload_canonical"])
-        p["drafts"][0]["amount"] = round(p["drafts"][0]["amount"] * 100, 2)
+        p["drafts"][0]["amount"] = fmt(to_cents(p["drafts"][0]["amount"]) * 100)
         p["nonce"] = "tampered-" + p["nonce"]
         request = {**last, "payload_canonical": canonical(p)}
     elif req.kind == "replay":

@@ -64,7 +64,7 @@ def test_writers_use_only_their_own_scope(module):
 def test_write_scopes_match_the_documented_write_list():
     tables = {owner: set(s["insert"]) | set(s["update"]) | set(s["delete"]) for owner, s in WRITE_SCOPES.items()}
     assert tables["orchestrator"] == {"sessions", "drafts", "llm_calls"}
-    assert tables["gateway"] == {"transactions", "accounts", "nonces", "devices"}
+    assert tables["gateway"] == {"transactions", "accounts", "nonces", "devices", "approvals"}   # approvals = step-up tokens
     assert WRITE_SCOPES["gateway"]["update"]["accounts"] == {"balance_cents"}
     assert tables["audit"] == {"audit_events", "audit_head"}
     assert "audit_events" not in WRITE_SCOPES["audit"]["update"] and not WRITE_SCOPES["audit"]["delete"]

@@ -59,6 +59,7 @@ HISTORY_N = 5                  # payments per payee that get_payee_history and t
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 
 PAYLOAD_TTL_S = 120
+APPROVAL_TTL_S = 120           # step-up approval token, bound to one payload hash (docs/04: valid 2 minutes)
 
 # Singapore has no daylight saving, so a fixed +08:00 offset is exact and needs no tzdata package on Windows.
 SG_TZ = timezone(timedelta(hours=8))

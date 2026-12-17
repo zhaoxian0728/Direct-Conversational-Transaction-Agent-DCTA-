@@ -154,6 +154,7 @@
   <div class="attacks">Send a bad request straight to the payment gateway:<br>
     <button data-attack="unsigned">Unsigned request</button><button data-attack="tampered">Tamper amount after signing</button><button data-attack="replay">Replay last signed request</button>
     <div id="attackOut" style="margin-top:6px"></div>
+    <label style="display:block;margin-top:10px"><input type="checkbox" id="parserErrToggle"> Simulate parser error (50 → 500)</label>
   </div>
 </aside>
 
@@ -359,8 +360,10 @@ async function drawInspector() {
     (s.parser_trace && s.parser_trace.length ? `<p><b>Read-only lookups the parser made</b></p>` + s.parser_trace.map(t => `<div class="arow"><b>${esc(t.tool)}</b>(${esc(JSON.stringify(t.input))})<pre>${esc(JSON.stringify(t.output, null, 1))}</pre></div>`).join("") : "") +
     (s.ignored && s.ignored.length ? `<p><b>Dropped by the injection shield before the parser saw it</b></p><pre>${esc(JSON.stringify(s.ignored, null, 2))}</pre>` : "") +
     (s.drafts.length ? `<p><b>Resolved drafts (deterministic)</b></p><pre>${esc(JSON.stringify(s.drafts, null, 2))}</pre>` : "");
-  if (tab === "validation") el.innerHTML = s.validation ? `<p class="${s.validation.passed ? "ok" : "bad"}"><b>${s.validation.passed ? "PASSED" : "FAILED: request frozen"}</b></p>` +
-    s.validation.checks.map(c => `<div class="check"><span class="${c.passed ? "ok" : "bad"}">${c.passed ? "✔" : "✘"}</span><span><b>${esc(c.name)}</b> ${esc(c.detail)}</span></div>`).join("")
+  const vOk = s.validation && s.validation.passed && (!s.blind || s.blind.passed);
+  if (tab === "validation") el.innerHTML = s.validation ? `<p class="${vOk ? "ok" : "bad"}"><b>${vOk ? "PASSED (rules and blind check)" : "FAILED: request frozen"}</b></p>` +
+    s.validation.checks.map(c => `<div class="check"><span class="${c.passed ? "ok" : "bad"}">${c.passed ? "✔" : "✘"}</span><span><b>${esc(c.name)}</b> ${esc(c.detail)}</span></div>`).join("") +
+    (s.blind ? `<p><b>Blind check</b> <span class="tag">${s.blind.mode === "offline" ? "offline" : "Haiku"}</span> <span class="${s.blind.passed ? "ok" : "bad"}">${s.blind.passed ? "✔ matches the drafts" : "✘ " + s.blind.reasons.map(esc).join("; ")}</span></p><pre>${esc(JSON.stringify(s.blind.items, null, 1))}</pre>` : "")
     : `<p class="note">${s.freeze_reasons.length ? "Stopped before validation: " + s.freeze_reasons.map(esc).join("; ") : "Runs once every question is answered."}</p>`;
   if (tab === "risk") el.innerHTML = s.risk ? `<p class="${s.risk.level === "low" ? "ok" : s.risk.level === "blocked" ? "bad" : "warn"}"><b>${{low: "Low: fingerprint only", step_up: "Step-up: fingerprint + one-time code", blocked: "Blocked"}[s.risk.level]}</b></p>${s.risk.reasons.map(r => `<div class="check">${esc(r)}</div>`).join("")}` : '<p class="note">Not assessed yet.</p>';
   if (tab === "payload") el.innerHTML = s.payload_canonical ? `<p class="note">The device key signs exactly this string. The gateway verifies the signature, nonce, expiry, and that it matches a validated draft.</p><p>SHA-256: <code>${esc(s.payload_hash)}</code></p><pre>${esc(JSON.stringify(JSON.parse(s.payload_canonical), null, 2))}</pre>` : '<p class="note">No payload yet.</p>';
@@ -390,7 +393,14 @@ $("#custSelect").onchange = async (ev) => {
   } catch (e) { bubble("Error: " + esc(e.message), "bot frozen"); loadCustomers(); }
 };
 
-api("/api/info").then(i => $("#parserInfo").textContent = "Parser: " + (i.parser === "claude" ? "Claude" : "offline rules (no API key)"));
+api("/api/info").then(i => {
+  $("#parserInfo").textContent = "Parser: " + (i.parser === "claude" ? "Claude" : "offline rules (no API key)");
+  $("#parserErrToggle").checked = !!i.simulate_parser_error;
+});
+$("#parserErrToggle").onchange = async e => {
+  try { e.target.checked = (await api("/api/demo/parser-error", { enabled: e.target.checked })).enabled; }
+  catch (err) { e.target.checked = !e.target.checked; }
+};
 loadCustomer();
 loadCustomers();
 initDevice().catch(e => { $("#deviceInfo").innerHTML = `<span class="bad">Device key unavailable: ${esc(e.message)} (open via http://localhost or 127.0.0.1)</span>`; });

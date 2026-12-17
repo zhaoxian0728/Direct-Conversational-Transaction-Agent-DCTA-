@@ -1,37 +1,48 @@
 """Mock payment API gateway. It is the only component that moves money, and it trusts no one:
 not the browser, not the agent backend.
 
-Checks, in order:
- 1. payload present, JSON, canonical form -> else MALFORMED
- 2. signature present            -> else UNSIGNED
- 3. device enrolled              -> else UNKNOWN_DEVICE
- 4. signature valid over the exact canonical payload -> else BAD_SIGNATURE (tampered / wrong key)
- 5. not expired                  -> else EXPIRED
- 6. nonce unused                 -> else REPLAY
- 7. payload is exactly a draft set that passed validation -> else NOT_VALIDATED
- 8. risk re-assessed here: blocked -> BLOCKED
- 9. step-up needs a valid approval token -> STEP_UP_REQUIRED
+Checks, in order (docs/04):
+  1. payload present, JSON, canonical form, amounts as 2-decimal strings -> else MALFORMED
+  2. signature present            -> else UNSIGNED
+  3. device enrolled              -> else UNKNOWN_DEVICE
+  4. signature valid over the exact canonical payload -> else BAD_SIGNATURE (tampered / wrong key)
+  5. not expired                  -> else EXPIRED
+  6. nonce unused                 -> else REPLAY
+  7. payload is exactly a draft set that passed validation -> else NOT_VALIDATED
+  8. risk re-assessed here: blocked -> BLOCKED
+  9. step-up needs a valid approval token for this payload -> STEP_UP_REQUIRED
+ 10. balances still cover the payments -> INSUFFICIENT_FUNDS
 
-Checks 3-9 and every ledger write run in one SQLite BEGIN IMMEDIATE transaction (`write_session("gateway")`),
-so two submissions of the same payload cannot both pass the nonce check.
+Checks 1-2 only look at the request. Checks 3-10 and every ledger write run in **one** SQLite
+`BEGIN IMMEDIATE` transaction (`write_session("gateway")`): risk, balances and the approval token are read
+through that same session, so nothing can change between a check and the write, and two submissions of the
+same payload cannot both pass. Any reject rolls the whole transaction back.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
+import secrets
 import time
 import uuid
-from datetime import datetime, timezone
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
-from sqlmodel import col, select
+from sqlmodel import Session, col, select
 
 from . import bank as bank_queries
-from .db import AccountRow, DeviceRow, NonceRow, TransactionRow, init_db, read_session, sg_time_str, utcnow, write_session
+from . import config
+from .db import (AccountRow, ApprovalRow, DeviceRow, NonceRow, TransactionRow, init_db, read_session, sg_time_str,
+                 utcnow, write_session)
 from .models import TransactionDraft
 from .money import from_cents, to_cents
 from .risk import RiskEngine
-from .signing import OtpService, canonical, load_public_key, verify
+from .signing import OtpService, canonical, load_public_key, payload_hash, verify
+
+_AMOUNT = re.compile(r"\d+\.\d{2}")
 
 
 class GatewayRejected(Exception):
@@ -59,6 +70,21 @@ class MockGateway:
             else:
                 row.public_key, row.enrolled_at = public_key_b64, utcnow()
 
+    # ---------- step-up ----------
+
+    def issue_approval(self, session_id: str, code: str, payload_canonical: str) -> str | None:
+        """Correct one-time code -> an approval token bound to this payload's hash, valid APPROVAL_TTL_S, single use.
+        Only the token's SHA-256 is stored; the token itself goes back to the browser."""
+        if not payload_canonical or not self.otp.verify(session_id, code):
+            return None
+        token = secrets.token_urlsafe(24)
+        with write_session("gateway", self.db_path) as s:
+            s.add(ApprovalRow(token_hash=_sha(token), payload_hash=payload_hash(payload_canonical), session_id=session_id,
+                              expires_at=utcnow() + timedelta(seconds=config.APPROVAL_TTL_S)))
+        return token
+
+    # ---------- payments ----------
+
     @property
     def ledger(self) -> list[dict]:
         """Payments this gateway executed (not seeded history), oldest first, as receipts."""
@@ -82,7 +108,7 @@ class MockGateway:
         pc = request["payload_canonical"]
         if not request.get("signature"):
             raise GatewayRejected("UNSIGNED", "missing client signature")
-        with write_session("gateway", self.db_path) as s:
+        with write_session("gateway", self.db_path) as s:     # BEGIN IMMEDIATE: checks 3-10 and the writes
             device = s.get(DeviceRow, request.get("device_id") or "")
             if device is None:
                 raise GatewayRejected("UNKNOWN_DEVICE", f"device {request.get('device_id')!r} is not enrolled")
@@ -98,31 +124,63 @@ class MockGateway:
 
             customer_id = payload["customer_id"]
             drafts = [TransactionDraft(**d) for d in payload["drafts"]]
-            view = bank_queries.load(customer_id, self.db_path)
-            risk = self.risk.assess(drafts, view)
+            cents = [to_cents(d["amount"]) for d in payload["drafts"]]          # from the signed strings, never floats
+            view = bank_queries.load(customer_id, self.db_path, db=s)
+            risk = self.risk.assess(drafts, view, db=s)
             if risk.level == "blocked":
                 raise GatewayRejected("BLOCKED", "; ".join(risk.reasons))
-            if risk.level == "step_up" and not self.otp.check(pc, request.get("step_up_token")):
-                raise GatewayRejected("STEP_UP_REQUIRED", "one-time code approval missing or invalid")
+            if risk.level == "step_up":
+                self._use_approval(s, pc, request.get("step_up_token"))
+            self._check_funds(s, customer_id, drafts, cents)
 
             now = utcnow()
             s.add(NonceRow(nonce=nonce, session_id=payload["session_id"],
                            expires_at=datetime.fromtimestamp(payload["expires_at"], timezone.utc), used_at=now))
             rows = []
-            for d in drafts:
-                cents = to_cents(d.amount)
-                s.get(AccountRow, (customer_id, d.source_account_id)).balance_cents -= cents
+            for d, c in zip(drafts, cents):
+                s.get(AccountRow, (customer_id, d.source_account_id)).balance_cents -= c
                 if d.action == "own_transfer":
-                    s.get(AccountRow, (customer_id, d.payee_id)).balance_cents += cents
+                    s.get(AccountRow, (customer_id, d.payee_id)).balance_cents += c
                 row = TransactionRow(id=f"TXN-{uuid.uuid4().hex[:10].upper()}", customer_id=customer_id,
                                      source_account_id=d.source_account_id, payee_id=d.payee_id,
                                      payee_display=d.payee_display, payee_account_masked=d.payee_account_masked,
-                                     amount_cents=cents, currency=d.currency, rail=d.rail, reference=d.reference,
+                                     amount_cents=c, currency=d.currency, rail=d.rail, reference=d.reference,
                                      session_id=payload["session_id"], created_at=now)
                 s.add(row)
                 rows.append((row, d))
         receipts = [{**_receipt(r), "draft_id": d.draft_id, "from": d.source_account} for r, d in rows]
         return {"accepted": True, "receipts": receipts}
+
+    @staticmethod
+    def _use_approval(s: Session, payload_canonical: str, token: str | None) -> None:
+        row = s.get(ApprovalRow, _sha(token)) if isinstance(token, str) and token else None
+        if row is None or row.used_at is not None:
+            raise GatewayRejected("STEP_UP_REQUIRED", "one-time code approval missing, unknown or already used")
+        if row.payload_hash != payload_hash(payload_canonical):
+            raise GatewayRejected("STEP_UP_REQUIRED", "approval was given for a different payload")
+        if _aware(row.expires_at) < utcnow():
+            raise GatewayRejected("STEP_UP_REQUIRED", "approval expired; ask for a new code")
+        row.used_at = utcnow()                   # written only if the whole transaction commits
+
+    @staticmethod
+    def _check_funds(s: Session, customer_id: str, drafts: list[TransactionDraft], cents: list[int]) -> None:
+        need: dict[str, int] = defaultdict(int)
+        for d, c in zip(drafts, cents):
+            need[d.source_account_id] += c
+        for acc_id, total in need.items():
+            acct = s.get(AccountRow, (customer_id, acc_id))
+            if acct is None or acct.balance_cents < total:
+                have = acct.balance_cents if acct else 0
+                raise GatewayRejected("INSUFFICIENT_FUNDS",
+                                      f"{acc_id}: needs {from_cents(total):,.2f}, balance {from_cents(have):,.2f}")
+
+
+def _sha(token: str | None) -> str:
+    return hashlib.sha256((token or "").encode()).hexdigest()
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 def _parse(request: dict) -> dict:
@@ -135,6 +193,13 @@ def _parse(request: dict) -> dict:
         raise GatewayRejected("MALFORMED", "payload is not JSON")
     if not isinstance(payload, dict) or canonical(payload) != pc:
         raise GatewayRejected("MALFORMED", "payload is not in canonical form")
+    drafts = payload.get("drafts")
+    if not isinstance(drafts, list) or not all(isinstance(d, dict) for d in drafts):
+        raise GatewayRejected("MALFORMED", "drafts must be a list of objects")
+    for d in drafts:
+        amount = d.get("amount")
+        if not isinstance(amount, str) or not _AMOUNT.fullmatch(amount) or to_cents(amount) <= 0:
+            raise GatewayRejected("MALFORMED", "amounts must be strings with 2 decimals, e.g. \"50.00\"")
     return payload
 
 

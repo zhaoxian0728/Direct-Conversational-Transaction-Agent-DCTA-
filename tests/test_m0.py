@@ -54,7 +54,7 @@ def test_m0_script_sp_bill_completes(tmp_path, monkeypatch):
     from dcta.signing import MockDevice
 
     c = TestClient(app_module.app)
-    assert c.get("/api/info").json() == {"parser": "rules"}
+    assert c.get("/api/info").json()["parser"] == "rules"
     dev = MockDevice("BROWSER-M0")
     assert c.post("/gateway/devices", json={"device_id": dev.device_id, "public_key": dev.public_key_b64()}).status_code == 200
 

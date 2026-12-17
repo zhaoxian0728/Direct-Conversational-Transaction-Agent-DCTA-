@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature, encode_dss_signature
 
 from .config import PAYLOAD_TTL_S
+from .money import fmt, to_cents
 
 
 def canonical(obj) -> str:
@@ -32,7 +33,9 @@ def payload_hash(payload_canonical: str) -> str:
 
 def build_payload(session_id: str, customer_id: str, drafts: list[dict], step_up: bool,
                   ttl_seconds: int = PAYLOAD_TTL_S) -> dict:
+    """Amounts go in as strings with 2 decimals ("50.00"), never floats (docs/04)."""
     now = int(time.time())
+    drafts = [{**d, "amount": fmt(to_cents(d["amount"]))} for d in drafts]
     return {"session_id": session_id, "customer_id": customer_id, "drafts": drafts, "step_up_required": step_up,
             "nonce": secrets.token_hex(12), "issued_at": now, "expires_at": now + ttl_seconds}
 
@@ -76,10 +79,10 @@ class MockDevice:
 
 
 class OtpService:
-    """Out-of-band step-up (mock hardware token / SMS). Issues an approval token bound to the payload hash."""
+    """Out-of-band step-up (mock hardware token / SMS): one-time codes only. The gateway turns a correct code
+    into an approval token stored in its own table. Pending codes stay in memory (a restart fails closed)."""
 
     def __init__(self):
-        self._secret = secrets.token_bytes(32)
         self._codes: dict[str, str] = {}
 
     def send(self, session_id: str) -> str:
@@ -87,14 +90,9 @@ class OtpService:
         self._codes[session_id] = code
         return code
 
-    def verify(self, session_id: str, code: str, payload_canonical: str) -> str | None:
-        if not code or self._codes.get(session_id) != code:
-            return None
+    def verify(self, session_id: str, code: str) -> bool:
+        expected = self._codes.get(session_id)
+        if not code or expected is None or not hmac.compare_digest(expected, code):
+            return False
         del self._codes[session_id]
-        return self._token(payload_canonical)
-
-    def _token(self, payload_canonical: str) -> str:
-        return hmac.new(self._secret, payload_hash(payload_canonical).encode(), hashlib.sha256).hexdigest()
-
-    def check(self, payload_canonical: str, token: str | None) -> bool:
-        return bool(token) and hmac.compare_digest(self._token(payload_canonical), token)
+        return True

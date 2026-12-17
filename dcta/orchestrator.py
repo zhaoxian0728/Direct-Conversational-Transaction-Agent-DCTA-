@@ -127,7 +127,7 @@ class Orchestrator:
         # Presenter toggle "simulate parser error 50 -> 500". GUESS: in memory, stays on until turned off.
         self.simulate_parser_error = False
         self.customer_id = config.DEFAULT_CUSTOMER   # GUESS: active demo customer is in memory; resets on restart
-        self.otp = OtpService()                      # in memory for M1: a pending step-up fails closed after restart
+        self.otp = OtpService()                      # pending codes in memory: a restart fails closed; tokens live in the gateway's table
         self.risk = RiskEngine(self.db_path)
         self.gateway = MockGateway(self.otp, self.risk, is_validated=self._is_validated,
                                    on_decision=self._on_gateway_decision, db_path=self.db_path)
@@ -262,7 +262,7 @@ class Orchestrator:
 
     def verify_step_up(self, session_id: str, code: str) -> Session:
         s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
-        token = self.otp.verify(s.session_id, code, s.payload_canonical)
+        token = self.gateway.issue_approval(s.session_id, code, s.payload_canonical or "")
         self._log(s, "step_up_result", {"passed": token is not None, "channel": "hardware token (mock)"})
         if token:
             s.step_up_token, s.message = token, "Code accepted."

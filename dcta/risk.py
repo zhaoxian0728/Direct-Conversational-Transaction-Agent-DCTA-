@@ -11,6 +11,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from sqlmodel import Session
+
 from . import config
 from .bank import BankView, transactions
 from .db import utcnow
@@ -38,7 +40,8 @@ class RiskEngine:
     def __init__(self, db_path: Path | None = None):
         self.db_path = db_path
 
-    def assess(self, drafts: list[TransactionDraft], bank: BankView) -> RiskReport:
+    def assess(self, drafts: list[TransactionDraft], bank: BankView, db: Session | None = None) -> RiskReport:
+        """`db`: the gateway passes its own transaction, so the rules read what the ledger write will see."""
         now = utcnow()
         blocked, step_up = [], []
         kyc = bank.customer["kyc_status"]
@@ -47,8 +50,8 @@ class RiskEngine:
         if bank.customer["risk_rating"] == "High":
             step_up.append("Customer risk rating is High: every payment needs a one-time code")
 
-        ledger = transactions(bank.customer_id, since=now - timedelta(days=2), path=self.db_path)
-        paid_payees = {t["payee_id"] for t in transactions(bank.customer_id, path=self.db_path)}
+        ledger = transactions(bank.customer_id, since=now - timedelta(days=2), path=self.db_path, db=db)
+        paid_payees = {t["payee_id"] for t in transactions(bank.customer_id, path=self.db_path, db=db)}
         for d in drafts:
             cents = to_cents(d.amount)
             if d.action == "paynow" and bank.paynow.get(d.payee_id.removeprefix("PN-"), ("", False))[1]:

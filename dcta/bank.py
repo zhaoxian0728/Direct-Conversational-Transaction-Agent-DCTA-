@@ -5,12 +5,13 @@ as the pipeline's Pydantic models. Nothing here writes; it only uses `read_sessi
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from statistics import median_low
 
-from sqlmodel import col, select
+from sqlmodel import Session, col, select
 
 from . import config
 from .db import AccountRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, read_session, utcnow
@@ -67,10 +68,21 @@ def _payee(r: PayeeRow, now: datetime) -> Payee:
                  added_days_ago=(now - r.added_at).total_seconds() / 86_400, nickname=r.nickname)
 
 
-def load(customer_id: str, path: Path | None = None) -> BankView:
+@contextmanager
+def _reader(path: Path | None, db: Session | None):
+    """Use the caller's session if given (the gateway reads inside its own BEGIN IMMEDIATE transaction),
+    else a fresh read-only one. Nothing here writes either way."""
+    if db is not None:
+        yield db
+    else:
+        with read_session(path) as s:
+            yield s
+
+
+def load(customer_id: str, path: Path | None = None, db: Session | None = None) -> BankView:
     """Raises KeyError for an unknown customer."""
     now = utcnow()
-    with read_session(path) as s:
+    with _reader(path, db) as s:
         c = s.get(CustomerRow, customer_id)
         if c is None:
             raise KeyError(f"unknown customer {customer_id}")
@@ -122,7 +134,7 @@ def balances_cents(customer_id: str, path: Path | None = None) -> dict[str, int]
 
 
 def transactions(customer_id: str, since: datetime | None = None, path: Path | None = None,
-                 limit: int | None = None) -> list[dict]:
+                 limit: int | None = None, db: Session | None = None) -> list[dict]:
     """Ledger rows for one customer, newest first (seeded history has session_id None)."""
     q = select(TransactionRow).where(TransactionRow.customer_id == customer_id)
     if since is not None:
@@ -130,6 +142,6 @@ def transactions(customer_id: str, since: datetime | None = None, path: Path | N
     q = q.order_by(col(TransactionRow.created_at).desc())
     if limit:
         q = q.limit(limit)
-    with read_session(path) as s:
+    with _reader(path, db) as s:
         return [r.model_dump() for r in s.exec(q).all()]
 
