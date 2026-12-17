@@ -24,7 +24,7 @@ OWNERS = {"orchestrator": "orchestrator", "gateway": "gateway", "audit": "audit"
 
 
 def _modules() -> list[Path]:
-    return [ROOT / "app.py", *sorted((ROOT / "dcta").rglob("*.py"))]
+    return [ROOT / "app.py", *sorted((ROOT / "dcta").rglob("*.py")), *sorted((ROOT / "evals").rglob("*.py"))]
 
 
 def _imports_write_helpers(tree: ast.AST) -> list[str]:
