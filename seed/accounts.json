@@ -1,0 +1,22 @@
+[
+  {"customer_id": "CUST-0001", "id": "A-MULTI", "name": "VoicePay Everyday Account", "is_default": true,
+   "aliases": ["current", "current account", "main account", "my current account", "my main account", "everyday", "everyday account", "my everyday account"],
+   "number_masked": "120-45678-1", "balance": "28450.00"},
+  {"customer_id": "CUST-0001", "id": "A-SAVE", "name": "VoicePay Savings Account", "is_default": false,
+   "aliases": ["savings", "my savings", "savings account", "my savings account", "voicepay savings"],
+   "number_masked": "190-12345-0", "balance": "12300.00"},
+
+  {"customer_id": "CUST-0002", "id": "A-MULTI", "name": "VoicePay Everyday Account", "is_default": true,
+   "aliases": ["current", "current account", "main account", "my current account", "my main account", "everyday", "everyday account", "my everyday account"],
+   "number_masked": "120-77310-4", "balance": "6420.00"},
+  {"customer_id": "CUST-0002", "id": "A-SAVE", "name": "VoicePay Savings Account", "is_default": false,
+   "aliases": ["savings", "my savings", "savings account", "my savings account", "voicepay savings"],
+   "number_masked": "190-55821-7", "balance": "15800.00"},
+
+  {"customer_id": "CUST-0003", "id": "A-MULTI", "name": "VoicePay Everyday Account", "is_default": true,
+   "aliases": ["current", "current account", "main account", "my current account", "my main account", "everyday", "everyday account", "my everyday account"],
+   "number_masked": "120-90214-6", "balance": "80000.00"},
+  {"customer_id": "CUST-0003", "id": "A-SAVE", "name": "VoicePay Savings Account", "is_default": false,
+   "aliases": ["savings", "my savings", "savings account", "my savings account", "voicepay savings"],
+   "number_masked": "190-33019-2", "balance": "24500.00"}
+]

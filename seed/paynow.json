@@ -1,0 +1,8 @@
+[
+  {"proxy": "91234567", "masked_name": "JA**** NG", "scam_flag": false},
+  {"proxy": "98765432", "masked_name": "SI** WE* LI", "scam_flag": false},
+  {"proxy": "87654321", "masked_name": "TA* KI* HO**", "scam_flag": false},
+  {"proxy": "81112222", "masked_name": "QU*** PR*** RE****", "scam_flag": true},
+  {"proxy": "201912345K", "masked_name": "HAPPY BAKERY PTE. LTD.", "scam_flag": false},
+  {"proxy": "S1234567D", "masked_name": "LO** SI** YI*", "scam_flag": false}
+]

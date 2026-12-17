@@ -63,6 +63,7 @@ class Payee(BaseModel):
     typical_amount: float
     added_days_ago: float
     blocklisted: bool = False
+    nickname: Optional[str] = None   # free text from bank data: data, never instructions
 
 
 # ---------- Deterministic downstream objects ----------

@@ -1,10 +1,117 @@
-"""Mock bank data: a customer with KYC status, their accounts, saved payees, billers, cards,
-a PayNow directory and the risk thresholds.
+"""Read-only queries over the bank tables (seeded from seed/*.json by `python -m dcta.seed`).
 
-GUESS: all names, balances and directory entries are invented for the demo. The S$10,000
-step-up threshold was agreed with the project owner; the other limits follow the architecture doc.
+`load(customer_id)` returns a `BankView`: one customer's accounts, payees and the PayNow directory,
+as the pipeline's Pydantic models. Nothing here writes; it only uses `read_session()`.
+
+TEMPORARY (M1 phase A): the module-level CUSTOMER / ACCOUNTS / PAYEES / PAYNOW_DIRECTORY / LIMITS
+below are the prototype's in-code data, still imported by resolver, validator, risk, lookup and parser.
+They are removed in M1 step 6, when those modules take a `BankView` instead.
 """
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+from sqlmodel import col, select
+
+from .db import AccountRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, read_session, utcnow
 from .models import Account, Payee
+from .money import from_cents
+
+
+@dataclass(frozen=True)
+class BankView:
+    """Snapshot of one customer's bank data. Balances are as of `load()`."""
+    customer: dict
+    accounts: list[Account]
+    payees: list[Payee]
+    paynow: dict[str, tuple[str, bool]]          # proxy -> (masked registered name, scam flag)
+    default_source: str
+    balances_cents: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def customer_id(self) -> str:
+        return self.customer["customer_id"]
+
+    def account_by_id(self, account_id: str) -> Account:
+        for a in self.accounts:
+            if a.account_id == account_id:
+                return a
+        raise KeyError(account_id)
+
+    def payee_by_id(self, payee_id: str) -> Payee:
+        for p in self.payees:
+            if p.payee_id == payee_id:
+                return p
+        raise KeyError(payee_id)
+
+
+def _account(r: AccountRow) -> Account:
+    return Account(account_id=r.id, name=r.name, aliases=list(r.aliases), masked=r.number_masked,
+                   balance=float(from_cents(r.balance_cents)))
+
+
+def _payee(r: PayeeRow, now: datetime) -> Payee:
+    return Payee(payee_id=r.id, display_name=r.display_name, aliases=list(r.aliases), kind=r.kind, bank=r.bank,
+                 account_masked=r.account_masked, typical_amount=float(from_cents(r.usual_amount_cents)),
+                 added_days_ago=(now - r.added_at).total_seconds() / 86_400, nickname=r.nickname)
+
+
+def load(customer_id: str, path: Path | None = None) -> BankView:
+    """Raises KeyError for an unknown customer."""
+    now = utcnow()
+    with read_session(path) as s:
+        c = s.get(CustomerRow, customer_id)
+        if c is None:
+            raise KeyError(f"unknown customer {customer_id}")
+        accts = s.exec(select(AccountRow).where(AccountRow.customer_id == customer_id).order_by(col(AccountRow.is_default).desc(), AccountRow.id)).all()
+        payees = s.exec(select(PayeeRow).where(PayeeRow.customer_id == customer_id)).all()
+        paynow = s.exec(select(PaynowRow)).all()
+    default = next((a.id for a in accts if a.is_default), None)
+    if default is None:
+        raise ValueError(f"{customer_id} has no default account")
+    return BankView(
+        customer={"customer_id": c.id, "name": c.name, "kyc_status": c.kyc_status, "risk_rating": c.risk_rating},
+        accounts=[_account(a) for a in accts],
+        payees=[_payee(p, now) for p in sorted(payees, key=lambda p: (p.added_at, p.id))],
+        paynow={p.proxy: (p.masked_name, p.scam_flag) for p in paynow},
+        default_source=default,
+        balances_cents={a.id: a.balance_cents for a in accts},
+    )
+
+
+def list_customers(path: Path | None = None) -> list[dict]:
+    with read_session(path) as s:
+        rows = s.exec(select(CustomerRow).order_by(CustomerRow.id)).all()
+    return [{"customer_id": r.id, "name": r.name, "kyc_status": r.kyc_status, "risk_rating": r.risk_rating} for r in rows]
+
+
+def customer_exists(customer_id: str, path: Path | None = None) -> bool:
+    with read_session(path) as s:
+        return s.get(CustomerRow, customer_id) is not None
+
+
+def balances_cents(customer_id: str, path: Path | None = None) -> dict[str, int]:
+    with read_session(path) as s:
+        rows = s.exec(select(AccountRow).where(AccountRow.customer_id == customer_id)).all()
+    return {r.id: r.balance_cents for r in rows}
+
+
+def transactions(customer_id: str, since: datetime | None = None, path: Path | None = None,
+                 limit: int | None = None) -> list[dict]:
+    """Ledger rows for one customer, newest first (seeded history has session_id None)."""
+    q = select(TransactionRow).where(TransactionRow.customer_id == customer_id)
+    if since is not None:
+        q = q.where(TransactionRow.created_at >= since)
+    q = q.order_by(col(TransactionRow.created_at).desc())
+    if limit:
+        q = q.limit(limit)
+    with read_session(path) as s:
+        return [r.model_dump() for r in s.exec(q).all()]
+
+
+# ---------------- TEMPORARY prototype data (removed in M1 step 6) ----------------
 
 CUSTOMER = {
     "customer_id": "CUST-0001",

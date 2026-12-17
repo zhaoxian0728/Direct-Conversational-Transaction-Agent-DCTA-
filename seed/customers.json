@@ -1,0 +1,5 @@
+[
+  {"id": "CUST-0001", "name": "Tan Wei Ming", "kyc_status": "Verified", "risk_rating": "Low"},
+  {"id": "CUST-0002", "name": "Nur Aisyah Hassan", "kyc_status": "Pending", "risk_rating": "Low"},
+  {"id": "CUST-0003", "name": "Daniel Koh Jun Jie", "kyc_status": "Verified", "risk_rating": "High"}
+]
