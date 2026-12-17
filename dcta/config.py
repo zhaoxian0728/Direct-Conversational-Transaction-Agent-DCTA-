@@ -20,9 +20,21 @@ DEFAULT_CUSTOMER = "CUST-0001"
 # Claude (used only when DCTA_PARSER selects it; tests mock the client)
 PARSER_MODEL = "claude-opus-5-5"
 BLIND_MODEL = "claude-haiku-5-5"
-MAX_TOOL_ROUNDS = 6
-PARSER_TIMEOUT_S = 20
+MAX_TOOL_ROUNDS = 6            # Claude calls per parse (one tool loop)
+PARSER_TIMEOUT_S = 20          # per HTTP call; the SDK retries timeouts too
+PARSER_MAX_RETRIES = 2
+PARSER_DEADLINE_S = 60         # whole parse (all rounds and retries); past it, fail closed
+PARSER_EFFORT = "medium"
+PARSER_MAX_TOKENS = 16000
+PARSER_PROMPT_VERSION = "parser_v1"
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
 BLIND_TIMEOUT_S = 8
+
+# Clarifications
+MAX_CLARIFY_ROUNDS = 3
+IDLE_TIMEOUT_S = 300
+HISTORY_N = 5                  # payments per payee that get_payee_history and the plausibility rule look at
+PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 
 PAYLOAD_TTL_S = 120
 

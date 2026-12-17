@@ -43,6 +43,15 @@ class ParseResult(BaseModel):
     )
 
 
+class AnswerTurn(BaseModel):
+    """A typed or spoken clarification answer, sent back to the parser as an extra turn."""
+    clarification_id: str
+    question: str            # shown to the parser as the assistant's turn
+    text: str                # the customer's answer (already screened by the shield)
+    intent_index: int
+    field: Literal["payee", "amount", "source", "reference", "other"]
+
+
 # ---------- Customer data (mock) ----------
 
 class Account(BaseModel):

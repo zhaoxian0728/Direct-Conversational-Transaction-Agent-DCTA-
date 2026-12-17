@@ -8,12 +8,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from statistics import median_low
 
 from sqlmodel import col, select
 
+from . import config
 from .db import AccountRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, read_session, utcnow
 from .models import Account, Payee
-from .money import from_cents
+from .money import from_cents, to_cents
 
 
 @dataclass(frozen=True)
@@ -25,6 +27,7 @@ class BankView:
     paynow: dict[str, tuple[str, bool]]          # proxy -> (masked registered name, scam flag)
     default_source: str
     balances_cents: dict[str, int] = field(default_factory=dict)
+    history: dict[str, list[int]] = field(default_factory=dict)   # payee_id -> last HISTORY_N amounts (cents), newest first
 
     @property
     def customer_id(self) -> str:
@@ -41,6 +44,16 @@ class BankView:
             if p.payee_id == payee_id:
                 return p
         raise KeyError(payee_id)
+
+    def typical_cents(self, payee_id: str) -> int:
+        """Median of the payee's recent payments; the seeded usual amount if there is no history.
+
+        GUESS: median_low of the last HISTORY_N payments (an actual amount, robust to one outlier).
+        """
+        recent = self.history.get(payee_id)
+        if recent:
+            return median_low(recent)
+        return to_cents(self.payee_by_id(payee_id).typical_amount)
 
 
 def _account(r: AccountRow) -> Account:
@@ -64,6 +77,9 @@ def load(customer_id: str, path: Path | None = None) -> BankView:
         accts = s.exec(select(AccountRow).where(AccountRow.customer_id == customer_id).order_by(col(AccountRow.is_default).desc(), AccountRow.id)).all()
         payees = s.exec(select(PayeeRow).where(PayeeRow.customer_id == customer_id)).all()
         paynow = s.exec(select(PaynowRow)).all()
+        txns = s.exec(select(TransactionRow.payee_id, TransactionRow.amount_cents)
+                      .where(TransactionRow.customer_id == customer_id)
+                      .order_by(col(TransactionRow.created_at).desc(), col(TransactionRow.id).desc())).all()
     default = next((a.id for a in accts if a.is_default), None)
     if default is None:
         raise ValueError(f"{customer_id} has no default account")
@@ -74,7 +90,18 @@ def load(customer_id: str, path: Path | None = None) -> BankView:
         paynow={p.proxy: (p.masked_name, p.scam_flag) for p in paynow},
         default_source=default,
         balances_cents={a.id: a.balance_cents for a in accts},
+        history=_recent_by_payee(txns, config.HISTORY_N),
     )
+
+
+def _recent_by_payee(rows, n: int) -> dict[str, list[int]]:
+    """rows: (payee_id, amount_cents), newest first -> payee_id -> first n amounts."""
+    out: dict[str, list[int]] = {}
+    for payee_id, cents in rows:
+        bucket = out.setdefault(payee_id, [])
+        if len(bucket) < n:
+            bucket.append(cents)
+    return out
 
 
 def list_customers(path: Path | None = None) -> list[dict]:

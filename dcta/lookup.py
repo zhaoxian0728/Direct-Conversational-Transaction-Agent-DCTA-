@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 from .bank import BankView
+from .money import fmt
 from .numbers import normalise_proxy
 
 TOOLS = [
@@ -31,6 +32,13 @@ TOOLS = [
         "description": "Check whether a mobile number, NRIC/FIN or UEN is registered for PayNow and get the masked registered name.",
         "input_schema": {"type": "object", "properties": {"proxy": {"type": "string", "description": "Number or ID exactly as the customer said it"}},
                          "required": ["proxy"], "additionalProperties": False},
+        "strict": True,
+    },
+    {
+        "name": "get_payee_history",
+        "description": "Recent amounts the customer paid to one saved payee, biller or card (newest first) and the typical amount. Use a payee_ref returned by search_payees. Never use history to fill in an amount the customer did not say.",
+        "input_schema": {"type": "object", "properties": {"payee_ref": {"type": "string", "description": "payee_ref from search_payees"}},
+                         "required": ["payee_ref"], "additionalProperties": False},
         "strict": True,
     },
 ]
@@ -66,11 +74,26 @@ def lookup_paynow(bank: BankView, proxy: str) -> dict:
     return {"proxy": p, "registered": True, "registered_name": bank.paynow[p][0]}
 
 
+def get_payee_history(bank: BankView, payee_ref: str) -> dict:
+    """Amounts only (2-decimal strings), for this customer's own payees; anything else is an error."""
+    if not any(p.payee_id == payee_ref for p in bank.payees):
+        return {"error": f"no saved payee with payee_ref {payee_ref!r}"}
+    return {"payee_ref": payee_ref,
+            "last_amounts": [fmt(c) for c in bank.history.get(payee_ref, [])],
+            "typical_amount": fmt(bank.typical_cents(payee_ref))}
+
+
 def run_tool(name: str, args: dict, bank: BankView) -> dict:
-    if name == "list_my_accounts":
-        return list_my_accounts(bank)
-    if name == "search_payees" and isinstance(args.get("name"), str):
-        return search_payees(bank, args["name"])
-    if name == "lookup_paynow" and isinstance(args.get("proxy"), str):
-        return lookup_paynow(bank, args["proxy"])
+    """Run one read-only tool. Never raises: errors come back as {"error": ...} for the model to see."""
+    try:
+        if name == "list_my_accounts":
+            return list_my_accounts(bank)
+        if name == "search_payees" and isinstance(args.get("name"), str):
+            return search_payees(bank, args["name"])
+        if name == "lookup_paynow" and isinstance(args.get("proxy"), str):
+            return lookup_paynow(bank, args["proxy"])
+        if name == "get_payee_history" and isinstance(args.get("payee_ref"), str):
+            return get_payee_history(bank, args["payee_ref"])
+    except Exception as e:  # a broken tool must not crash the loop; the model gets an error result
+        return {"error": f"tool {name} failed: {type(e).__name__}"}
     return {"error": f"unknown tool or bad arguments: {name}"}

@@ -11,10 +11,12 @@ import uuid
 
 from .bank import BankView
 from .models import Account, Clarification, ParsedIntent, Payee, TransactionDraft
+from .money import from_cents, to_cents
 from .numbers import extract_amounts, extract_proxies, is_bare_small_word_amount, normalise_proxy
 
 # If a bare spoken amount ("fifty") is this many times smaller than what the customer usually
 # sends that payee, ask whether they meant thousands. GUESS: illustrative threshold.
+# "Usually" = median of the payee's last HISTORY_N payments (the data get_payee_history returns).
 MAGNITUDE_GAP = 20
 KIND_FOR_ACTION = {"payee_transfer": "person", "bill_payment": "biller", "card_payment": "card"}
 ACTION_FOR_KIND = {"person": "payee_transfer", "biller": "bill_payment", "card": "card_payment"}
@@ -40,6 +42,13 @@ def account_option(a: Account) -> str:
 
 def paynow_display(proxy: str) -> str:
     return f"+65 {proxy[:4]} {proxy[4:]}" if re.fullmatch(r"[89]\d{7}", proxy) else proxy
+
+
+def _implausibly_small(amount_text: str, amount: float, payee: Payee, bank: BankView) -> bool:
+    """A bare number word at least MAGNITUDE_GAP times below the payee's typical amount."""
+    if not is_bare_small_word_amount(amount_text):
+        return False
+    return bank.typical_cents(payee.payee_id) >= to_cents(round(amount, 2)) * MAGNITUDE_GAP
 
 
 def _new_draft(**kw) -> TransactionDraft:
@@ -143,8 +152,9 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
                 ask("amount", f"Sorry, I didn't catch an amount. How much should I send to {dest_name}?", [])
         elif amount is None or amount <= 0:
             ask("amount", f"How much should I send to {dest_name}?", [])
-        elif dest_payee and is_bare_small_word_amount(intent.amount_text) and dest_payee.typical_amount >= amount * MAGNITUDE_GAP:
-            ask("amount", f"You said '{intent.amount_text}'. You usually send {dest_payee.display_name} about SGD {dest_payee.typical_amount:,.0f}. Which amount did you mean?",
+        elif dest_payee and _implausibly_small(intent.amount_text, amount, dest_payee, bank):
+            typical = from_cents(bank.typical_cents(dest_payee.payee_id))
+            ask("amount", f"You said '{intent.amount_text}'. You usually send {dest_payee.display_name} about SGD {typical:,.0f}. Which amount did you mean?",
                 [f"SGD {amount:,.2f}", f"SGD {amount * 1000:,.2f}"])
 
         # ---------- parser-flagged ambiguity ----------
