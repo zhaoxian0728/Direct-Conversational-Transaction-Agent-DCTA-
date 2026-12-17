@@ -1,0 +1,83 @@
+# Core parser cases (docs/07 B). The owner writes 30; core-001..010 are examples to copy.
+#
+# Format:
+#   - id: core-NNN
+#     customer: CUST-0001          # optional, default CUST-0001
+#     say: "what the customer says"
+#     expect:                      # every payment, in the order said
+#       - {action: own_transfer|payee_transfer|paynow|bill_payment|card_payment,
+#          payee: <saved payee/account id, or the PayNow number>,
+#          amount: 50.00,
+#          source: A-SAVE,          # optional: default = A-MULTI (A-SAVE when the destination is A-MULTI)
+#          reference: "1-77420"}    # optional: default = none
+#
+# Ids (same for every customer): accounts A-MULTI (Everyday, default), A-SAVE; people P-JOHN-TAN, P-JOHN-LIM,
+# P-MUM, P-LANDLORD, P-PRIYA, P-MARCUS, P-SARAH, P-KUMAR; billers B-SP, B-SINGTEL, B-TOWNCOUNCIL;
+# card C-VP-VISA; PayNow 91234567, 98765432, 87654321, 201912345K, S1234567D (81112222 is scam-flagged).
+# The answer is what SHOULD happen, not what the RuleParser does today. Ambiguous requests go in clarify.yaml.
+
+- id: core-001
+  say: "move 500 to my savings"
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 500.00}
+
+- id: core-002
+  say: "send mum 800"
+  expect:
+    - {action: payee_transfer, payee: P-MUM, amount: 800.00}
+
+- id: core-003
+  say: "pay my singtel bill 65 dollars ref 1-77420"
+  expect:
+    - {action: bill_payment, payee: B-SINGTEL, amount: 65.00, reference: "1-77420"}
+
+- id: core-004
+  say: "pay 1,400 to my credit card"
+  expect:
+    - {action: card_payment, payee: C-VP-VISA, amount: 1400.00}
+
+- id: core-005
+  say: "PayNow 50 to 9123 4567"
+  expect:
+    - {action: paynow, payee: "91234567", amount: 50.00}
+
+- id: core-006
+  say: "move a grand to my savings and pay singtel 65 ref 1-77420"
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 1000.00}
+    - {action: bill_payment, payee: B-SINGTEL, amount: 65.00, reference: "1-77420"}
+
+- id: core-007
+  say: "transfer 5k from my savings to my current account"
+  expect:
+    - {action: own_transfer, payee: A-MULTI, amount: 5000.00, source: A-SAVE}
+
+- id: core-008
+  say: "send john tan two hundred and fifty dollars"
+  expect:
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 250.00}
+
+- id: core-009
+  say: "pay my SP bill 182 dollars 40"
+  expect:
+    - {action: bill_payment, payee: B-SP, amount: 182.40}
+
+- id: core-010
+  say: "pay the town council 75, send priya 150 and pay marcus 45"
+  expect:
+    - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00}
+    - {action: payee_transfer, payee: P-PRIYA, amount: 150.00}
+    - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
+
+# TODO(owner): core-011..core-030. Aim to cover, at least once each:
+#   - payee_transfer from a named source ("from my savings")              -> source: A-SAVE
+#   - other-bank (FAST) payees: P-JOHN-LIM, P-PRIYA, P-SARAH, P-KUMAR, P-LANDLORD
+#   - PayNow to a UEN (201912345K) and an NRIC (S1234567D), "+65" mobile form
+#   - bill_payment for B-SP and B-TOWNCOUNCIL with a reference
+#   - card_payment phrased as "visa" / "my VoicePay card"
+#   - 2- and 3-payment requests joined by "and", "then", "also", commas
+#   - amount forms: "fifty", "$50.00", "a grand", "5k", "1.2k", "one point two k", "182 dollars 40",
+#     "fifty thousand", "S$1,234.56", "twelve hundred"
+#   - customers CUST-0002 (KYC pending: parser still drafts) and CUST-0003
+#   - filler and politeness: "um, could you please...", "thanks"
+# When done, move ~6 of the 30 into heldout.yaml (suite: parser) and never tune prompts on them.

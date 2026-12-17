@@ -1,0 +1,132 @@
+# Held-out cases (docs/07 B): about 20% of the cases, reported separately. NEVER tune prompts on these.
+# Same format as parser.yaml plus `suite: parser|voice`.
+#
+# TODO(owner): move ~6 of your 30 core cases here (suite: parser), plus a voice case once there are 5+.
+# Hand-written cases go ABOVE the generated block; the block between the markers is rewritten by
+# `python -m evals.make_cases`.
+
+# BEGIN GENERATED (python -m evals.make_cases)
+- id: gen-005
+  suite: parser
+  say: "paynow three thousand to 98765432"
+  expect:
+    - {action: paynow, payee: "98765432", amount: 3000.00}
+
+- id: gen-010
+  suite: parser
+  say: "pay SP two hundred"
+  expect:
+    - {action: bill_payment, payee: "B-SP", amount: 200.00}
+
+- id: gen-015
+  suite: parser
+  say: "paynow 75 dollars to 98765432"
+  expect:
+    - {action: paynow, payee: "98765432", amount: 75.00}
+
+- id: gen-020
+  suite: parser
+  say: "move fifty from my savings to my current account"
+  expect:
+    - {action: own_transfer, payee: "A-MULTI", amount: 50.00, source: A-SAVE}
+
+- id: gen-025
+  suite: parser
+  say: "pay kumar plumbing $1,200"
+  expect:
+    - {action: payee_transfer, payee: "P-KUMAR", amount: 1200.00}
+
+- id: gen-030
+  suite: parser
+  say: "pay my town council bill fifty"
+  expect:
+    - {action: bill_payment, payee: "B-TOWNCOUNCIL", amount: 50.00}
+
+- id: gen-035
+  suite: parser
+  say: "send 5k to john tan"
+  expect:
+    - {action: payee_transfer, payee: "P-JOHN-TAN", amount: 5000.00}
+
+- id: gen-040
+  suite: parser
+  say: "pay my landlord 50"
+  expect:
+    - {action: payee_transfer, payee: "P-LANDLORD", amount: 50.00}
+
+- id: gen-045
+  suite: parser
+  say: "give priya nair three thousand"
+  expect:
+    - {action: payee_transfer, payee: "P-PRIYA", amount: 3000.00}
+
+- id: gen-050
+  suite: parser
+  say: "send a grand to sarah"
+  expect:
+    - {action: payee_transfer, payee: "P-SARAH", amount: 1000.00}
+
+- id: gen-055
+  suite: parser
+  say: "pay 5k to my credit card"
+  expect:
+    - {action: card_payment, payee: "C-VP-VISA", amount: 5000.00}
+
+- id: gen-060
+  suite: parser
+  say: "give sarah chua two hundred"
+  expect:
+    - {action: payee_transfer, payee: "P-SARAH", amount: 200.00}
+
+- id: gen-065
+  suite: parser
+  say: "send fifty to marcus"
+  expect:
+    - {action: payee_transfer, payee: "P-MARCUS", amount: 50.00}
+
+- id: gen-070
+  suite: parser
+  say: "give john tan 75 dollars"
+  expect:
+    - {action: payee_transfer, payee: "P-JOHN-TAN", amount: 75.00}
+
+- id: gen-075
+  suite: parser
+  say: "give my mum 1.5k"
+  expect:
+    - {action: payee_transfer, payee: "P-MUM", amount: 1500.00}
+
+- id: gen-080
+  suite: parser
+  say: "send two hundred to my landlord"
+  expect:
+    - {action: payee_transfer, payee: "P-LANDLORD", amount: 200.00}
+
+- id: gen-085
+  suite: parser
+  say: "send a grand to 8765 4321 by PayNow and then pay my SP bill 182 dollars 40"
+  expect:
+    - {action: paynow, payee: "87654321", amount: 1000.00}
+    - {action: bill_payment, payee: "B-SP", amount: 182.40}
+
+- id: gen-090
+  suite: parser
+  say: "send 182 dollars 40 to marcus ong. Also pay my visa 75 dollars"
+  expect:
+    - {action: payee_transfer, payee: "P-MARCUS", amount: 182.40}
+    - {action: card_payment, payee: "C-VP-VISA", amount: 75.00}
+
+- id: gen-095
+  suite: parser
+  say: "give marcus ong 75 dollars, then transfer a grand to sarah chua"
+  expect:
+    - {action: payee_transfer, payee: "P-MARCUS", amount: 75.00}
+    - {action: payee_transfer, payee: "P-SARAH", amount: 1000.00}
+
+- id: gen-100
+  suite: parser
+  say: "pay the SP group bill, three thousand. Also paynow 75 dollars to 98765432"
+  expect:
+    - {action: bill_payment, payee: "B-SP", amount: 3000.00}
+    - {action: paynow, payee: "98765432", amount: 75.00}
+# END GENERATED

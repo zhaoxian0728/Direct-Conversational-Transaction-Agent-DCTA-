@@ -11,7 +11,7 @@ venv/
 !.env.example
 
 # Local data (rebuilt by python -m dcta.seed)
-data/
+/data/
 *.db
 evals/results/
 

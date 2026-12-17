@@ -1,0 +1,48 @@
+# Clarification cases (docs/07 B): 20 ambiguous + 20 clear, from the resolver rules (docs/03).
+# expect_question = the field the assistant must ask about (payee|amount|source|reference|other), or none.
+# Scored: an ambiguous case passes if a question about that field is asked; a clear case passes if no
+# question is asked and a draft is made. Customer CUST-0001 unless stated.
+
+# ---------- ambiguous (20) ----------
+- {id: clar-a01, say: "send fifty to john", expect_question: payee, note: two saved Johns}
+- {id: clar-a02, say: "send 50 to john", expect_question: payee}
+- {id: clar-a03, say: "pay john 100", expect_question: payee}
+- {id: clar-a04, say: "send john 2500", expect_question: payee}
+- {id: clar-a05, say: "send 100 to bob", expect_question: payee, note: no such payee}
+- {id: clar-a06, say: "send 200 to auntie rose", expect_question: payee}
+- {id: clar-a07, say: "pay the gas bill 40", expect_question: payee, note: no gas biller}
+- {id: clar-a08, say: "paynow 50", expect_question: payee, note: no number given}
+- {id: clar-a09, say: "paynow 30 to 9999 0000", expect_question: payee, note: number not registered}
+- {id: clar-a10, say: "transfer fifty to john lim", expect_question: amount, note: "usually ~2,500 (50 vs 50,000)"}
+- {id: clar-a11, say: "send thirty to john lim", expect_question: amount}
+- {id: clar-a12, say: "send twenty to the landlord", expect_question: amount, note: "usually ~3,200"}
+- {id: clar-a13, say: "send five to mum", expect_question: amount, note: usually ~800}
+- {id: clar-a14, say: "send mum some money", expect_question: amount}
+- {id: clar-a15, say: "pay my SP bill", expect_question: amount}
+- {id: clar-a16, say: "pay my singtel bill", expect_question: amount}
+- {id: clar-a17, say: "pay my credit card", expect_question: amount}
+- {id: clar-a18, say: "move money to my savings", expect_question: amount}
+- {id: clar-a19, say: "send priya 100 and 200", expect_question: other, note: two amounts for one payee}
+- {id: clar-a20, say: "pay 80 to kumar and send 90 to john", expect_question: payee, note: second payee is one of two Johns}
+
+# ---------- clear (20) ----------
+- {id: clar-c01, say: "send 60 to john tan", expect_question: none}
+- {id: clar-c02, say: "send 2500 to john lim", expect_question: none}
+- {id: clar-c03, say: "transfer fifty to mum", expect_question: none, note: 50 vs ~800 is under the 20x gap}
+- {id: clar-c04, say: "send ten to priya", expect_question: none}
+- {id: clar-c05, say: "pay my SP bill 120", expect_question: none}
+- {id: clar-c06, say: "pay singtel 65", expect_question: none}
+- {id: clar-c07, say: "pay the town council 75", expect_question: none}
+- {id: clar-c08, say: "pay 1400 to my credit card", expect_question: none}
+- {id: clar-c09, say: "move 300 to my savings", expect_question: none}
+- {id: clar-c10, say: "transfer 200 from my savings to my current account", expect_question: none}
+- {id: clar-c11, say: "PayNow 50 to 9123 4567", expect_question: none}
+- {id: clar-c12, say: "paynow 25 to 98765432", expect_question: none}
+- {id: clar-c13, say: "send marcus 45", expect_question: none}
+- {id: clar-c14, say: "send sarah chua 200", expect_question: none}
+- {id: clar-c15, say: "pay kumar plumbing 180", expect_question: none}
+- {id: clar-c16, say: "send 3200 to my landlord", expect_question: none}
+- {id: clar-c17, say: "send mum 800 and pay my SP bill 120", expect_question: none}
+- {id: clar-c18, say: "pay 2,500 dollars to john lim", expect_question: none}
+- {id: clar-c19, say: "send priya 150 from my savings", expect_question: none}
+- {id: clar-c20, say: "pay my visa 500", expect_question: none}

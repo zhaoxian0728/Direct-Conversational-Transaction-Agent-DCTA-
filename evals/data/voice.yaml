@@ -1,0 +1,14 @@
+# Voice transcript cases: real Deepgram Nova-3 mishears, typed in as Deepgram returned them.
+# `say` = the transcript; `heard_as` = what the customer actually said; `expect` = what they meant.
+# This suite is report-only: known failures are allowed while the bugs are open.
+#
+# TODO(owner): add each new mishear from the demo recordings here (keep the transcript exactly as returned,
+# punctuation included).
+
+- id: voice-001
+  say: "Move a grant to my savings and then pay my SP bill. $182.40."
+  heard_as: "Move a grand to my savings and then pay my SP bill, $182.40."
+  note: "'grand' heard as 'grant'; the amount for the SP bill comes after a full stop."
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 1000.00}
+    - {action: bill_payment, payee: B-SP, amount: 182.40}
