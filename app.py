@@ -18,7 +18,7 @@ load_dotenv(HERE / ".env", override=False)
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, model_validator
 
 from sqlalchemy import text
 
@@ -38,7 +38,19 @@ class StartReq(BaseModel):
 
 
 class AnswerReq(BaseModel):
-    answers: dict[str, str]
+    """Either click answers ({clarification_id: option}) or one typed answer (clarification_id + text)."""
+    answers: dict[str, str] | None = None
+    clarification_id: str | None = None
+    text: str | None = Field(default=None, max_length=500)
+
+    @model_validator(mode="after")
+    def _one_form(self):
+        typed = self.clarification_id is not None or self.text is not None
+        if (self.answers is not None) == typed:
+            raise ValueError("send either answers, or clarification_id and text")
+        if typed and not (self.clarification_id and self.text and self.text.strip()):
+            raise ValueError("a typed answer needs clarification_id and non-empty text")
+        return self
 
 
 class BiometricReq(BaseModel):
@@ -135,7 +147,9 @@ def get_session(sid: str):
 
 @app.post("/api/sessions/{sid}/answer")
 def answer(sid: str, req: AnswerReq):
-    return _wrap(orc.answer, sid, req.answers)
+    if req.answers is not None:
+        return _wrap(orc.answer, sid, req.answers)
+    return _wrap(orc.answer_text, sid, req.clarification_id, req.text)
 
 
 @app.post("/api/sessions/{sid}/biometric")

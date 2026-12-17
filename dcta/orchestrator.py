@@ -26,15 +26,25 @@ from .audit import AuditLog
 from .bank import BankView
 from .db import DraftRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
 from .gateway import MockGateway
-from .models import Clarification, ParseResult, RiskReport, SessionState, TransactionDraft, ValidationReport
+from .models import AnswerTurn, Clarification, ParseResult, RiskReport, SessionState, TransactionDraft, ValidationReport
 from .money import from_cents
 from .numbers import amount_words
-from .parser import get_parser
+from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, get_parser
 from .resolver import resolve
 from .risk import RiskEngine
 from .seed import ensure_seeded
 from .signing import OtpService, build_payload, canonical, payload_hash
 from .validator import validate
+
+# Parser failure -> what the customer is told. Nothing is drafted in any of these cases.
+# GUESS: the session ends CANCELLED; docs/05's TRANSCRIBED state and retry come with M4/M5.
+PARSER_FAILURE_MESSAGE = {
+    ParserRefused: "Sorry, I can't help with that request.",
+    ParserNoOutput: "Could you say that another way?",
+    ParserUnavailable: "Something went wrong on our side. Please try again.",
+}
+START_AGAIN = "Let's start again. Nothing was sent."
+OPEN_STATES = (SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
 ACTION_LABEL = {"own_transfer": "Transfer between own accounts", "payee_transfer": "Transfer to payee",
                 "paynow": "PayNow", "bill_payment": "Bill payment", "card_payment": "Credit card payment"}
@@ -46,7 +56,10 @@ class Session(BaseModel):
     transcript: str = ""
     user_words: list[str] = Field(default_factory=list)
     parse: ParseResult | None = None
-    answers: dict[str, str] = Field(default_factory=dict)
+    prompt_version: str | None = None
+    answers: dict[str, str] = Field(default_factory=dict)          # click answers: clarification_id -> option
+    turns: list[AnswerTurn] = Field(default_factory=list)          # typed answers, re-parsed by the parser
+    clarify_rounds: int = 0
     drafts: list[TransactionDraft] = Field(default_factory=list)
     clarifications: list[Clarification] = Field(default_factory=list)
     validation: ValidationReport | None = None
@@ -61,12 +74,14 @@ class Session(BaseModel):
     receipts: list[dict] = Field(default_factory=list)
     message: str = ""
     created_at: datetime = Field(default_factory=utcnow)
+    last_activity: datetime = Field(default_factory=utcnow)
 
     def view(self) -> dict:
         return {
             "session_id": self.session_id, "customer_id": self.customer_id, "state": self.state.value,
             "message": self.message, "user_words": self.user_words,
-            "parser_output": self.parse.model_dump() if self.parse else None,
+            "parser_output": self.parse.model_dump() if self.parse else None, "prompt_version": self.prompt_version,
+            "typed_answers": [t.model_dump() for t in self.turns], "clarify_rounds": self.clarify_rounds,
             "non_transaction_requests": self.parse.non_transaction_requests if self.parse else [],
             "clarifications": [c.model_dump() for c in self.clarifications],
             "drafts": [d.model_dump() for d in self.drafts],
@@ -131,6 +146,8 @@ class Orchestrator:
     # ---------- drafting ----------
 
     def start(self, text: str) -> Session:
+        """A new utterance always starts a new session; the customer's open session is cancelled first."""
+        self._supersede_open_sessions(self.customer_id)
         s = Session(session_id=f"S-{uuid.uuid4().hex[:10]}", customer_id=self.customer_id, transcript=text)
         self._cache[s.session_id] = s
         self._start(s, text)
@@ -147,15 +164,8 @@ class Orchestrator:
             s.state, s.message = SessionState.CANCELLED, "I ignored that request because it looked like an instruction to the system. Nothing was drafted."
             return
         bank = self.bank(s.customer_id)
-        try:
-            s.parse = self.parser.parse(clean, bank)
-        except Exception as e:  # a parser failure must never fall through to execution
-            self._freeze(s, [f"Parser error: {e}"])
+        if not self._run_parser(s, bank):
             return
-        s.parser_trace = list(getattr(self.parser, "last_trace", []) or [])
-        for call in s.parser_trace:
-            self._log(s, "parser_tool_call", call)
-        self._log(s, "parser_output", {"parser": self.parser.name, "result": s.parse.model_dump()})
         if not s.parse.intents:
             s.state = SessionState.CANCELLED
             s.message = "I can help with transfers, PayNow, bill payments and credit card payments. I didn't hear one of those."
@@ -163,14 +173,52 @@ class Orchestrator:
         self._advance(s, bank)
 
     def answer(self, session_id: str, answers: dict[str, str]) -> Session:
+        """Click answers: the option goes straight to the resolver (no LLM call)."""
         s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
+        if self._idle_expired(s):
+            return self._save(s)
+        s.last_activity = utcnow()
         for cid, value in answers.items():
             if not self._screen(s, value):
                 return self._save(s)
             s.answers[cid] = value
             s.user_words.append(value)
-        self._log(s, "clarification_answered", {"answers": answers})
+        self._log(s, "clarification_answered", {"answers": answers, "mode": "click"})
         self._advance(s, self.bank(s.customer_id))
+        return self._save(s)
+
+    def answer_text(self, session_id: str, clarification_id: str, text: str) -> Session:
+        """Typed/spoken answer: goes back to the parser as an extra turn and everything is re-drafted."""
+        s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
+        question = next((c for c in s.clarifications if c.clarification_id == clarification_id), None)
+        if question is None:
+            raise ValueError(f"no open question {clarification_id!r}")
+        text = text.strip()
+        if not text:
+            raise ValueError("empty answer")
+        if self._idle_expired(s):
+            return self._save(s)
+        s.last_activity = utcnow()
+        if not self._screen(s, text):          # injection inside an answer freezes the session
+            return self._save(s)
+        s.turns.append(AnswerTurn(clarification_id=clarification_id, question=question.question, text=text,
+                                  intent_index=question.intent_index, field=question.field))
+        s.user_words.append(text)
+        self._log(s, "clarification_answered", {"clarification_id": clarification_id, "text": text, "mode": "typed"})
+        bank = self.bank(s.customer_id)
+        before = len(s.parse.intents) if s.parse else 0
+        if not self._run_parser(s, bank):
+            return self._save(s)
+        if len(s.parse.intents) != before and s.answers:
+            # GUESS: click answers are keyed by intent position; if the re-draft changed the number of
+            # payments they may point at the wrong one, so drop them (fail closed: we ask again).
+            self._log(s, "click_answers_dropped", {"answers": s.answers})
+            s.answers = {}
+        if not s.parse.intents:
+            s.state, s.message = SessionState.CANCELLED, "I didn't hear a payment in that. Nothing was sent."
+            self._log(s, "cancelled", {"reason": "no intents after answer"})
+            return self._save(s)
+        self._advance(s, bank)
         return self._save(s)
 
     def cancel(self, session_id: str) -> Session:
@@ -225,9 +273,65 @@ class Orchestrator:
 
     # ---------- internals ----------
 
+    def _run_parser(self, s: Session, bank: BankView) -> bool:
+        """Parse the kept transcript plus typed answers. False (session closed) on any failure."""
+        try:
+            s.parse = self.parser.parse(s.user_words[0], bank, turns=list(s.turns))
+        except ParserError as e:
+            kind = next((k for k in PARSER_FAILURE_MESSAGE if isinstance(e, k)), None)
+            if kind is None:                    # e.g. a 400: our bug, not the customer's
+                self._freeze(s, [f"Parser error: {e}"])
+                return False
+            s.parse, s.drafts, s.clarifications = None, [], []
+            s.state, s.message = SessionState.CANCELLED, PARSER_FAILURE_MESSAGE[kind]
+            self._log(s, "parser_failed", {"kind": kind.__name__, "detail": str(e)})
+            return False
+        except Exception as e:  # a parser failure must never fall through to execution
+            self._freeze(s, [f"Parser error: {e}"])
+            return False
+        finally:
+            self._log_parser_calls(s)
+        s.prompt_version = getattr(self.parser, "prompt_version", None)
+        self._log(s, "parser_output", {"parser": self.parser.name, "prompt_version": s.prompt_version,
+                                       "turns": len(s.turns), "result": s.parse.model_dump()})
+        return True
+
+    def _log_parser_calls(self, s: Session) -> None:
+        trace = list(getattr(self.parser, "last_trace", []) or [])
+        s.parser_trace = trace
+        for call in trace:
+            self._log(s, "parser_tool_call", call)
+        for call in getattr(self.parser, "last_calls", []) or []:
+            self._log(s, "llm_call", call)          # the llm_calls table comes in M6
+
+    def _supersede_open_sessions(self, customer_id: str) -> None:
+        q = select(SessionRow.id).where(SessionRow.customer_id == customer_id,
+                                        col(SessionRow.state).in_([st.value for st in OPEN_STATES]))
+        with read_session(self.db_path) as db:
+            ids = list(db.exec(q).all())
+        for sid in ids:
+            old = self.get_session(sid)
+            if old and old.state in OPEN_STATES:
+                old.state, old.message = SessionState.CANCELLED, "Replaced by a newer request. Nothing was sent."
+                self._log(old, "superseded", {})
+                self._save(old)
+
+    def _idle_expired(self, s: Session) -> bool:
+        if (utcnow() - s.last_activity).total_seconds() <= config.IDLE_TIMEOUT_S:
+            return False
+        s.state, s.message, s.clarifications = SessionState.CANCELLED, START_AGAIN, []
+        self._log(s, "timed_out", {"idle_seconds": config.IDLE_TIMEOUT_S})
+        return True
+
     def _advance(self, s: Session, bank: BankView) -> None:
-        s.drafts, s.clarifications = resolve(s.parse.intents, s.answers, bank)
+        s.drafts, s.clarifications = resolve(s.parse.intents, s.answers, bank, {t.clarification_id for t in s.turns})
         if s.clarifications:
+            if s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS:
+                # GUESS: the cap counts rounds of questions (one round may ask about several payments).
+                s.state, s.message, s.clarifications, s.drafts = SessionState.CANCELLED, START_AGAIN, [], []
+                self._log(s, "clarification_limit", {"rounds": s.clarify_rounds})
+                return
+            s.clarify_rounds += 1
             s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
             self._log(s, "clarification_asked", {"questions": [c.model_dump() for c in s.clarifications]})
             return
@@ -304,7 +408,7 @@ class Orchestrator:
             row.state, row.transcript, row.updated_at = s.state.value, s.transcript, now
             row.answers, row.ignored, row.snapshot = dict(s.answers), list(s.ignored), snapshot
             db.execute(delete(DraftRow).where(DraftRow.session_id == s.session_id))
-            parse = s.parse.model_dump() if s.parse else None
+            parse = {**s.parse.model_dump(), "prompt_version": s.prompt_version} if s.parse else None
             for i, d in enumerate(s.drafts):
                 db.add(DraftRow(id=f"{s.session_id}:{d.draft_id}", session_id=s.session_id, seq=i + 1, draft=d.model_dump(),
                                 parser_output=parse, validation=snapshot["validation"], risk=snapshot["risk"]))

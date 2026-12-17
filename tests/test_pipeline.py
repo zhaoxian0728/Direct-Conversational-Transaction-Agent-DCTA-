@@ -17,7 +17,7 @@ class FakeParser:
     def __init__(self, result: ParseResult):
         self.result = result
 
-    def parse(self, transcript, bank=None):
+    def parse(self, transcript, bank=None, turns=()):
         return self.result
 
 

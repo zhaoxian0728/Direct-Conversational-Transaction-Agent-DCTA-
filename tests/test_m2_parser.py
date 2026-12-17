@@ -294,3 +294,60 @@ def test_wire_request_uses_output_config_and_fallback_beta(bank):
     # the echoed SDK block and the tool result serialise correctly on the next request
     assert second["messages"][1]["content"][0]["type"] == "tool_use" and second["messages"][1]["content"][0]["id"] == "toolu_1"
     assert second["messages"][2]["content"][0]["tool_use_id"] == "toolu_1"
+
+
+# ---------- orchestrator: each parser failure fails closed with the right message ----------
+
+from dcta.models import SessionState  # noqa: E402
+
+
+def _orc(tmp_path, *responses):
+    return Orchestrator(db_path=tmp_path / "o.db", parser=ClaudeParser(client=fake_client(*responses)))
+
+
+@pytest.mark.parametrize("responses, message, kind", [
+    ([resp("refusal")], "Sorry, I can't help with that request.", "ParserRefused"),
+    ([resp("end_turn")], "Could you say that another way?", "ParserNoOutput"),
+    ([resp("tool_use", [tool_use(f"t{i}", "list_my_accounts")]) for i in range(6)], "Could you say that another way?", "ParserNoOutput"),
+    ([anthropic.APITimeoutError(request=REQ)], "Something went wrong on our side. Please try again.", "ParserUnavailable"),
+])
+def test_parser_failures_cancel_with_message_and_draft_nothing(tmp_path, responses, message, kind):
+    o = _orc(tmp_path, *responses)
+    s = o.start("send mum 800")
+    assert s.state == SessionState.CANCELLED and s.message == message
+    assert not s.drafts and s.parse is None and s.payload_canonical is None
+    failed = [e for e in o.audit.entries(s.session_id) if e["event"] == "parser_failed"]
+    assert failed[0]["data"]["kind"] == kind
+
+
+def test_bad_request_freezes(tmp_path):
+    o = _orc(tmp_path, anthropic.BadRequestError("bad", response=httpx2.Response(400, request=REQ), body=None))
+    s = o.start("send mum 800")
+    assert s.state == SessionState.FROZEN and not s.drafts
+
+
+def test_claude_path_end_to_end_logs_calls_and_prompt_version(tmp_path):
+    o = _orc(tmp_path, resp("tool_use", [tool_use("t1", "search_payees", name="mum")]), final())
+    s = o.start("send mum 800")
+    assert s.state == SessionState.AWAITING_CONFIRMATION and s.drafts[0].payee_id == "P-MUM"
+    assert s.prompt_version == "parser_v1"
+    events = o.audit.entries(s.session_id)
+    assert [e["data"]["stop_reason"] for e in events if e["event"] == "llm_call"] == ["tool_use", "end_turn"]
+    assert next(e for e in events if e["event"] == "parser_output")["data"]["prompt_version"] == "parser_v1"
+    import sqlite3
+    with sqlite3.connect(o.db_path) as con:
+        row = con.execute("SELECT parser_output FROM drafts WHERE session_id = ?", (s.session_id,)).fetchone()
+    assert json.loads(row[0])["prompt_version"] == "parser_v1"
+
+
+def test_claude_typed_answer_is_sent_as_turns(tmp_path):
+    john = ParseResult(intents=[ParsedIntent(action="payee_transfer", payee_name="John", amount=50, amount_text="fifty",
+                                             ambiguity="Which John?")])
+    lim = ParseResult(intents=[ParsedIntent(action="payee_transfer", payee_name="John Lim", payee_ref="P-JOHN-LIM",
+                                            amount=50, amount_text="fifty")])
+    o = _orc(tmp_path, final(john), final(lim))
+    s = o.start("Send fifty to John")
+    s = o.answer_text(s.session_id, "c0-payee", "Lim")
+    calls = o.parser.client.beta.messages.calls
+    assert calls[1]["messages"][2]["content"] == "<answer>\nLim\n</answer>"
+    assert s.clarifications[0].options == ["SGD 50.00", "SGD 50,000.00"]

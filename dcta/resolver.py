@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import uuid
+from collections.abc import Collection
 
 from .bank import BankView
 from .models import Account, Clarification, ParsedIntent, Payee, TransactionDraft
@@ -55,7 +56,11 @@ def _new_draft(**kw) -> TransactionDraft:
     return TransactionDraft(draft_id=f"D-{uuid.uuid4().hex[:8]}", **kw)
 
 
-def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView) -> tuple[list[TransactionDraft], list[Clarification]]:
+def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView,
+            typed_answers: Collection[str] = ()) -> tuple[list[TransactionDraft], list[Clarification]]:
+    """`answers`: click answers by clarification_id. `typed_answers`: ids the customer answered by typing
+    (those answers are already in the re-parsed intents). A typed reply to the amount question counts as
+    the customer's confirmation, so the 50 vs 50,000 question is not asked again for that intent."""
     accounts, payees, paynow = bank.accounts, bank.payees, bank.paynow
     drafts: list[TransactionDraft] = []
     questions: list[Clarification] = []
@@ -152,7 +157,7 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
                 ask("amount", f"Sorry, I didn't catch an amount. How much should I send to {dest_name}?", [])
         elif amount is None or amount <= 0:
             ask("amount", f"How much should I send to {dest_name}?", [])
-        elif dest_payee and _implausibly_small(intent.amount_text, amount, dest_payee, bank):
+        elif dest_payee and aid not in typed_answers and _implausibly_small(intent.amount_text, amount, dest_payee, bank):
             typical = from_cents(bank.typical_cents(dest_payee.payee_id))
             ask("amount", f"You said '{intent.amount_text}'. You usually send {dest_payee.display_name} about SGD {typical:,.0f}. Which amount did you mean?",
                 [f"SGD {amount:,.2f}", f"SGD {amount * 1000:,.2f}"])

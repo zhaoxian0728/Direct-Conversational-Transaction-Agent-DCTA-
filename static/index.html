@@ -247,9 +247,15 @@ function render(s) {
       const q = document.createElement("div"); q.className = "q";
       q.innerHTML = `<b>${esc(c.question)}</b>`;
       const opts = document.createElement("div"); opts.className = "opts";
-      if (c.options.length) c.options.forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => answer(c, o, q, b); opts.append(b); });
-      else { const i = document.createElement("input"); i.placeholder = c.field === "amount" ? "e.g. 250" : "Type here"; const b = document.createElement("button"); b.className = "opt"; b.textContent = "OK"; b.onclick = () => answer(c, i.value, q, b); i.onkeydown = (e) => { if (e.key === "Enter") b.click(); }; opts.append(i, b); }
-      q.append(opts); d.append(q);
+      c.options.forEach(o => { const b = document.createElement("button"); b.className = "opt"; b.textContent = o; b.onclick = () => answer(c, o, q, b); opts.append(b); });
+      // Typed answers go back to the parser as an extra turn (it re-drafts everything).
+      const typed = document.createElement("div"); typed.className = "opts";
+      const i = document.createElement("input"); i.maxLength = 500;
+      i.placeholder = c.options.length ? "Or type your answer" : (c.field === "amount" ? "e.g. 250" : "Type here");
+      const b = document.createElement("button"); b.className = "opt"; b.textContent = "OK";
+      b.onclick = () => answerTyped(c, i.value, q, b); i.onkeydown = (e) => { if (e.key === "Enter") b.click(); };
+      typed.append(i, b);
+      q.append(opts, typed); d.append(q);
     });
   } else if (s.state === "frozen") {
     bubble(`<b>${esc(s.message)}</b>\n` + s.freeze_reasons.map(r => "• " + esc(r)).join("\n"), "bot frozen");
@@ -275,6 +281,16 @@ async function answer(c, value, q, btn) {
   const answers = {}; need.forEach(id => { answers[id] = pending[id]; delete pending[id]; });
   bubble(esc(Object.values(answers).join(" · ")), "me");
   try { render(await api(`/api/sessions/${current.session_id}/answer`, { answers })); } catch (e) { bubble("Error: " + esc(e.message), "bot frozen"); }
+}
+
+async function answerTyped(c, text, q, btn) {
+  text = (text || "").trim();
+  if (!text) return;
+  Object.keys(pending).forEach(k => delete pending[k]);   // a typed answer re-drafts everything
+  document.querySelectorAll(".q button, .q input").forEach(b => b.disabled = true); btn.classList.add("sel");
+  bubble(esc(text), "me");
+  try { render(await api(`/api/sessions/${current.session_id}/answer`, { clarification_id: c.clarification_id, text })); }
+  catch (e) { bubble("Error: " + esc(e.message), "bot frozen"); }
 }
 
 /* ---------- confirmation, step-up, biometric, signing ---------- */
