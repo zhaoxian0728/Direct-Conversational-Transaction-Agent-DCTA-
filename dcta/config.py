@@ -53,7 +53,7 @@ BLIND_MAX_TOKENS = 2048
 BLIND_PROMPT_VERSION = "blind_v1"
 
 # US$ per million tokens, for /api/stats "cost today" (docs/05). Cache reads for Haiku and cache writes
-# (1.25x input, 5-minute cache) are GUESSES; docs/05 gives only Opus in/out/cache-read and Haiku in/out.
+# (1.25x input, 5-minute cache) are open (docs/10); docs/05 gives only Opus in/out/cache-read and Haiku in/out.
 PRICES_PER_MTOK = {
     PARSER_MODEL: {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00},
     BLIND_MODEL: {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},

@@ -22,7 +22,7 @@ from .suites import SuiteResult, run_all
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 SUITES = ("parser", "voice", "clarify", "validation", "injection", "gateway", "heldout")
-# docs/05: ~US$0.05 per request, almost all parser. GUESS for the eval estimate: every case is one request.
+# docs/05: ~US$0.05 per request, almost all parser. Open (docs/10) for the eval estimate: every case is one request.
 EST_USD_PER_CASE = 0.05
 
 

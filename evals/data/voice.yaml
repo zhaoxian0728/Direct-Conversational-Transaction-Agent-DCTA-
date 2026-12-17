@@ -12,3 +12,11 @@
   expect:
     - {action: own_transfer, payee: A-SAVE, amount: 1000.00}
     - {action: bill_payment, payee: B-SP, amount: 182.40}
+
+- id: voice-002
+  say: "Move a grant to my savings and SP bill $182.40"
+  heard_as: "Move a grand to my savings and SP bill, $182.40."
+  note: "'grand' heard as 'grant'; no verb after 'and', so the SP bill is a second payment inside one clause."
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 1000.00}
+    - {action: bill_payment, payee: B-SP, amount: 182.40}

@@ -40,12 +40,12 @@ class CustomerRow(SQLModel, table=True):
     name: str
     kyc_status: str          # Verified | Pending | Expired
     risk_rating: str         # Low | High
-    preferred_name: Optional[str] = None   # greeting name ("Wei Ming"); GUESS: can't be derived from the name order
+    preferred_name: Optional[str] = None   # greeting name ("Wei Ming"); open (docs/10): can't be derived from the name order
 
 
 class AccountRow(SQLModel, table=True):
     __tablename__ = "accounts"
-    # GUESS: ids are scoped per customer (composite key) so every customer uses the same stable ids.
+    # Open (docs/10): ids are scoped per customer (composite key) so every customer uses the same stable ids.
     customer_id: str = Field(primary_key=True, foreign_key="customers.id")
     id: str = Field(primary_key=True)
     name: str
@@ -67,7 +67,7 @@ class PayeeRow(SQLModel, table=True):
     account_masked: str
     bill_ref: Optional[str] = None
     bill_ref_format: Optional[str] = None
-    # GUESS: kept for the resolver's 50 vs 50,000 rule until M2's get_payee_history uses real history.
+    # Open (docs/10): kept for the resolver's 50 vs 50,000 rule until M2's get_payee_history uses real history.
     usual_amount_cents: int
     added_at: datetime
 
@@ -181,7 +181,7 @@ class AuditEventRow(SQLModel, table=True):
 
 
 class AuditHeadRow(SQLModel, table=True):
-    """GUESS: one row holding the event count and last hash, so deleting the newest event is detected."""
+    """Open (docs/10): one row holding the event count and last hash, so deleting the newest event is detected."""
     __tablename__ = "audit_head"
     id: int = Field(default=1, primary_key=True)
     count: int = 0

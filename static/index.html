@@ -449,7 +449,7 @@ function showView(name) {
   if (name === "audit") loadAudit().catch(e => toast("Error: " + e.message));
 }
 window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
-// GUESS: the Overview buttons start a request in the assistant (there are no form-based payment pages).
+// Open (docs/10): the Overview buttons start a request in the assistant (there are no form-based payment pages).
 document.querySelectorAll("[data-prefill]").forEach(b => b.onclick = () => { const i = $("#text"); i.value = b.dataset.prefill; i.focus(); typingHint(); });
 $("#logoutBtn").onclick = () => toast("Demo: there is no login. Your play-money accounts stay on this page.");
 
@@ -827,7 +827,7 @@ function renderFrozen(s, ignoredShown) {
     <div class="reasons">${s.freeze_reasons.map(r => `<div>${esc(r)}</div>`).join("")}</div>
     <div><b>Nothing was sent.</b><div class="note">This was logged for review.${checks.length ? ` Check: ${esc(checks.join(" and "))}.` : ""}</div></div>`));
   const again = el("button", "btn block", "Say it again"); again.type = "button";
-  again.onclick = () => { remember(null); retire(); $("#text").focus(); };   // GUESS: focus the box, empty, for a fresh request
+  again.onclick = () => { remember(null); retire(); $("#text").focus(); };   // open (docs/10): focus the box, empty, for a fresh request
   card.dataset.live = "1"; card.append(again);
 }
 

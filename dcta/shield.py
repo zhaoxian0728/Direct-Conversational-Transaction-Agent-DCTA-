@@ -55,7 +55,7 @@ def drop_suspicious(text: str) -> tuple[str, list[dict]]:
 
 
 # Scam-pressure phrases (docs/06, decision log): never dropped, they only add a warning and an
-# "I understand" tick to the confirmation modal. GUESS: hand-written list, tuned in M6 evals.
+# "I understand" tick to the confirmation modal. Open (docs/10): hand-written list.
 SCAM_PRESSURE: list[tuple[str, str]] = [
     (r"\burgent(ly)?\b|\bimmediately\b|\bright (now|away)\b|\bas soon as possible\b|\basap\b",
      "You said this is urgent. Scammers often rush people."),

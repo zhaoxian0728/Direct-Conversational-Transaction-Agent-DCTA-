@@ -32,6 +32,40 @@
 - Final product name.
 - Exact demo latency target (aim 4-7 s; measure).
 
+Assumptions made while building (collected from the code's `GUESS` notes in M7; each code comment now says
+"Open (docs/10)"). Each works for the demo; confirm or change before a public deploy.
+
+Data and money
+- Account and payee ids are scoped per customer (composite key), so all customers share one id set. `dcta/db.py`; M1 entry.
+- `payees.usual_amount_cents` is kept as the fallback "usual amount" when a payee has no history. `dcta/db.py`; M1/M2 entries.
+- "Usual amount" = `median_low` of the last 5 payments. `dcta/bank.py`; M2 entry.
+- Plausibility ratio 20x for the "50 or 50,000?" question is illustrative. `dcta/resolver.py`, docs/03; conflicts list above.
+- `preferred_name` for the greeting is stored, not derived. `dcta/db.py`; M4 entry.
+- `audit_head` table (event count + last hash) to detect deleting the newest audit event. `dcta/db.py`; M1 entry.
+- Open device enrolment (any browser can enrol a key); a live product would enrol only after a strong login. docs/04.
+
+Pipeline and sessions
+- Parser failures end the session CANCELLED with a fixed message; docs/05's `TRANSCRIBED` state and in-place retry are not built. `dcta/orchestrator.py`; M2 entry.
+- The 3-question cap counts rounds of questions, not single questions. `dcta/orchestrator.py`; M2 entry.
+- Click answers are keyed by payment position and dropped if a re-parse changes the number of payments. `dcta/orchestrator.py`; M2 entry.
+- Presenter "simulate parser error" toggle and the active demo customer live in memory and reset on restart. `dcta/orchestrator.py`; M1/M3 entries.
+- A failed `llm_calls` row write is audited and ignored. `dcta/orchestrator.py`; M6 entry.
+
+Checks
+- Blind-check items carry an extra `amount_words` field (not in docs/03's schema). `dcta/blind_check.py`; M3 entry.
+- Offline blind stand-in: how clarification answers are folded in, and a verb-less, amount-less fragment widens the payee words of the payment before it. `dcta/blind_check.py`; M3 and 2026-12-18 fixes entries.
+- Scam-pressure phrase list is hand-written. `dcta/shield.py`; M4 entry.
+
+Speech and page
+- Deepgram keyterm list (payee names, aliases, "PayNow", "VoicePay", "SP Group", "Singtel", "grand"). `dcta/speech.py`; M5 entry.
+- `WS /api/voice` allows connections with no `Origin` header (scripts, tests). `dcta/speech.py`; M5 entry.
+- Overview "Pay and transfer" / "Pay a bill" buttons prefill the assistant box. `static/index.html`; M4 entry.
+- Frozen "Say it again" focuses an empty box rather than re-sending the same words. `static/index.html`; M4 entry.
+
+Costs and evals
+- Haiku cache-read price and cache-write price (1.25x input) for `/api/stats`. `dcta/config.py`; M6 entry.
+- `--live` eval cost estimate = cases x US$0.05 (one request per case). `evals/run.py`; M6 entry.
+
 ## Add new decisions below (date, decision, why)
 - 2026-12-17: Demo script 3 must reach step-up. Raise the main account balance of the customer used in that script (e.g. S$80,000) so a S$50,000 payment passes `within_balance`. Why: with the prototype balances (28,450 / 12,300) the script froze before step-up. (M1: that customer is CUST-0003, see below.)
 - 2026-12-17: Blind check offline stub runs whenever there is no API key: `DCTA_PARSER=rules`, or `auto` with no key. The inspector labels it "offline". Freeze only on a real mismatch or a live call error/timeout. Why: in `auto` with no key every request would have frozen.
@@ -124,3 +158,5 @@
 - 2026-12-18 (fixes): ASR punctuation can cut a payment in two ("Move a grant. To my savings ..."; "pay the SP bill, S$65.50"). In the RuleParser, a clause with no verb is re-read together with the payment before it when that payment lacks its destination or amount; the merge is kept only if it fills a missing field and changes nothing already heard. Otherwise the fragment stays a non-payment request. GUESS: the offline blind check adds such a fragment's words (no verb, no amount) to the payment before it; that only widens the payee match, and the amount must still match.
 - 2026-12-18 (fixes): Clarification options list only the candidates that match what was heard. No saved payee matches (or none was heard): no options, the customer types or says who. Own-account question: the matching accounts, or both own accounts when none match (they are the customer's accounts, not the payee list). Option labels split at the last bracket group, so "Lee Mei Ling (Mum)" | "VoicePay ****0099".
 - 2026-12-18 (evals): core-011..core-030 drafted by Claude Code from the parser.yaml checklist, each marked "DRAFT: owner to review"; core-011, 013, 015, 021, 022, 025 are held out in heldout.yaml.
+- 2026-12-18 (M7): RuleParser splits a verb clause at "and" (not inside a spoken number) when both sides name a different destination (saved payee, own account or PayNow number) and each side has its own amount: "Move a grant to my savings and SP bill $182.40" drafts Savings 1,000 + SP Group 182.40 (voice-002). With one amount for two payees ("pay John Tan and John Lim 50") it stays one clause, and the offline blind check freezes it. Why: real Deepgram transcript lost the second payment. The Claude parser prompt is unchanged (needs a live run to tune).
+- 2026-12-18 (M7): Code `GUESS` notes are listed once under "Still open" above; the code comments say "Open (docs/10)". Dated entries above keep their original "GUESS" wording as history.

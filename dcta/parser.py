@@ -22,7 +22,7 @@ from . import config
 from .bank import BankView
 from .lookup import TOOLS, list_my_accounts, lookup_paynow, run_tool, search_payees
 from .models import AnswerTurn, ParsedIntent, ParseResult
-from .numbers import extract_amounts, extract_proxies
+from .numbers import NUMBER_WORDS, extract_amounts, extract_proxies
 
 MAX_TOOL_ROUNDS = config.MAX_TOOL_ROUNDS
 
@@ -233,6 +233,8 @@ class RuleParser:
     _REF = re.compile(r"\b(?:ref(?:erence)?|bill (?:no|number)|account (?:no|number))\.?\s*(?:no\.?|number)?\s*([A-Z0-9-]{3,})", re.I)
     _BARE_REF = re.compile(r"\b([A-Z0-9]+(?:-[A-Z0-9]+)+|\d{3,})\b", re.I)
     _FROM = re.compile(r"\bfrom\s+((?:my\s+)?[a-z]+(?:\s+account)?)", re.I)
+    # "and" that may join two payments; not inside a spoken number ("one hundred and fifty", "and a half")
+    _AND = re.compile(r"\band\b(?!\s+(?:" + "|".join(sorted(NUMBER_WORDS - {"and"}, key=len, reverse=True)) + r")\b)", re.I)
 
     def parse(self, transcript: str, bank: BankView, turns: Sequence[AnswerTurn] = ()) -> ParseResult:
         self.last_trace = []
@@ -252,8 +254,9 @@ class RuleParser:
         other: list[str] = []
         for clause in [c.strip() for c in self._SPLIT.split(transcript) if c and c.strip()]:
             if self._VERB.search(clause):
-                intents.append(self._intent_for(clause, bank))
-                said.append(clause)
+                for piece in self._split_compound(clause, bank):
+                    intents.append(self._intent_for(piece, bank))
+                    said.append(piece)
                 continue
             # A fragment with no verb ("pay my SP bill. $182.40", "Move a grant. To my savings"): ASR punctuation
             # cut a payment in two. Re-read it with the payment before it, if that fills what was missing.
@@ -263,6 +266,34 @@ class RuleParser:
             else:
                 other.append(clause)
         return ParseResult(intents=intents, non_transaction_requests=other)
+
+    def _split_compound(self, clause: str, bank: BankView) -> list[str]:
+        """A second payment joined by "and" with no verb ("Move a grand to my savings and SP bill $182.40").
+        Split at an "and" only when both sides name a different destination and each has its own amount;
+        anything less stays one clause (the resolver and checks then ask or freeze)."""
+        for m in self._AND.finditer(clause):
+            left, right = clause[:m.start()].strip(), clause[m.end():].strip()
+            here, there = self._destination(left, bank), self._destination(right, bank)
+            if here and there and not here & there and extract_amounts(left) and extract_amounts(right):
+                return [left, *self._split_compound(right, bank)]
+        return [clause]
+
+    def _destination(self, text: str, bank: BankView) -> frozenset[str] | None:
+        """Ids of what `text` pays (PayNow proxy, saved payee or own account), with no tool calls."""
+        body = self._REF.sub(" ", text)
+        frm = self._FROM.search(body)
+        if frm and self._match(frm.group(1), [(a.aliases, "account") for a in bank.accounts]):
+            body = body.replace(frm.group(0), " ")
+        proxies = extract_proxies(body)
+        if proxies:
+            return frozenset(proxies)
+        groups = [(a.aliases, "account") for a in bank.accounts] + [(p.aliases, p.kind) for p in bank.payees]
+        best = self._match(body, groups)
+        if not best:
+            return None
+        ids = [a.account_id for a in bank.accounts if best[0] in a.aliases]
+        ids += [p.payee_id for p in bank.payees if best[0] in p.aliases]
+        return frozenset(ids)
 
     @staticmethod
     def _incomplete(intent: ParsedIntent) -> bool:

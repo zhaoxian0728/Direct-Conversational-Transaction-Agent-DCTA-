@@ -45,7 +45,7 @@ from .signing import OtpService, build_payload, canonical, payload_hash
 from .validator import validate
 
 # Parser failure -> what the customer is told. Nothing is drafted in any of these cases.
-# GUESS: the session ends CANCELLED; docs/05's TRANSCRIBED state and retry come with M4/M5.
+# Open (docs/10): the session ends CANCELLED; docs/05's TRANSCRIBED state and retry come with M4/M5.
 PARSER_FAILURE_MESSAGE = {
     ParserRefused: "Sorry, I can't help with that request.",
     ParserNoOutput: "Could you say that another way?",
@@ -135,9 +135,9 @@ class Orchestrator:
         self.parser = parser or get_parser()
         self.blind = blind or get_blind_checker()
         self._blind_runs: dict[str, tuple[Future, float]] = {}   # session_id -> (running check, deadline); memory only
-        # Presenter toggle "simulate parser error 50 -> 500". GUESS: in memory, stays on until turned off.
+        # Presenter toggle "simulate parser error 50 -> 500". Open (docs/10): in memory, stays on until turned off.
         self.simulate_parser_error = False
-        self.customer_id = config.DEFAULT_CUSTOMER   # GUESS: active demo customer is in memory; resets on restart
+        self.customer_id = config.DEFAULT_CUSTOMER   # open (docs/10): active demo customer is in memory; resets on restart
         self.otp = OtpService()                      # pending codes in memory: a restart fails closed; tokens live in the gateway's table
         self.risk = RiskEngine(self.db_path)
         self.gateway = MockGateway(self.otp, self.risk, is_validated=self._is_validated,
@@ -286,7 +286,7 @@ class Orchestrator:
         if len(s.parse.intents) < before:
             s.dropped += before - len(s.parse.intents)   # e.g. "never mind John": the blind list may still hold it
         if len(s.parse.intents) != before and s.answers:
-            # GUESS: click answers are keyed by intent position; if the re-draft changed the number of
+            # Open (docs/10): click answers are keyed by intent position; if the re-draft changed the number of
             # payments they may point at the wrong one, so drop them (fail closed: we ask again).
             self._log(s, "click_answers_dropped", {"answers": s.answers})
             s.answers = {}
@@ -533,7 +533,7 @@ class Orchestrator:
     def _record_llm_calls(self, s: Session, calls: list[dict]) -> None:
         """One `llm_calls` row per Claude call (docs/05), plus the `llm_call` audit event (tamper-evident copy).
 
-        GUESS: a failed stats-row write is audited and ignored; it moves no money and the audit event
+        Open (docs/10): a failed stats-row write is audited and ignored; it moves no money and the audit event
         already holds the same numbers.
         """
         if not calls:
@@ -588,7 +588,7 @@ class Orchestrator:
         if s.clarifications:
             if s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS:
                 self._discard_blind(s)
-                # GUESS: the cap counts rounds of questions (one round may ask about several payments).
+                # Open (docs/10): the cap counts rounds of questions (one round may ask about several payments).
                 s.state, s.message, s.clarifications, s.drafts = SessionState.CANCELLED, START_AGAIN, [], []
                 self._log(s, "clarification_limit", {"rounds": s.clarify_rounds})
                 return

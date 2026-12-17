@@ -34,7 +34,7 @@ DROPPED = "Voice stopped working. What I heard is in the box; finish it by typin
 NOT_HEARD = "I didn't catch that. Please try again, or type your request."
 NOT_TAKEN = "I couldn't use that answer. What I heard is in the box; you can send it by typing."
 START_TIMEOUT_S = 10
-# Words Deepgram should favour besides the customer's own payees. GUESS: tune with the M6 speech suite.
+# Words Deepgram should favour besides the customer's own payees. Open (docs/10): tune with the voice suite.
 EXTRA_KEYTERMS = ("PayNow", "VoicePay", "SP Group", "Singtel", "grand")   # "grand" is often heard as "grant"
 
 
@@ -216,7 +216,7 @@ class _BrowserGone(Exception):
 
 def same_origin(headers) -> bool:
     """Browsers always send Origin; it must be this host (stops another site using the mic socket).
-    No Origin = not a browser (tests, scripts): allowed. GUESS."""
+    No Origin = not a browser (tests, scripts): allowed. Open (docs/10)."""
     origin = headers.get("origin")
     return origin is None or urlsplit(origin).netloc == headers.get("host")
 

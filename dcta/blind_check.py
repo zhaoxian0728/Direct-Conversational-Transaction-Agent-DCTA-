@@ -33,7 +33,7 @@ FAIL_MESSAGE = "I couldn't double-check this; please try again."
 class BlindItem(BaseModel):
     payee_words: str = Field(description="The customer's words for who or what receives the money")
     amount: Optional[str] = Field(description="Amount as a decimal string with 2 decimals, e.g. '50.00'; null if none was given")
-    # GUESS: not in docs/03's schema; holds what the customer said so the freeze message can quote it.
+    # Open (docs/10): not in docs/03's schema; holds what the customer said so the freeze message can quote it.
     amount_words: str = Field(description="The exact words the customer used for the amount; empty if none")
     source_words: Optional[str] = Field(description="The customer's words for the account to pay from, or null if none was named")
 
@@ -152,7 +152,7 @@ def _without(text: str, spans: list[tuple[int, int]]) -> str:
 class OfflineBlindChecker:
     """Deterministic stand-in: one item per amount said, payee words = the rest of its clause.
 
-    Answers are folded in (GUESS): an amount fills the only item without one, else replaces the amount of the
+    Answers are folded in (open, docs/10): an amount fills the only item without one, else replaces the amount of the
     only item, else becomes an extra item (fail closed). Other answer words are added to every item's payee
     words (that only widens the payee match; the amount must still match). "Drop this payment" adds nothing.
     """
@@ -164,7 +164,7 @@ class OfflineBlindChecker:
             clause = clause or ""
             tail = _words(_CODES.sub(" ", clause))
             if items and tail and not _VERB.search(clause) and not extract_amount_spans(clause):
-                # "Move a grant. To my savings": ASR punctuation cut the payee off its payment. GUESS: the words
+                # "Move a grant. To my savings": ASR punctuation cut the payee off its payment. Open (docs/10): the words
                 # only widen the payee match of the payment before them (the amount must still match).
                 items[-1] = items[-1].model_copy(update={"payee_words": f"{items[-1].payee_words} {tail}".strip()})
                 continue

@@ -16,7 +16,7 @@ from .money import from_cents, to_cents
 from .numbers import extract_amounts, extract_proxies, is_bare_small_word_amount, normalise_proxy
 
 # If a bare spoken amount ("fifty") is this many times smaller than what the customer usually
-# sends that payee, ask whether they meant thousands. GUESS: illustrative threshold.
+# sends that payee, ask whether they meant thousands. Open (docs/10): illustrative threshold.
 # "Usually" = median of the payee's last HISTORY_N payments (the data get_payee_history returns).
 MAGNITUDE_GAP = 20
 KIND_FOR_ACTION = {"payee_transfer": "person", "bill_payment": "biller", "card_payment": "card"}

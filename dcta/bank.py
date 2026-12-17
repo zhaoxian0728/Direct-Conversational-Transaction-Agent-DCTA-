@@ -49,7 +49,7 @@ class BankView:
     def typical_cents(self, payee_id: str) -> int:
         """Median of the payee's recent payments; the seeded usual amount if there is no history.
 
-        GUESS: median_low of the last HISTORY_N payments (an actual amount, robust to one outlier).
+        Open (docs/10): median_low of the last HISTORY_N payments (an actual amount, robust to one outlier).
         """
         recent = self.history.get(payee_id)
         if recent:
