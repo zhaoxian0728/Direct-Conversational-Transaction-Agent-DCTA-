@@ -32,7 +32,9 @@ def bank(orc):
 
 def test_datasets_load_with_expected_sizes():
     core = [c for c in datasets.parser_cases() if c.id.startswith("core-")]
-    assert len(core) == 10
+    held_core = [c for c in datasets.heldout_cases() if c.id.startswith("core-")]
+    assert len(core) == 24 and len(held_core) == 6                       # 30 core cases, 6 held out
+    assert not {c.id for c in core} & {c.id for c in held_core}
     assert len(datasets.parser_cases()) - len(core) == 80
     assert len(datasets.heldout_cases()) >= 20
     clar = datasets.clarify_cases()

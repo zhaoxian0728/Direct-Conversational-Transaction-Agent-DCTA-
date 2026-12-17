@@ -69,15 +69,101 @@
     - {action: payee_transfer, payee: P-PRIYA, amount: 150.00}
     - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
 
-# TODO(owner): core-011..core-030. Aim to cover, at least once each:
-#   - payee_transfer from a named source ("from my savings")              -> source: A-SAVE
-#   - other-bank (FAST) payees: P-JOHN-LIM, P-PRIYA, P-SARAH, P-KUMAR, P-LANDLORD
-#   - PayNow to a UEN (201912345K) and an NRIC (S1234567D), "+65" mobile form
-#   - bill_payment for B-SP and B-TOWNCOUNCIL with a reference
-#   - card_payment phrased as "visa" / "my VoicePay card"
-#   - 2- and 3-payment requests joined by "and", "then", "also", commas
-#   - amount forms: "fifty", "$50.00", "a grand", "5k", "1.2k", "one point two k", "182 dollars 40",
-#     "fifty thousand", "S$1,234.56", "twelve hundred"
-#   - customers CUST-0002 (KYC pending: parser still drafts) and CUST-0003
-#   - filler and politeness: "um, could you please...", "thanks"
-# When done, move ~6 of the 30 into heldout.yaml (suite: parser) and never tune prompts on them.
+# core-011..core-030: DRAFT, written by Claude Code on 2026-12-18 from the checklist below; owner to review.
+# Six of them (core-011, 013, 015, 021, 022, 025) are in heldout.yaml instead. Coverage:
+#   - payee_transfer from a named source; FAST payees P-JOHN-LIM, P-PRIYA, P-SARAH, P-KUMAR, P-LANDLORD
+#   - PayNow to a UEN, an NRIC and a "+65" mobile; SP and Town Council bills with a reference
+#   - card as "visa" / "my VoicePay card"; 2- and 3-payment requests with and/then/also/commas
+#   - amounts: fifty, $50.00, a grand, 5k, 1.2k, one point two k, 182 dollars 40, fifty thousand, S$1,234.56,
+#     twelve hundred; customers CUST-0002 (KYC pending: still drafted) and CUST-0003; filler and politeness
+
+- id: core-012
+  say: "transfer 3200 to my landlord"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: payee_transfer, payee: P-LANDLORD, amount: 3200.00}
+
+- id: core-014
+  say: "pay kumar plumbing 180 dollars"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: payee_transfer, payee: P-KUMAR, amount: 180.00}
+
+- id: core-016
+  say: "paynow fifty to S1234567D"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: paynow, payee: "S1234567D", amount: 50.00}
+
+- id: core-017
+  say: "PayNow 30 to +65 9876 5432"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: paynow, payee: "98765432", amount: 30.00}
+
+- id: core-018
+  say: "pay my SP bill 120 ref 88-2231-4"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: bill_payment, payee: B-SP, amount: 120.00, reference: "88-2231-4"}
+
+- id: core-019
+  say: "pay the town council 75 dollars reference TC-104882"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00, reference: "TC-104882"}
+
+- id: core-020
+  say: "pay my visa 1.2k"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: card_payment, payee: C-VP-VISA, amount: 1200.00}
+
+- id: core-023
+  say: "pay sp 120, also send marcus 45"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: bill_payment, payee: B-SP, amount: 120.00}
+    - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
+
+- id: core-024
+  say: "send priya one point two k, pay my credit card twelve hundred and send marcus 45"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: payee_transfer, payee: P-PRIYA, amount: 1200.00}
+    - {action: card_payment, payee: C-VP-VISA, amount: 1200.00}
+    - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
+
+- id: core-026
+  customer: CUST-0002
+  say: "send my landlord 2,400"
+  note: "DRAFT: owner to review. KYC pending: the parser still drafts; risk blocks it later."
+  expect:
+    - {action: payee_transfer, payee: P-LANDLORD, amount: 2400.00}
+
+- id: core-027
+  customer: CUST-0003
+  say: "pay S$1,234.56 to my credit card"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: card_payment, payee: C-VP-VISA, amount: 1234.56}
+
+- id: core-028
+  say: "um, could you please send john tan fifty dollars? thanks"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 50.00}
+
+- id: core-029
+  say: "send a grand to sarah please, then pay my SP bill 182 dollars 40"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: payee_transfer, payee: P-SARAH, amount: 1000.00}
+    - {action: bill_payment, payee: B-SP, amount: 182.40}
+
+- id: core-030
+  say: "transfer 5k from my savings to my current account and pay the town council bill 75"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: own_transfer, payee: A-MULTI, amount: 5000.00, source: A-SAVE}
+    - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00}

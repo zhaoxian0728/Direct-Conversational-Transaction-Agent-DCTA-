@@ -11,6 +11,15 @@ UNITS = {
 TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
 SCALES = {"hundred": 100, "thousand": 1_000, "k": 1_000, "grand": 1_000, "million": 1_000_000, "mil": 1_000_000, "m": 1_000_000}
 NUMBER_WORDS = set(UNITS) | set(TENS) | set(SCALES) | {"and"}
+DIGIT_WORDS = {w: v for w, v in UNITS.items() if w != "a" and v < 10}   # after "point": "one point two k"
+
+# ASR hears "grand" as "grant" ("move a grant to my savings"). Read it as "grand" only in an amount slot:
+# after a digit or a number word ("two grant", "5 grant"), or after "a" when a destination or the end follows
+# ("a grant to ..."). "a grant application", "the grant", "grant me 50" are left alone.
+_GRANT = re.compile(r"\bgrant\b")
+_NUMBER_BEFORE = re.compile(r"(?:\d|\b(?:" + "|".join(sorted((set(UNITS) - {"a"}) | set(TENS) | {"hundred"}, key=len, reverse=True)) + r"))\s*$")
+_A_BEFORE = re.compile(r"\ba\s+$")
+_SLOT_AFTER = re.compile(r"\s*(?:$|[.,;:!?$]|(?:to|into|over|across|from|for)\b)")
 
 # digits, then cents either as ".40" or spoken ("182 dollars 40", "5 dollars and 5 cents"), then an optional scale
 _DIGIT_RE = re.compile(
@@ -20,7 +29,18 @@ _DIGIT_RE = re.compile(
     r"\s*(k|m|grand|thousand|million|mil)?\b", re.I)
 
 
+def _grant_as_grand(lowered: str) -> str:
+    """Same-length rewrite ("grant" and "grand" are both 5 letters), so spans still index the original text."""
+    def fix(m: re.Match) -> str:
+        before, after = lowered[:m.start()], lowered[m.end():]
+        in_slot = _NUMBER_BEFORE.search(before) or (_A_BEFORE.search(before) and _SLOT_AFTER.match(after))
+        return "grand" if in_slot else m.group(0)
+    return _GRANT.sub(fix, lowered)
+
+
 def _words_to_number(tokens: list[str]) -> float | None:
+    if "point" in tokens:
+        return _decimal_words(tokens)
     total, current, seen = 0, 0, False
     for t in tokens:
         if t in UNITS:
@@ -36,6 +56,20 @@ def _words_to_number(tokens: list[str]) -> float | None:
     return float(total + current) if seen else None
 
 
+def _decimal_words(tokens: list[str]) -> float | None:
+    """'one point two k' = 1200, 'twelve point five' = 12.5: one or two digit words, then at most one scale.
+    Any other shape is not read as an amount (the customer is asked instead)."""
+    at = tokens.index("point")
+    whole, rest = _words_to_number(tokens[:at]), tokens[at + 1:]
+    digits = []
+    while rest and rest[0] in DIGIT_WORDS and len(digits) < 2:
+        digits.append(str(DIGIT_WORDS[rest.pop(0)]))
+    if whole is None or not digits or len(rest) > 1 or (rest and rest[0] not in SCALES):
+        return None
+    value = whole + float("0." + "".join(digits))
+    return value * (SCALES[rest[0]] if rest else 1)
+
+
 def extract_amounts(text: str) -> list[tuple[float, str]]:
     """Return every amount mentioned in `text` as (value, original_text)."""
     return [(value, words) for value, words, _, _ in extract_amount_spans(text)]
@@ -47,7 +81,7 @@ def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
     Digit amounts come first, then spelled-out ones (the order `extract_amounts` has always used).
     """
     found: list[tuple[float, str, int, int]] = []
-    lowered = blank_proxies(text).lower()  # phone numbers / NRIC / UEN are not amounts; same length as text
+    lowered = _grant_as_grand(blank_proxies(text).lower())  # proxies are not amounts; same length as text
     # digits, optional cents, optional scale suffix ("5k", "1.2 million")
     for m in _DIGIT_RE.finditer(lowered):
         value = float(m.group(1).replace(",", ""))
@@ -63,9 +97,11 @@ def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
     # spelled-out numbers ("fifty", "two thousand five hundred")
     tokens = [(m.group(0), m.start(), m.end()) for m in re.finditer(r"[a-z]+", lowered.replace("-", " "))]
     run: list[tuple[str, int, int]] = []
-    for tok in tokens + [("<end>", len(lowered), len(lowered))]:
+    tokens.append(("<end>", len(lowered), len(lowered)))
+    for i, tok in enumerate(tokens):
         word = tok[0]
-        if word in NUMBER_WORDS and not (not run and word in ("and", "k", "m")):
+        decimal_point = word == "point" and run and tokens[i + 1][0] in DIGIT_WORDS and "point" not in [t[0] for t in run]
+        if decimal_point or (word in NUMBER_WORDS and not (not run and word in ("and", "k", "m"))):
             run.append(tok)
             continue
         # trim leading/trailing filler and lone "a"
@@ -74,7 +110,9 @@ def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
         while run and run[0][0] == "and":
             run.pop(0)
         words = [t[0] for t in run]
-        if run and words != ["a"]:
+        # a scale word that belongs to a digit amount ("5 grand") is not a second amount
+        inside_digits = run and any(st <= run[0][1] < en for _, _, st, en in found)
+        if run and words != ["a"] and not inside_digits:
             value = _words_to_number(words)
             if value is not None and value > 0:
                 found.append((value, " ".join(words), run[0][1], run[-1][2]))

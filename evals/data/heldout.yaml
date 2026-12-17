@@ -1,9 +1,54 @@
 # Held-out cases (docs/07 B): about 20% of the cases, reported separately. NEVER tune prompts on these.
 # Same format as parser.yaml plus `suite: parser|voice`.
 #
-# TODO(owner): move ~6 of your 30 core cases here (suite: parser), plus a voice case once there are 5+.
+# TODO(owner): add a voice case here once voice.yaml has 5+.
 # Hand-written cases go ABOVE the generated block; the block between the markers is rewritten by
 # `python -m evals.make_cases`.
+
+# Core cases held out from parser.yaml (DRAFT, written 2026-12-18; owner to review).
+- id: core-011
+  suite: parser
+  say: "send john lim 2,500 from my savings"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: payee_transfer, payee: P-JOHN-LIM, amount: 2500.00, source: A-SAVE}
+
+- id: core-013
+  suite: parser
+  say: "send sarah chua $50.00"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: payee_transfer, payee: P-SARAH, amount: 50.00}
+
+- id: core-015
+  suite: parser
+  say: "PayNow 200 to UEN 201912345K"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: paynow, payee: "201912345K", amount: 200.00}
+
+- id: core-021
+  suite: parser
+  say: "pay 500 to my VoicePay card"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: card_payment, payee: C-VP-VISA, amount: 500.00}
+
+- id: core-022
+  suite: parser
+  say: "send mum 800 then pay singtel 65"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: payee_transfer, payee: P-MUM, amount: 800.00}
+    - {action: bill_payment, payee: B-SINGTEL, amount: 65.00}
+
+- id: core-025
+  suite: parser
+  customer: CUST-0003
+  say: "move fifty thousand to my savings"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 50000.00}
 
 # BEGIN GENERATED (python -m evals.make_cases)
 - id: gen-005

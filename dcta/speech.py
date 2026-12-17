@@ -35,7 +35,7 @@ NOT_HEARD = "I didn't catch that. Please try again, or type your request."
 NOT_TAKEN = "I couldn't use that answer. What I heard is in the box; you can send it by typing."
 START_TIMEOUT_S = 10
 # Words Deepgram should favour besides the customer's own payees. GUESS: tune with the M6 speech suite.
-EXTRA_KEYTERMS = ("PayNow", "VoicePay", "SP Group", "Singtel")
+EXTRA_KEYTERMS = ("PayNow", "VoicePay", "SP Group", "Singtel", "grand")   # "grand" is often heard as "grant"
 
 
 class SpeechError(Exception):
@@ -66,8 +66,9 @@ SttFactory = Callable[[list[str]], Awaitable[SttStream]]
 
 def keyterms_for(bank: BankView, limit: int = config.MAX_KEYTERMS) -> list[str]:
     """The customer's payee names and aliases plus a few fixed words. No digits (no account numbers or
-    references), no nicknames (free text from bank data), no duplicates."""
-    raw = [t for p in bank.payees for t in (p.display_name, *p.aliases)] + list(EXTRA_KEYTERMS)
+    references), no nicknames (free text from bank data), no duplicates. Order: payee names, the fixed words,
+    then aliases, so the limit cuts aliases first."""
+    raw = [p.display_name for p in bank.payees] + list(EXTRA_KEYTERMS) + [a for p in bank.payees for a in p.aliases]
     seen: set[str] = set()
     out: list[str] = []
     for term in raw:

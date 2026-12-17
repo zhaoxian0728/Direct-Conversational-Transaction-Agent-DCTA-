@@ -161,7 +161,14 @@ class OfflineBlindChecker:
     def check(self, transcript: str, answers: Sequence[str] = ()) -> BlindRun:
         items: list[BlindItem] = []
         for clause in _SPLIT.split(transcript):
-            for it in self._clause_items(clause or ""):
+            clause = clause or ""
+            tail = _words(_CODES.sub(" ", clause))
+            if items and tail and not _VERB.search(clause) and not extract_amount_spans(clause):
+                # "Move a grant. To my savings": ASR punctuation cut the payee off its payment. GUESS: the words
+                # only widen the payee match of the payment before them (the amount must still match).
+                items[-1] = items[-1].model_copy(update={"payee_words": f"{items[-1].payee_words} {tail}".strip()})
+                continue
+            for it in self._clause_items(clause):
                 if items and items[-1].amount is None and it.amount is not None and not it.payee_words:
                     # "pay my Singtel bill, 65 dollars": a bare amount finishes the clause before it
                     items[-1] = items[-1].model_copy(update={"amount": it.amount, "amount_words": it.amount_words})

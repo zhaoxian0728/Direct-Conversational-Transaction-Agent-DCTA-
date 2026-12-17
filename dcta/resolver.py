@@ -107,7 +107,8 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
                     if len(accts) == 1:
                         dest_account = accts[0]
                     else:
-                        ask("payee", "Which of your accounts should receive this?", [account_option(a) for a in accounts])
+                        # several matches: only those; none: the customer's own accounts (never the payee list)
+                        ask("payee", "Which of your accounts should receive this?", [account_option(a) for a in (accts or accounts)])
                 else:
                     cands = [p for p in payees if _matches(intent.payee_name, p.aliases, p.display_name)]
                     same_kind = [p for p in cands if p.kind == KIND_FOR_ACTION[action]]
@@ -115,14 +116,15 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
                     if len(cands) == 1:
                         dest_payee = cands[0]
                     else:
-                        pool = cands or [p for p in payees if p.kind == KIND_FOR_ACTION[action]]
+                        # Options are only the payees that match what was heard. No match: no options, the
+                        # customer types or says who (never the whole payee list).
                         if cands:
                             q = f"You have {len(cands)} saved payees called '{intent.payee_name}'. Which one?"
                         elif intent.payee_name:
                             q = f"I couldn't find '{intent.payee_name}' in your saved payees. Who should receive this?"
                         else:
                             q = "Who should receive this payment?"
-                        ask("payee", q, [payee_option(p) for p in pool])
+                        ask("payee", q, [payee_option(p) for p in cands])
             if dest_payee:
                 action = ACTION_FOR_KIND[dest_payee.kind]   # the saved payee's type decides the rail
             elif dest_account:

@@ -248,64 +248,87 @@ class RuleParser:
 
     def _parse_clauses(self, transcript: str, bank: BankView) -> ParseResult:
         intents: list[ParsedIntent] = []
+        said: list[str] = []          # the words each intent was drafted from
         other: list[str] = []
-        accounts, payees = bank.accounts, bank.payees
-
         for clause in [c.strip() for c in self._SPLIT.split(transcript) if c and c.strip()]:
-            if not self._VERB.search(clause):
-                # "pay my Singtel bill, 65 dollars": a bare amount after a payment with no amount belongs to it.
-                bare = extract_amounts(clause)
-                rest = re.sub(r"\b(dollars?|cents?|sgd|bucks|and|of|for)\b|[$.,]", " ", clause, flags=re.I)
-                if intents and intents[-1].amount is None and len(bare) == 1 and not re.sub(r"[\d\s]", "", rest.replace(bare[0][1], "")):
-                    intents[-1] = intents[-1].model_copy(update={"amount": bare[0][0], "amount_text": bare[0][1]})
-                    continue
-                other.append(clause)
+            if self._VERB.search(clause):
+                intents.append(self._intent_for(clause, bank))
+                said.append(clause)
                 continue
-            ref = self._REF.search(clause)
-            body = self._REF.sub(" ", clause)
-            frm = self._FROM.search(body)
-            from_hint = frm.group(1) if frm and self._match(frm.group(1), [(a.aliases, "account") for a in accounts]) else None
-            if from_hint:
-                body = body.replace(frm.group(0), " ")
-            proxies = extract_proxies(body)
-            amounts = extract_amounts(body)
-
-            if proxies or re.search(r"\bpay\s?now\b", body, re.I):
-                action, payee_name = "paynow", ""
+            # A fragment with no verb ("pay my SP bill. $182.40", "Move a grant. To my savings"): ASR punctuation
+            # cut a payment in two. Re-read it with the payment before it, if that fills what was missing.
+            merged = self._intent_for(f"{said[-1]} {clause}", bank) if intents and self._incomplete(intents[-1]) else None
+            if merged and self._completes(intents[-1], merged):
+                intents[-1], said[-1] = merged, f"{said[-1]} {clause}"
             else:
-                own = self._match(body, [(a.aliases, "account") for a in accounts])
-                payee = self._match(body, [(p.aliases, p.kind) for p in payees])
-                if payee and (not own or len(payee[0]) >= len(own[0])):
-                    payee_name, kind = payee
-                    action = {"person": "payee_transfer", "biller": "bill_payment", "card": "card_payment"}[kind]
-                elif own:
-                    action, payee_name = "own_transfer", own[0]
-                else:
-                    action, payee_name = "payee_transfer", ""
-
-            payee_ref = from_ref = None
-            if from_hint or action == "own_transfer":
-                accts = self._call("list_my_accounts", list_my_accounts, bank)["accounts"]
-                ids = {a.account_id for a in accounts if from_hint and self._match(from_hint, [(a.aliases, "a")])}
-                from_ref = next((a["account_ref"] for a in accts if a["account_ref"] in ids), None)
-                if action == "own_transfer":
-                    payee_ref = next((a.account_id for a in accounts if self._match(payee_name, [(a.aliases, "a")])), None)
-            if action == "paynow" and proxies:
-                self._call("lookup_paynow", lookup_paynow, bank, proxy=proxies[0])
-            elif action != "own_transfer" and payee_name:
-                hits = self._call("search_payees", search_payees, bank, name=payee_name)["matches"]
-                payee_ref = hits[0]["payee_ref"] if len(hits) == 1 else None
-            ambiguity = None
-            if len(amounts) > 1:
-                ambiguity = "I heard more than one amount. Which one is correct?"
-            intents.append(ParsedIntent(
-                action=action, payee_name=payee_name, payee_ref=payee_ref, from_account_ref=from_ref,
-                paynow_proxy=proxies[0] if proxies else None, from_account=from_hint,
-                amount=amounts[0][0] if amounts else None,
-                amount_text=amounts[0][1] if amounts else "",
-                currency="SGD", reference=ref.group(1) if ref else None, ambiguity=ambiguity,
-            ))
+                other.append(clause)
         return ParseResult(intents=intents, non_transaction_requests=other)
+
+    @staticmethod
+    def _incomplete(intent: ParsedIntent) -> bool:
+        no_destination = intent.action != "paynow" and not intent.payee_name
+        return no_destination or intent.amount is None
+
+    @staticmethod
+    def _completes(before: ParsedIntent, after: ParsedIntent) -> bool:
+        """The merged reading fills a missing field and keeps every field that was already there."""
+        if before.payee_name and (after.action, after.payee_name, after.payee_ref) != (before.action, before.payee_name, before.payee_ref):
+            return False
+        if before.amount is not None and after.amount != before.amount:
+            return False
+        if before.paynow_proxy and after.paynow_proxy != before.paynow_proxy:
+            return False
+        if after.ambiguity and not before.ambiguity:
+            return False
+        filled_destination = not before.payee_name and bool(after.payee_name)
+        filled_amount = before.amount is None and after.amount is not None
+        return filled_destination or filled_amount
+
+    def _intent_for(self, clause: str, bank: BankView) -> ParsedIntent:
+        """One clause with a verb -> one intent: action, payee, amount, source and reference."""
+        accounts, payees = bank.accounts, bank.payees
+        ref = self._REF.search(clause)
+        body = self._REF.sub(" ", clause)
+        frm = self._FROM.search(body)
+        from_hint = frm.group(1) if frm and self._match(frm.group(1), [(a.aliases, "account") for a in accounts]) else None
+        if from_hint:
+            body = body.replace(frm.group(0), " ")
+        proxies = extract_proxies(body)
+        amounts = extract_amounts(body)
+
+        if proxies or re.search(r"\bpay\s?now\b", body, re.I):
+            action, payee_name = "paynow", ""
+        else:
+            own = self._match(body, [(a.aliases, "account") for a in accounts])
+            payee = self._match(body, [(p.aliases, p.kind) for p in payees])
+            if payee and (not own or len(payee[0]) >= len(own[0])):
+                payee_name, kind = payee
+                action = {"person": "payee_transfer", "biller": "bill_payment", "card": "card_payment"}[kind]
+            elif own:
+                action, payee_name = "own_transfer", own[0]
+            else:
+                action, payee_name = "payee_transfer", ""
+
+        payee_ref = from_ref = None
+        if from_hint or action == "own_transfer":
+            accts = self._call("list_my_accounts", list_my_accounts, bank)["accounts"]
+            ids = {a.account_id for a in accounts if from_hint and self._match(from_hint, [(a.aliases, "a")])}
+            from_ref = next((a["account_ref"] for a in accts if a["account_ref"] in ids), None)
+            if action == "own_transfer":
+                payee_ref = next((a.account_id for a in accounts if self._match(payee_name, [(a.aliases, "a")])), None)
+        if action == "paynow" and proxies:
+            self._call("lookup_paynow", lookup_paynow, bank, proxy=proxies[0])
+        elif action != "own_transfer" and payee_name:
+            hits = self._call("search_payees", search_payees, bank, name=payee_name)["matches"]
+            payee_ref = hits[0]["payee_ref"] if len(hits) == 1 else None
+        ambiguity = "I heard more than one amount. Which one is correct?" if len(amounts) > 1 else None
+        return ParsedIntent(
+            action=action, payee_name=payee_name, payee_ref=payee_ref, from_account_ref=from_ref,
+            paynow_proxy=proxies[0] if proxies else None, from_account=from_hint,
+            amount=amounts[0][0] if amounts else None,
+            amount_text=amounts[0][1] if amounts else "",
+            currency="SGD", reference=ref.group(1) if ref else None, ambiguity=ambiguity,
+        )
 
     def _apply_turn(self, result: ParseResult, turn: AnswerTurn, bank: BankView) -> ParseResult:
         """Refine the one intent the answer is about. Unknown index: the answer changes nothing."""

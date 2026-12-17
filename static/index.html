@@ -749,6 +749,8 @@ function ignoredCard(s, inner) {
 // Clarifying (mock-up 05): one question bubble, one option per choice, answer by clicking or typing.
 let openQuestion = null;
 const pending = {};
+const OPTION_SPLIT = /^(.*?)\s*\(([^()]*)\)$/;   // left: name (may hold its own brackets), right: bank + masked number
+const OPTION_TAIL = /\s*\([^()]*\)$/;
 function setComposer() { $("#text").placeholder = openQuestion ? "Type your answer" : "Type a request"; }
 function renderQuestion(s, ignoredShown) {
   if (ignoredShown) ignoredCard(s);
@@ -757,7 +759,7 @@ function renderQuestion(s, ignoredShown) {
     if (!c.options.length) return;                    // a free answer: typed into the main box
     const box = add(el("div", "options")); box.dataset.live = "1";
     c.options.forEach(o => {
-      const m = /^(.*?)\s*\((.*)\)$/.exec(o);
+      const m = OPTION_SPLIT.exec(o);                  // "Lee Mei Ling (Mum) (VoicePay ****0099)": split at the last bracket group
       const b = el("button", "option", m ? `<span>${esc(m[1])}</span><span class="r">${esc(m[2])}</span>` : `<span>${esc(o)}</span>`);
       b.type = "button"; b.onclick = () => answerClick(s, c, o, box, b);
       box.append(b);
@@ -777,7 +779,7 @@ async function answerClick(s, c, value, box, btn) {
   if (!need.every(id => id in pending)) return;
   const answers = {}; need.forEach(id => { answers[id] = pending[id]; delete pending[id]; });
   retire(); openQuestion = null; setComposer();
-  bubble(esc(Object.values(answers).map(v => v.replace(/\s*\(.*\)$/, "")).join(" · ")), "me");
+  bubble(esc(Object.values(answers).map(v => v.replace(OPTION_TAIL, "")).join(" · ")), "me");
   const card = checklist(true);
   try { startedRun(await api(`/api/sessions/${s.session_id}/answer`, { answers, wait: false }), card); }
   catch (e) { card.el.remove(); bubble(esc(e.message), "bot"); }
