@@ -192,6 +192,12 @@ async def session_events(sid: str, request: Request, after: int = 0,
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+@app.get("/api/sessions")
+def list_sessions(limit: int = 20):
+    """The active customer's newest sessions (Audit trail picker)."""
+    return {"sessions": orc.recent_sessions(max(1, min(limit, 100)))}
+
+
 @app.get("/api/sessions/{sid}")
 def get_session(sid: str):
     s = orc.get_session(sid)

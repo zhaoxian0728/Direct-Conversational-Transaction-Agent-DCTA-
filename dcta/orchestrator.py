@@ -415,6 +415,14 @@ class Orchestrator:
         self._cache[session_id] = s
         return s
 
+    def recent_sessions(self, limit: int = 20) -> list[dict]:
+        """Newest sessions of the active customer, for the Audit trail page's picker (read-only)."""
+        q = (select(SessionRow).where(SessionRow.customer_id == self.customer_id)
+             .order_by(col(SessionRow.created_at).desc()).limit(limit))
+        with read_session(self.db_path) as db:
+            return [{"session_id": r.id, "state": r.state, "transcript": r.transcript, "created": sg_time_str(r.created_at)}
+                    for r in db.exec(q).all()]
+
     def latest_payload(self) -> str | None:
         """Newest session of the active customer that has a canonical payload (presenter attack helper)."""
         q = (select(SessionRow).where(SessionRow.customer_id == self.customer_id)

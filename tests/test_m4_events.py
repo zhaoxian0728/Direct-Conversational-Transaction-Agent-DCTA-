@@ -365,3 +365,14 @@ def test_api_customer_has_greeting_name_and_masked_payees(api):
     assert v["preferred_name"] == "Wei Ming"
     card = next(p for p in v["payees"] if p["kind"] == "card")
     assert card["name"] == "VoicePay Credit Card" and "****" in card["masked"]
+
+
+def test_api_lists_the_active_customers_recent_sessions(api):
+    c, _ = api
+    a = c.post("/api/sessions", json={"text": "send mum 800"}).json()
+    b = c.post("/api/sessions", json={"text": "Send fifty to John"}).json()
+    got = c.get("/api/sessions").json()["sessions"]
+    assert [x["session_id"] for x in got[:2]] == [b["session_id"], a["session_id"]]
+    assert got[1]["state"] == "cancelled" and got[0]["transcript"] == "Send fifty to John"   # replaced by b
+    c.post("/api/customer/switch", json={"customer_id": "CUST-0003"})
+    assert c.get("/api/sessions").json()["sessions"] == []
