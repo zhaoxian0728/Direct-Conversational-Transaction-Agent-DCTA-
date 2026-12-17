@@ -10,7 +10,6 @@ Both accept typed clarification answers as extra turns (`AnswerTurn`) and re-dra
 from __future__ import annotations
 
 import json
-import os
 import re
 import time
 from collections.abc import Callable, Sequence
@@ -366,13 +365,4 @@ def get_parser():
     rules: offline RuleParser. auto: Claude if credentials are present, else rules. claude: force Claude.
     An unknown value raises instead of silently picking a parser (fail closed).
     """
-    choice = (os.environ.get("DCTA_PARSER") or "rules").strip().lower()
-    if choice not in ("rules", "auto", "claude"):
-        raise ValueError(f"DCTA_PARSER must be rules, auto or claude, not {choice!r}")
-    if choice == "rules":
-        return RuleParser()
-    has_creds = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
-                     or os.path.isdir(os.path.expanduser("~/.config/anthropic")))
-    if choice == "claude" or has_creds:
-        return ClaudeParser()
-    return RuleParser()
+    return ClaudeParser() if config.use_claude() else RuleParser()

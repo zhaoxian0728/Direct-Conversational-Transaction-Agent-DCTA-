@@ -17,6 +17,25 @@ def db_path() -> Path:
 
 DEFAULT_CUSTOMER = "CUST-0001"
 
+
+def parser_choice() -> str:
+    """DCTA_PARSER: rules (default) | auto | claude. An unknown value raises (fail closed)."""
+    choice = (os.environ.get("DCTA_PARSER") or "rules").strip().lower()
+    if choice not in ("rules", "auto", "claude"):
+        raise ValueError(f"DCTA_PARSER must be rules, auto or claude, not {choice!r}")
+    return choice
+
+
+def has_anthropic_credentials() -> bool:
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
+                or os.path.isdir(os.path.expanduser("~/.config/anthropic")))
+
+
+def use_claude() -> bool:
+    """rules -> False; claude -> True; auto -> only with credentials. Parser and blind check both follow this."""
+    choice = parser_choice()
+    return choice == "claude" or (choice == "auto" and has_anthropic_credentials())
+
 # Claude (used only when DCTA_PARSER selects it; tests mock the client)
 PARSER_MODEL = "claude-opus-5-5"
 BLIND_MODEL = "claude-haiku-5-5"
@@ -28,7 +47,10 @@ PARSER_EFFORT = "medium"
 PARSER_MAX_TOKENS = 16000
 PARSER_PROMPT_VERSION = "parser_v1"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-BLIND_TIMEOUT_S = 8
+BLIND_TIMEOUT_S = 8           # whole blind check, from the moment it starts (runs beside the parser)
+BLIND_EFFORT = "low"
+BLIND_MAX_TOKENS = 2048
+BLIND_PROMPT_VERSION = "blind_v1"
 
 # Clarifications
 MAX_CLARIFY_ROUNDS = 3

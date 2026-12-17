@@ -12,7 +12,10 @@ their only writer), so a restart keeps them.
 from __future__ import annotations
 
 import json
+import time
 import uuid
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeout
 from datetime import datetime
 from pathlib import Path
 
@@ -24,9 +27,11 @@ from . import bank as bank_queries
 from . import config, shield
 from .audit import AuditLog
 from .bank import BankView
+from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindUnavailable, compare, get_blind_checker
 from .db import DraftRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
 from .gateway import MockGateway
-from .models import AnswerTurn, Clarification, ParseResult, RiskReport, SessionState, TransactionDraft, ValidationReport
+from .models import (AnswerTurn, BlindReport, Clarification, ParseResult, RiskReport, SessionState, TransactionDraft,
+                     ValidationReport)
 from .money import from_cents
 from .numbers import amount_words
 from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, get_parser
@@ -46,6 +51,10 @@ PARSER_FAILURE_MESSAGE = {
 START_AGAIN = "Let's start again. Nothing was sent."
 OPEN_STATES = (SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
+# The blind check runs beside the parser. The orchestrator and the Anthropic client are synchronous, so a
+# small thread pool gives the parallelism docs/03 asks for (decision log, M3).
+_BLIND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="blind")
+
 ACTION_LABEL = {"own_transfer": "Transfer between own accounts", "payee_transfer": "Transfer to payee",
                 "paynow": "PayNow", "bill_payment": "Bill payment", "card_payment": "Credit card payment"}
 
@@ -63,6 +72,8 @@ class Session(BaseModel):
     drafts: list[TransactionDraft] = Field(default_factory=list)
     clarifications: list[Clarification] = Field(default_factory=list)
     validation: ValidationReport | None = None
+    blind: BlindReport | None = None
+    dropped: int = 0                                                # payments the customer removed while clarifying
     risk: RiskReport | None = None
     state: SessionState = SessionState.NEEDS_CLARIFICATION
     freeze_reasons: list[str] = Field(default_factory=list)
@@ -87,6 +98,7 @@ class Session(BaseModel):
             "drafts": [d.model_dump() for d in self.drafts],
             "confirmation": confirmation_rows(self.drafts),
             "validation": self.validation.model_dump() if self.validation else None,
+            "blind": self.blind.model_dump() if self.blind else None,
             "risk": self.risk.model_dump() if self.risk else None,
             "freeze_reasons": self.freeze_reasons, "ignored": self.ignored, "parser_trace": self.parser_trace,
             "demo_otp": self.demo_otp, "step_up_token": self.step_up_token, "receipts": self.receipts,
@@ -104,12 +116,16 @@ def confirmation_rows(drafts: list[TransactionDraft]) -> list[dict]:
 
 
 class Orchestrator:
-    def __init__(self, db_path: str | Path | None = None, parser=None):
+    def __init__(self, db_path: str | Path | None = None, parser=None, blind=None):
         self.db_path = Path(db_path) if db_path else config.db_path()
         init_db(self.db_path)
         ensure_seeded(self.db_path)
         self.audit = AuditLog(self.db_path)
         self.parser = parser or get_parser()
+        self.blind = blind or get_blind_checker()
+        self._blind_runs: dict[str, tuple[Future, float]] = {}   # session_id -> (running check, deadline); memory only
+        # Presenter toggle "simulate parser error 50 -> 500". GUESS: in memory, stays on until turned off.
+        self.simulate_parser_error = False
         self.customer_id = config.DEFAULT_CUSTOMER   # GUESS: active demo customer is in memory; resets on restart
         self.otp = OtpService()                      # in memory for M1: a pending step-up fails closed after restart
         self.risk = RiskEngine(self.db_path)
@@ -167,6 +183,7 @@ class Orchestrator:
         if not self._run_parser(s, bank):
             return
         if not s.parse.intents:
+            self._discard_blind(s)
             s.state = SessionState.CANCELLED
             s.message = "I can help with transfers, PayNow, bill payments and credit card payments. I didn't hear one of those."
             return
@@ -181,9 +198,12 @@ class Orchestrator:
         for cid, value in answers.items():
             if not self._screen(s, value):
                 return self._save(s)
+            if value == DROP_OPTION and s.answers.get(cid) != DROP_OPTION:
+                s.dropped += 1
             s.answers[cid] = value
             s.user_words.append(value)
         self._log(s, "clarification_answered", {"answers": answers, "mode": "click"})
+        self._start_blind(s)                    # no parser call for a click, but the words changed: re-check them
         self._advance(s, self.bank(s.customer_id))
         return self._save(s)
 
@@ -209,12 +229,15 @@ class Orchestrator:
         before = len(s.parse.intents) if s.parse else 0
         if not self._run_parser(s, bank):
             return self._save(s)
+        if len(s.parse.intents) < before:
+            s.dropped += before - len(s.parse.intents)   # e.g. "never mind John": the blind list may still hold it
         if len(s.parse.intents) != before and s.answers:
             # GUESS: click answers are keyed by intent position; if the re-draft changed the number of
             # payments they may point at the wrong one, so drop them (fail closed: we ask again).
             self._log(s, "click_answers_dropped", {"answers": s.answers})
             s.answers = {}
         if not s.parse.intents:
+            self._discard_blind(s)
             s.state, s.message = SessionState.CANCELLED, "I didn't hear a payment in that. Nothing was sent."
             self._log(s, "cancelled", {"reason": "no intents after answer"})
             return self._save(s)
@@ -274,10 +297,15 @@ class Orchestrator:
     # ---------- internals ----------
 
     def _run_parser(self, s: Session, bank: BankView) -> bool:
-        """Parse the kept transcript plus typed answers. False (session closed) on any failure."""
+        """Parse the kept transcript plus typed answers. False (session closed) on any failure.
+
+        The blind check starts first and runs beside the parser; it only needs the customer's words.
+        """
+        self._start_blind(s)
         try:
             s.parse = self.parser.parse(s.user_words[0], bank, turns=list(s.turns))
         except ParserError as e:
+            self._discard_blind(s)
             kind = next((k for k in PARSER_FAILURE_MESSAGE if isinstance(e, k)), None)
             if kind is None:                    # e.g. a 400: our bug, not the customer's
                 self._freeze(s, [f"Parser error: {e}"])
@@ -287,14 +315,59 @@ class Orchestrator:
             self._log(s, "parser_failed", {"kind": kind.__name__, "detail": str(e)})
             return False
         except Exception as e:  # a parser failure must never fall through to execution
+            self._discard_blind(s)
             self._freeze(s, [f"Parser error: {e}"])
             return False
         finally:
             self._log_parser_calls(s)
+        if self.simulate_parser_error:
+            self._inject_parser_error(s)
         s.prompt_version = getattr(self.parser, "prompt_version", None)
         self._log(s, "parser_output", {"parser": self.parser.name, "prompt_version": s.prompt_version,
                                        "turns": len(s.turns), "result": s.parse.model_dump()})
         return True
+
+    def _inject_parser_error(self, s: Session) -> None:
+        """Presenter toggle: the 'model' writes ten times the amount (50 -> 500) but copies the words right."""
+        intents = [i.model_copy(update={"amount": round(i.amount * 10, 2)}) if i.amount else i for i in s.parse.intents]
+        s.parse = s.parse.model_copy(update={"intents": intents})
+        self._log(s, "demo_parser_error_injected", {"amounts": [i.amount for i in intents]})
+
+    # ---------- blind check ----------
+
+    def _start_blind(self, s: Session) -> None:
+        words = list(s.user_words)
+        future = _BLIND_POOL.submit(self.blind.check, words[0], words[1:])
+        self._blind_runs[s.session_id] = (future, time.monotonic() + config.BLIND_TIMEOUT_S)
+
+    def _discard_blind(self, s: Session) -> None:
+        self._blind_runs.pop(s.session_id, None)
+
+    def _collect_blind(self, s: Session, bank: BankView) -> BlindReport:
+        """Wait (up to the 8 s deadline set at start) and compare. Anything but a clean answer fails closed."""
+        mode = getattr(self.blind, "mode", "live")
+        run = self._blind_runs.pop(s.session_id, None)
+        if run is None:
+            return BlindReport(mode=mode, passed=False, reasons=[FAIL_MESSAGE])
+        future, deadline = run
+        try:
+            out = future.result(timeout=max(0.0, deadline - time.monotonic()))
+        except FuturesTimeout:
+            self._log(s, "blind_check_failed", {"error": f"no answer within {config.BLIND_TIMEOUT_S} s"})
+            return BlindReport(mode=mode, passed=False, reasons=[FAIL_MESSAGE])
+        except Exception as e:  # BlindUnavailable, or anything unexpected: never pass by default
+            for call in getattr(e, "calls", []) if isinstance(e, BlindUnavailable) else []:
+                self._log(s, "llm_call", call)
+            self._log(s, "blind_check_failed", {"error": f"{type(e).__name__}: {e}"})
+            return BlindReport(mode=mode, passed=False, reasons=[FAIL_MESSAGE])
+        for call in out.calls:
+            self._log(s, "llm_call", call)          # the llm_calls table comes in M6
+        try:
+            reasons = compare(out.result.items, s.drafts, bank, s.dropped)
+        except Exception as e:  # e.g. a draft ref that no longer exists: fail closed
+            self._log(s, "blind_check_failed", {"error": f"compare: {type(e).__name__}: {e}"})
+            reasons = [FAIL_MESSAGE]
+        return BlindReport(mode=mode, passed=not reasons, items=[i.model_dump() for i in out.result.items], reasons=reasons)
 
     def _log_parser_calls(self, s: Session) -> None:
         trace = list(getattr(self.parser, "last_trace", []) or [])
@@ -327,20 +400,24 @@ class Orchestrator:
         s.drafts, s.clarifications = resolve(s.parse.intents, s.answers, bank, {t.clarification_id for t in s.turns})
         if s.clarifications:
             if s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS:
+                self._discard_blind(s)
                 # GUESS: the cap counts rounds of questions (one round may ask about several payments).
                 s.state, s.message, s.clarifications, s.drafts = SessionState.CANCELLED, START_AGAIN, [], []
                 self._log(s, "clarification_limit", {"rounds": s.clarify_rounds})
                 return
             s.clarify_rounds += 1
+            self._discard_blind(s)              # re-runs on the full words after the answer
             s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
             self._log(s, "clarification_asked", {"questions": [c.model_dump() for c in s.clarifications]})
             return
         self._log(s, "drafts_resolved", {"drafts": [d.model_dump() for d in s.drafts]})
 
+        # Validation Agent: two independent checks, both must pass (docs/03).
         s.validation = validate(s.user_words, s.drafts, bank)
-        self._log(s, "validation_report", s.validation.model_dump())
-        if not s.validation.passed:
-            self._freeze(s, [c.detail for c in s.validation.checks if not c.passed])
+        s.blind = self._collect_blind(s, bank)
+        self._log(s, "validation_report", {**s.validation.model_dump(), "blind": s.blind.model_dump()})
+        if not (s.validation.passed and s.blind.passed):
+            self._freeze(s, s.blind.reasons + [c.detail for c in s.validation.checks if not c.passed])
             return
 
         s.risk = self.risk.assess(s.drafts, bank)
@@ -363,7 +440,7 @@ class Orchestrator:
             return False
         s = self.get_session(sid) if isinstance(sid, str) else None
         return bool(s and s.state == SessionState.AWAITING_CONFIRMATION and s.validation and s.validation.passed
-                    and s.payload_canonical == payload_canonical)
+                    and s.blind and s.blind.passed and s.payload_canonical == payload_canonical)
 
     def _on_gateway_decision(self, payload: dict | None, decision: dict):
         sid = (payload or {}).get("session_id", "")

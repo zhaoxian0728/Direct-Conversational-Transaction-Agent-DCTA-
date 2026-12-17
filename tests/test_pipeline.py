@@ -143,7 +143,7 @@ def test_bad_tool_ref_from_parser_is_caught(tmp_path):
     """A parser that returns someone else's payee_ref is frozen by the Validation Agent."""
     o = _orc_with(tmp_path, ParsedIntent(action="payee_transfer", payee_name="mum", payee_ref="P-LANDLORD", amount=800, amount_text="800"))
     s = o.start("send mum 800")
-    assert s.state == SessionState.FROZEN and any("payee is NOT named" in r for r in s.freeze_reasons)
+    assert s.state == SessionState.FROZEN and any("wasn't named in what you said" in r for r in s.freeze_reasons)
 
 
 # ---------- Validation Agent ----------
@@ -155,25 +155,25 @@ def _orc_with(tmp_path, *intents):
 def test_validator_freezes_hallucinated_amount(tmp_path):
     o = _orc_with(tmp_path, ParsedIntent(action="payee_transfer", payee_name="mum", amount=8000, amount_text="800"))
     s = o.start("send mum 800")
-    assert s.state == SessionState.FROZEN and any("does NOT appear" in r for r in s.freeze_reasons)
+    assert s.state == SessionState.FROZEN and any("Amount in draft (8,000) doesn't appear" in r for r in s.freeze_reasons)
 
 
 def test_validator_freezes_hallucinated_payee(tmp_path):
     o = _orc_with(tmp_path, ParsedIntent(action="payee_transfer", payee_name="landlord", amount=800, amount_text="800"))
     s = o.start("send mum 800")
-    assert s.state == SessionState.FROZEN and any("payee is NOT named" in r for r in s.freeze_reasons)
+    assert s.state == SessionState.FROZEN and any("wasn't named in what you said" in r for r in s.freeze_reasons)
 
 
 def test_validator_freezes_hallucinated_paynow_number(tmp_path):
     o = _orc_with(tmp_path, ParsedIntent(action="paynow", payee_name="", paynow_proxy="98765432", amount=50, amount_text="50"))
     s = o.start("PayNow 50 to 9123 4567")
-    assert s.state == SessionState.FROZEN and any("was NOT said" in r for r in s.freeze_reasons)
+    assert s.state == SessionState.FROZEN and any("wasn't said by you" in r for r in s.freeze_reasons)
 
 
 def test_validator_freezes_unrequested_source_account(tmp_path):
     o = _orc_with(tmp_path, ParsedIntent(action="payee_transfer", payee_name="mum", from_account="savings", amount=800, amount_text="800"))
     s = o.start("send mum 800")
-    assert s.state == SessionState.FROZEN and any("was NOT chosen" in r for r in s.freeze_reasons)
+    assert s.state == SessionState.FROZEN and any("wasn't chosen by you" in r for r in s.freeze_reasons)
 
 
 def test_validator_freezes_duplicated_draft(tmp_path):

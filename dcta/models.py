@@ -114,6 +114,14 @@ class ValidationReport(BaseModel):
     checks: list[Check]
 
 
+class BlindReport(BaseModel):
+    """Result of the blind re-read: `mode` is "live" (Haiku) or "offline" (deterministic stand-in)."""
+    mode: str
+    passed: bool
+    items: list[dict] = Field(default_factory=list)
+    reasons: list[str] = Field(default_factory=list)
+
+
 class RiskReport(BaseModel):
     level: Literal["low", "step_up", "blocked"]
     reasons: list[str]

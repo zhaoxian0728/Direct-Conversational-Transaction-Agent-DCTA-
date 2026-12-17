@@ -33,8 +33,16 @@ def _words_to_number(tokens: list[str]) -> float | None:
 
 def extract_amounts(text: str) -> list[tuple[float, str]]:
     """Return every amount mentioned in `text` as (value, original_text)."""
-    found: list[tuple[float, str]] = []
-    lowered = strip_proxies(text).lower()  # phone numbers / NRIC / UEN are not amounts
+    return [(value, words) for value, words, _, _ in extract_amount_spans(text)]
+
+
+def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
+    """Every amount in `text` as (value, original_text, start, end); positions index into `text`.
+
+    Digit amounts come first, then spelled-out ones (the order `extract_amounts` has always used).
+    """
+    found: list[tuple[float, str, int, int]] = []
+    lowered = blank_proxies(text).lower()  # phone numbers / NRIC / UEN are not amounts; same length as text
     # digits, optional cents, optional scale suffix ("5k", "1.2 million")
     for m in _DIGIT_RE.finditer(lowered):
         value = float(m.group(1).replace(",", ""))
@@ -42,25 +50,34 @@ def extract_amounts(text: str) -> list[tuple[float, str]]:
             value += float("0." + m.group(2))
         if m.group(3):
             value *= SCALES[m.group(3).lower()]
-        found.append((value, m.group(0).strip()))
+        words = m.group(0).strip()
+        start = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
+        found.append((value, words, start, start + len(words)))
     # spelled-out numbers ("fifty", "two thousand five hundred")
-    tokens = re.findall(r"[a-z]+", lowered.replace("-", " "))
-    run: list[str] = []
-    for tok in tokens + ["<end>"]:
-        if tok in NUMBER_WORDS and not (not run and tok in ("and", "k", "m")):
+    tokens = [(m.group(0), m.start(), m.end()) for m in re.finditer(r"[a-z]+", lowered.replace("-", " "))]
+    run: list[tuple[str, int, int]] = []
+    for tok in tokens + [("<end>", len(lowered), len(lowered))]:
+        word = tok[0]
+        if word in NUMBER_WORDS and not (not run and word in ("and", "k", "m")):
             run.append(tok)
             continue
         # trim leading/trailing filler and lone "a"
-        while run and run[-1] in ("and", "a"):
+        while run and run[-1][0] in ("and", "a"):
             run.pop()
-        while run and run[0] == "and":
+        while run and run[0][0] == "and":
             run.pop(0)
-        if run and run != ["a"]:
-            value = _words_to_number(run)
+        words = [t[0] for t in run]
+        if run and words != ["a"]:
+            value = _words_to_number(words)
             if value is not None and value > 0:
-                found.append((value, " ".join(run)))
+                found.append((value, " ".join(words), run[0][1], run[-1][2]))
         run = []
     return found
+
+
+def show_amount(amount: float) -> str:
+    """500 -> '500', 182.4 -> '182.40', 50000 -> '50,000' (for messages that name the field)."""
+    return f"{amount:,.0f}" if round(amount, 2) == int(amount) else f"{amount:,.2f}"
 
 
 def amount_in_text(amount: float, text: str) -> bool:
@@ -94,6 +111,16 @@ def extract_proxies(text: str) -> list[str]:
 
 def strip_proxies(text: str) -> str:
     return _PROXY_RE.sub(" ", text)
+
+
+def blank_proxies(text: str) -> str:
+    """Like strip_proxies, but each proxy becomes spaces of the same length, so positions stay put."""
+    return _PROXY_RE.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def proxy_spans(text: str) -> list[tuple[str, int, int]]:
+    """(normalised proxy, start, end) for every PayNow proxy in `text`."""
+    return [(normalise_proxy(m.group(0)), m.start(), m.end()) for m in _PROXY_RE.finditer(text)]
 
 
 def amount_words(amount: float, currency: str = "SGD") -> str:
