@@ -10,23 +10,29 @@ them in words. Where mock-up text differs from a decision (banner wording, freez
 | Element | Choice |
 |---|---|
 | Primary colour | Blue `#2A78D6`: wordmark, buttons, links, mic, user chat bubbles, active nav bar |
-| Dark / tint | Dark `#1B5BAE`: demo banner, button hover. Tint `#EAF2FC`: active nav background, highlights |
+| Dark / tint | Dark `#1B5BAE`: button hover, logo wordmark. Tint `#EAF2FC`: active nav background, highlights |
 | Neutrals | White page, borders `#E5E7EB`, text `#111827`, secondary text `#6B7280`, assistant panel `#F7F8FA` |
 | Status | Green = passed check; amber = step-up; dark red + icon + words = frozen/blocked |
 | Type | Inter from Google Fonts with a system sans-serif fallback; bold button labels; tabular figures for amounts |
-| Logo | Text wordmark "VoicePay demo" |
-| Banner | Always visible: "Demo, play money. Not a bank and not affiliated with any bank." |
+| Logo | `static/logo.svg` (mark + outlined "VoicePay demo" wordmark), 32 px, in `#logoSlot`; favicons per `static/README.md`. `logo-on-dark.svg` is kept for a later dark surface |
+| Banner | Always visible thin amber strip (32 px, info icon): "Demo, play money. Not a bank and not affiliated with any bank." |
+| Layout (UI P1) | Top bar 64 px; columns 224 px nav / main / 384 px assistant; view title rows and the assistant header are both 72 px (`--top`); card radius 14, inner 12; borders, no shadows; spacing 4/8/12/16/24/32 |
 | Width | 1280-1440 px desktop, no mobile layout |
 
 ## Page at rest (mock-up 01)
-Top bar: wordmark "VoicePay demo", "Customer: {name}" (plus "(KYC pending)"), "Demo: behind the scenes" pill,
-"Log out" (demo toast: there is no login). Dark-blue banner with the decided wording. Left menu:
-Overview, Pay and transfer, Cards, Audit trail (active item: tint background and blue left bar).
+Top bar (UI P1): logo on the left; on the right a quiet "Behind the scenes" link (opens the presenter drawer) and
+the user block: initials avatar, name, "Last login 18 Dec, 21:42" (or "First visit on this browser"; kept per customer
+in localStorage), plus "· KYC pending" in amber. Amber play-money strip under it. Left menu with icons: Overview,
+Pay and transfer, Payees, Cards, Transactions, then a "Security" group with Audit trail; footer "Secure session" and
+"Log out" (demo toast: there is no login). Active item: tint background, dark-blue text.
 - **Overview:** "Good morning/afternoon/evening, {preferred name}" (Singapore time), account cards
   (name, masked number, S$ balance, "Available balance · default account"), recent transactions
   ("15 Dec · SP Group · bill payment · -120.35", "Today" for today), "Pay and transfer" / "Pay a bill"
   buttons that prefill the assistant box.
-- **Pay and transfer:** saved payees (name, type, bank, masked account); payments are made in the assistant.
+- **Pay and transfer:** the "use the assistant" note and four rows (Transfer, PayNow, Pay a bill, Add a payee) that
+  only prefill the assistant box.
+- **Payees:** saved payees as 56 px rows: icon or initials, name (+ "New"), type · bank, masked account; the new-payee cap note.
+- **Transactions:** the latest 20 payments: icon, payee, type · date · from account · reference, "−S$" amount.
 - **Cards:** the VoicePay Credit Card, masked.
 - **Audit trail:** pick a request (newest 30), its events with time, type, short summary and hash; Verify chain.
 Assistant panel: "Assistant / Pay by voice or text. Nothing is sent until you confirm.", greeting bubble,

@@ -58,6 +58,7 @@ v1 (busier) is kept in `mockups/v1/` for comparison.
 - Running checks collapse to **one line** when done ("Understood and checked twice · Details").
 - Draft rows use the same row style, with the green "Matches '...'" line, then a **total** and the full-width **Review and confirm** button (still the only way to the confirm modal).
 - Composer: one input with the mic button; the placeholder changes with the state.
+- **Start again with: <what was heard>** (owner, 18 Dec): after the round limit, the cancelled message offers a button such as "Start again with: Send SGD 50.00 to Jayden", built by fixed code from the last "Payment in progress" rows (no LLM). It only prefills the input; the customer edits and sends.
 
 ### P4. Later (nice to have)
 Search, notifications and a Limits page if you still want them, accessibility pass (focus rings, `aria-live` on the chat, 4.5:1 contrast), skeleton loaders and empty/error states, Limits and alerts page content, a Transactions page with search, then the logo from the logo thread and a matching favicon.

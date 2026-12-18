@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VoicePay demo</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <!-- Inter from Google Fonts; the page works offline with the system sans-serif fallback. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +17,10 @@
     --ink:#111827; --muted:#6B7280; --line:#E5E7EB; --panel:#F7F8FA; --main:#F9FAFB; --card:#fff;
     --ok:#15803D; --ok-bg:#ECFDF3; --bad:#991B1B; --bad-bg:#FDECEC; --bad-line:#F5B5B5;
     --warn:#B45309; --warn-bg:#FFF7ED; --warn-line:#FBD9A5;
-    --radius:12px; --shadow:0 1px 2px rgba(17,24,39,.04), 0 1px 3px rgba(17,24,39,.06);
+    --radius:12px; --shadow:none;   /* UI P1: borders, no shadows */
+    --faint:#94A3B8; --line-2:#F0F3F7; --strip-ink:#7C2D12;
+    /* UI P1 layout tokens: spacing only 4/8/12/16/24/32; one card radius, one inner radius */
+    --gap:24px; --pad:24px; --r:14px; --r-in:12px; --top:72px;
     --mono:ui-monospace, "Cascadia Mono", Consolas, monospace;
   }
   * { box-sizing:border-box; }
@@ -28,31 +33,64 @@
   .num { font-variant-numeric:tabular-nums; }
 
   /* ---------- top bar and banner ---------- */
-  .topbar { height:60px; flex:none; display:flex; align-items:center; padding:0 28px; gap:22px; background:#fff; border-bottom:1px solid var(--line); }
-  .wordmark { font-weight:700; font-size:22px; color:var(--primary); letter-spacing:-.2px; }
-  .wordmark small { font-size:13px; font-weight:500; color:var(--muted); margin-left:6px; letter-spacing:0; }
+  .topbar { height:64px; flex:none; display:flex; align-items:center; padding:0 24px; gap:24px; background:#fff; border-bottom:1px solid var(--line); }
+  #logoSlot { display:flex; align-items:center; height:32px; }
+  #logoSlot img { height:32px; width:auto; display:block; }
   .spacer { flex:1; }
-  .who { color:var(--muted); font-size:14px; }
+  .who { display:flex; align-items:center; gap:12px; }
+  .who .av { width:32px; height:32px; border-radius:50%; background:var(--tint); color:var(--primary-dark); display:grid; place-items:center; font-weight:700; font-size:12px; }
+  .who .n { font-weight:600; font-size:13px; line-height:16px; }
+  .who .s { font-size:11.5px; color:var(--muted); line-height:16px; }
+  .who .kyc { color:var(--warn); font-weight:600; }
   .pill { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 13px; font-size:13.5px; font-weight:500; }
   .pill:hover { border-color:var(--primary); color:var(--primary); }
   .linkbtn { border:0; background:none; color:var(--muted); font-weight:500; font-size:14px; padding:4px; }
   .linkbtn:hover { color:var(--primary-dark); }
-  .banner { flex:none; background:var(--primary-dark); color:#fff; text-align:center; font-size:13px; font-weight:600; padding:6px; }
+  /* play-money notice (UI P1, owner): a thin amber strip, always visible, decided wording */
+  .banner { flex:none; height:32px; background:var(--warn-bg); border-bottom:1px solid var(--warn-line); color:var(--strip-ink);
+            font-size:12.5px; font-weight:500; display:flex; align-items:center; justify-content:center; gap:8px; }
+  svg.i { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
 
   /* ---------- three columns ---------- */
-  .layout { flex:1; min-height:0; display:grid; grid-template-columns:220px 1fr 380px; }
-  .sidenav { border-right:1px solid var(--line); background:#fff; padding-top:18px; }
-  .sidenav a { display:block; padding:9px 28px; color:var(--muted); text-decoration:none; font-size:14.5px; border-left:3px solid transparent; }
-  .sidenav a:hover { color:var(--ink); }
-  .sidenav a.on { background:var(--tint); color:var(--primary-dark); font-weight:600; border-left-color:var(--primary); }
-  main { background:var(--main); overflow:auto; padding:28px 32px 40px; }
-  main h1 { font-size:23px; margin:0 0 18px; letter-spacing:-.2px; }
-  main h2 { font-size:15.5px; margin:30px 0 8px; }
-  .view { display:none; max-width:820px; } .view.on { display:block; }
-  #view-overview { max-width:640px; }
+  .layout { flex:1; min-height:0; display:grid; grid-template-columns:224px 1fr 384px; }
+  .sidenav { border-right:1px solid var(--line); background:#fff; padding:16px 12px 0; display:flex; flex-direction:column; gap:4px; }
+  .sidenav a { display:flex; align-items:center; gap:12px; height:40px; padding:0 12px; border-radius:10px; color:#334155; text-decoration:none; font-size:14px; font-weight:500; }
+  .sidenav a:hover { color:var(--ink); background:var(--main); }
+  .sidenav a.on { background:var(--tint); color:var(--primary-dark); font-weight:600; }
+  .sidenav .h { font-size:11px; font-weight:600; color:var(--faint); letter-spacing:.6px; text-transform:uppercase; padding:16px 12px 4px; }
+  .sidenav .foot { margin-top:auto; padding:12px 4px 12px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); display:flex; align-items:center; gap:8px; }
+  .sidenav .foot svg.i { width:15px; height:15px; color:var(--ok); }
+  .sidenav .foot .linkbtn { margin-left:auto; font-size:12.5px; font-weight:600; color:#334155; }
+  main { background:var(--main); overflow:auto; padding:0 32px 32px; position:relative; }
+  main h1 { font-size:20px; line-height:28px; margin:0; letter-spacing:-.3px; font-weight:650; }
+  main h2 { font-size:14px; margin:24px 0 8px; }
+  .view { display:none; } .view.on { display:block; }
+  /* every view starts with a row as tall as the assistant header, so the first lines match across columns */
+  .vhead { height:var(--top); display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .vhead .d { font-size:12.5px; color:var(--muted); line-height:16px; }
+  .vhead .note { margin:0; }
+  /* list card with 56px rows (Payees, Pay and transfer, Transactions) */
+  .listcard { background:#fff; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+  .lrow { min-height:56px; display:grid; grid-template-columns:32px 1fr auto; gap:12px; align-items:center; padding:8px var(--pad); border-bottom:1px solid var(--line-2); }
+  .lrow:last-child { border-bottom:0; }
+  button.lrow { width:100%; border:0; border-bottom:1px solid var(--line-2); background:#fff; text-align:left; font-weight:500; }
+  button.lrow:hover { background:var(--main); }
+  .lrow .ic { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:var(--line-2); color:#334155; font-size:11px; font-weight:600; }
+  .lrow .ic svg.i { width:16px; height:16px; }
+  .lrow.act .ic { background:var(--tint); color:var(--primary); }
+  .lrow b { font-weight:500; font-size:13.5px; display:block; line-height:18px; }
+  .lrow .sub { display:block; font-size:12px; color:var(--muted); line-height:16px; }
+  .lrow .a { text-align:right; font-size:13.5px; font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .lrow .go { color:var(--faint); width:16px; height:16px; }
+  .grp { height:28px; display:flex; align-items:center; padding:0 var(--pad); font-size:11px; font-weight:600; color:var(--faint); letter-spacing:.6px; text-transform:uppercase; }
+  .listcard .note { padding:12px var(--pad); border-top:1px solid var(--line-2); }
+  /* temporary ?grid=1 overlay (UI P1/P2 alignment check; remove at the end of P2) */
+  .gridov { position:absolute; left:32px; right:32px; top:0; bottom:0; display:grid; grid-template-columns:repeat(12,1fr); gap:var(--gap); pointer-events:none; z-index:5; }
+  .gridov i { background:rgba(229,72,77,.06); border-left:1px solid rgba(229,72,77,.35); border-right:1px solid rgba(229,72,77,.35); }
+  .gridhl { position:fixed; left:224px; right:0; height:0; border-top:1px dashed rgba(229,72,77,.75); pointer-events:none; z-index:5; }
 
   .accts { display:flex; gap:18px; flex-wrap:wrap; }
-  .acct { width:300px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow); }
+  .acct { width:300px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px var(--pad); }
   .acct .n { color:var(--muted); font-size:13px; line-height:1.3; }
   .acct .m { color:var(--muted); font-size:13px; letter-spacing:.6px; }
   .acct .b { font-size:25px; font-weight:700; margin:10px 0 2px; letter-spacing:-.3px; }
@@ -83,11 +121,11 @@
 
   /* ---------- assistant panel ---------- */
   .assistant { background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
-  .ahead { padding:18px 20px 6px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-  .ahead b { font-size:17px; } .ahead .sub { color:var(--muted); font-size:13px; }
+  .ahead { height:var(--top); flex:none; padding:0 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .ahead b { font-size:14px; font-weight:600; line-height:20px; } .ahead .sub { color:var(--muted); font-size:12px; line-height:16px; }
   .ahead .btn { padding:5px 14px; font-size:13px; flex:none; }
   /* "Payment in progress" strip (UI proposal P0): what the assistant has understood so far */
-  .progress { margin:8px 20px 0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column; gap:6px; }
+  .progress { margin:16px 24px 0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column; gap:6px; }
   .progress[hidden], .ahead .btn[hidden] { display:none; }
   .progress .t { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   .progress .row { display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:12px; }
@@ -232,25 +270,29 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="wordmark">VoicePay<small>demo</small></div>
+  <!-- Logo slot (UI P1): static/logo.svg holds the mark and the outlined "VoicePay demo" wordmark. -->
+  <a href="#overview" id="logoSlot"><img src="/static/logo.svg" alt="VoicePay demo" height="32"></a>
   <div class="spacer"></div>
-  <div class="who" id="who">Customer: …</div>
-  <button class="pill" id="inspectBtn">Demo: behind the scenes</button>
-  <button class="linkbtn" id="logoutBtn">Log out</button>
+  <button class="linkbtn" id="inspectBtn" style="font-size:13px">Behind the scenes</button>
+  <div class="who" id="who"><div class="av" id="whoAv">…</div><div><div class="n" id="whoName">…</div><div class="s" id="whoSub"></div></div></div>
 </header>
-<div class="banner">Demo, play money. Not a bank and not affiliated with any bank.</div>
+<div class="banner" role="note"><svg class="i" style="width:14px;height:14px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Demo, play money. Not a bank and not affiliated with any bank.</div>
 
 <div class="layout">
   <nav class="sidenav" id="sidenav">
-    <a href="#overview" data-view="overview" class="on">Overview</a>
-    <a href="#pay" data-view="pay">Pay and transfer</a>
-    <a href="#cards" data-view="cards">Cards</a>
-    <a href="#audit" data-view="audit">Audit trail</a>
+    <a href="#overview" data-view="overview" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+    <a href="#pay" data-view="pay"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg>Pay and transfer</a>
+    <a href="#payees" data-view="payees"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.3 3.8 2 4.4 4.5"/></svg>Payees</a>
+    <a href="#cards" data-view="cards"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>Cards</a>
+    <a href="#transactions" data-view="transactions"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Transactions</a>
+    <div class="h">Security</div>
+    <a href="#audit" data-view="audit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Audit trail</a>
+    <div class="foot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure session<button class="linkbtn" id="logoutBtn">Log out</button></div>
   </nav>
 
   <main>
     <section class="view on" id="view-overview">
-      <h1 id="greeting">Hello</h1>
+      <div class="vhead"><div><div class="d" id="today"></div><h1 id="greeting">Hello</h1></div></div>
       <div class="accts" id="accounts"></div>
       <h2>Recent transactions</h2>
       <table class="rows" id="txns"></table>
@@ -261,20 +303,37 @@
     </section>
 
     <section class="view" id="view-pay">
-      <h1>Pay and transfer</h1>
-      <p class="note" style="margin-top:-8px">Use the assistant on the right: say or type who to pay and how much. Nothing is sent until you confirm.</p>
-      <h2>Saved payees</h2>
-      <table class="rows" id="payees"></table>
+      <div class="vhead"><h1>Pay and transfer</h1></div>
+      <p class="note" style="margin:0 0 16px">Use the assistant on the right: say or type who to pay and how much. Nothing is sent until you confirm.</p>
+      <!-- Open (docs/10): these rows only prefill the assistant box; there are no form-based payment pages. -->
+      <div class="listcard" style="max-width:560px">
+        <div class="grp">Pay with the assistant</div>
+        <button type="button" class="lrow act" data-prefill="Transfer "><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg></div><div><b>Transfer</b><span class="sub">Between your accounts or to a saved payee</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="lrow act" data-prefill="PayNow "><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></div><div><b>PayNow</b><span class="sub">Mobile, NRIC/FIN, UEN or VPA</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="lrow act" data-prefill="Pay my "><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div><b>Pay a bill</b><span class="sub">Your saved billers</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="grp">Manage</div>
+        <button type="button" class="lrow act" data-prefill="Add a new payee "><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/></svg></div><div><b>Add a payee</b><span class="sub">Extra check needed</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+
+    <section class="view" id="view-payees">
+      <div class="vhead"><h1>Payees</h1></div>
+      <div class="listcard" id="payees"></div>
     </section>
 
     <section class="view" id="view-cards">
-      <h1>Cards</h1>
+      <div class="vhead"><h1>Cards</h1></div>
       <div id="cards"></div>
     </section>
 
+    <section class="view" id="view-transactions">
+      <div class="vhead"><h1>Transactions</h1><span class="note">Showing your latest 20 payments.</span></div>
+      <div class="listcard" id="allTxns"></div>
+    </section>
+
     <section class="view" id="view-audit">
-      <h1>Audit trail</h1>
-      <p class="note" style="margin-top:-8px">Every step of every request is written to a hash-chained log. Changing any past entry breaks the chain.</p>
+      <div class="vhead"><h1>Audit trail</h1></div>
+      <p class="note" style="margin:0 0 16px">Every step of every request is written to a hash-chained log. Changing any past entry breaks the chain.</p>
       <div class="audtools">
         <select id="auditSession"></select>
         <button class="btn out" id="verifyBtn">Verify chain</button>
@@ -489,19 +548,70 @@ function greetingWord() {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
+// Small inline icons (paths from docs/ui-proposal/mockups/after.html).
+const ICON = {
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>',
+  phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
+};
+const svgIcon = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
+function initials(name) {
+  const words = String(name || "").replace(/\([^)]*\)/g, " ").trim().split(/\s+/).filter(Boolean);
+  return esc(((words[0] || "?")[0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase());
+}
+// Grey round icon: bolt for bills, card for card payments, phone for PayNow, initials for people.
+function rowIcon(kindOrRail, name) {
+  const k = { "Bill payment": "bolt", biller: "bolt", "Card payment": "card", card: "card", PayNow: "phone" }[kindOrRail];
+  return `<div class="ic">${k ? svgIcon(k) : initials(name)}</div>`;
+}
+function sgNow() {   // "18 Dec, 21:42" in Singapore time
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: SG, day: "2-digit", month: "short",
+    hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return `${parts.day} ${parts.month}, ${parts.hour}:${parts.minute}`;
+}
+// Open (docs/10): "last login" is kept per customer in this browser's localStorage (there is no real login).
+function lastLogin(customerId) {
+  const key = `vp.lastLogin.${customerId}`;
+  let before = null;
+  try { before = localStorage.getItem(key); localStorage.setItem(key, sgNow()); } catch (e) { /* storage blocked: show nothing */ }
+  return before ? `Last login ${before}` : "First visit on this browser";
+}
+const loginShown = {};
+function drawWho(c) {
+  // Given name when it has two words ("Wei Ming" -> WM, as in the mock-up), else the full name ("Nur Aisyah Hassan" -> NH).
+  const given = String(c.preferred_name || "").trim();
+  $("#whoAv").innerHTML = initials(given.split(/\s+/).length > 1 ? given : c.name);
+  $("#whoName").textContent = c.name;
+  loginShown[c.customer_id] = loginShown[c.customer_id] || lastLogin(c.customer_id);   // once per page load
+  $("#whoSub").innerHTML = esc(loginShown[c.customer_id]) +
+    (c.kyc_status !== "Verified" ? ` · <span class="kyc">KYC ${esc(c.kyc_status.toLowerCase())}</span>` : "");
+}
+const KIND = { person: "Person", biller: "Bill", card: "Card" };
+const cap = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
+function drawPayees(c) {
+  const capNote = c.payees.some(p => p.new) ? `<div class="note">New payees can receive up to ${sgd(c.new_payee_cap)} in their first 24 hours.</div>` : "";
+  $("#payees").innerHTML = (c.payees.length ? c.payees.map(p => `<div class="lrow">${rowIcon(p.kind, p.name)}
+      <div><b>${esc(p.name)}${p.new ? ` <span class="kind">New</span>` : ""}</b><span class="sub">${KIND[p.kind] || esc(p.kind)}${p.bank && p.bank !== "Biller" ? ` · ${esc(p.bank)}` : ""}</span></div>
+      <div class="a hash">${esc(p.masked)}</div></div>`).join("") : `<div class="note">No saved payees yet.</div>`) + capNote;
+}
+function drawAllTxns(c) {
+  $("#allTxns").innerHTML = c.transactions.length ? c.transactions.map(t => `<div class="lrow">${rowIcon(t.rail, t.payee)}
+      <div><b>${esc(t.payee)}</b><span class="sub">${esc(cap(RAIL_LABEL[t.rail] || t.rail))} · ${esc(dayLabel(t.ts))} · from ${esc(t.from)}${t.reference ? ` · ref ${esc(t.reference)}` : ""}</span></div>
+      <div class="a">−${sgd(t.amount)}</div></div>`).join("") : `<div class="note">No transactions yet.</div>`;
+}
+
 async function loadCustomer() {
   const c = customer = await api("/api/customer");
-  const capNote = c.payees.some(p => p.new) ? `<tr><td colspan="4" class="note">New payees can receive up to ${sgd(c.new_payee_cap)} in their first 24 hours.</td></tr>` : "";
-  $("#who").textContent = `Customer: ${c.name}${c.kyc_status !== "Verified" ? ` (KYC ${c.kyc_status.toLowerCase()})` : ""}`;
+  drawWho(c);
+  $("#today").textContent = new Date().toLocaleDateString("en-GB", { timeZone: SG, weekday: "long", day: "numeric", month: "long" });
   $("#greeting").textContent = `${greetingWord()}, ${c.preferred_name}`;
   $("#accounts").innerHTML = c.accounts.map((a, i) => `<div class="acct"><div class="n">${esc(a.name)}</div><div class="m">${esc(a.masked)}</div>
     <div class="b num">${sgd(a.balance)}</div><div class="f">Available balance${i === 0 ? " · default account" : ""}</div></div>`).join("");
   $("#txns").innerHTML = c.transactions.length
-    ? c.transactions.slice(0, 8).map(t => `<tr><td class="d">${esc(dayLabel(t.ts))}</td><td>${esc(t.payee)} · ${esc(RAIL_LABEL[t.rail] || t.rail)}</td><td class="a">-${money(t.amount)}</td></tr>`).join("")
+    ? c.transactions.slice(0, 8).map(t => `<tr><td class="d">${esc(dayLabel(t.ts))}</td><td>${esc(t.payee)} · ${esc(RAIL_LABEL[t.rail] || t.rail)}</td><td class="a">−${sgd(t.amount)}</td></tr>`).join("")
     : `<tr><td class="note">No transactions yet.</td></tr>`;
-  const KIND = { person: "Person", biller: "Bill", card: "Card" };
-  $("#payees").innerHTML = `<tr><th>Name</th><th>Type</th><th>Bank</th><th class="a">Account</th></tr>` +
-    capNote + c.payees.map(p => `<tr><td>${esc(p.name)}${p.new ? ` <span class="kind">New</span>` : ""}</td><td><span class="kind">${KIND[p.kind] || esc(p.kind)}</span></td><td>${esc(p.bank)}</td><td class="a hash">${esc(p.masked)}</td></tr>`).join("");
+  drawPayees(c);
+  drawAllTxns(c);
   const cards = c.payees.filter(p => p.kind === "card");
   $("#cards").innerHTML = cards.length ? cards.map(p => `<div class="ccard"><div class="t">${esc(p.name)}</div><div class="no">${esc(p.masked)}</div><div style="opacity:.85;font-size:13px">Play-money card</div></div>
       <p class="note" style="margin-top:16px">Pay this card from the assistant, for example: "Pay my credit card 1,400".</p>`).join("")
@@ -904,7 +1014,7 @@ function renderSuccess(s) {
   const card = add(el("div", "result", `<div class="icon ok"></div><div class="rt">${title}</div>
     <div>${s.receipts.map(r => { const d = s.drafts.find(x => x.draft_id === r.draft_id);
       if (r.status === "PAYEE_ADDED") return `<div class="receipt"><div><div>${esc(r.payee)} · ${esc(r.to)}</div><div class="ref">Saved as a payee. New payees can receive up to ${sgd(customer && customer.new_payee_cap || 500)} in their first 24 hours.</div></div><div class="amt">Added</div></div>`;
-      return `<div class="receipt"><div><div>${esc(d ? destShort(d) : r.payee)}</div><div class="ref">Ref ${esc(r.txn_id)}</div></div><div class="amt">${money(r.amount)}</div></div>`; }).join("")}</div>
+      return `<div class="receipt"><div><div>${esc(d ? destShort(d) : r.payee)}</div><div class="ref">Ref ${esc(r.txn_id)}</div></div><div class="amt">${sgd(r.amount)}</div></div>`; }).join("")}</div>
     <div class="signedby">Signed by this device's key …${esc((device.id || "").slice(-4))}</div>`));
   const audit = el("button", "btn block", "View audit trail"); audit.type = "button"; audit.onclick = () => viewAudit(s.session_id);
   card.append(audit);
@@ -1125,7 +1235,7 @@ async function drawInspector() {
   if (s && s.risk) {
     const total = s.drafts.reduce((t, d) => t + Math.round(d.amount * 100), 0);
     const step = s.risk.level === "step_up" ? `step-up · mock token code <b>${esc(String(s.demo_otp || "").replace(/(\d{3})(\d{3})/, "$1 $2"))}</b>` : "no step-up";
-    parts.push(sec("Risk", `<div>Level ${esc(s.risk.level.replace("_", "-"))} · total S$${money(total / 100)} · ${step}</div>` +
+    parts.push(sec("Risk", `<div>Level ${esc(s.risk.level.replace("_", "-"))} · total ${sgd(total / 100)} · ${step}</div>` +
       (s.risk.reasons.length ? `<div class="note">${s.risk.reasons.map(esc).join("<br>")}</div>` : "")));
   }
   if (s && s.payload_canonical) {
@@ -1216,6 +1326,22 @@ async function restore() {
   initDevice().catch(e => toast(`Device key unavailable: ${e.message}. Open the page via http://127.0.0.1 or localhost.`));
   await restore();
 })();
+
+// Temporary alignment check (UI P1/P2): ?grid=1 draws the 12-column grid over the main area and a dashed line at
+// every card/row edge, as in docs/ui-proposal/mockups/05-grid-check.png. Remove at the end of P2.
+function drawGridOverlay() {
+  document.querySelectorAll(".gridov, .gridhl").forEach(n => n.remove());
+  const m = document.querySelector("main"), o = document.createElement("div");
+  o.className = "gridov"; o.innerHTML = "<i></i>".repeat(12); m.append(o);
+  const ys = new Set();
+  document.querySelectorAll(".view.on .acct, .view.on .listcard, .view.on .lrow, .ahead, .vhead")
+    .forEach(e => { const r = e.getBoundingClientRect(); if (r.height) { ys.add(Math.round(r.top)); ys.add(Math.round(r.bottom)); } });
+  ys.forEach(y => { const l = document.createElement("div"); l.className = "gridhl"; l.style.top = y + "px"; document.body.append(l); });
+}
+if (new URLSearchParams(location.search).get("grid")) {
+  setTimeout(drawGridOverlay, 600);
+  window.addEventListener("hashchange", () => setTimeout(drawGridOverlay, 100));
+}
 </script>
 </body>
 </html>

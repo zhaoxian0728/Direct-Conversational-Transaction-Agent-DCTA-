@@ -62,6 +62,9 @@ Speech and page
 - Deepgram keyterm list (payee names, aliases, "PayNow", "VoicePay", "SP Group", "Singtel", "grand"). `dcta/speech.py`; M5 entry.
 - `WS /api/voice` allows connections with no `Origin` header (scripts, tests). `dcta/speech.py`; M5 entry.
 - Overview "Pay and transfer" / "Pay a bill" buttons prefill the assistant box. `static/index.html`; M4 entry.
+- "Last login" is kept per customer in this browser's localStorage. `static/index.html`; UI P1 entry.
+- Transactions view shows the latest 20 payments (what `/api/customer` returns), no paging or search. `static/index.html`; UI P1 entry.
+- Avatar initials: the given name if it has two words, else the full name's first and last word. `static/index.html`; UI P1 entry.
 - Frozen "Say it again" focuses an empty box rather than re-sending the same words. `static/index.html`; M4 entry.
 - The header Cancel also shows while drafts await confirmation, not only while clarifying. `static/index.html`; UI P0 entry.
 
@@ -178,3 +181,7 @@ Costs and evals
 - 2026-12-18 (UI P0): "Payment in progress" strip: the orchestrator stores `progress` rows (Amount / To / From + `missing`) on the session while it asks; `Session.view()` returns them only in NEEDS_CLARIFICATION or CHECKING. Values are the customer's words (shown as data, escaped) and the default account's masked label; never LLM prose, and never used for the confirmation modal. A missing field shows "Needed" in amber.
 - 2026-12-18 (UI P0): One Cancel button in the assistant header replaces the per-question "Answer by clicking, typing or speaking. / Cancel request" line. GUESS: it shows while clarifying and while drafts await confirmation.
 - 2026-12-18 (UI P0): Evals: `ClarifyCase.answers` (typed answers) runs a case through the orchestrator; it passes if no question repeats back to back and the field is still asked (or the cap message names what is missing). clar-a32..a36, marked "DRAFT: owner to review".
+- 2026-12-18 (UI P1, owner): The play-money notice becomes a thin amber strip (32 px, info icon) instead of the dark-blue banner; the wording stays the decided one ("Demo, play money. ..."), not the mock-up's. `.claude/rules/frontend.md` and docs/06 updated. Why: it reads as a notice, not as part of the brand bar.
+- 2026-12-18 (UI P1, owner): The header shows `static/logo.svg` only (it already contains the outlined "VoicePay demo" wordmark), so no separate DEMO tag. `logo-on-dark.svg` is kept for a later dark surface; none exists yet. Favicons per `static/README.md`.
+- 2026-12-18 (UI P1): Shell: top bar = logo, "Behind the scenes" link, user block (initials, name, last login, KYC note); side nav with icons and new Payees and Transactions views (from existing `/api/customer` data); Pay and transfer keeps only prefill rows (no forms); every view title row and the assistant header are 72 px. A temporary `?grid=1` overlay draws the 12-column grid; remove it at the end of P2. GUESS: last login per customer per browser; Transactions = latest 20; avatar initials rule.
+- 2026-12-18 (UI P3, owner, planned): after the round limit, offer "Start again with: <what was heard>", built by fixed code from the last progress rows; prefill only, never auto-sent.
