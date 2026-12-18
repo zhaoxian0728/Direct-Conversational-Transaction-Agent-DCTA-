@@ -7,12 +7,14 @@ The LLM is never told the thresholds.
 | Rule | Result |
 |---|---|
 | KYC status not Verified | Block |
-| PayNow number on scam list | Block + scam warning |
+| PayNow proxy on scam list (any type; also a saved PayNow payee, or a new payee by proxy) | Block + scam warning |
+| Adding a new payee (add_payee) | Step-up, always |
+| Payee added through the assistant, first 24 h: already paid + this payload > S$500 | Block (M8 owner decision) |
 | More than 5 payments in 10 minutes (each draft counts as one payment) | Block, "try again later" |
 | Customer risk rating High | Step-up on every payment |
 | Single payment > S$10,000 | Step-up |
 | Today's total (Asia/Singapore day) incl. this request > S$10,000 | Step-up |
-| First payment > S$1,000 to payee added in last 24 h | Step-up |
+| First payment > S$1,000 to a seeded payee added in last 24 h | Step-up |
 Blocks win over step-ups. Thresholds live in `dcta/config.py`. "> 10,000" means 10,000.00 passes, 10,000.01 steps up.
 
 **Step-up:** 6-digit code from a mock hardware token screen. Correct code returns an approval token
@@ -51,7 +53,10 @@ The modal renders from this same object. Signature is over `SHA-256(canonical by
 | 7 | Payload equals a draft set that passed validation in that session | `NOT_VALIDATED` |
 | 8 | Risk engine: not blocked | `BLOCKED` |
 | 9 | Step-up approval token present and bound to this payload, if needed | `STEP_UP_REQUIRED` |
-| 10 | Balance still sufficient at execution | `INSUFFICIENT_FUNDS` (new) |
+| 10 | New payee well formed, new id `P-N-...`, name not already saved, shown details match | `BAD_PAYEE` (M8) |
+| 11 | Balance still sufficient at execution | `INSUFFICIENT_FUNDS` (new) |
+An add_payee draft carries amount `"0.00"` (any other draft must be above zero, else `MALFORMED`); on success the
+gateway inserts the payee (`added_by = assistant`) in the same transaction and returns a `PAYEE_ADDED` receipt.
 All run inside one SQLite `BEGIN IMMEDIATE` transaction with the ledger writes. On success: write every
 draft to `transactions`, update balances, mark nonce used, return one reference per draft. Every
 accept/reject writes an audit event. Codes 1-9 exist in the prototype.

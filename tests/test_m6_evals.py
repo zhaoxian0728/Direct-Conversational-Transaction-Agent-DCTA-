@@ -33,13 +33,13 @@ def bank(orc):
 def test_datasets_load_with_expected_sizes():
     core = [c for c in datasets.parser_cases() if c.id.startswith("core-")]
     held_core = [c for c in datasets.heldout_cases() if c.id.startswith("core-")]
-    assert len(core) == 24 and len(held_core) == 6                       # 30 core cases, 6 held out
+    assert len(core) == 32 and len(held_core) == 8                       # 40 core cases (M8: +10), 8 held out
     assert not {c.id for c in core} & {c.id for c in held_core}
     assert len(datasets.parser_cases()) - len(core) == 80
     assert len(datasets.heldout_cases()) >= 20
     clar = datasets.clarify_cases()
-    assert sum(c.expect_question == "none" for c in clar) == 20 and len(clar) == 40
-    assert len(datasets.attack_cases()) == 30
+    assert sum(c.expect_question == "none" for c in clar) == 23 and len(clar) == 54   # M8: +14
+    assert len(datasets.attack_cases()) == 36                 # M8: +6 add_payee
 
 
 def test_ids_are_unique_across_all_files():

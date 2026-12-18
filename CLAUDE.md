@@ -12,7 +12,8 @@ Solo personal project. Goal: works locally first, then GitHub, then (later) a pu
 ## Non-negotiable safety rules (never break these, even if a task seems to ask)
 1. The LLM is a **draft generator only**. No LLM output, tool or prompt can move money or call the gateway.
 2. Only `dcta/gateway.py` writes `transactions`, `accounts.balance_cents`, `nonces`, `devices`.
-   Gateway also writes step-up approval tokens. Only `dcta/orchestrator.py` writes `sessions`, `drafts`, `llm_calls`. Only `dcta/audit.py` writes `audit_events` (insert only).
+   Gateway also writes step-up approval tokens, and inserts (never updates/deletes) `payees` from a signed,
+   step-up-approved add_payee payload. Only `dcta/orchestrator.py` writes `sessions`, `drafts`, `llm_calls`. Only `dcta/audit.py` writes `audit_events` (insert only).
    Everything else is read-only. A test enforces this; keep it passing.
 3. The backend never holds a signing key. The browser makes a non-extractable ECDSA P-256 key (WebCrypto)
    and sends signed payloads **straight to `/gateway`**.

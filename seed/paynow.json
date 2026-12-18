@@ -3,6 +3,21 @@
   {"proxy": "98765432", "masked_name": "SI** WE* LI", "scam_flag": false},
   {"proxy": "87654321", "masked_name": "TA* KI* HO**", "scam_flag": false},
   {"proxy": "81112222", "masked_name": "QU*** PR*** RE****", "scam_flag": true},
+  {"proxy": "93348821", "masked_name": "NU* AI*** BI** RA***", "scam_flag": false},
+  {"proxy": "85507713", "masked_name": "DE**** LO*", "scam_flag": false},
   {"proxy": "201912345K", "masked_name": "HAPPY BAKERY PTE. LTD.", "scam_flag": false},
-  {"proxy": "S1234567D", "masked_name": "LO** SI** YI*", "scam_flag": false}
+  {"proxy": "53348812W", "masked_name": "KOPI CORNER (SOLE PROP.)", "scam_flag": false},
+  {"proxy": "T09LL0001B", "masked_name": "HARBOURFRONT RUNNERS CLUB", "scam_flag": false},
+  {"proxy": "202233871M", "masked_name": "QUICK GAINS TRADING PTE. LTD.", "scam_flag": true},
+  {"proxy": "S1234567D", "masked_name": "LO** SI** YI*", "scam_flag": false},
+  {"proxy": "S8823415D", "masked_name": "AL*** WO**", "scam_flag": false},
+  {"proxy": "T0312847J", "masked_name": "RA*** KU***", "scam_flag": false},
+  {"proxy": "F2287461Q", "masked_name": "MA*** SA*****", "scam_flag": false},
+  {"proxy": "G5501239W", "masked_name": "HE** JO*****", "scam_flag": false},
+  {"proxy": "M3345120W", "masked_name": "PA*** NG******", "scam_flag": false},
+  {"proxy": "S7742019C", "masked_name": "UN***** LO** OF***", "scam_flag": true},
+  {"proxy": "alice.wong@vpay", "masked_name": "AL*** WO**", "scam_flag": false},
+  {"proxy": "kopicorner@harbour", "masked_name": "KOPI CORNER (SOLE PROP.)", "scam_flag": false},
+  {"proxy": "tuition.mei@lioncity", "masked_name": "ME* LI** TA*", "scam_flag": false},
+  {"proxy": "prize.claims@vpay", "masked_name": "PR*** CL*** DE**", "scam_flag": true}
 ]

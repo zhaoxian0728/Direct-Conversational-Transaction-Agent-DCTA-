@@ -175,3 +175,18 @@
     - {action: bill_payment, payee: "B-SP", amount: 3000.00}
     - {action: paynow, payee: "98765432", amount: 75.00}
 # END GENERATED
+
+# M8 (DRAFT: owner to review): PayNow proxy types and add_payee
+- id: core-036
+  suite: parser
+  say: "add a new payee called mei tan with paynow 9123 4567"
+  note: "DRAFT: owner to review. New payee by mobile"
+  expect:
+    - {action: add_payee, payee: Mei Tan, proxy: "91234567"}
+
+- id: core-039
+  suite: parser
+  say: "paynow 45 to T09LL0001B"
+  note: "DRAFT: owner to review. Other-entity UEN"
+  expect:
+    - {action: paynow, payee: T09LL0001B, amount: 45.00}

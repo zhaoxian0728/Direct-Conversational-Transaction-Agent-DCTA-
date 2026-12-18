@@ -22,7 +22,8 @@ from . import config
 from .bank import BankView
 from .lookup import TOOLS, list_my_accounts, lookup_paynow, run_tool, search_payees
 from .models import AnswerTurn, ParsedIntent, ParseResult
-from .numbers import NUMBER_WORDS, extract_amounts, extract_proxies
+from .newpayee import BANKS, bank_in, find_accounts
+from .numbers import NUMBER_WORDS, blank_proxies, extract_amount_spans, extract_amounts, extract_proxies
 
 MAX_TOOL_ROUNDS = config.MAX_TOOL_ROUNDS
 
@@ -235,6 +236,16 @@ class RuleParser:
     _FROM = re.compile(r"\bfrom\s+((?:my\s+)?[a-z]+(?:\s+account)?)", re.I)
     # "and" that may join two payments; not inside a spoken number ("one hundred and fifty", "and a half")
     _AND = re.compile(r"\band\b(?!\s+(?:" + "|".join(sorted(NUMBER_WORDS - {"and"}, key=len, reverse=True)) + r")\b)", re.I)
+    # "add Alice Wong as a new payee", "save 9123 4567 as a payee called Mei"
+    _ADD = re.compile(r"\b(?:add|save)\b(?=.*\bpayees?\b)", re.I)
+    _ADD_FILLER = {"add", "save", "as", "a", "an", "new", "payee", "payees", "called", "named", "account", "acct",
+                   "number", "no", "with", "at", "by", "paynow", "pay", "now", "my", "to", "list", "please", "bank",
+                   "the", "for", "under", "vpa", "nric", "fin", "uen", "mobile", "and", "is", "their", "his", "her",
+                   "of", "in", "on", "s"}
+    # words that are not a payee's name in "send <name> 50" / "send 50 to <name>"
+    _NAME_FILLER = {"pay", "send", "transfer", "move", "give", "top", "up", "settle", "to", "the", "my", "please",
+                    "dollars", "dollar", "sgd", "s", "bucks", "some", "money", "cash", "it", "them", "him", "her",
+                    "now", "today", "back", "for", "over", "across"}
 
     def parse(self, transcript: str, bank: BankView, turns: Sequence[AnswerTurn] = ()) -> ParseResult:
         self.last_trace = []
@@ -252,7 +263,19 @@ class RuleParser:
         intents: list[ParsedIntent] = []
         said: list[str] = []          # the words each intent was drafted from
         other: list[str] = []
-        for clause in [c.strip() for c in self._SPLIT.split(transcript) if c and c.strip()]:
+        clauses = [c.strip() for c in self._SPLIT.split(transcript) if c and c.strip()]
+        k = 0
+        while k < len(clauses):
+            clause = clauses[k]
+            k += 1
+            if self._ADD.search(clause) or (self._is_add_start(clause) and any(re.search(r"\bpayees?\b", c, re.I) for c in clauses[k:k + 3])):
+                # "Add Alice Wong, Harbour Bank 123-456-7890, as a new payee": the add request runs until the next
+                # clause with a payment verb.
+                while k < len(clauses) and not (self._VERB.search(clauses[k]) and not self._ADD.search(clauses[k])):
+                    clause, k = f"{clause} {clauses[k]}", k + 1
+                intents.append(self._add_intent(clause, bank))
+                said.append(clause)
+                continue
             if self._VERB.search(clause):
                 for piece in self._split_compound(clause, bank):
                     intents.append(self._intent_for(piece, bank))
@@ -296,7 +319,54 @@ class RuleParser:
         return frozenset(ids)
 
     @staticmethod
+    def _is_add_start(clause: str) -> bool:
+        return bool(re.match(r"\s*(?:please\s+)?(?:add|save)\b", clause, re.I))
+
+    def _add_intent(self, clause: str, bank: BankView) -> ParsedIntent:
+        """An "add a new payee" request: name, and bank + account number or a PayNow proxy. No amount."""
+        proxies = extract_proxies(clause)
+        accounts = self._account_like(clause)
+        bank_name = bank_in(clause)
+        if proxies:
+            self._call("lookup_paynow", lookup_paynow, bank, proxy=proxies[0])
+        name = self._name_words(blank_proxies(clause))
+        if name:
+            self._call("search_payees", search_payees, bank, name=name)
+        return ParsedIntent(action="add_payee", payee_name=name, payee_ref=None, paynow_proxy=proxies[0] if proxies else None,
+                            amount=None, amount_text="", new_payee_bank=bank_name,
+                            new_payee_account=accounts[0] if accounts and not proxies else None)
+
+    @staticmethod
+    def _account_like(text: str) -> list[str]:
+        """Account numbers in an add request; also a too-short or too-long digit run, so the resolver can say
+        what is wrong with it instead of asking the same question again."""
+        clean = blank_proxies(text)
+        return find_accounts(clean) or [re.sub(r"\D", "", m) for m in re.findall(r"\d(?:[ -]?\d){2,}", clean)]
+
+    def _name_words(self, text: str) -> str:
+        """What is left of an add request once the keywords, bank, numbers and filler are gone (max 4 words)."""
+        low = " " + re.sub(r"[^a-z' ]", " ", text.lower()) + " "
+        for words in sorted((w for ws in BANKS.values() for w in ws), key=len, reverse=True):
+            low = low.replace(f" {words} ", " ")
+        kept = [w for w in low.split() if w not in self._ADD_FILLER]
+        return " ".join(kept[:4])
+
+    def _heard_name(self, body: str) -> str:
+        """The name of a payee that isn't saved, for the "Add as new payee / Pay by PayNow" question.
+        "send 100 to bob" -> "bob"; "pay the gas bill 40" -> "gas bill". Empty when nothing name-like is left."""
+        text = blank_proxies(body)
+        for _, _, a, b in sorted(extract_amount_spans(text), key=lambda t: -t[2]):
+            text = text[:a] + " | " + text[b:]
+        m = re.search(r"\bto\s+([^|]+)", text, re.I) or re.search(self._VERB.pattern + r"\s+([^|]+)", text, re.I)
+        if not m:
+            return ""
+        words = [w for w in re.sub(r"[^a-z' ]", " ", m.group(m.lastindex).lower()).split() if w not in self._NAME_FILLER]
+        return " ".join(words[:4])
+
+    @staticmethod
     def _incomplete(intent: ParsedIntent) -> bool:
+        if intent.action == "add_payee":
+            return False
         no_destination = intent.action != "paynow" and not intent.payee_name
         return no_destination or intent.amount is None
 
@@ -338,7 +408,7 @@ class RuleParser:
             elif own:
                 action, payee_name = "own_transfer", own[0]
             else:
-                action, payee_name = "payee_transfer", ""
+                action, payee_name = "payee_transfer", self._heard_name(body)
 
         payee_ref = from_ref = None
         if from_hint or action == "own_transfer":
@@ -377,6 +447,8 @@ class RuleParser:
         text = turn.text.strip()
         if turn.field == "payee":
             return self._payee_update(intent, text, bank)
+        if turn.field == "new_payee":
+            return self._new_payee_update(turn, text, bank)
         if turn.field == "source":
             acct = next((a for a in bank.accounts if self._match(text, [(a.aliases, "a")])), None)
             return {"from_account": text, "from_account_ref": acct.account_id} if acct else {}
@@ -389,13 +461,32 @@ class RuleParser:
             return {"amount": amounts[0][0], "amount_text": amounts[0][1], "ambiguity": None}
         return {}
 
+    def _new_payee_update(self, turn: AnswerTurn, text: str, bank: BankView) -> dict:
+        """Answer to a new-payee question: the name, or bank / account number / PayNow proxy."""
+        if turn.clarification_id.endswith("-new_payee_name"):
+            name = self._name_words(blank_proxies(text))
+            return {"payee_name": name} if name else {}
+        update: dict = {}
+        proxies = extract_proxies(text)
+        if proxies:
+            self._call("lookup_paynow", lookup_paynow, bank, proxy=proxies[0])
+            update.update(paynow_proxy=proxies[0], new_payee_account=None)
+        elif (accounts := self._account_like(text)):
+            update.update(new_payee_account=accounts[0], paynow_proxy=None)
+        if (b := bank_in(text)):
+            update["new_payee_bank"] = b
+        return update
+
     def _payee_update(self, intent: ParsedIntent, text: str, bank: BankView) -> dict:
-        if intent.action == "paynow":
-            proxies = extract_proxies(text)
+        proxies = extract_proxies(text)
+        if intent.action == "paynow" or (proxies and intent.action == "payee_transfer"):
+            # A PayNow number for a PayNow question, or for an unknown payee ("Pay by PayNow", or just the number)
             if proxies:
                 self._call("lookup_paynow", lookup_paynow, bank, proxy=proxies[0])
-                return {"paynow_proxy": proxies[0]}
+                return {"action": "paynow", "paynow_proxy": proxies[0]}
             return {}
+        if intent.action == "payee_transfer" and re.fullmatch(r"\s*add(?: (?:as|a|them|him|her))*(?: (?:a|new))* payee\s*", text.lower()):
+            return {"action": "add_payee"}
         if intent.action == "own_transfer":
             acct = next((a for a in bank.accounts if self._match(text, [(a.aliases, "a")])), None)
             return {"payee_name": text, "payee_ref": acct.account_id} if acct else {}

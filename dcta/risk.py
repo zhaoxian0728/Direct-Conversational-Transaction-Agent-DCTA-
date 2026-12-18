@@ -52,15 +52,23 @@ class RiskEngine:
 
         ledger = transactions(bank.customer_id, since=now - timedelta(days=2), path=self.db_path, db=db)
         paid_payees = {t["payee_id"] for t in transactions(bank.customer_id, path=self.db_path, db=db)}
+        adds = [d for d in drafts if d.action == "add_payee"]
+        drafts = [d for d in drafts if d.action != "add_payee"]        # payments only from here on
+        for d in adds:
+            step_up.append(f"Adding {d.payee_display} as a new payee needs a one-time code")
+            proxy = (d.new_payee or {}).get("proxy")
+            if proxy and bank.paynow.get(proxy, ("", False))[1]:
+                blocked.append(f"{d.payee_account_masked} is flagged in scam reports. I can't save it as a payee.")
+        self._new_payee_cap(drafts, bank, ledger, now, blocked)
         for d in drafts:
             cents = to_cents(d.amount)
-            if d.action == "paynow" and bank.paynow.get(d.payee_id.removeprefix("PN-"), ("", False))[1]:
+            if _scam_proxy(d, bank):
                 blocked.append(f"{d.payee_account_masked} is flagged in scam reports. This payment is blocked to protect you.")
             if cents > LIMITS["step_up_single"]:
                 step_up.append(f"{d.payee_display}: {_sgd(cents)} is above the {_sgd_whole(LIMITS['step_up_single'])} single-payment threshold")
             if d.payee_id.startswith(("P-", "B-")):
                 p = bank.payee_by_id(d.payee_id)
-                if (p.added_days_ago * 24 < config.NEW_PAYEE_HOURS and d.payee_id not in paid_payees
+                if (p.added_by == "seed" and p.added_days_ago * 24 < config.NEW_PAYEE_HOURS and d.payee_id not in paid_payees
                         and cents > LIMITS["new_payee_amount"]):
                     step_up.append(f"{p.display_name} was added in the last {config.NEW_PAYEE_HOURS} hours and this first "
                                    f"payment is above {_sgd_whole(LIMITS['new_payee_amount'])}")
@@ -76,6 +84,31 @@ class RiskEngine:
         if blocked:
             return RiskReport(level="blocked", reasons=blocked + step_up)
         return RiskReport(level="step_up" if step_up else "low", reasons=step_up)
+
+    @staticmethod
+    def _new_payee_cap(drafts: list[TransactionDraft], bank: BankView, ledger: list[dict], now: datetime,
+                       blocked: list[str]) -> None:
+        """Payees added through the assistant may receive at most new_payee_cap in their first NEW_PAYEE_HOURS
+        (already paid since they were added plus this payload). Above it: blocked."""
+        cap = LIMITS["new_payee_cap"]
+        for pid in dict.fromkeys(d.payee_id for d in drafts):
+            p = next((x for x in bank.payees if x.payee_id == pid), None)
+            if p is None or p.added_by != "assistant" or p.added_days_ago * 24 >= config.NEW_PAYEE_HOURS:
+                continue
+            since = now - timedelta(days=p.added_days_ago)
+            paid = sum(t["amount_cents"] for t in ledger if t["payee_id"] == pid and _aware(t["created_at"]) >= since)
+            total = paid + sum(to_cents(d.amount) for d in drafts if d.payee_id == pid)
+            if total > cap:
+                blocked.append(f"{p.display_name} was added less than {config.NEW_PAYEE_HOURS} hours ago. New payees can receive "
+                               f"up to {_sgd_whole(cap)} in their first {config.NEW_PAYEE_HOURS} hours; this would be {_sgd(total)}.")
+
+
+def _scam_proxy(d: TransactionDraft, bank: BankView) -> bool:
+    """PayNow to a flagged proxy, or to a saved PayNow payee whose proxy is flagged."""
+    if d.action == "paynow":
+        return bank.paynow.get(d.payee_id.removeprefix("PN-"), ("", False))[1]
+    p = next((x for x in bank.payees if x.payee_id == d.payee_id), None)
+    return bool(p and p.paynow_proxy and bank.paynow.get(p.paynow_proxy, ("", False))[1])
 
 
 def _aware(dt: datetime) -> datetime:

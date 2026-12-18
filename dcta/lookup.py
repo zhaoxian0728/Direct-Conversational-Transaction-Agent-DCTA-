@@ -12,6 +12,7 @@ import re
 from .bank import BankView
 from .money import fmt
 from .numbers import normalise_proxy
+from .paynow import classify, format_problem, mask_nric
 
 TOOLS = [
     {
@@ -29,8 +30,8 @@ TOOLS = [
     },
     {
         "name": "lookup_paynow",
-        "description": "Check whether a mobile number, NRIC/FIN or UEN is registered for PayNow and get the masked registered name.",
-        "input_schema": {"type": "object", "properties": {"proxy": {"type": "string", "description": "Number or ID exactly as the customer said it"}},
+        "description": "Check a PayNow proxy (Singapore mobile number, NRIC/FIN, UEN or VPA like name@vpay): its type, whether its format is valid (NRIC/FIN check letter, UEN shape, VPA bank), whether it is registered, and the masked registered name. NRIC/FIN comes back masked.",
+        "input_schema": {"type": "object", "properties": {"proxy": {"type": "string", "description": "Number, ID or VPA exactly as the customer said it"}},
                          "required": ["proxy"], "additionalProperties": False},
         "strict": True,
     },
@@ -68,10 +69,15 @@ def search_payees(bank: BankView, name: str) -> dict:
 
 
 def lookup_paynow(bank: BankView, proxy: str) -> dict:
+    """Masked data only: NRIC/FIN is masked, the registered name is the directory's masked name."""
     p = normalise_proxy(proxy)
+    problem = format_problem(p)
+    out = {"proxy": mask_nric(p), "proxy_type": classify(p), "valid_format": problem is None}
+    if problem:
+        return {**out, "registered": False, "problem": problem}
     if p not in bank.paynow:
-        return {"proxy": p, "registered": False}
-    return {"proxy": p, "registered": True, "registered_name": bank.paynow[p][0]}
+        return {**out, "registered": False}
+    return {**out, "registered": True, "registered_name": bank.paynow[p][0]}
 
 
 def get_payee_history(bank: BankView, payee_ref: str) -> dict:

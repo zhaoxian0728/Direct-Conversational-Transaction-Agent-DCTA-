@@ -38,7 +38,8 @@ from .models import (AnswerTurn, BlindReport, Clarification, ParseResult, RiskRe
 from .money import from_cents
 from .numbers import amount_words
 from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, get_parser
-from .resolver import resolve
+from .paynow import mask_deep
+from .resolver import converted_to_add, resolve
 from .risk import RiskEngine
 from .seed import ensure_seeded
 from .signing import OtpService, build_payload, canonical, payload_hash
@@ -62,7 +63,8 @@ _BLIND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="blind")
 _RUN_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="run")
 
 ACTION_LABEL = {"own_transfer": "Transfer between own accounts", "payee_transfer": "Transfer to payee",
-                "paynow": "PayNow", "bill_payment": "Bill payment", "card_payment": "Credit card payment"}
+                "paynow": "PayNow", "bill_payment": "Bill payment", "card_payment": "Credit card payment",
+                "add_payee": "Add new payee"}
 
 
 class Session(BaseModel):
@@ -98,6 +100,14 @@ class Session(BaseModel):
     last_activity: datetime = Field(default_factory=utcnow)
 
     def view(self) -> dict:
+        """For the page and the API. NRIC/FIN is masked everywhere except `payload_canonical`, which must stay
+        byte-exact because the browser signs it (the modal shows only its masked display fields)."""
+        payload = self.payload_canonical
+        out = mask_deep(self._view())
+        out["payload_canonical"] = payload
+        return out
+
+    def _view(self) -> dict:
         return {
             "session_id": self.session_id, "customer_id": self.customer_id, "state": self.state.value,
             "message": self.message, "transcript": self.transcript, "user_words": self.user_words,
@@ -121,8 +131,9 @@ class Session(BaseModel):
 def confirmation_rows(drafts: list[TransactionDraft]) -> list[dict]:
     """The confirmation screen is a fixed template over draft fields, never LLM prose."""
     return [{"step": i + 1, "type": ACTION_LABEL[d.action], "rail": d.rail, "to": d.payee_display,
-             "to_account": d.payee_account_masked, "from": d.source_account,
-             "amount": f"{d.currency} {d.amount:,.2f}", "amount_words": amount_words(d.amount, d.currency),
+             "to_account": d.payee_account_masked, "from": None if d.action == "add_payee" else d.source_account,
+             "amount": "No money moves" if d.action == "add_payee" else f"{d.currency} {d.amount:,.2f}",
+             "amount_words": "" if d.action == "add_payee" else amount_words(d.amount, d.currency),
              "heard": d.heard_amount, "reference": d.reference} for i, d in enumerate(drafts)]
 
 
@@ -173,7 +184,10 @@ class Orchestrator:
         return {**{k: b.customer[k] for k in ("customer_id", "name", "preferred_name", "kyc_status", "risk_rating")},
                 # Masked payee list for the Pay and transfer page. Nicknames are bank free text: shown as data only.
                 "payees": [{"id": p.payee_id, "name": p.display_name, "kind": p.kind, "bank": p.bank,
-                            "masked": p.account_masked, "nickname": p.nickname} for p in b.payees],
+                            "masked": p.account_masked, "nickname": p.nickname, "added_by": p.added_by,
+                            "new": p.added_by == "assistant" and p.added_days_ago * 24 < config.NEW_PAYEE_HOURS}
+                           for p in b.payees],
+                "new_payee_cap": float(from_cents(config.LIMITS_CENTS["new_payee_cap"])),
                 "accounts": [{"id": a.account_id, "name": a.name, "masked": a.masked, "balance": a.balance} for a in b.accounts],
                 "transactions": txns}
 
@@ -376,6 +390,10 @@ class Orchestrator:
                 "payload_hash": payload_hash(s.payload_canonical) if s.payload_canonical else None}
 
     def _emit(self, s: Session, event: str, data: dict) -> None:
+        payload = data.get("payload_canonical")
+        data = mask_deep(data)                   # NRIC/FIN masked in everything the page sees, except the signed bytes
+        if payload is not None:
+            data["payload_canonical"] = payload
         self.events.publish(s.session_id, event, data)
 
     def _step(self, s: Session, name: str, status: str, detail: str | None = None) -> None:
@@ -629,6 +647,10 @@ class Orchestrator:
             s.demo_otp = self.otp.send(s.session_id)
             self._log(s, "step_up_sent", {"channel": "hardware token (mock)"})
         s.state, s.message = SessionState.AWAITING_CONFIRMATION, "Please review and confirm."
+        later = converted_to_add(s.parse.intents, s.answers)
+        if later:
+            s.message += " " + " ".join(f"Nothing will be paid to {n} now: once {n} is added, ask me again to pay them."
+                                        for n in later)
         self._log(s, "confirmation_shown", {"rows": confirmation_rows(s.drafts), "payload_hash": payload_hash(s.payload_canonical)})
 
     def _is_validated(self, payload_canonical: str) -> bool:

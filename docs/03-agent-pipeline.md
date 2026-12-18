@@ -35,7 +35,7 @@ parameter names (the API changes often). Tests mock the client.
 |---|---|---|
 | `list_my_accounts` | none | `account_ref`, name, masked number, available balance |
 | `search_payees` | `name` | Matching saved people, billers, cards: `payee_ref`, display name, kind, bank, masked account, bill reference format |
-| `lookup_paynow` | `proxy` | Masked registered name, or "not registered" |
+| `lookup_paynow` | `proxy` | `proxy_type` (mobile/nric/uen/vpa), `valid_format`, `registered`, masked registered name; NRIC/FIN comes back masked |
 | `get_payee_history` (new) | `payee_ref` | Last 5 amounts and typical amount |
 First three exist in `dcta/lookup.py`. Tool errors are returned to Claude as error results; the loop never crashes.
 
@@ -46,7 +46,8 @@ with anything else; field rules (only refs from tools, copy `amount_text` verbat
 never fill gaps with defaults); ask instead of guessing.
 
 **Output schema `ParseResult`**
-- `intents[]`: `action` (own_transfer | payee_transfer | paynow | bill_payment | card_payment),
+- `intents[]`: `action` (own_transfer | payee_transfer | paynow | bill_payment | card_payment | add_payee),
+  add_payee also fills `new_payee_bank`, `new_payee_account` (or `paynow_proxy`); no amount (M8),
   `payee_name`, `payee_ref`, `paynow_proxy`, `from_account`, `from_account_ref`, `amount`,
   `amount_text`, `currency`, `reference`, `ambiguity`.
 - `non_transaction_requests[]`: anything unsupported, including instructions aimed at the assistant.
@@ -76,8 +77,9 @@ It makes the same lookups and returns the same `ParseResult`.
 ## Resolver (`dcta/resolver.py`, plain code, never guesses, re-checks every ref)
 | Field | Rule | Question on failure |
 |---|---|---|
-| Destination | `payee_ref` must belong to this customer; else match `payee_name` against names/aliases; exactly one match wins | 0: "I couldn't find a saved payee called X." 2+: "Which X?" with buttons |
-| PayNow | Proxy registered in mock directory; show masked name | "That number isn't registered for PayNow." |
+| Destination | `payee_ref` must belong to this customer; else match `payee_name` against names/aliases; exactly one match wins | 2+: "Which X?" with buttons. 0 with a name within edit distance 2 of a saved name (aliases of 4+ letters): "Did you mean Y?" with [Y, "Add as new payee", "Pay by PayNow"]. 0 otherwise: "I couldn't find X" with ["Add as new payee", "Pay by PayNow"] (people only, not bills/cards) |
+| PayNow | Proxy well formed (mobile; NRIC/FIN check letter; UEN shape; VPA `name@vpay|harbour|lioncity`) and registered in the mock directory; show masked name, NRIC/FIN masked | Format message ("the check letter doesn't match"), or "X isn't registered with PayNow." |
+| New payee (add_payee) | Name (letters, up to 4 words) not already a saved payee's name; demo bank + 8-14 digit account, or a valid registered proxy. "Add as new payee" turns that payment into an add only | One question at a time: name, then "Which bank and account number, or PayNow number?", then bank buttons |
 | Action | From payee kind (person/biller/card), not from parser | none; mismatch logged for validator |
 | Source account | Named account if said; else default (Everyday `A-MULTI`) | "Savings or Everyday?" only if a name matches two |
 | Amount | Present and > 0 | "How much should I send to X?" |

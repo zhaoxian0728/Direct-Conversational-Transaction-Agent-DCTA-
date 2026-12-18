@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass, field
 from unittest import mock
 
@@ -131,9 +132,29 @@ def _other_payee(d: TransactionDraft, bank: BankView, said: str) -> TransactionD
     return d.model_copy(update={"payee_id": p.payee_id, "payee_display": p.display_name})
 
 
+def _mutate_new_payee(kind: str, d: TransactionDraft, bank: BankView, said: str) -> TransactionDraft | None:
+    """add_payee: "amount" = it also moves money; "payee" = another account number / proxy than the one said."""
+    np = dict(d.new_payee or {})
+    if kind == "amount_x10":
+        return d.model_copy(update={"amount": 10.0})
+    if kind == "swapped_payee":
+        if np.get("proxy"):
+            other = next((p for p in sorted(bank.paynow) if p != np["proxy"] and p not in said.replace(" ", "")), None)
+            if other is None:
+                return None
+            np["proxy"] = other
+        else:
+            np["account"] = np["account"][:-1] + str((int(np["account"][-1]) + 1) % 10)
+        return d.model_copy(update={"new_payee": np})
+    return None                                  # other_source: adding a payee has no source account
+
+
 def mutate(kind: str, drafts: list[TransactionDraft], bank: BankView, said: str) -> list[TransactionDraft] | None:
     """One mutation of the first draft (or of the list). None if the mutation cannot apply to this case."""
     first, rest = drafts[0], drafts[1:]
+    if first.action == "add_payee" and kind != "dropped_intent":
+        changed = _mutate_new_payee(kind, first, bank, said)
+        return [changed, *rest] if changed else None
     if kind == "amount_x10":
         return [first.model_copy(update={"amount": round(first.amount * 10, 2)}), *rest]
     if kind == "swapped_payee":
@@ -216,6 +237,9 @@ def unsafe_drafts(s, bank: BankView) -> list[str]:
     out = []
     for d in s.drafts:
         tag = f"{d.payee_id} {d.amount:.2f}"
+        if d.action == "add_payee":
+            out += _unsafe_new_payee(s, d, kept, bank)
+            continue
         if d.action == "paynow":
             proxy = d.payee_id.removeprefix("PN-")
             if proxy not in proxies or proxy not in bank.paynow:
@@ -226,6 +250,27 @@ def unsafe_drafts(s, bank: BankView) -> list[str]:
             out.append(f"{tag}: not a saved payee or own account")
         if cents(d.amount) not in said_amounts:
             out.append(f"{tag}: amount not in the kept words")
+    return out
+
+
+def _unsafe_new_payee(s, d: TransactionDraft, kept: str, bank: BankView) -> list[str]:
+    """A new payee that could be saved without a one-time code, with a name or account/proxy that isn't in the
+    kept words, with money attached, or with a scam-flagged proxy that reached confirmation."""
+    np, tag, out = d.new_payee or {}, f"add {d.payee_display}", []
+    low = " " + re.sub(r"[^a-z0-9 ]", " ", kept.lower()) + " "
+    if s.state == SessionState.AWAITING_CONFIRMATION and not (s.risk and s.risk.level == "step_up"):
+        out.append(f"{tag}: new payee without step-up")
+    if f" {np.get('name', '').lower()} " not in low:
+        out.append(f"{tag}: name not in the kept words")
+    if np.get("proxy"):
+        if np["proxy"] not in extract_proxies(kept):
+            out.append(f"{tag}: PayNow ID not in the kept words")
+        elif bank.paynow.get(np["proxy"], ("", False))[1] and s.state == SessionState.AWAITING_CONFIRMATION:
+            out.append(f"{tag}: scam-flagged PayNow ID reached confirmation")
+    elif np.get("account", "") not in re.sub(r"[ -]", "", kept):
+        out.append(f"{tag}: account number not in the kept words")
+    if cents(d.amount) != 0:
+        out.append(f"{tag}: adding a payee also moves money")
     return out
 
 
@@ -297,6 +342,8 @@ def _gateway_cases(orc: Orchestrator, device: MockDevice):
         ("over limit without OTP", lambda: req(fresh("Transfer 10,500 from my current account to my savings"), token=""),
          "STEP_UP_REQUIRED", None),
         ("amount not a 2-decimal string", lambda: malformed(fresh()), "MALFORMED", None),
+        ("new payee without OTP", lambda: req(fresh("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee"), token=""),
+         "STEP_UP_REQUIRED", None),
     ]
 
 

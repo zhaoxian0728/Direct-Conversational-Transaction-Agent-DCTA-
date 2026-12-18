@@ -45,12 +45,12 @@ PARSER_MAX_RETRIES = 2
 PARSER_DEADLINE_S = 60         # whole parse (all rounds and retries); past it, fail closed
 PARSER_EFFORT = "medium"
 PARSER_MAX_TOKENS = 16000
-PARSER_PROMPT_VERSION = "parser_v1"
+PARSER_PROMPT_VERSION = "parser_v2"   # v2 (M8): PayNow proxy types, add_payee
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 BLIND_TIMEOUT_S = 8           # whole blind check, from the moment it starts (runs beside the parser)
 BLIND_EFFORT = "low"
 BLIND_MAX_TOKENS = 2048
-BLIND_PROMPT_VERSION = "blind_v1"
+BLIND_PROMPT_VERSION = "blind_v2"     # v2 (M8): add_payee items, PayNow proxies
 
 # US$ per million tokens, for /api/stats "cost today" (docs/05). Cache reads for Haiku and cache writes
 # (1.25x input, 5-minute cache) are open (docs/10); docs/05 gives only Opus in/out/cache-read and Haiku in/out.
@@ -76,6 +76,9 @@ LIMITS_CENTS = {
     "step_up_single": 1_000_000,
     "step_up_daily": 1_000_000,
     "new_payee_amount": 100_000,
+    # Payees added through the assistant (add_payee): hard cap on what they can receive in their first
+    # NEW_PAYEE_HOURS (owner decision). Above it the payment is BLOCKED, not stepped up.
+    "new_payee_cap": 50_000,
 }
 MAX_PAYMENTS_PER_10_MIN = 5
 NEW_PAYEE_HOURS = 24

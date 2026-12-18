@@ -31,12 +31,13 @@ Biometrics and the payment API may be mocked.
 | Own-account transfer | "move 2,000 from my savings to my everyday account" | Internal | Include |
 | Saved payee, same bank | "send mum 800" | Internal | Include |
 | Saved payee, other bank | "send John Lim 300" | FAST | Include |
-| PayNow to mobile / NRIC / UEN | "PayNow 30 to 9123 4567" | PayNow | Include |
+| PayNow to mobile / NRIC/FIN / UEN / VPA | "PayNow 30 to 9123 4567", "paynow 20 to alice.wong@vpay" | PayNow | Include (M8: format checks, NRIC/FIN masked) |
+| Add a new payee (bank + account, or PayNow proxy) | "add Alice Wong, Harbour Bank 123-456-7890, as a new payee" | none (no money moves) | Include (M8: always step-up; S$500 cap in first 24 h) |
 | Bill payment to saved biller | "pay Singtel 65 reference 1-77420" | Bill payment | Include |
 | VoicePay credit card payment | "pay my credit card 1,400" | Card payment | Include |
 | Scheduled future payment | "pay SP next Friday" | any | Stretch |
 | Buy shares with part of a transfer | "...then buy shares with half of it" | n/a | Stretch |
-| Add payee, GIRO, standing orders, overseas, PayLah-style wallets | | | Exclude: refuse and list under "I can't act on" |
+| Edit/delete payees, GIRO, standing orders, overseas, PayLah-style wallets | | | Exclude: refuse and list under "I can't act on" |
 
 ## Limits
 One step-up threshold: **S$10,000** (single payment or daily total). Full rule list in docs/04.

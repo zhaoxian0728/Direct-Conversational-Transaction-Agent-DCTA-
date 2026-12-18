@@ -135,10 +135,13 @@ def is_bare_small_word_amount(amount_text: str) -> bool:
     return bool(toks) and all(t in UNITS or t in TENS or t in ("and", "hundred") for t in toks)
 
 
-# ---------- PayNow proxies (mobile, NRIC/FIN, UEN) ----------
+# ---------- PayNow proxies (mobile, NRIC/FIN, UEN, VPA) ----------
+# Shape only: dcta.paynow checks NRIC/FIN check letters, UEN years and VPA bank codes. A malformed proxy is
+# still extracted so the resolver can ask for it again.
 
 _PROXY_RE = re.compile(
-    r"(?:\+?65[\s-]?)?\b[89]\d{3}[\s-]?\d{4}\b"   # SG mobile, optional +65, optional space
+    r"\b[a-z0-9][a-z0-9._-]{2,29}@[a-z]+\b"         # VPA (synthetic demo format, see dcta.paynow)
+    r"|(?:\+?65[\s-]?)?\b[89]\d{3}[\s-]?\d{4}\b"   # SG mobile, optional +65, optional space
     r"|\b[STFGM]\d{7}[A-Z]\b"                      # NRIC / FIN
     r"|\b(?:\d{8,9}|[TSR]\d{2}[A-Z]{2}\d{4})[A-Z]\b",  # UEN
     re.I,
@@ -146,6 +149,8 @@ _PROXY_RE = re.compile(
 
 
 def normalise_proxy(p: str) -> str:
+    if "@" in p:                                   # VPA: lower case, no spaces (dashes are allowed in a handle)
+        return re.sub(r"\s", "", p).lower()
     p = re.sub(r"[\s-]", "", p).upper()
     return p[3:] if p.startswith("+65") else (p[2:] if len(p) == 10 and p.startswith("65") and p[2] in "89" else p)
 

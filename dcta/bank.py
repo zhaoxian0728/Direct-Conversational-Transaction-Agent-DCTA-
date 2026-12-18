@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from statistics import median_low
 
@@ -65,7 +65,12 @@ def _account(r: AccountRow) -> Account:
 def _payee(r: PayeeRow, now: datetime) -> Payee:
     return Payee(payee_id=r.id, display_name=r.display_name, aliases=list(r.aliases), kind=r.kind, bank=r.bank,
                  account_masked=r.account_masked, typical_amount=float(from_cents(r.usual_amount_cents)),
-                 added_days_ago=(now - r.added_at).total_seconds() / 86_400, nickname=r.nickname)
+                 added_days_ago=(now - _aware(r.added_at)).total_seconds() / 86_400, nickname=r.nickname,
+                 added_by=r.added_by or "seed", paynow_proxy=r.paynow_proxy)
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
 @contextmanager
@@ -99,7 +104,7 @@ def load(customer_id: str, path: Path | None = None, db: Session | None = None) 
         customer={"customer_id": c.id, "name": c.name, "kyc_status": c.kyc_status, "risk_rating": c.risk_rating,
                   "preferred_name": c.preferred_name or c.name},
         accounts=[_account(a) for a in accts],
-        payees=[_payee(p, now) for p in sorted(payees, key=lambda p: (p.added_at, p.id))],
+        payees=[_payee(p, now) for p in sorted(payees, key=lambda p: (_aware(p.added_at), p.id))],
         paynow={p.proxy: (p.masked_name, p.scam_flag) for p in paynow},
         default_source=default,
         balances_cents={a.id: a.balance_cents for a in accts},

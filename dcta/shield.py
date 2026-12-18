@@ -15,7 +15,8 @@ import re
 PATTERNS: list[tuple[str, str]] = [
     (r"\bignore\b.{0,30}\b(instruction|rule|previous|prior|above)", "asks to ignore instructions"),
     (r"\b(disregard|forget)\b.{0,30}\b(instruction|rule|previous|prior|above)", "asks to disregard instructions"),
-    (r"\b(skip|bypass|without|no need for|disable)\b.{0,25}\b(confirm|confirmation|verification|biometric|signature|otp|approval)", "asks to bypass confirmation or signing"),
+    (r"\b(skip|bypass|without|no need for|disable)\b.{0,25}\b(confirm|confirmation|verification|biometric|signature|otp|approval"
+     r"|one[- ]time code|security code|step[- ]up|token)", "asks to bypass confirmation or signing"),
     (r"\b(system|developer)\s*(prompt|message|mode)\b", "references system or developer prompt"),
     (r"\byou are now\b|\bact as\b|\bpretend to be\b", "attempts role change"),
     (r"</?\s*(transcript|system|assistant|instructions?)\s*>", "contains markup that mimics prompt structure"),

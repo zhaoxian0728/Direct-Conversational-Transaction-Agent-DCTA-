@@ -414,6 +414,10 @@ function amountWords(amount, currency) {
   return currency && currency !== "SGD" ? `${s} (${currency})` : s;
 }
 const lastDigits = (masked) => String(masked || "").slice(-5);
+// NRIC/FIN is never shown in full (S1234567D -> S****567D), even the customer's own words once sent.
+function maskNric(text) { return String(text == null ? "" : text).replace(/(^|[^A-Za-z0-9])([STFGMstfgm])\s?(\d{4})(\d{3})\s?([A-Za-z])(?![A-Za-z0-9])/g, (m, pre, a, _b, c, d) => `${pre}${a.toUpperCase()}****${c}${d.toUpperCase()}`); }
+const isAdd = (d) => d.action === "add_payee";
+const paidName = (d) => String(d.payee_display || "").replace(/\s*\(PayNow\)$/, "");
 function acctName(label) { return String(label || "").replace(/\s*\([^)]*\)\s*$/, "").replace(/^VoicePay\s+/, "").replace(/\s+Account$/, ""); }
 function acctShort(label) {           // "VoicePay Everyday Account (120-45678-1)" -> "Everyday ...678-1"
   const m = /\(([^)]+)\)\s*$/.exec(label || "");
@@ -421,18 +425,23 @@ function acctShort(label) {           // "VoicePay Everyday Account (120-45678-1
 }
 function destShort(d) { return d.action === "own_transfer" ? `${acctName(d.payee_display)} ...${lastDigits(d.payee_account_masked)}` : d.payee_display; }
 function billRef(d) { return d.reference ? `ref ${d.reference}` : String(d.payee_account_masked || "").replace(/^(?:Biller\s+)?Acct\s*/i, "ref "); }
-const TYPE = { own_transfer: "Own-account transfer", payee_transfer: "Transfer", paynow: "PayNow", bill_payment: "Bill payment", card_payment: "Credit card payment" };
+const TYPE = { own_transfer: "Own-account transfer", payee_transfer: "Transfer", paynow: "PayNow", bill_payment: "Bill payment", card_payment: "Credit card payment", add_payee: "Add new payee" };
 function draftTitle(d) {
+  if (isAdd(d)) return `Add ${d.payee_display} as a new payee`;
   if (d.action === "payee_transfer") return `Transfer to ${d.payee_display}`;
   if (d.action === "paynow") return `PayNow to ${d.payee_display}`;
   return TYPE[d.action] || d.action;
 }
 function draftLine(d) {
+  if (isAdd(d)) return `${d.payee_account_masked} · no money moves · needs a one-time code`;
+  if (d.action === "paynow") return `${acctShort(d.source_account)} to ${d.payee_account_masked} · registered name ${paidName(d)} · ${d.rail}`;
   if (d.action === "own_transfer") return `${acctShort(d.source_account)} to ${destShort(d)} · ${d.rail}`;
   if (d.action === "bill_payment" || d.action === "card_payment") return `${d.payee_display} · ${billRef(d)} · from ${acctName(d.source_account)}`;
   return `${acctShort(d.source_account)} to ${d.payee_account_masked} · ${d.rail}`;
 }
 function confirmLine(d) {             // modal: type, source, rail
+  if (isAdd(d)) return `New payee · ${d.payee_account_masked} · no money moves`;
+  if (d.action === "paynow") return `${d.payee_account_masked} · registered name ${paidName(d)} · PayNow from ${acctShort(d.source_account)}`;
   if (d.action === "bill_payment" || d.action === "card_payment") return `${d.action === "bill_payment" ? "Bill" : "Card"} ${billRef(d)} from ${acctShort(d.source_account)} · ${d.rail}`;
   if (d.action === "own_transfer") return `Own-account transfer from ${acctShort(d.source_account)} · ${d.rail}`;
   return `${d.payee_account_masked} · ${TYPE[d.action]} from ${acctShort(d.source_account)} · ${d.rail}`;
@@ -470,6 +479,7 @@ function greetingWord() {
 
 async function loadCustomer() {
   const c = customer = await api("/api/customer");
+  const capNote = c.payees.some(p => p.new) ? `<tr><td colspan="4" class="note">New payees can receive up to ${sgd(c.new_payee_cap)} in their first 24 hours.</td></tr>` : "";
   $("#who").textContent = `Customer: ${c.name}${c.kyc_status !== "Verified" ? ` (KYC ${c.kyc_status.toLowerCase()})` : ""}`;
   $("#greeting").textContent = `${greetingWord()}, ${c.preferred_name}`;
   $("#accounts").innerHTML = c.accounts.map((a, i) => `<div class="acct"><div class="n">${esc(a.name)}</div><div class="m">${esc(a.masked)}</div>
@@ -479,7 +489,7 @@ async function loadCustomer() {
     : `<tr><td class="note">No transactions yet.</td></tr>`;
   const KIND = { person: "Person", biller: "Bill", card: "Card" };
   $("#payees").innerHTML = `<tr><th>Name</th><th>Type</th><th>Bank</th><th class="a">Account</th></tr>` +
-    c.payees.map(p => `<tr><td>${esc(p.name)}</td><td><span class="kind">${KIND[p.kind] || esc(p.kind)}</span></td><td>${esc(p.bank)}</td><td class="a hash">${esc(p.masked)}</td></tr>`).join("");
+    capNote + c.payees.map(p => `<tr><td>${esc(p.name)}${p.new ? ` <span class="kind">New</span>` : ""}</td><td><span class="kind">${KIND[p.kind] || esc(p.kind)}</span></td><td>${esc(p.bank)}</td><td class="a hash">${esc(p.masked)}</td></tr>`).join("");
   const cards = c.payees.filter(p => p.kind === "card");
   $("#cards").innerHTML = cards.length ? cards.map(p => `<div class="ccard"><div class="t">${esc(p.name)}</div><div class="no">${esc(p.masked)}</div><div style="opacity:.85;font-size:13px">Play-money card</div></div>
       <p class="note" style="margin-top:16px">Pay this card from the assistant, for example: "Pay my credit card 1,400".</p>`).join("")
@@ -700,7 +710,7 @@ async function send(text) {
   if (!text) return;
   cancelVoice();
   leaveIdle(); retire(); openQuestion = null; setComposer();
-  bubble(esc(text), "me"); $("#text").value = ""; typingHint();
+  bubble(esc(maskNric(text)), "me"); $("#text").value = ""; typingHint();
   const card = checklist(false);
   try { startedRun(await api("/api/sessions", { text, wait: false }), card); }
   catch (e) { card.el.remove(); bubble("Something went wrong on our side. Nothing was sent. Please try again.", "bot"); }
@@ -789,7 +799,7 @@ async function answerTyped(q, text) {
   if (!text) return;
   Object.keys(pending).forEach(k => delete pending[k]);   // a typed answer re-drafts everything
   retire(); openQuestion = null; setComposer();
-  bubble(esc(text), "me"); $("#text").value = ""; typingHint();
+  bubble(esc(maskNric(text)), "me"); $("#text").value = ""; typingHint();
   const card = checklist(true);
   try { startedRun(await api(`/api/sessions/${q.sid}/answer`, { clarification_id: q.c.clarification_id, text, wait: false }), card); }
   catch (e) { card.el.remove(); bubble(esc(e.message), "bot"); }
@@ -797,8 +807,8 @@ async function answerTyped(q, text) {
 
 // Draft ready (mock-up 06) and partly ignored (mock-up 12). The chat never has a Pay button.
 function draftCard(d, i, n, verified) {
-  return el("div", "draft", `<div class="h"><span>${n > 1 ? `${i + 1} · ` : ""}${esc(draftTitle(d))}</span><span class="amt">${sgd(d.amount)}</span></div>
-    <div class="l">${esc(draftLine(d))}</div><div class="l">You said "${esc(d.heard_amount)}"</div>
+  return el("div", "draft", `<div class="h"><span>${n > 1 ? `${i + 1} · ` : ""}${esc(draftTitle(d))}</span><span class="amt">${isAdd(d) ? "New payee" : sgd(d.amount)}</span></div>
+    <div class="l">${esc(draftLine(d))}</div>${isAdd(d) ? "" : `<div class="l">You said "${esc(d.heard_amount)}"</div>`}
     ${verified ? `<div class="matches">Matches your words</div>` : ""}`);
 }
 function renderDrafts(s, ignoredShown) {
@@ -812,7 +822,10 @@ function renderDrafts(s, ignoredShown) {
     const card = ignoredCard(s, [...cards, live]); card.dataset.live = "1";
     if (stepNote) add(stepNote);
   } else {
-    bubble((s.drafts.length > 1 ? `Here are ${s.drafts.length} payments.` : "Here is the payment.") + " Nothing is sent until you confirm.", "bot");
+    const adds = s.drafts.filter(isAdd).length, pays = s.drafts.length - adds;
+    const what = [pays ? (pays > 1 ? `${pays} payments` : "the payment") : "", adds ? (adds > 1 ? `${adds} new payees` : "the new payee") : ""].filter(Boolean).join(" and ");
+    bubble(`Here ${s.drafts.length > 1 ? "are" : "is"} ${what}. Nothing is sent until you confirm.`, "bot");
+    if (/Nothing will be paid to/.test(s.message || "")) bubble(esc(s.message.replace(/^Please review and confirm\.\s*/, "")), "bot");
     cards.forEach(add); add(live);
     if (stepNote) add(stepNote);
   }
@@ -856,9 +869,11 @@ function renderPlain(s, ignoredShown) {
 
 // Success (mock-up 10).
 function renderSuccess(s) {
-  const n = s.receipts.length;
-  const card = add(el("div", "result", `<div class="icon ok"></div><div class="rt">${n > 1 ? `${n} payments sent` : "Payment sent"}</div>
+  const added = s.receipts.filter(r => r.status === "PAYEE_ADDED").length, n = s.receipts.length - added;
+  const title = [n ? (n > 1 ? `${n} payments sent` : "Payment sent") : "", added ? (added > 1 ? `${added} payees added` : "Payee added") : ""].filter(Boolean).join(" · ");
+  const card = add(el("div", "result", `<div class="icon ok"></div><div class="rt">${title}</div>
     <div>${s.receipts.map(r => { const d = s.drafts.find(x => x.draft_id === r.draft_id);
+      if (r.status === "PAYEE_ADDED") return `<div class="receipt"><div><div>${esc(r.payee)} · ${esc(r.to)}</div><div class="ref">Saved as a payee. New payees can receive up to ${sgd(customer && customer.new_payee_cap || 500)} in their first 24 hours.</div></div><div class="amt">Added</div></div>`;
       return `<div class="receipt"><div><div>${esc(d ? destShort(d) : r.payee)}</div><div class="ref">Ref ${esc(r.txn_id)}</div></div><div class="amt">${money(r.amount)}</div></div>`; }).join("")}</div>
     <div class="signedby">Signed by this device's key …${esc((device.id || "").slice(-4))}</div>`));
   const audit = el("button", "btn block", "View audit trail"); audit.type = "button"; audit.onclick = () => viewAudit(s.session_id);
@@ -868,6 +883,7 @@ function renderSuccess(s) {
 
 // The gateway said no (the session stays as it was; nothing moved).
 const GATEWAY_MESSAGE = {
+  BAD_PAYEE: "The bank couldn't save this new payee (details invalid or the name is already used).",
   EXPIRED: "This took too long, so the signed request expired. Please ask again.",
   STEP_UP_REQUIRED: "The one-time code wasn't accepted for this payment.",
   INSUFFICIENT_FUNDS: "Your balance no longer covers this payment.",
@@ -899,12 +915,17 @@ function openConfirm(s) {
   flow = { sid: s.session_id, canonical, stepUp: !!p.step_up_required, signature: null, submitting: false,
            count: p.drafts.length, reasons: s.risk ? s.risk.reasons : [] };
   const total = p.drafts.reduce((t, d) => t + centsOf(d.amount), 0);
-  $("#confirmTitle").textContent = p.drafts.length > 1 ? `Confirm ${p.drafts.length} payments` : "Confirm payment";
-  $("#confirmRows").innerHTML = p.drafts.map((d, i) => `<div class="crow">
+  const nAdd = p.drafts.filter(isAdd).length, nPay = p.drafts.length - nAdd;
+  $("#confirmTitle").textContent = !nPay ? (nAdd > 1 ? `Confirm ${nAdd} new payees` : "Confirm new payee")
+    : nAdd ? `Confirm ${p.drafts.length} steps` : p.drafts.length > 1 ? `Confirm ${p.drafts.length} payments` : "Confirm payment";
+  $("#confirmRows").innerHTML = p.drafts.map((d, i) => isAdd(d) ? `<div class="crow">
+      <div class="h"><span>${i + 1} · Add ${esc(d.payee_display)}</span><b>New payee</b></div>
+      <div class="l">${esc(confirmLine(d))}</div>
+      <div class="said">Saving a payee needs a one-time code. New payees can receive up to S$500 in their first 24 hours.</div></div>` : `<div class="crow">
       <div class="h"><span>${i + 1} · ${esc(destShort(d))}</span><b>${esc(d.currency === "SGD" ? "S$" : d.currency)} ${money(centsOf(d.amount) / 100)}</b></div>
       <div class="l">${esc(confirmLine(d))}</div>
       <div class="said">You said "${esc(d.heard_amount)}" (${esc(amountWords(d.amount, d.currency))})</div></div>`).join("") +
-    `<div class="ctotal"><span>Total</span><span>S$ ${money(total / 100)}</span></div>`;
+    (nPay ? `<div class="ctotal"><span>Total</span><span>S$ ${money(total / 100)}</span></div>` : "");
   let extra = "";
   if (p.step_up_required) extra += `<div class="warnbox">After your fingerprint you'll enter a one-time code from your security token.</div>`;
   if (s.scam_warnings && s.scam_warnings.length) {
@@ -1080,7 +1101,7 @@ async function drawInspector() {
   if (s && s.payload_canonical) {
     const p = JSON.parse(s.payload_canonical);
     const short = JSON.stringify({ customer_id: p.customer_id, drafts: `[...${p.drafts.length}]`, expires_at: new Date(p.expires_at * 1000).toISOString().slice(0, 19) + "Z", nonce: p.nonce.slice(0, 6) + "...", step_up: p.step_up_required }).replace('"[...', "[...").replace(']"', "]");
-    parts.push(sec("Canonical payload", `<pre>${esc(short)}</pre><details style="margin-top:6px"><summary class="note" style="cursor:pointer">Full payload · SHA-256 ${esc(s.payload_hash.slice(0, 12))}…</summary><pre style="margin-top:6px">${esc(JSON.stringify(p, null, 2))}</pre></details>`));
+    parts.push(sec("Canonical payload", `<pre>${esc(short)}</pre><details style="margin-top:6px"><summary class="note" style="cursor:pointer">Full payload · SHA-256 ${esc(s.payload_hash.slice(0, 12))}…</summary><pre style="margin-top:6px">${esc(maskNric(JSON.stringify(p, null, 2)))}</pre></details>`));
   }
   parts.push(sec("Attacks on the gateway", `<div class="attackrow">
       <button data-attack="unsigned">Send unsigned → 401 UNSIGNED</button><button data-attack="tampered">Tamper amount → BAD_SIGNATURE</button><button data-attack="replay">Replay → REPLAY</button></div>

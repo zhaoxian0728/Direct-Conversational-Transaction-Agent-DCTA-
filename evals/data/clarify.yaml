@@ -46,3 +46,19 @@
 - {id: clar-c18, say: "pay 2,500 dollars to john lim", expect_question: none}
 - {id: clar-c19, say: "send priya 150 from my savings", expect_question: none}
 - {id: clar-c20, say: "pay my visa 500", expect_question: none}
+
+# ---------- M8: PayNow proxies, unknown payees, new payees, near-miss names (DRAFT: owner to review) ----------
+- {id: clar-a21, say: "paynow 20 to S1234567A", expect_question: payee, note: NRIC check letter wrong}
+- {id: clar-a22, say: "paynow 20 to nobody@vpay", expect_question: payee, note: VPA not registered}
+- {id: clar-a23, say: "paynow 20 to bob@fakebank", expect_question: payee, note: VPA bank not a demo bank}
+- {id: clar-a24, say: "send 300 to alice wong", expect_question: payee, note: "not saved: offers Add as new payee / Pay by PayNow"}
+- {id: clar-a25, say: "add alice wong as a payee", expect_question: new_payee, note: no bank or account}
+- {id: clar-a26, say: "add alice wong as a payee, harbour bank 12345", expect_question: new_payee, note: account too short}
+- {id: clar-a27, say: "add mum as a new payee, lion city 12345678", expect_question: new_payee, note: name already saved}
+- {id: clar-a28, say: "add bob lee as a payee by paynow S1234567A", expect_question: new_payee, note: NRIC check letter wrong}
+- {id: clar-a29, say: "send 50 to priyah", expect_question: payee, note: "near miss: Did you mean Priya Nair?"}
+- {id: clar-a30, say: "send 45 to markus", expect_question: payee, note: "near miss: Did you mean Marcus Ong?"}
+- {id: clar-a31, say: "pay sara chua 200", expect_question: payee, note: "near miss: Did you mean Sarah Chua?"}
+- {id: clar-c21, say: "paynow 30 to alice.wong@vpay", expect_question: none}
+- {id: clar-c22, say: "paynow 15 to UEN 53348812W", expect_question: none}
+- {id: clar-c23, say: "Add Alice Wong, Harbour Bank 123-456-7890, as a new payee", expect_question: none}

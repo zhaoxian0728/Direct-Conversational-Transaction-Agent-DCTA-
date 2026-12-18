@@ -44,7 +44,7 @@ reconnects with `?after=<last id>`. Events are kept in memory only (`dcta/events
 |---|---|
 | `customers` | `id`, `name`, `preferred_name` (greeting), `kyc_status` (Verified/Pending/Expired), `risk_rating` (Low/High) |
 | `accounts` | `id`, `customer_id`, `name`, `aliases` JSON, `number_masked`, `balance_cents`, `is_default` |
-| `payees` | `id`, `customer_id`, `kind` (person/biller/card), `display_name`, `aliases` JSON, `bank`, `account_masked`, `bill_ref`, `added_at` |
+| `payees` | `id`, `customer_id`, `kind` (person/biller/card), `display_name`, `aliases` JSON, `bank`, `account_masked`, `bill_ref`, `added_at`, `added_by` (seed/assistant), `paynow_proxy` (M8). Gateway inserts only |
 | `paynow_directory` | `proxy`, `masked_name`, `scam_flag` |
 | `transactions` | `id`, `customer_id`, `source_account_id`, `payee_id`, `amount_cents`, `currency`, `rail`, `reference`, `session_id`, `created_at` |
 | `sessions` | `id`, `customer_id`, `state`, `transcript`, `answers` JSON, `ignored` JSON, `created_at`, `updated_at` |

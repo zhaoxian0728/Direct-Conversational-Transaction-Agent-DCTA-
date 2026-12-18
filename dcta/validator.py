@@ -12,11 +12,14 @@ from collections import Counter, defaultdict
 from .bank import BankView
 from .models import Check, TransactionDraft, ValidationReport
 from .money import from_cents, to_cents
-from .numbers import extract_amount_spans, extract_amounts, extract_proxies, proxy_spans, show_amount
+from .newpayee import PAYNOW_BANK, account_digits, bank_in, details_problem, find_accounts
+from .numbers import blank_proxies, extract_amount_spans, extract_amounts, extract_proxies, proxy_spans, show_amount
+from .paynow import format_problem
 
 CURRENCY_WORDS = {"USD": ["usd", "us dollar", "us$"], "MYR": ["myr", "ringgit", "rm"]}
-EXPECTED_RAIL = {"own_transfer": {"Internal"}, "payee_transfer": {"Internal", "FAST"},
-                 "paynow": {"PayNow"}, "bill_payment": {"Bill payment"}, "card_payment": {"Card payment"}}
+EXPECTED_RAIL = {"own_transfer": {"Internal"}, "payee_transfer": {"Internal", "FAST", "PayNow"},
+                 "paynow": {"PayNow"}, "bill_payment": {"Bill payment"}, "card_payment": {"Card payment"},
+                 "add_payee": {"Payee setup"}}
 
 
 # Clause boundaries for `pairing`: commas/periods not inside a number, semicolons, and joining words.
@@ -52,6 +55,41 @@ def _name_spans(segment: str, d: TransactionDraft, bank: BankView) -> list[tuple
 
 
 def _pairing(user_words: list[str], drafts: list[TransactionDraft], bank: BankView) -> list[tuple[bool, str]]:
+    drafts = [d for d in drafts if d.action != "add_payee"]       # moves no money: no amount to pair
+    return _pair_payments(user_words, drafts, bank)
+
+
+def _check_new_payee(d: TransactionDraft, text: str, low: str, bank: BankView, add) -> None:
+    """add_payee: well formed, new, and every detail (name, bank, account or proxy) said by the customer."""
+    np = d.new_payee or {}
+    name = np.get("name", "")
+    problem = details_problem(np) if np else "missing new payee details"
+    add("new_payee_format", problem is None, f"New payee {name}: details are well formed" if problem is None
+        else f"New payee in draft isn't well formed ({problem}).")
+    add("new_payee_moves_no_money", d.amount == 0, f"New payee {name}: no money moves" if d.amount == 0
+        else f"Adding a payee in draft also moves money ({show_amount(d.amount)}).")
+    ok = bool(name) and _said(low, [name])
+    add("new_payee_name_grounded", ok, f"New payee {name}: name was said by you" if ok
+        else f"New payee name in draft ({name}) wasn't said by you.")
+    taken = {a.lower() for p in bank.payees for a in p.aliases + [p.display_name]}
+    ok = name.lower() not in taken
+    add("new_payee_is_new", ok, f"New payee {name}: no saved payee has this name" if ok
+        else f"You already have a saved payee called {name}.")
+    if np.get("bank") == PAYNOW_BANK:
+        ok = np.get("proxy", "") in extract_proxies(text)
+        add("new_payee_account_grounded", ok, f"New payee {name}: PayNow ID was said by you" if ok
+            else f"PayNow ID for the new payee ({d.payee_account_masked}) wasn't said by you.")
+    else:
+        ok = account_digits(np.get("account")) in find_accounts(blank_proxies(text))
+        add("new_payee_account_grounded", ok, f"New payee {name}: account number was said by you" if ok
+            else f"Account number for the new payee ({d.payee_account_masked}) wasn't said by you.")
+        said_banks = {bank_in(w) for w in text.split("\n")} | {bank_in(text)}
+        ok = np.get("bank") in said_banks or _said(low, [np.get("bank", "")])
+        add("new_payee_bank_grounded", ok, f"New payee {name}: bank was named by you" if ok
+            else f"Bank for the new payee ({np.get('bank')}) wasn't named by you.")
+
+
+def _pair_payments(user_words: list[str], drafts: list[TransactionDraft], bank: BankView) -> list[tuple[bool, str]]:
     """Each amount must sit closer to its own payee than to another draft's payee.
 
     Distance is (clauses apart, characters apart), so "50 to John Tan and 500 to Mum" pairs 50 with John Tan.
@@ -114,6 +152,12 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
 
     used, by_source = Counter(), defaultdict(int)
     for d in drafts:
+        if d.action == "add_payee":
+            _check_new_payee(d, text, low, bank, add)
+            rail_ok = d.rail in EXPECTED_RAIL[d.action]
+            add("rail_matches_action", rail_ok, f"New payee {d.payee_display}: {d.rail}" if rail_ok
+                else f"Rail in draft ({d.rail}) doesn't fit adding a payee.")
+            continue
         tag = f"{d.payee_display}, {d.currency} {d.amount:,.2f}"
         amt = show_amount(d.amount)
         n = stated[round(d.amount, 2)] > 0
@@ -127,6 +171,9 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
             ok = proxy in proxies and proxy in bank.paynow
             add("payee_grounded", ok, f"{tag}: PayNow ID was said by the customer" if ok
                 else f"PayNow number in draft ({d.payee_account_masked}) wasn't said by you.")
+            problem = format_problem(proxy)
+            add("proxy_format", problem is None, f"{tag}: PayNow ID is well formed" if problem is None
+                else f"PayNow ID in draft ({d.payee_account_masked}) isn't valid: {problem}")
         elif d.action == "own_transfer":
             a = bank.account_by_id(d.payee_id)
             ok = _said(low, a.aliases + [a.name])
@@ -145,6 +192,8 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
                 else f"Payment type in draft ({d.action}) doesn't fit {p.display_name}, a saved {p.kind}.")
 
         rail_ok = d.rail in EXPECTED_RAIL[d.action]
+        if d.action == "payee_transfer":     # PayNow only for a payee saved by PayNow proxy, and then always PayNow
+            rail_ok = rail_ok and (d.rail == "PayNow") == bool(bank.payee_by_id(d.payee_id).paynow_proxy)
         add("rail_matches_action", rail_ok, f"{tag}: {d.action} via {d.rail}" if rail_ok
             else f"Rail in draft ({d.rail}) doesn't fit a {d.action}.")
 

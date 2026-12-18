@@ -11,7 +11,11 @@ Checks, in order (docs/04):
   7. payload is exactly a draft set that passed validation -> else NOT_VALIDATED
   8. risk re-assessed here: blocked -> BLOCKED
   9. step-up needs a valid approval token for this payload -> STEP_UP_REQUIRED
- 10. balances still cover the payments -> INSUFFICIENT_FUNDS
+ 10. a new payee (add_payee) is well formed, unused and not a saved name -> BAD_PAYEE
+ 11. balances still cover the payments -> INSUFFICIENT_FUNDS
+
+An add_payee draft moves no money (amount "0.00"); the gateway inserts the payee row in the same transaction.
+Risk always steps it up, so a payee is only ever saved with a signature and a one-time code.
 
 Checks 1-2 only look at the request. Checks 3-10 and every ledger write run in **one** SQLite
 `BEGIN IMMEDIATE` transaction (`write_session("gateway")`): risk, balances and the approval token are read
@@ -35,10 +39,11 @@ from sqlmodel import Session, col, select
 
 from . import bank as bank_queries
 from . import config
-from .db import (AccountRow, ApprovalRow, DeviceRow, NonceRow, TransactionRow, init_db, read_session, sg_time_str,
-                 utcnow, write_session)
+from .db import (AccountRow, ApprovalRow, DeviceRow, NonceRow, PayeeRow, TransactionRow, init_db, read_session,
+                 sg_time_str, utcnow, write_session)
 from .models import TransactionDraft
 from .money import from_cents, to_cents
+from .newpayee import PAYNOW_BANK, aliases_for, details_problem, masked_destination
 from .risk import RiskEngine
 from .signing import OtpService, canonical, load_public_key, payload_hash, verify
 
@@ -131,13 +136,17 @@ class MockGateway:
                 raise GatewayRejected("BLOCKED", "; ".join(risk.reasons))
             if risk.level == "step_up":
                 self._use_approval(s, pc, request.get("step_up_token"))
+            self._check_new_payees(s, customer_id, drafts, view)
             self._check_funds(s, customer_id, drafts, cents)
 
             now = utcnow()
             s.add(NonceRow(nonce=nonce, session_id=payload["session_id"],
                            expires_at=datetime.fromtimestamp(payload["expires_at"], timezone.utc), used_at=now))
-            rows = []
+            rows, added = [], []
             for d, c in zip(drafts, cents):
+                if d.action == "add_payee":
+                    added.append(self._insert_payee(s, customer_id, d, now))
+                    continue
                 s.get(AccountRow, (customer_id, d.source_account_id)).balance_cents -= c
                 if d.action == "own_transfer":
                     s.get(AccountRow, (customer_id, d.payee_id)).balance_cents += c
@@ -149,7 +158,38 @@ class MockGateway:
                 s.add(row)
                 rows.append((row, d))
         receipts = [{**_receipt(r), "draft_id": d.draft_id, "from": d.source_account} for r, d in rows]
+        receipts += [{"txn_id": d.payee_id, "rail": d.rail, "payee": d.payee_display, "to": d.payee_account_masked,
+                      "from": None, "amount": 0.0, "currency": d.currency, "reference": None, "status": "PAYEE_ADDED",
+                      "ts": sg_time_str(now), "draft_id": d.draft_id} for d in added]
         return {"accepted": True, "receipts": receipts}
+
+    @staticmethod
+    def _check_new_payees(s: Session, customer_id: str, drafts: list[TransactionDraft], view) -> None:
+        taken = {a.lower() for p in view.payees for a in p.aliases + [p.display_name]}
+        ids = [d.payee_id for d in drafts if d.action == "add_payee"]
+        for d in drafts:
+            if d.action != "add_payee":
+                continue
+            np = d.new_payee or {}
+            problem = details_problem(np) if np else "missing new payee details"
+            if problem:
+                raise GatewayRejected("BAD_PAYEE", f"new payee: {problem}")
+            if not d.payee_id.startswith("P-N-") or ids.count(d.payee_id) > 1 or s.get(PayeeRow, (customer_id, d.payee_id)):
+                raise GatewayRejected("BAD_PAYEE", f"payee id {d.payee_id!r} is not a new id")
+            if np["name"].lower() in taken:
+                raise GatewayRejected("BAD_PAYEE", f"a saved payee is already called {np['name']!r}")
+            if d.payee_display != np["name"] or d.payee_account_masked != masked_destination(np):
+                raise GatewayRejected("BAD_PAYEE", "shown payee details don't match the new payee")
+
+    @staticmethod
+    def _insert_payee(s: Session, customer_id: str, d: TransactionDraft, now: datetime) -> TransactionDraft:
+        np = d.new_payee or {}
+        proxy = np.get("proxy") if np.get("bank") == PAYNOW_BANK else None
+        masked = masked_destination(np) if proxy else masked_destination(np).removeprefix(f"{np['bank']} ")
+        s.add(PayeeRow(customer_id=customer_id, id=d.payee_id, kind="person", display_name=np["name"],
+                       aliases=aliases_for(np["name"]), bank=np["bank"], account_masked=masked, usual_amount_cents=0,
+                       added_at=now, added_by="assistant", paynow_proxy=proxy))
+        return d
 
     @staticmethod
     def _use_approval(s: Session, payload_canonical: str, token: str | None) -> None:
@@ -169,7 +209,7 @@ class MockGateway:
             need[d.source_account_id] += c
         for acc_id, total in need.items():
             acct = s.get(AccountRow, (customer_id, acc_id))
-            if acct is None or acct.balance_cents < total:
+            if total and (acct is None or acct.balance_cents < total):
                 have = acct.balance_cents if acct else 0
                 raise GatewayRejected("INSUFFICIENT_FUNDS",
                                       f"{acc_id}: needs {from_cents(total):,.2f}, balance {from_cents(have):,.2f}")
@@ -198,8 +238,10 @@ def _parse(request: dict) -> dict:
         raise GatewayRejected("MALFORMED", "drafts must be a list of objects")
     for d in drafts:
         amount = d.get("amount")
-        if not isinstance(amount, str) or not _AMOUNT.fullmatch(amount) or to_cents(amount) <= 0:
+        if not isinstance(amount, str) or not _AMOUNT.fullmatch(amount):
             raise GatewayRejected("MALFORMED", "amounts must be strings with 2 decimals, e.g. \"50.00\"")
+        if (to_cents(amount) == 0) != (d.get("action") == "add_payee"):
+            raise GatewayRejected("MALFORMED", "payment amounts must be above 0.00; adding a payee must be 0.00")
     return payload
 
 

@@ -167,3 +167,56 @@
   expect:
     - {action: own_transfer, payee: A-MULTI, amount: 5000.00, source: A-SAVE}
     - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00}
+
+# ---------- M8: PayNow proxy types and add_payee (DRAFT: owner to review) ----------
+# add_payee: `payee` is the name to save; `bank` + `account` (digits only) or `proxy`; no amount.
+# Held out: core-036, core-039 (heldout.yaml).
+
+- id: core-031
+  say: "PayNow 20 to S1234567D"
+  note: "DRAFT: owner to review. NRIC proxy"
+  expect:
+    - {action: paynow, payee: S1234567D, amount: 20.00}
+
+- id: core-032
+  say: "paynow 15 to UEN 53348812W"
+  note: "DRAFT: owner to review. Business UEN"
+  expect:
+    - {action: paynow, payee: 53348812W, amount: 15.00}
+
+- id: core-033
+  say: "paynow 30 dollars to alice.wong@vpay"
+  note: "DRAFT: owner to review. VPA"
+  expect:
+    - {action: paynow, payee: alice.wong@vpay, amount: 30.00}
+
+- id: core-034
+  say: "send 12 by paynow to G5501239W"
+  note: "DRAFT: owner to review. FIN"
+  expect:
+    - {action: paynow, payee: G5501239W, amount: 12.00}
+
+- id: core-035
+  say: "Add Alice Wong, Harbour Bank 123-456-7890, as a new payee"
+  note: "DRAFT: owner to review"
+  expect:
+    - {action: add_payee, payee: Alice Wong, bank: Harbour Bank, account: "1234567890"}
+
+- id: core-037
+  say: "save kopi corner as a payee, UEN 53348812W"
+  note: "DRAFT: owner to review. New payee by PayNow UEN"
+  expect:
+    - {action: add_payee, payee: Kopi Corner, proxy: 53348812W}
+
+- id: core-038
+  say: "add bob lee as a payee, lion city bank account 9876543210, then pay mum 50"
+  note: "DRAFT: owner to review. Add one payee and pay another, in one request"
+  expect:
+    - {action: add_payee, payee: Bob Lee, bank: Lion City Bank, account: "9876543210"}
+    - {action: payee_transfer, payee: P-MUM, amount: 50.00}
+
+- id: core-040
+  say: "add rahul kumar as a payee by paynow T0312847J"
+  note: "DRAFT: owner to review. New payee by NRIC"
+  expect:
+    - {action: add_payee, payee: Rahul Kumar, proxy: T0312847J}

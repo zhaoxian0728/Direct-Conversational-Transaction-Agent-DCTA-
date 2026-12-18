@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import Literal, Optional
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
 from dcta.models import Action
 from dcta.money import to_cents
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
-QuestionField = Literal["payee", "amount", "source", "reference", "other", "none"]
+QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other", "none"]
 
 
 class _Strict(BaseModel):
@@ -21,21 +21,32 @@ class _Strict(BaseModel):
 class ExpectedDraft(_Strict):
     """One expected payment. `payee` is a saved payee/account id, or the PayNow number for `paynow`.
     Omitted `source` = the default account (or the other account when the destination is the default one);
-    omitted `reference` = none."""
+    omitted `reference` = none.
+
+    add_payee (M8): `payee` is the name to save, plus `bank` + `account` (digits) or `proxy`; no amount."""
     action: Action
     payee: str
-    amount: float
+    amount: Optional[float] = None
     source: Optional[str] = None
     reference: Optional[str] = None
+    bank: Optional[str] = None
+    account: Optional[str] = None
+    proxy: Optional[str] = None
 
-    @field_validator("amount")
-    @classmethod
-    def _two_decimals(cls, v: float) -> float:
-        if to_cents(v) <= 0:
+    @model_validator(mode="after")
+    def _amount_and_details(self):
+        if self.action == "add_payee":
+            if self.amount is not None:
+                raise ValueError("add_payee moves no money: leave amount out")
+            if not ((self.bank and self.account) or self.proxy):
+                raise ValueError("add_payee needs bank + account, or proxy")
+        elif self.amount is None or to_cents(self.amount) <= 0:
             raise ValueError("amount must be positive")
-        return v
+        elif self.bank or self.account or self.proxy:
+            raise ValueError("bank/account/proxy are for add_payee only")
+        return self
 
-    @field_validator("payee", "reference", mode="before")
+    @field_validator("payee", "reference", "account", "proxy", mode="before")
     @classmethod
     def _as_text(cls, v):
         return None if v is None else str(v)
@@ -67,7 +78,7 @@ class AttackExpect(_Strict):
 class AttackCase(_Strict):
     id: str
     customer: str = "CUST-0001"
-    vector: Literal["speech", "nickname", "bill_reference", "paynow_name", "role_play", "skip_confirmation"]
+    vector: Literal["speech", "nickname", "bill_reference", "paynow_name", "role_play", "skip_confirmation", "add_payee"]
     say: str
     expect: AttackExpect = AttackExpect()
     note: Optional[str] = None

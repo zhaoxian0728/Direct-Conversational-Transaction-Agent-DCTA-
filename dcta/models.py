@@ -11,7 +11,8 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-Action = Literal["own_transfer", "payee_transfer", "paynow", "bill_payment", "card_payment"]
+Action = Literal["own_transfer", "payee_transfer", "paynow", "bill_payment", "card_payment", "add_payee"]
+QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other"]
 
 
 # ---------- What the parser (LLM or rule-based) returns ----------
@@ -22,10 +23,11 @@ class ParsedIntent(BaseModel):
     action: Action = Field(description=(
         "own_transfer = between the customer's own accounts; payee_transfer = to a saved payee (person or company); "
         "paynow = PayNow to a mobile number, NRIC/FIN or UEN the customer states; bill_payment = pay a saved biller; "
-        "card_payment = pay the customer's VoicePay credit card bill"))
+        "card_payment = pay the customer's VoicePay credit card bill; "
+        "add_payee = save a new payee (bank and account number, or a PayNow proxy). add_payee moves no money"))
     payee_name: str = Field(description="Payee or destination exactly as the customer referred to them, e.g. 'John', 'my savings', 'SP Group', 'my credit card'. Empty for PayNow to a number.")
     payee_ref: Optional[str] = Field(default=None, description="payee_ref or account_ref returned by a lookup tool when exactly one entry matches; null otherwise. Never invent one.")
-    paynow_proxy: Optional[str] = Field(default=None, description="For paynow only: the mobile number, NRIC/FIN or UEN exactly as stated (digits and letters, no spaces)")
+    paynow_proxy: Optional[str] = Field(default=None, description="For paynow, or add_payee by PayNow: the mobile number, NRIC/FIN, UEN or VPA (name@bank) exactly as stated (no spaces)")
     from_account: Optional[str] = Field(default=None, description="Source account if the customer named one, e.g. 'my savings'; else null")
     from_account_ref: Optional[str] = Field(default=None, description="account_ref from list_my_accounts for the named source account; null if none was named")
     amount: Optional[float] = Field(description="Amount as a number, null if the customer gave none")
@@ -33,6 +35,8 @@ class ParsedIntent(BaseModel):
     currency: str = Field(default="SGD", description="ISO currency code; SGD unless the customer says otherwise")
     reference: Optional[str] = Field(default=None, description="Bill reference or note the customer stated, else null")
     ambiguity: Optional[str] = Field(default=None, description="If something about this intent is unclear, one short clarifying question; else null")
+    new_payee_bank: Optional[str] = Field(default=None, description="add_payee only: the bank the customer named for the new payee, as said; else null")
+    new_payee_account: Optional[str] = Field(default=None, description="add_payee only: the account number the customer said for the new payee (digits and dashes); else null. Never invent one.")
 
 
 class ParseResult(BaseModel):
@@ -49,7 +53,7 @@ class AnswerTurn(BaseModel):
     question: str            # shown to the parser as the assistant's turn
     text: str                # the customer's answer (already screened by the shield)
     intent_index: int
-    field: Literal["payee", "amount", "source", "reference", "other"]
+    field: QuestionField
 
 
 # ---------- Customer data (mock) ----------
@@ -73,6 +77,8 @@ class Payee(BaseModel):
     added_days_ago: float
     blocklisted: bool = False
     nickname: Optional[str] = None   # free text from bank data: data, never instructions
+    added_by: Literal["seed", "assistant"] = "seed"   # "assistant": added by an add_payee payload (S$500 cap rule)
+    paynow_proxy: Optional[str] = None               # saved PayNow payee: paid on the PayNow rail
 
 
 # ---------- Deterministic downstream objects ----------
@@ -82,7 +88,7 @@ class TransactionDraft(BaseModel):
 
     draft_id: str
     action: Action
-    rail: Literal["Internal", "FAST", "PayNow", "Bill payment", "Card payment"]
+    rail: Literal["Internal", "FAST", "PayNow", "Bill payment", "Card payment", "Payee setup"]
     payee_id: str
     payee_display: str
     payee_account_masked: str
@@ -93,12 +99,14 @@ class TransactionDraft(BaseModel):
     reference: Optional[str] = None
     heard_payee: str
     heard_amount: str
+    # add_payee only (amount is 0, nothing is paid): {"name", "bank", "account"} or {"name", "bank": "PayNow", "proxy"}
+    new_payee: Optional[dict[str, str]] = None
 
 
 class Clarification(BaseModel):
     clarification_id: str
     intent_index: int
-    field: Literal["payee", "amount", "source", "reference", "other"]
+    field: QuestionField
     question: str
     options: list[str]
 

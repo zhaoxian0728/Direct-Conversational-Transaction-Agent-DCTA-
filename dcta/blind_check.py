@@ -13,7 +13,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
-from typing import Any, Optional, Sequence
+from typing import Any, Literal, Optional, Sequence
 
 import anthropic
 import pydantic
@@ -23,7 +23,8 @@ from . import config
 from .bank import BankView
 from .models import TransactionDraft
 from .money import to_cents
-from .numbers import extract_amount_spans, extract_proxies, normalise_proxy, show_amount
+from .newpayee import account_digits, find_accounts
+from .numbers import blank_proxies, extract_amount_spans, extract_proxies, normalise_proxy, show_amount
 
 FAIL_MESSAGE = "I couldn't double-check this; please try again."
 
@@ -36,6 +37,10 @@ class BlindItem(BaseModel):
     # Open (docs/10): not in docs/03's schema; holds what the customer said so the freeze message can quote it.
     amount_words: str = Field(description="The exact words the customer used for the amount; empty if none")
     source_words: Optional[str] = Field(description="The customer's words for the account to pay from, or null if none was named")
+    kind: Literal["payment", "add_payee"] = Field(default="payment", description=(
+        "payment = money to send; add_payee = the customer asked to save a new payee (no money moves, amount null)"))
+    account_words: Optional[str] = Field(default=None, description=(
+        "add_payee only: the account number or PayNow number/ID the customer gave for the new payee, as said; else null"))
 
 
 class BlindResult(BaseModel):
@@ -127,7 +132,7 @@ class ClaudeBlindChecker:
 # ("one hundred and fifty" stays whole).
 _NUM_WORD = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|" \
             r"seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|a)"
-_SPLIT = re.compile(rf",(?!\d)|;|\.(?!\d)|\bthen\b|\balso\b|\band\b(?!\s+{_NUM_WORD}\b)", re.I)
+_SPLIT = re.compile(rf",(?!\d)|;|\.(?!\w)|\bthen\b|\balso\b|\band\b(?!\s+{_NUM_WORD}\b)", re.I)
 _VERB = re.compile(r"\b(pay|send|transfer|move|give|top up|paynow|settle)\b", re.I)
 _FROM = re.compile(r"\bfrom\s+(.+?)(?=\s+to\b|$)", re.I)
 _CODES = re.compile(r"\b(?:ref(?:erence)?|bill (?:no|number)|account (?:no|number))\.?\s*(?:no\.?|number)?\s*[A-Z0-9-]{3,}"
@@ -135,7 +140,12 @@ _CODES = re.compile(r"\b(?:ref(?:erence)?|bill (?:no|number)|account (?:no|numbe
 _PARENS = re.compile(r"\([^)]*\)")                                             # masked accounts in button labels
 _FILLER = {"pay", "send", "transfer", "move", "give", "top", "up", "paynow", "settle", "to", "of", "please", "the",
            "dollars", "dollar", "sgd", "s", "bucks"}
+_ADD = re.compile(r"^\s*(?:please\s+)?(?:add|save)\b", re.I)
+_PAYEE_WORD = re.compile(r"\bpayees?\b", re.I)
+_ADD_FILLER = _FILLER | {"add", "save", "as", "a", "an", "new", "payee", "payees", "called", "named", "account", "number",
+                         "no", "with", "at", "by", "my", "list", "bank", "for", "under", "and"}
 DROP_OPTION = "Drop this payment"
+ADD_OPTION = "Add as new payee"      # same text as the resolver's option (kept separate: no shared code path)
 
 
 def _words(text: str) -> str:
@@ -160,8 +170,17 @@ class OfflineBlindChecker:
 
     def check(self, transcript: str, answers: Sequence[str] = ()) -> BlindRun:
         items: list[BlindItem] = []
-        for clause in _SPLIT.split(transcript):
-            clause = clause or ""
+        clauses = [c or "" for c in _SPLIT.split(transcript)]
+        k = 0
+        while k < len(clauses):
+            clause = clauses[k]
+            k += 1
+            if _ADD.search(clause) and any(_PAYEE_WORD.search(c) for c in clauses[k - 1:k + 2]):
+                # "add Alice Wong, Harbour Bank 123-456-7890, as a new payee": up to the next clause with a verb
+                while k < len(clauses) and not (_VERB.search(clauses[k]) and not _ADD.search(clauses[k])):
+                    clause, k = f"{clause} {clauses[k]}", k + 1
+                items.append(self._add_item(clause))
+                continue
             tail = _words(_CODES.sub(" ", clause))
             if items and tail and not _VERB.search(clause) and not extract_amount_spans(clause):
                 # "Move a grant. To my savings": ASR punctuation cut the payee off its payment. Open (docs/10): the words
@@ -186,6 +205,9 @@ class OfflineBlindChecker:
         body = _without(clean, [frm.span()]) if frm else clean
         amounts = extract_amount_spans(body)
         payee = _words(_without(body, [(a, b) for _, _, a, b in amounts]))
+        proxies = extract_proxies(body)          # kept as said: "alice.wong@vpay" must not become "alice wong vpay"
+        if proxies:
+            payee = f"{payee} {' '.join(proxies)}".strip()
         if amounts:
             return [BlindItem(payee_words=payee, amount=f"{Decimal(str(v)):.2f}", amount_words=w, source_words=source or None)
                     for v, w, _, _ in amounts]
@@ -194,12 +216,41 @@ class OfflineBlindChecker:
         return []
 
     @staticmethod
+    def _add_item(clause: str) -> BlindItem:
+        proxies = extract_proxies(clause)
+        accounts = [] if proxies else find_accounts(blank_proxies(clause))
+        rest = re.sub(r"[\d-]{6,}", " ", blank_proxies(clause))
+        name = " ".join(t for t in re.findall(r"[a-z]+", rest.lower()) if t not in _ADD_FILLER)
+        return BlindItem(payee_words=name, amount=None, amount_words="", source_words=None, kind="add_payee",
+                         account_words=" ".join(proxies + accounts) or None)
+
+    @staticmethod
     def _fold(items: list[BlindItem], answer: str) -> list[BlindItem]:
         if answer.strip() == DROP_OPTION:
             return items
+        if answer.strip() == ADD_OPTION:
+            # Open (docs/10): the payment the question was about becomes "add a payee". With one payment that is
+            # clear; with several, the stand-in can't tell which, so it adds an empty item (freezes: fail closed).
+            pays = [i for i, it in enumerate(items) if it.kind == "payment"]
+            out = list(items)
+            if len(pays) == 1:
+                out[pays[0]] = out[pays[0]].model_copy(update={"kind": "add_payee", "amount": None, "amount_words": ""})
+            else:
+                out.append(BlindItem(payee_words="", amount=None, amount_words="", source_words=None, kind="add_payee"))
+            return out
+        adds = [i for i, it in enumerate(items) if it.kind == "add_payee" and not it.account_words]
+        proxies = extract_proxies(answer)
+        accounts = [] if proxies else find_accounts(blank_proxies(answer))
+        if len(adds) == 1 and (proxies or accounts):
+            # the details of the new payee, not an amount
+            out = list(items)
+            out[adds[0]] = out[adds[0]].model_copy(update={"account_words": " ".join(proxies + accounts)})
+            return out
         text = _CODES.sub(lambda m: " " * len(m.group(0)), _PARENS.sub(" ", answer))
         amounts = extract_amount_spans(text)
         extra = _words(_without(text, [(a, b) for _, _, a, b in amounts]))
+        if proxies:
+            extra = f"{extra} {' '.join(proxies)}".strip()
         out = list(items)
         if amounts:
             v, w, _, _ = amounts[0]
@@ -233,7 +284,22 @@ def _names_in(words: str, names: list[str]) -> bool:
     return any(n.strip() and _norm(n) in low for n in names)
 
 
+def _new_payee_ok(item: BlindItem, d: TransactionDraft) -> bool:
+    """add_payee: the customer asked to add a payee with this name and this account number or PayNow ID."""
+    np = d.new_payee or {}
+    if item.kind != "add_payee" or not _names_in(item.payee_words, [np.get("name", "")]):
+        return False
+    said = item.account_words or ""
+    if np.get("proxy"):
+        return np["proxy"] in extract_proxies(said) or normalise_proxy(said) == np["proxy"]
+    return bool(np.get("account")) and account_digits(np["account"]) in re.sub(r"\D", "", said)
+
+
 def _payee_ok(item: BlindItem, d: TransactionDraft, bank: BankView) -> bool:
+    if d.action == "add_payee":
+        return _new_payee_ok(item, d)
+    if item.kind != "payment":
+        return False
     if d.action == "paynow":
         proxy = d.payee_id.removeprefix("PN-")
         digits = re.sub(r"\D", "", item.payee_words)
@@ -256,12 +322,14 @@ def _cents(amount: str | None) -> int | None:
 
 
 def _amount_ok(item: BlindItem, d: TransactionDraft) -> bool:
+    if d.action == "add_payee":
+        return item.amount is None or _cents(item.amount) == 0
     cents = _cents(item.amount)
     return cents is not None and cents == to_cents(d.amount)     # "differs by > 0.005" == different cents
 
 
 def _source_ok(item: BlindItem, d: TransactionDraft, bank: BankView) -> bool:
-    if not item.source_words:
+    if not item.source_words or d.action == "add_payee":
         return True
     a = bank.account_by_id(d.source_account_id)
     return _names_in(item.source_words, a.aliases + [a.name])

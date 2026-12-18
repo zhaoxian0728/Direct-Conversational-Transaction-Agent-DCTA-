@@ -18,6 +18,7 @@ from . import config
 from .db import (AccountRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, dispose, init_db, read_session,
                  utcnow, write_session)
 from .money import to_cents
+from .paynow import format_problem
 
 _AMOUNT = r"^\d+\.\d{2}$"
 
@@ -62,9 +63,17 @@ class SeedPayee(BaseModel):
 
 
 class SeedPaynow(BaseModel):
-    proxy: str = Field(pattern=r"^[0-9A-Z]+$")
+    proxy: str = Field(pattern=r"^(?:[0-9A-Z]+|[a-z0-9._-]+@[a-z]+)$")
     masked_name: str
     scam_flag: bool
+
+    @field_validator("proxy")
+    @classmethod
+    def _well_formed(cls, v: str) -> str:
+        problem = format_problem(v)
+        if problem:
+            raise ValueError(f"PayNow proxy {v}: {problem}")
+        return v
 
 
 class SeedHistory(BaseModel):

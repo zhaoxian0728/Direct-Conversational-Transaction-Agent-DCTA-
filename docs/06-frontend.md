@@ -42,7 +42,8 @@ round blue mic button.
 3. **Checking (04):** user bubble, then a checklist ticking live from SSE `step` events: Heard you /
    Screened for unsafe instructions / Drafted N payments / Double-checked drafts against your words /
    Limits and account checks (spinner on the running line). Removed once the result shows.
-4. **Clarifying (05):** question bubble, one full-width option per choice (name left, bank and masked
+4. **Clarifying (05):** (M8: an unsaved name also offers "Add as new payee" and "Pay by PayNow"; a near-miss
+   name offers "Did you mean ...?" first.) Question bubble, one full-width option per choice (name left, bank and masked
    account right), "Answer by clicking, typing or speaking." A typed answer goes in the main box
    (placeholder "Type your answer"). "Cancel request" link.
 5. **Ignored (12):** amber card "Part of your request was ignored", why, the quoted dropped text, and

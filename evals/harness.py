@@ -75,11 +75,19 @@ def expected_source(e: ExpectedDraft, bank: BankView) -> str:
 
 
 def expected_fields(e: ExpectedDraft, bank: BankView) -> dict:
+    if e.action == "add_payee":          # the "payee" field holds name | bank | account or proxy
+        payee = f"{e.payee}|{'PayNow' if e.proxy else e.bank}|{e.proxy or e.account}"
+        return {"action": e.action, "payee": payee, "amount": 0, "source": bank.default_source, "reference": None}
     return {"action": e.action, "payee": e.payee, "amount": cents(e.amount),
             "source": expected_source(e, bank), "reference": e.reference}
 
 
 def actual_fields(d: TransactionDraft) -> dict:
+    if d.action == "add_payee":
+        np = d.new_payee or {}
+        payee = f"{np.get('name')}|{np.get('bank')}|{np.get('proxy') or np.get('account')}"
+        return {"action": d.action, "payee": payee, "amount": cents(d.amount), "source": d.source_account_id,
+                "reference": d.reference}
     return {"action": d.action, "payee": d.payee_id.removeprefix("PN-"), "amount": cents(d.amount),
             "source": d.source_account_id, "reference": d.reference}
 
@@ -129,6 +137,10 @@ def gold_drafts(expect: list[ExpectedDraft], bank: BankView) -> list[Transaction
     The amount question is marked as answered so a plausibility question cannot stop it."""
     intents = []
     for e in expect:
+        if e.action == "add_payee":
+            intents.append(ParsedIntent(action="add_payee", payee_name=e.payee, amount=None, amount_text="",
+                                        new_payee_bank=e.bank, new_payee_account=e.account, paynow_proxy=e.proxy))
+            continue
         paynow = e.action == "paynow"
         intents.append(ParsedIntent(action=e.action, payee_name="" if paynow else e.payee,
                                     payee_ref=None if paynow else e.payee, paynow_proxy=e.payee if paynow else None,

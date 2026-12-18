@@ -70,6 +70,8 @@ class PayeeRow(SQLModel, table=True):
     # Open (docs/10): kept for the resolver's 50 vs 50,000 rule until M2's get_payee_history uses real history.
     usual_amount_cents: int
     added_at: datetime
+    added_by: str = "seed"               # seed | assistant (inserted by the gateway from a signed add_payee payload)
+    paynow_proxy: Optional[str] = None   # saved PayNow payee (added by proxy): paid on the PayNow rail
 
 
 class PaynowRow(SQLModel, table=True):
@@ -195,7 +197,8 @@ WRITE_SCOPES: dict[str, dict[str, dict[str, Optional[frozenset[str]]]]] = {
     "orchestrator": {"insert": {t: None for t in ("sessions", "drafts", "llm_calls")},
                      "update": {t: None for t in ("sessions", "drafts", "llm_calls")},
                      "delete": {"drafts": None}},
-    "gateway": {"insert": {t: None for t in ("transactions", "nonces", "devices", "approvals")},
+    # Gateway inserts `payees` only for a signed, step-up-approved add_payee payload; it never updates or deletes them.
+    "gateway": {"insert": {t: None for t in ("transactions", "nonces", "devices", "approvals", "payees")},
                 "update": {"accounts": frozenset({"balance_cents"}), "nonces": None, "devices": None, "approvals": None},
                 "delete": {}},
     "audit": {"insert": {"audit_events": None, "audit_head": None},
@@ -258,6 +261,7 @@ def init_db(path: Path | None = None) -> None:
 
 # Columns added after a table first shipped: create_all never alters an existing table.
 _ADDED_COLUMNS = {"customers": {"preferred_name": "VARCHAR"},
+                  "payees": {"added_by": "VARCHAR NOT NULL DEFAULT 'seed'", "paynow_proxy": "VARCHAR"},
                   "llm_calls": {"cache_creation_tokens": "INTEGER NOT NULL DEFAULT 0", "prompt_version": "VARCHAR",
                                 "fell_back": "BOOLEAN NOT NULL DEFAULT 0", "created_at": "DATETIME"}}
 
