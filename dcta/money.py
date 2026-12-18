@@ -29,6 +29,14 @@ def from_cents(cents: int) -> Decimal:
     return (Decimal(cents) / 100).quantize(_CENT)
 
 
+def display(cents: int, currency: str = "SGD", whole: bool = False) -> str:
+    """Customer-facing amount (UI P4, owner): 10643 -> 'S$106.43'; whole=True -> 'S$10,000' (limits);
+    other currencies keep their code: 'USD 1,234.56'. Payload amounts use fmt() instead."""
+    d = from_cents(cents)
+    num = f"{d:,.0f}" if whole else f"{d:,.2f}"
+    return f"S${num}" if (currency or "SGD") == "SGD" else f"{currency} {num}"
+
+
 def fmt(cents: int) -> str:
     """2845000 -> '28450.00' (the payload string form)."""
     return f"{from_cents(cents):.2f}"

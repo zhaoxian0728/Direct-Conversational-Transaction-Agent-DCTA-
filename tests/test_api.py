@@ -24,7 +24,7 @@ def test_api_flow(tmp_path, monkeypatch):
 
     s = c.post("/api/sessions", json={"text": "send mum 800"}).json()
     assert s["state"] == "awaiting_confirmation"
-    assert s["confirmation"][0]["amount"] == "SGD 800.00" and s["confirmation"][0]["amount_words"] == "Eight hundred dollars"
+    assert s["confirmation"][0]["amount"] == "S$800.00" and s["confirmation"][0]["amount_words"] == "Eight hundred dollars"
 
     r = c.post("/gateway/payments", json={"payload_canonical": s["payload_canonical"], "device_id": dev.device_id})
     assert r.status_code == 401 and r.json()["detail"]["code"] == "UNSIGNED"

@@ -12,7 +12,7 @@ from collections.abc import Collection
 
 from .bank import BankView
 from .models import Account, Clarification, ParsedIntent, Payee, TransactionDraft
-from .money import from_cents, to_cents
+from .money import display, to_cents
 from .newpayee import (BANKS, PAYNOW_BANK, account_problem, aliases_for, bank_in, clean_name, masked_destination,
                        name_problem, near_distance)
 from .numbers import extract_amounts, extract_proxies, is_bare_small_word_amount, normalise_proxy
@@ -213,14 +213,14 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
         elif amount is None or amount <= 0:
             ask("amount", f"How much should I send to {dest_name}?", [])
         elif dest_payee and aid not in typed_answers and _implausibly_small(intent.amount_text, amount, dest_payee, bank):
-            typical = from_cents(bank.typical_cents(dest_payee.payee_id))
-            ask("amount", f"You said '{intent.amount_text}'. You usually send {dest_payee.display_name} about SGD {typical:,.0f}. Which amount did you mean?",
-                [f"SGD {amount:,.2f}", f"SGD {amount * 1000:,.2f}"])
+            typical = bank.typical_cents(dest_payee.payee_id)
+            ask("amount", f"You said '{intent.amount_text}'. You usually send {dest_payee.display_name} about {display(typical, whole=True)}. Which amount did you mean?",
+                [display(to_cents(amount)), display(to_cents(amount) * 1000)])
 
         # ---------- parser-flagged ambiguity ----------
         oid = f"c{i}-other"
         if intent.ambiguity and len(questions) == asked_before and oid not in answers and not any(k.startswith(f"c{i}-") for k in answers):
-            ask("other", intent.ambiguity, [f"Send SGD {amount:,.2f} to {dest_name}" if amount else "Continue", "Drop this payment"])
+            ask("other", intent.ambiguity, [f"Send {display(to_cents(amount))} to {dest_name}" if amount else "Continue", "Drop this payment"])
 
         if len(questions) > asked_before:
             continue

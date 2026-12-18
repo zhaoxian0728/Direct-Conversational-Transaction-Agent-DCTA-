@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 
 from .bank import BankView
 from .models import Check, TransactionDraft, ValidationReport
-from .money import from_cents, to_cents
+from .money import display, to_cents
 from .newpayee import PAYNOW_BANK, account_digits, bank_in, details_problem, find_accounts
 from .numbers import blank_proxies, extract_amount_spans, extract_amounts, extract_proxies, proxy_spans, show_amount
 from .paynow import format_problem
@@ -158,7 +158,7 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
             add("rail_matches_action", rail_ok, f"New payee {d.payee_display}: {d.rail}" if rail_ok
                 else f"Rail in draft ({d.rail}) doesn't fit adding a payee.")
             continue
-        tag = f"{d.payee_display}, {d.currency} {d.amount:,.2f}"
+        tag = f"{d.payee_display}, {display(to_cents(d.amount), d.currency)}"
         amt = show_amount(d.amount)
         n = stated[round(d.amount, 2)] > 0
         add("amount_grounded", n, f"{tag}: amount appears in the customer's words" if n
@@ -212,15 +212,15 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
         if not stated[amount]:
             continue                      # never said at all: amount_grounded already fails for it
         ok = n <= stated[amount]
-        add("no_extra_drafts", ok, f"SGD {amount:,.2f} used by {n} draft(s), stated {stated[amount]} time(s)" if ok
+        add("no_extra_drafts", ok, f"{display(to_cents(amount))} used by {n} draft(s), stated {stated[amount]} time(s)" if ok
             else f"Amount {show_amount(amount)} is used by {n} drafts but you said it {stated[amount]} time{'s' if stated[amount] != 1 else ''}.")
 
     for acc_id, total in by_source.items():
         a = bank.account_by_id(acc_id)
         bal = bank.balances_cents.get(acc_id, 0)
         ok = total <= bal
-        add("within_balance", ok, f"{a.name}: total {from_cents(total):,.2f} vs balance {from_cents(bal):,.2f}" if ok
-            else f"Total from {a.name} ({from_cents(total):,.2f}) is more than its balance ({from_cents(bal):,.2f}).")
+        add("within_balance", ok, f"{a.name}: total {display(total)} vs balance {display(bal)}" if ok
+            else f"Total from {a.name} ({display(total)}) is more than its balance ({display(bal)}).")
 
     for ok, detail in _pairing(user_words, drafts, bank):
         add("pairing", ok, detail)

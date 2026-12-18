@@ -4,11 +4,16 @@ paths:
 ---
 # Frontend rules
 - One page, plain JavaScript, no framework, no build step, no CDN that is required to run.
-- Brand: "VoicePay demo". Primary `#2A78D6` (wordmark, buttons, links, mic, user chat bubbles, active nav bar),
-  dark `#1B5BAE` (button hover, logo wordmark), tint `#EAF2FC` (active nav background, highlights).
+- Brand: "VoicePay demo". Primary `#2A78D6` (mic, icons, active nav bar, borders, focus borders, Default card line),
+  dark `#1B5BAE` (UI P4, owner: everything that is text on or in blue, for 4.5:1 contrast: buttons, links, text
+  buttons, user chat bubbles, selected options; logo wordmark), hover `#164A8F`, tint `#EAF2FC` (active nav
+  background, highlights). Small grey labels `#5F6E82`; `#94A3B8` only for chevrons.
   Neutrals: white page, borders `#E5E7EB`, text `#111827`, secondary text `#6B7280`, assistant panel `#F7F8FA`.
   Font Inter (Google Fonts, system sans-serif fallback, so it is not required to run); bold button labels;
-  tabular figures for amounts.
+  tabular figures for amounts. Money (UI P4, owner): one format "S$106.43" (`sgd()` in the page, `dcta.money.display()`
+  in the backend); other currencies "USD 1,234.56"; limits whole ("S$10,000"). Payload amounts stay "106.43".
+- Accessibility (UI P4): text at least 4.5:1 (a test computes it); visible `:focus-visible` ring; the chat is an
+  `aria-live="polite"` log; loading areas show skeletons with `aria-busy`, then an empty or error state (Try again).
 - Visual reference: `docs/mockups/*.png` (14 states); the redesign in `docs/ui-proposal/` (mockups 02-05) wins for
   the shell and layout. Where a mock-up's text differs from a decision
   (banner wording, freeze message wording), the decision wins.

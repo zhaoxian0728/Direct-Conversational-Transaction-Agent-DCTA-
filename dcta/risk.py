@@ -17,17 +17,17 @@ from . import config
 from .bank import BankView, transactions
 from .db import utcnow
 from .models import RiskReport, TransactionDraft
-from .money import from_cents, to_cents
+from .money import display, to_cents
 
 LIMITS = config.LIMITS_CENTS
 
 
 def _sgd(cents: int) -> str:
-    return f"SGD {from_cents(cents):,.2f}"
+    return display(cents)
 
 
 def _sgd_whole(cents: int) -> str:
-    return f"SGD {from_cents(cents):,.0f}"
+    return display(cents, whole=True)
 
 
 def sg_day_start(now: datetime) -> datetime:

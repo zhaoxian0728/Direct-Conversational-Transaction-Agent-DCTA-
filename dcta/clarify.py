@@ -10,6 +10,7 @@ from collections.abc import Mapping, Sequence
 
 from .bank import BankView
 from .models import Clarification, ParsedIntent
+from .money import display, to_cents
 from .newpayee import clean_name
 from .paynow import display_proxy
 from .resolver import ADD_PAYEE_OPTION, PAYNOW_OPTION, account_option
@@ -27,7 +28,7 @@ def _quote(text: str, limit: int = 40) -> str:
 def _amount(intent: ParsedIntent | None) -> str | None:
     if intent is None or not intent.amount or intent.amount <= 0:
         return None
-    return f"{intent.currency or 'SGD'} {intent.amount:,.2f}"
+    return display(to_cents(intent.amount), intent.currency or "SGD")
 
 
 def _to(intent: ParsedIntent | None) -> str | None:

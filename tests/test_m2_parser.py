@@ -350,4 +350,4 @@ def test_claude_typed_answer_is_sent_as_turns(tmp_path):
     s = o.answer_text(s.session_id, "c0-payee", "Lim")
     calls = o.parser.client.beta.messages.calls
     assert calls[1]["messages"][2]["content"] == "<answer>\nLim\n</answer>"
-    assert s.clarifications[0].options == ["SGD 50.00", "SGD 50,000.00"]
+    assert s.clarifications[0].options == ["S$50.00", "S$50,000.00"]

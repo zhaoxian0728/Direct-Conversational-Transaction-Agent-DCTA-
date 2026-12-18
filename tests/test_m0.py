@@ -60,7 +60,7 @@ def test_m0_script_sp_bill_completes(tmp_path, monkeypatch):
 
     s = c.post("/api/sessions", json={"text": "pay my SP bill 182.40"}).json()
     assert s["state"] == "awaiting_confirmation"
-    assert s["confirmation"][0]["to"] == "SP Group" and s["confirmation"][0]["amount"] == "SGD 182.40"
+    assert s["confirmation"][0]["to"] == "SP Group" and s["confirmation"][0]["amount"] == "S$182.40"
 
     c.post(f"/api/sessions/{s['session_id']}/biometric", json={"passed": True, "device_id": dev.device_id})
     sig = dev.sign(s["payload_canonical"], True)

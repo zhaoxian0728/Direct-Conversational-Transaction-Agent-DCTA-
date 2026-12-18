@@ -78,7 +78,7 @@ def _fifty_to(payee_ref, name):
 
 def test_plausibility_asks_when_history_is_far_above(bank):
     drafts, qs = resolve([_fifty_to("P-JOHN-LIM", "John Lim")], {}, bank)
-    assert not drafts and qs[0].field == "amount" and qs[0].options == ["SGD 50.00", "SGD 50,000.00"]
+    assert not drafts and qs[0].field == "amount" and qs[0].options == ["S$50.00", "S$50,000.00"]
 
 
 def test_plausibility_follows_history_not_the_seeded_usual(bank):
@@ -161,18 +161,18 @@ def test_done_when_send_fifty_to_john_then_typed_lim(orc):
     s = orc.answer_text(s.session_id, "c0-payee", "Lim")         # typed, not a button
     q = only_question(s)
     assert s.parse.intents[0].payee_ref == "P-JOHN-LIM"
-    assert q.field == "amount" and q.options == ["SGD 50.00", "SGD 50,000.00"]   # John Lim usually ~2,500
+    assert q.field == "amount" and q.options == ["S$50.00", "S$50,000.00"]   # John Lim usually ~2,500
 
-    s = orc.answer(s.session_id, {"c0-amount": "SGD 50.00"})
+    s = orc.answer(s.session_id, {"c0-amount": "S$50.00"})
     assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons
     d = s.drafts[0]
     assert (d.payee_id, d.amount, d.rail) == ("P-JOHN-LIM", 50, "FAST") and s.validation.passed
-    assert s.clarify_rounds == 2 and s.user_words == ["Send fifty to John", "Lim", "SGD 50.00"]
+    assert s.clarify_rounds == 2 and s.user_words == ["Send fifty to John", "Lim", "S$50.00"]
 
 
 def test_done_when_transfer_fifty_to_john_lim_asks_50_or_50000(orc):
     q = only_question(orc.start("Transfer fifty to John Lim"))
-    assert q.field == "amount" and q.options == ["SGD 50.00", "SGD 50,000.00"]
+    assert q.field == "amount" and q.options == ["S$50.00", "S$50,000.00"]
 
 
 def test_typed_reply_to_the_amount_question_is_not_asked_again(orc):
@@ -314,9 +314,9 @@ def test_api_typed_answer_flow(client):
     s = client.post("/api/sessions", json={"text": "Send fifty to John"}).json()
     url = f"/api/sessions/{s['session_id']}/answer"
     s = client.post(url, json={"clarification_id": "c0-payee", "text": "Lim"}).json()
-    assert s["state"] == "needs_clarification" and s["clarifications"][0]["options"] == ["SGD 50.00", "SGD 50,000.00"]
+    assert s["state"] == "needs_clarification" and s["clarifications"][0]["options"] == ["S$50.00", "S$50,000.00"]
     assert s["typed_answers"][0]["text"] == "Lim" and s["prompt_version"] == "rules"
-    s = client.post(url, json={"answers": {"c0-amount": "SGD 50.00"}}).json()
+    s = client.post(url, json={"answers": {"c0-amount": "S$50.00"}}).json()
     assert s["state"] == "awaiting_confirmation" and s["drafts"][0]["payee_id"] == "P-JOHN-LIM"
 
 

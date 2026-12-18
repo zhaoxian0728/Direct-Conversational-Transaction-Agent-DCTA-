@@ -79,7 +79,7 @@ def test_has_drafts_fails_with_nothing_to_check(bank):
     ("send mum 800", lambda b: draft(b, "payee_transfer", "P-MUM", 800, currency="USD"),
      "currency_grounded", "Currency in draft (USD) wasn't said by you."),
     ("send mum 30,000", lambda b: draft(b, "payee_transfer", "P-MUM", 30000),
-     "within_balance", "Total from VoicePay Everyday Account (30,000.00) is more than its balance (28,450.00)."),
+     "within_balance", "Total from VoicePay Everyday Account (S$30,000.00) is more than its balance (S$28,450.00)."),
 ])
 def test_each_rule_fails_and_names_the_field(bank, words, make, rule, message):
     r = validate([words], [make(bank)], bank)

@@ -117,7 +117,7 @@ def bank(tmp_path_factory):
     ("Send Priya Nair 150", "P-PRIYA", 150.0),             # most-paid person suggestion
     ("Send Mum 800", "P-MUM", 800.0),                      # bracket label as the call name
     ("Pay my credit card 300", "C-VP-VISA", 300.0),        # card suggestion + amount
-    ("Send SGD 50.00 to mum", "P-MUM", 50.0),              # restartText shape
+    ("Send S$50.00 to mum", "P-MUM", 50.0),                # restartText shape (UI P4: S$ format)
 ])
 def test_prefill_phrasings_resolve_offline(bank, text, payee, amount):
     from dcta.parser import RuleParser

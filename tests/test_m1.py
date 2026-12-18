@@ -115,8 +115,8 @@ def test_demo_script_3_reaches_step_up_for_cust_0003(orc, device):
     orc.switch_customer("CUST-0003")
     s = orc.start("Transfer fifty to John Lim")
     q = next(c for c in s.clarifications if c.field == "amount")
-    assert q.options == ["SGD 50.00", "SGD 50,000.00"]
-    s = orc.answer(s.session_id, {"c0-amount": "SGD 50,000.00"})
+    assert q.options == ["S$50.00", "S$50,000.00"]
+    s = orc.answer(s.session_id, {"c0-amount": "S$50,000.00"})
     assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons   # within_balance passes (80,000)
     assert s.risk.level == "step_up" and any("10,000" in r for r in s.risk.reasons)
     with pytest.raises(GatewayRejected, match="STEP_UP_REQUIRED"):

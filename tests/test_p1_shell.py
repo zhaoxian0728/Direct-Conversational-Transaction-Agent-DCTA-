@@ -105,4 +105,4 @@ def test_every_shown_amount_has_the_currency_prefix():
     # UI P1 tokens: "S$" on all amounts. Raw money(...) only inside sgd() or right after an explicit prefix.
     for m in re.finditer(r"\$\{money\(|\+ money\(", HTML):
         before = HTML[max(0, m.start() - 60):m.start()]
-        assert before.endswith(('"S$ " ', "S$ ", ': d.currency)} ', "<small>S$</small>")), before
+        assert before.endswith(('"S$" ', "${currency} ", "<small>S$</small>")), before

@@ -429,7 +429,7 @@ def test_new_payee_cap_at_the_limit_and_one_cent_above(orc, device, amount, stat
     s = orc.start(f"send {amount} to alice wong")
     assert s.state == state, (s.freeze_reasons, s.clarifications)
     if state == SessionState.BLOCKED:
-        assert "up to SGD 500 in their first 24 hours" in s.freeze_reasons[0]
+        assert "up to S$500 in their first 24 hours" in s.freeze_reasons[0]
     else:
         assert s.risk.level == "low"          # the seeded-payee >1,000 step-up rule doesn't apply on top
 

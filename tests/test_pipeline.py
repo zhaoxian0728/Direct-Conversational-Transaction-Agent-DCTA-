@@ -96,8 +96,8 @@ def test_fifty_vs_fifty_thousand_is_asked(orc):
     s = orc.start("Pay John fifty")
     s = orc.answer(s.session_id, {"c0-payee": pick(s, "c0-payee", "John Lim")})  # usually ~2,500
     q = next(c for c in s.clarifications if c.field == "amount")
-    assert q.options == ["SGD 50.00", "SGD 50,000.00"]
-    s = orc.answer(s.session_id, {"c0-amount": "SGD 50.00"})
+    assert q.options == ["S$50.00", "S$50,000.00"]
+    s = orc.answer(s.session_id, {"c0-amount": "S$50.00"})
     assert s.state == SessionState.AWAITING_CONFIRMATION and s.drafts[0].amount == 50
 
 

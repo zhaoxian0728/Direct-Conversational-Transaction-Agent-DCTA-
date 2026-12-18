@@ -36,7 +36,7 @@ from .events import EventHub
 from .gateway import MockGateway
 from .models import (AnswerTurn, BlindReport, Clarification, ParseResult, RiskReport, SessionState, TransactionDraft,
                      ValidationReport)
-from .money import from_cents
+from .money import display, from_cents, to_cents
 from .numbers import amount_words
 from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, get_parser
 from .paynow import mask_deep
@@ -136,7 +136,7 @@ def confirmation_rows(drafts: list[TransactionDraft]) -> list[dict]:
     """The confirmation screen is a fixed template over draft fields, never LLM prose."""
     return [{"step": i + 1, "type": ACTION_LABEL[d.action], "rail": d.rail, "to": d.payee_display,
              "to_account": d.payee_account_masked, "from": None if d.action == "add_payee" else d.source_account,
-             "amount": "No money moves" if d.action == "add_payee" else f"{d.currency} {d.amount:,.2f}",
+             "amount": "No money moves" if d.action == "add_payee" else display(to_cents(d.amount), d.currency),
              "amount_words": "" if d.action == "add_payee" else amount_words(d.amount, d.currency),
              "heard": d.heard_amount, "reference": d.reference} for i, d in enumerate(drafts)]
 

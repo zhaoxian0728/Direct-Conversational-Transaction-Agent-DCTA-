@@ -136,7 +136,7 @@ def test_avoid_repeat_keeps_ids_and_options():
 def test_cap_message_names_the_missing_payee(orc):
     s, _ = answer_until_done(orc, orc.start("send jayden 50"), "jayden", config.MAX_CLARIFY_ROUNDS)
     assert s.state == SessionState.CANCELLED
-    assert s.message == "Let's start again. I still don't know who 'Jayden' is for the SGD 50.00 payment. Nothing was sent."
+    assert s.message == "Let's start again. I still don't know who 'Jayden' is for the S$50.00 payment. Nothing was sent."
     ev = [e for e in orc.audit.entries(s.session_id) if e["event"] == "clarification_limit"]
     assert ev and ev[-1]["data"]["missing"] == ["payee"]
 
@@ -150,7 +150,7 @@ def test_cap_message_names_the_missing_amount(orc):
 def test_missing_summary_unit():
     qs = [q(), q("amount", "How much?", idx=1), q("source", "Which?", idx=1)]
     text = missing_summary(qs, [intent(), intent(payee_name="priya", amount=None)])
-    assert text == ("I still don't know who should receive the SGD 50.00 payment; how much to send to Priya; "
+    assert text == ("I still don't know who should receive the S$50.00 payment; how much to send to Priya; "
                     "which account to pay this payment from.")
     assert missing_summary([], []) == ""
 
@@ -160,7 +160,7 @@ def test_missing_summary_unit():
 def test_progress_missing_payee(orc):
     s = orc.start("send jayden 50")
     row, = s.view()["progress"]
-    assert row["amount"] == "SGD 50.00" and row["to"] == "Jayden" and row["missing"] == ["to"] and row["from"]
+    assert row["amount"] == "S$50.00" and row["to"] == "Jayden" and row["missing"] == ["to"] and row["from"]
 
 
 def test_progress_missing_amount(orc):

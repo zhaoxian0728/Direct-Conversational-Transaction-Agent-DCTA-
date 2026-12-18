@@ -19,6 +19,22 @@ them in words. Where mock-up text differs from a decision (banner wording, freez
 | Layout (UI P1, P2) | Top bar 64 px; columns 224 px nav / main / 384 px assistant (below 1440 px the nav is a 72 px icon rail with tooltips); view title rows and the assistant header are both 72 px (`--top`); card radius 14, inner 12; borders, no shadows; spacing 4/8/12/16/24/32 |
 | Width | 1280-1440 px desktop, no mobile layout |
 
+## Accessibility and states (UI P4)
+- Money everywhere (page and backend text): "S$106.43"; other currencies "USD 1,234.56"; limits "S$10,000".
+- Text contrast at least 4.5:1: text on or in blue uses the dark blue `#1B5BAE` (buttons, links, user bubbles,
+  selected options); small grey labels `#5F6E82`. `#2A78D6` stays for the mic, icons, nav bar, borders.
+- Keyboard: a 2 px dark-blue `:focus-visible` ring on every control (inset inside list cards); inputs keep their
+  border + tint ring. The chat is `role="log" aria-live="polite"`; the toast is `role="status"`.
+- Loading: Overview cards, Recent transactions, Payees, Transactions and Cards show grey skeleton blocks
+  (`aria-busy="true"`, slow pulse, none with reduced motion) until `/api/customer` answers; the audit table too.
+- Empty: an icon, a title, one line and, where useful, a text button that only prefills the assistant
+  ("No payments yet / Ask the assistant to pay someone", "No saved payees yet / Add a payee", "No card payments yet",
+  "No cards on this profile", "No requests yet").
+- Error: "Couldn't load your accounts. Nothing was changed. ..." with "Try again" in each area (audit: its own
+  message); the assistant keeps its "Something went wrong on our side. Nothing was sent." bubbles.
+- Cancel in the confirm modal cancels the request, returns the assistant to idle (greeting + suggestions) and shows
+  the toast "Cancelled. Nothing was sent."
+
 ## Page at rest (mock-up 01)
 Top bar (UI P1): logo on the left; on the right a quiet "Behind the scenes" link (opens the presenter drawer) and
 the user block: initials avatar, name, "Last login 18 Dec, 21:42" (or "First visit on this browser"; kept per customer
