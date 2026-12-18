@@ -226,6 +226,7 @@ def test_three_rounds_then_start_again(orc):
     assert s.clarify_rounds == 3
     s = orc.answer_text(s.session_id, "c0-payee", "Smith")
     assert s.state == SessionState.CANCELLED and s.message.startswith("Let's start again")
+    assert "I still don't know who 'John' is" in s.message      # P0: says what was still missing
     assert not s.drafts and not s.clarifications
 
 

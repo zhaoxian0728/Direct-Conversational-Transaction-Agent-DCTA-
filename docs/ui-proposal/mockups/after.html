@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoicePay demo — calm UI mock-up (v2)</title>
+<!-- Static mock-up. ?state=idle | unknown | draft   add &grid=1 to show the 12-column grid and shared edges -->
+<style>
+:root{
+  --primary:#2A78D6; --primary-dark:#1B5BAE; --tint:#EAF2FC;
+  --ink:#0F172A; --ink-2:#334155; --muted:#64748B; --faint:#94A3B8;
+  --line:#E5E9F0; --line-2:#F0F3F7; --bg:#F6F8FB;
+  --ok:#15803D; --warn:#B45309; --warn-bg:#FFF8EB; --warn-line:#F5DDB0;
+  /* spacing scale: 4 8 12 16 24 32 */
+  --gap:24px; --pad:24px; --r:14px;
+  --top:72px;               /* shared header height: main greeting row == assistant header */
+  --card-h:148px;           /* every account card is exactly this tall */
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/20px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* top bar: 3 things only */
+.top{height:64px;flex:none;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo-slot{width:32px;height:32px;border-radius:9px;border:1.5px dashed #9DBCE6;background:var(--tint);display:grid;place-items:center;font-size:8px;font-weight:700;color:var(--primary)}
+.word{font-weight:700;font-size:18px;letter-spacing:-.3px}
+.tag{font-size:10px;font-weight:700;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);padding:0 7px;border-radius:999px;letter-spacing:.4px;line-height:18px}
+.sp{flex:1}
+.link{font-size:13px;font-weight:500;color:var(--muted);margin-right:24px}
+.user{display:flex;align-items:center;gap:10px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--primary-dark);display:grid;place-items:center;font-weight:700;font-size:12px}
+.user .n{font-weight:600;font-size:13px;line-height:16px}
+.user .s{font-size:11.5px;color:var(--muted);line-height:16px}
+.strip{flex:none;height:32px;background:var(--warn-bg);border-bottom:1px solid var(--warn-line);color:#7C3E06;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:224px 1fr 384px}
+
+/* nav */
+.nav{background:#fff;border-right:1px solid var(--line);padding:0 12px 16px;display:flex;flex-direction:column}
+.nav .gap{height:16px}
+.nav a{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;color:var(--ink-2);font-weight:500;text-decoration:none}
+.nav a.on{background:var(--tint);color:var(--primary-dark);font-weight:600}
+.nav .h{font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.6px;text-transform:uppercase;padding:20px 12px 4px}
+.nav .foot{margin-top:auto;padding:12px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.nav .foot svg{width:15px;height:15px;color:var(--ok)}
+
+/* main: ONE 12-column grid for everything, so every edge lines up */
+main{overflow:hidden;padding:0 32px 32px;display:flex;flex-direction:column;position:relative}
+.head{height:var(--top);flex:none;display:flex;align-items:center;justify-content:space-between}
+.head h1{font-size:20px;line-height:28px;margin:0;letter-spacing:-.3px;font-weight:650}
+.head .d{font-size:12.5px;color:var(--muted);line-height:16px}
+.ghost{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;font-weight:500}
+.ghost svg{width:15px;height:15px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:var(--card-h) 1fr;gap:var(--gap)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);min-height:0}
+
+/* account cards: identical structure -> identical baselines */
+.acct{grid-column:span 4;padding:20px var(--pad);display:grid;grid-template-rows:20px 16px 1fr 20px}
+.acct .l1{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13.5px}
+.acct .l2{font-size:12px;color:var(--muted);line-height:16px;letter-spacing:.2px}
+.acct .bal{align-self:end;font-size:24px;line-height:32px;font-weight:650;letter-spacing:-.4px;padding-bottom:4px}
+.acct .bal small{font-size:13px;font-weight:600;color:var(--muted);margin-right:3px}
+.acct .l4{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.acct .l4 a{color:var(--primary);font-weight:600}
+.pill{font-size:11px;font-weight:600;color:var(--primary-dark);background:var(--tint);border-radius:999px;padding:0 8px;line-height:18px}
+.acct.def{border-color:#C9DCF4;box-shadow:inset 0 3px 0 var(--primary)}
+
+/* lower row: 8 + 4 columns = exactly two account cards + one */
+.tx{grid-column:span 8;display:flex;flex-direction:column;overflow:hidden}
+.side{grid-column:span 4;display:flex;flex-direction:column}
+.ph{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);border-bottom:1px solid var(--line-2)}
+.ph b{font-size:14px;font-weight:600}
+.ph a{font-size:12.5px;font-weight:600;color:var(--primary)}
+.row{height:56px;flex:none;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:0 var(--pad);border-bottom:1px solid var(--line-2)}
+.row .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:600}
+.row .ic svg{width:16px;height:16px}
+.row b{font-weight:500;font-size:13.5px;display:block;line-height:18px}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12px;color:var(--muted);line-height:16px}
+.row .a{text-align:right;font-weight:500;font-size:13.5px}
+.grp{height:28px;flex:none;display:flex;align-items:center;padding:0 var(--pad);font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.6px;text-transform:uppercase}
+
+.row.act .ic{background:var(--tint);color:var(--primary)}
+.row.act .go{color:var(--faint);width:16px;height:16px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:var(--pad)}
+.q{height:76px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.q svg{color:var(--primary);width:20px;height:20px}
+.note{margin-top:auto;padding:16px var(--pad);border-top:1px solid var(--line-2);font-size:12px;line-height:18px;color:var(--muted);display:flex;gap:10px}
+.note svg{color:var(--ok);width:16px;height:16px;margin-top:1px}
+.note b{color:var(--ink);font-weight:600}
+
+/* assistant */
+.asst{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ah{height:var(--top);flex:none;padding:0 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.ah .bot{width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--primary);display:grid;place-items:center}
+.ah b{font-size:14px;font-weight:600;display:block;line-height:20px}
+.ah .s{white-space:nowrap;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;line-height:16px}
+.ah .s svg{width:12px;height:12px;color:var(--ok)}
+.ah .x{margin-left:auto;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--muted)}
+.chat{flex:1;min-height:0;overflow:hidden;padding:24px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:20px}
+.msg.b{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.msg.u{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.lbl{font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.6px;text-transform:uppercase;margin-top:12px}
+.opt{height:56px;flex:none;display:grid;grid-template-columns:32px 1fr 16px;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.opt .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:600}
+.opt .ic svg{width:16px;height:16px}
+.opt b{font-size:13px;font-weight:600;display:block;line-height:18px}
+.opt span{font-size:12px;color:var(--muted);line-height:16px}
+.opt .go{color:var(--faint);width:16px;height:16px}
+.opt.pri{border-color:var(--primary)}
+.slot{flex:none;margin:16px 24px 0;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr)}
+.slot div{padding:10px 14px;font-size:11.5px;color:var(--muted);line-height:16px}
+.slot div+div{border-left:1px solid var(--line-2)}
+.slot b{display:block;font-size:13px;color:var(--ink);font-weight:600;line-height:20px}
+.slot .miss b{color:var(--warn)}
+.alert{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:20px;display:flex;gap:10px}
+.alert svg{color:var(--warn);margin-top:1px}
+.done{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.done svg{width:14px;height:14px;color:var(--ok)}
+.done a{margin-left:auto;color:var(--primary);font-weight:600}
+.draft{height:64px;flex:none;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.draft .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:600}
+.draft .ic svg{width:16px;height:16px}
+.draft b{font-size:13.5px;font-weight:600;display:block;line-height:18px}
+.draft span{font-size:12px;color:var(--muted);line-height:16px}
+.draft .v{color:var(--ok)}
+.draft .a{font-weight:600}
+.tot{display:flex;justify-content:space-between;padding:4px 14px 0;font-weight:600}
+.tot span{color:var(--muted);font-weight:500;font-size:12.5px}
+.btn{height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-weight:600;border-radius:12px}
+.fine{font-size:12px;color:var(--muted);text-align:center}
+.comp{flex:none;border-top:1px solid var(--line);padding:16px 24px 20px}
+.box{height:48px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:0 6px 0 16px}
+.box .ph2{flex:1;color:var(--faint);font-size:13.5px}
+.mic{width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center}
+.mic svg{width:17px;height:17px}
+
+/* grid overlay for review */
+.ov{position:absolute;left:32px;right:32px;top:0;bottom:0;display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap);pointer-events:none}
+.ov i{background:rgba(229,72,77,.06);border-left:1px solid rgba(229,72,77,.35);border-right:1px solid rgba(229,72,77,.35)}
+.hl{position:fixed;left:224px;right:0;height:0;border-top:1px dashed rgba(229,72,77,.75);pointer-events:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo-slot">LOGO</div><div class="word">VoicePay</div><span class="tag">DEMO</span></div>
+  <div class="sp"></div>
+  <span class="link">Behind the scenes</span>
+  <div class="user"><div class="av">WM</div><div><div class="n">Tan Wei Ming</div><div class="s">Last login 17 Dec, 21:42</div></div></div>
+</header>
+<div class="strip"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Demo with play money. Not a bank and not affiliated with any bank.</div>
+
+<div class="layout">
+  <nav class="nav">
+    <div class="gap"></div>
+    <a class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg>Pay and transfer</a>
+    <a><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.3 3.8 2 4.4 4.5"/></svg>Payees</a>
+    <a><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>Cards</a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Transactions</a>
+    <div class="h">Security</div>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Audit trail</a>
+    <div class="foot"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure session<span style="margin-left:auto;font-weight:600;color:var(--ink-2)">Log out</span></div>
+  </nav>
+
+  <main id="main">
+    <div class="head">
+      <div><div class="d">Thursday, 18 December</div><h1>Good afternoon, Wei Ming</h1></div>
+      <span class="ghost"><svg class="i" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>Hide balances</span>
+    </div>
+    <div class="grid">
+      <div class="card acct def">
+        <div class="l1">Everyday Account<span class="pill">Default</span></div>
+        <div class="l2 num">120-45678-1</div>
+        <div class="bal num"><small>S$</small>28,450.00</div>
+        <div class="l4">Available balance<a>Transfer</a></div>
+      </div>
+      <div class="card acct">
+        <div class="l1">Savings Account</div>
+        <div class="l2 num">190-12345-0</div>
+        <div class="bal num"><small>S$</small>12,300.00</div>
+        <div class="l4">Available balance<a>Transfer</a></div>
+      </div>
+      <div class="card acct">
+        <div class="l1">Credit Card</div>
+        <div class="l2 num">•••• 2208</div>
+        <div class="bal num"><small>S$</small>1,521.38</div>
+        <div class="l4">Last payment, 06 Dec<a>Pay</a></div>
+      </div>
+
+      <div class="card tx">
+        <div class="ph"><b>Recent transactions</b><a>View all</a></div>
+        <div class="grp">This week</div>
+        <div class="row"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div><b>SP Group</b><span>Bill payment · 14 Dec</span></div><div class="a num">−S$106.43</div></div>
+        <div class="row"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div><div><b>Credit card payment</b><span>Card payment · 12 Dec</span></div><div class="a num">−S$1,278.34</div></div>
+        <div class="row"><div class="ic">KP</div><div><b>Kumar Plumbing</b><span>Transfer · 12 Dec</span></div><div class="a num">−S$144.86</div></div>
+        <div class="grp">Last week</div>
+        <div class="row"><div class="ic">PN</div><div><b>Priya Nair</b><span>Transfer · 11 Dec</span></div><div class="a num">−S$175.85</div></div>
+        <div class="row"><div class="ic">PN</div><div><b>Priya Nair</b><span>Transfer · 10 Dec</span></div><div class="a num">−S$162.98</div></div>
+        <div class="row"><div class="ic">MO</div><div><b>Marcus Ong</b><span>Transfer · 09 Dec</span></div><div class="a num">−S$48.97</div></div>
+        <div class="row" style="border-bottom:0"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div><div><b>Credit card payment</b><span>Card payment · 06 Dec</span></div><div class="a num">−S$1,521.38</div></div>
+      </div>
+
+      <div class="card side">
+        <div class="ph"><b>Quick actions</b></div>
+        <div class="grp">Pay with the assistant</div>
+        <div class="row act"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg></div><div><b>Transfer</b><span>Accounts or payees</span></div><svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="row act"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></div><div><b>PayNow</b><span>Mobile or UEN</span></div><svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="row act"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div><b>Pay a bill</b><span>Your saved billers</span></div><svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="grp">Manage</div>
+        <div class="row act"><div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/></svg></div><div><b>Add a payee</b><span>Extra check needed</span></div><svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="note"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Nothing moves without you.</b> Every payment is checked twice and signed on this device. Over S$10,000 also needs a one-time code.</div></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="asst">
+    <div class="ah"><div class="bot"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <div><b>Payments assistant</b><div class="s"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Nothing is sent until you confirm</div></div>
+      <span class="x" id="x"></span></div>
+    <div id="slot"></div>
+    <div class="chat" id="chat"></div>
+    <div class="comp"><div class="box"><div class="ph2" id="ph">Say or type a payment</div><div class="mic"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div></div>
+  </aside>
+</div>
+
+<script>
+const I = {
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  userplus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.3 3.8 2 4.4 4.5"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>', check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
+const q = new URLSearchParams(location.search), state = q.get('state') || 'idle';
+const chat = document.getElementById('chat'), add = h => chat.insertAdjacentHTML('beforeend', h);
+const opt = (icon, t, s, cls='') => `<div class="opt ${cls}"><div class="ic">${icon}</div><div><b>${t}</b><span>${s}</span></div><svg class="i go" viewBox="0 0 24 24">${I.chev}</svg></div>`;
+
+if (state === 'idle') {
+  add(`<div class="msg b">Hi Wei Ming. Who would you like to pay today?</div>`);
+  add(`<div class="lbl">Suggested</div>`);
+  add(opt(ic('bolt'), 'Pay my SP Group bill', 'Last paid S$106.43 on 14 Dec'));
+  add(opt('LM', 'Send Mum S$800', 'Her usual amount'));
+  add(opt(ic('card'), 'Pay my credit card', 'Card ending 2208'));
+}
+if (state === 'unknown') {
+  document.getElementById('x').textContent = 'Cancel';
+  document.getElementById('slot').innerHTML = `<div class="slot"><div>Amount<b class="num">S$50.00</b></div><div class="miss">To<b>Jayden?</b></div><div>From<b>Everyday</b></div></div>`;
+  add(`<div class="msg u">Send jayden 50</div>`);
+  add(`<div class="alert">${ic('alert')}<div><b style="font-weight:600">Jayden isn't one of your saved payees.</b> How would you like to pay?</div></div>`);
+  add(opt(ic('phone'), 'Pay by PayNow', "Jayden's mobile, NRIC/FIN or UEN", 'pri'));
+  add(opt(ic('userplus'), 'Add Jayden as a new payee', 'Needs an extra security check'));
+  add(opt(ic('users'), 'Choose a saved payee', 'Closest: John Tan, John Lim'));
+  document.getElementById('ph').textContent = 'Or type a mobile number or another name';
+}
+if (state === 'draft') {
+  document.getElementById('x').textContent = 'New request';
+  add(`<div class="msg u">Pay my SP bill and send mum 200</div>`);
+  add(`<div class="done">${ic('check')}Understood and checked twice<a>Details</a></div>`);
+  add(`<div class="msg b">Here are 2 payments. Nothing is sent until you confirm.</div>`);
+  add(`<div class="draft"><div class="ic">${ic('bolt')}</div><div><b>SP Group</b><span class="v">✓ Matches "pay my SP bill"</span></div><div class="a num">S$106.43</div></div>`);
+  add(`<div class="draft"><div class="ic">LM</div><div><b>Lee Mei Ling (Mum)</b><span class="v">✓ Matches "send mum 200"</span></div><div class="a num">S$200.00</div></div>`);
+  add(`<div class="tot"><span>Total from Everyday</span><span class="num">S$306.43</span></div>`);
+  add(`<div class="btn">Review and confirm</div>`);
+  add(`<div class="fine">You'll check every detail, then sign on this device.</div>`);
+}
+if (q.get('grid')) setTimeout(() => {
+  const m = document.getElementById('main'); const o = document.createElement('div'); o.className = 'ov';
+  o.innerHTML = '<i></i>'.repeat(12); m.append(o);
+  const ys = new Set();
+  document.querySelectorAll('.grid > .card, .row').forEach(e => { const r = e.getBoundingClientRect(); ys.add(Math.round(r.bottom)); ys.add(Math.round(r.top)); });
+  ys.forEach(y => { const l = document.createElement('div'); l.className = 'hl'; l.style.top = y + 'px'; document.body.append(l); });
+}, 300);
+</script>
+</body>
+</html>

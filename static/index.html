@@ -83,8 +83,17 @@
 
   /* ---------- assistant panel ---------- */
   .assistant { background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
-  .ahead { padding:18px 20px 6px; }
-  .ahead b { font-size:17px; } .ahead div { color:var(--muted); font-size:13px; }
+  .ahead { padding:18px 20px 6px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .ahead b { font-size:17px; } .ahead .sub { color:var(--muted); font-size:13px; }
+  .ahead .btn { padding:5px 14px; font-size:13px; flex:none; }
+  /* "Payment in progress" strip (UI proposal P0): what the assistant has understood so far */
+  .progress { margin:8px 20px 0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column; gap:6px; }
+  .progress[hidden], .ahead .btn[hidden] { display:none; }
+  .progress .t { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .progress .row { display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:12px; }
+  .progress .f { min-width:0; } .progress .k { font-size:12px; color:var(--muted); }
+  .progress .v { font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .progress .v.need { color:var(--warn); background:var(--warn-bg); border-radius:4px; padding:0 4px; display:inline-block; max-width:100%; }
   #chat { flex:1; min-height:0; overflow:auto; padding:12px 20px 16px; display:flex; flex-direction:column; gap:12px; }
   .msg { max-width:86%; padding:10px 14px; border-radius:var(--radius); white-space:pre-wrap; font-size:14px; }
   .me { align-self:flex-end; background:var(--primary); color:#fff; }
@@ -110,7 +119,6 @@
   .option:hover:not(:disabled) { background:var(--tint); }
   .option .r { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .option:disabled { opacity:.45; } .option.sel { background:var(--primary); color:#fff; opacity:1; } .option.sel .r { color:#DCE9FA; }
-  .answerhint { color:var(--muted); font-size:13px; display:flex; justify-content:space-between; align-items:center; }
 
   /* drafts */
   .draft { align-self:stretch; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; }
@@ -277,7 +285,11 @@
   </main>
 
   <aside class="assistant">
-    <div class="ahead"><b>Assistant</b><div>Pay by voice or text. Nothing is sent until you confirm.</div></div>
+    <div class="ahead">
+      <div><b>Assistant</b><div class="sub">Pay by voice or text. Nothing is sent until you confirm.</div></div>
+      <button type="button" class="btn out" id="headCancel" hidden>Cancel</button>
+    </div>
+    <div class="progress" id="progressStrip" hidden aria-live="polite"></div>
     <div id="chat"></div>
     <form class="composer" id="composer" autocomplete="off">
       <div class="inputwrap" id="inputwrap">
@@ -654,7 +666,7 @@ function voiceHeard(q, transcript, session) {
   startedRun(session, checklist(!!q));
 }
 function remember(sid) { if (sid) sessionStorage.setItem(STORE, sid); else sessionStorage.removeItem(STORE); }
-function startAgain() { cancelVoice(); if (stream) { stream.close(); stream = null; } current = null; remember(null); showIdle(); $("#text").focus(); drawInspector(); }
+function startAgain() { cancelVoice(); if (stream) { stream.close(); stream = null; } current = null; remember(null); showIdle(); drawHead(null); $("#text").focus(); drawInspector(); }
 
 /* ---------- checking: live checklist from the SSE stream ---------- */
 const STEP_ORDER = ["heard", "screened", "drafted", "checked", "risk"];
@@ -709,7 +721,7 @@ async function send(text) {
   text = (text || "").trim();
   if (!text) return;
   cancelVoice();
-  leaveIdle(); retire(); openQuestion = null; setComposer();
+  leaveIdle(); retire(); openQuestion = null; setComposer(); drawHead(null);
   bubble(esc(maskNric(text)), "me"); $("#text").value = ""; typingHint();
   const card = checklist(false);
   try { startedRun(await api("/api/sessions", { text, wait: false }), card); }
@@ -745,6 +757,7 @@ function render(s, opts = {}) {
   else if (s.state === "checking") { const card = checklist(false); follow(s.session_id, card); }
   else renderPlain(s, ignoredShown);
   if (s.state !== "needs_clarification") { openQuestion = null; setComposer(); }
+  drawHead(s);
   requestAnimationFrame(scrollChat);
   drawInspector();
 }
@@ -755,6 +768,27 @@ function ignoredCard(s, inner) {
   if (inner) card.append(...inner);
   return add(card);
 }
+
+// Assistant header (UI proposal P0): one Cancel while a request is open, and the "Payment in progress" strip
+// while the assistant is asking. The strip shows what was heard so far, from the session's `progress` rows.
+function drawHead(s) {
+  $("#headCancel").hidden = !(s && ["needs_clarification", "awaiting_confirmation"].includes(s.state));
+  const strip = $("#progressStrip");
+  if (s && s.state === "checking") return;                          // re-checking an answer: keep the last strip
+  const rows = s && s.state === "needs_clarification" ? (s.progress || []) : [];
+  strip.hidden = !rows.length;
+  const field = (label, value, missing) => `<div class="f"><div class="k">${label}</div>` +
+    `<div class="v${missing ? " need" : ""}" title="${esc(value || "")}">${value ? esc(value) : "Needed"}</div></div>`;
+  strip.innerHTML = rows.length ? `<div class="t">Payment in progress${rows.length > 1 ? ` (${rows.length})` : ""}</div>` +
+    rows.map(r => `<div class="row">${field("Amount", r.amount, r.missing.includes("amount"))}` +
+      `${field("To", r.to, r.missing.includes("to"))}${field("From", r.from, r.missing.includes("from"))}</div>`).join("") : "";
+}
+$("#headCancel").onclick = async () => {
+  const sid = current && current.session_id;
+  if (!sid) return;
+  retire(); cancelVoice();
+  try { render(await api(`/api/sessions/${sid}/cancel`, {})); remember(null); } catch (e) { toast(e.message); }
+};
 
 // Clarifying (mock-up 05): one question bubble, one option per choice, answer by clicking or typing.
 let openQuestion = null;
@@ -775,10 +809,6 @@ function renderQuestion(s, ignoredShown) {
       box.append(b);
     });
   });
-  const hint = add(el("div", "answerhint", `<span>Answer by clicking, typing or speaking.</span>`)); hint.dataset.live = "1";
-  const stop = el("button", "linkbtn", "Cancel request"); stop.style.cssText = "font-size:13px;white-space:nowrap"; stop.type = "button";
-  stop.onclick = async () => { retire(); renderPlain(await api(`/api/sessions/${s.session_id}/cancel`, {})); remember(null); };
-  hint.append(stop);
   openQuestion = s.clarifications[0] ? { sid: s.session_id, c: s.clarifications[0] } : null;
   setComposer(); $("#text").focus();
 }

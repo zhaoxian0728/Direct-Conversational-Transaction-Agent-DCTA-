@@ -86,6 +86,12 @@ def clarify_suite(orc: Orchestrator, cases: list[ClarifyCase]) -> SuiteResult:
     asked_right = needless = 0
     failures = []
     for c in cases:
+        if c.answers:
+            ok, detail = _clarify_dialogue(orc, c)
+            asked_right += ok
+            if not ok:
+                failures.append({"id": c.id, "say": c.say, "answers": c.answers, "expected": c.expect_question, **detail})
+            continue
         run = draft(orc.parser, c.say, banks(c.customer))
         fields = sorted({q.field for q in run.questions})
         if c.expect_question == "none":
@@ -104,6 +110,28 @@ def clarify_suite(orc: Orchestrator, cases: list[ClarifyCase]) -> SuiteResult:
                        metrics={"ambiguous": len(amb), "asked_right": asked_right, "clear": len(clear),
                                 "needless": needless},
                        failures=failures)
+
+
+def _clarify_dialogue(orc: Orchestrator, c: ClarifyCase) -> tuple[bool, dict]:
+    """A multi-turn case (P0): type each answer to the first open question. Passes if no question text repeats
+    back to back and the expected field is still being asked, or the round cap ended it naming what is missing."""
+    orc.switch_customer(c.customer)
+    try:
+        s = orc.start(c.say)
+        shown = [s.clarifications[0].question] if s.clarifications else []
+        for text in c.answers:
+            if not s.clarifications:
+                break
+            s = orc.answer_text(s.session_id, s.clarifications[0].clarification_id, text)
+            if s.clarifications:
+                shown.append(s.clarifications[0].question)
+    finally:
+        orc.switch_customer("CUST-0001")
+    repeated = [a for a, b in zip(shown, shown[1:]) if a == b]
+    fields = sorted({q.field for q in s.clarifications})
+    at_cap = s.state == SessionState.CANCELLED and "I still don't know" in s.message
+    ok = bool(shown) and not repeated and (c.expect_question in fields or at_cap)
+    return ok, {"asked": fields or s.state.value, "repeated": repeated, "message": s.message}
 
 
 # ---------- validation catch rate (mutations) ----------

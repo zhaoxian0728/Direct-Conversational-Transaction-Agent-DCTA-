@@ -70,7 +70,9 @@ It makes the same lookups and returns the same `ParseResult`.
 - **Typed/spoken answers** (new) go back to the parser as extra turns after the original transcript
   (question as assistant turn, answer as user turn); parser re-drafts everything ("Smith, and make it sixty").
 - Validation grounds drafts against transcript **plus all answers**.
-- After 3 questions or 5 minutes idle: "Let's start again".
+- After 3 questions or 5 minutes idle: "Let's start again". At the question cap the message also says what is
+  still missing ("I still don't know who 'Jayden' is for the SGD 50.00 payment"); a question is never repeated
+  word for word in the next round (UI P0, docs/10).
 - A new utterance after drafts or a result **starts a new session** and discards old drafts (decided).
 - Once the modal opens: only Confirm or Cancel. No edits.
 

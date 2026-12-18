@@ -22,7 +22,7 @@ from . import config
 from .bank import BankView
 from .lookup import TOOLS, list_my_accounts, lookup_paynow, run_tool, search_payees
 from .models import AnswerTurn, ParsedIntent, ParseResult
-from .newpayee import BANKS, bank_in, find_accounts
+from .newpayee import BANKS, bank_in, clean_name, find_accounts, name_problem
 from .numbers import NUMBER_WORDS, blank_proxies, extract_amount_spans, extract_amounts, extract_proxies
 
 MAX_TOOL_ROUNDS = config.MAX_TOOL_ROUNDS
@@ -497,6 +497,11 @@ class RuleParser:
             hits = self._call("search_payees", search_payees, bank, name=query)["matches"]
             if len(hits) == 1:
                 return {"payee_name": query, "payee_ref": hits[0]["payee_ref"]}
+        # "send 50" + typed "jayden": no saved match, but it names someone. Keep the name so the resolver can offer
+        # the unknown-payee options (near misses / add / PayNow) instead of asking "Who should receive...?" again.
+        if intent.action == "payee_transfer" and not intent.payee_name and not re.search(r"paynow", text, re.I) \
+                and not name_problem(clean_name(text)):
+            return {"payee_name": text}
         return {}
 
     @staticmethod

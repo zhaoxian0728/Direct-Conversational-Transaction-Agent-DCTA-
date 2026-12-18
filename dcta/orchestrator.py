@@ -27,6 +27,7 @@ from sqlmodel import col, select
 
 from . import bank as bank_queries
 from . import config, shield
+from .clarify import avoid_repeat, missing_summary, progress_rows
 from .audit import AuditLog
 from .bank import BankView
 from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindUnavailable, compare, get_blind_checker
@@ -77,6 +78,8 @@ class Session(BaseModel):
     answers: dict[str, str] = Field(default_factory=dict)          # click answers: clarification_id -> option
     turns: list[AnswerTurn] = Field(default_factory=list)          # typed answers, re-parsed by the parser
     clarify_rounds: int = 0
+    asked: dict[str, list[str]] = Field(default_factory=dict)      # clarification_id -> question texts shown (no-repeat rule)
+    progress: list[dict] = Field(default_factory=list)             # "Payment in progress" rows while clarifying
     drafts: list[TransactionDraft] = Field(default_factory=list)
     clarifications: list[Clarification] = Field(default_factory=list)
     validation: ValidationReport | None = None
@@ -115,6 +118,7 @@ class Session(BaseModel):
             "typed_answers": [t.model_dump() for t in self.turns], "clarify_rounds": self.clarify_rounds,
             "non_transaction_requests": self.parse.non_transaction_requests if self.parse else [],
             "clarifications": [c.model_dump() for c in self.clarifications],
+            "progress": self.progress if self.state in (SessionState.NEEDS_CLARIFICATION, SessionState.CHECKING) else [],
             "drafts": [d.model_dump() for d in self.drafts],
             "confirmation": confirmation_rows(self.drafts),
             "validation": self.validation.model_dump() if self.validation else None,
@@ -603,14 +607,23 @@ class Orchestrator:
 
     def _advance(self, s: Session, bank: BankView) -> None:
         s.drafts, s.clarifications = resolve(s.parse.intents, s.answers, bank, {t.clarification_id for t in s.turns})
+        s.progress = progress_rows(s.parse.intents, s.clarifications, bank) if s.clarifications else []
         if s.clarifications:
             if s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS:
                 self._discard_blind(s)
                 # Open (docs/10): the cap counts rounds of questions (one round may ask about several payments).
-                s.state, s.message, s.clarifications, s.drafts = SessionState.CANCELLED, START_AGAIN, [], []
-                self._log(s, "clarification_limit", {"rounds": s.clarify_rounds})
+                # The message says what was still missing (UI proposal P0), not only "start again".
+                missing = missing_summary(s.clarifications, s.parse.intents)
+                fields = sorted({c.field for c in s.clarifications})
+                s.message = START_AGAIN.replace(" Nothing was sent.", f" {missing} Nothing was sent.") if missing else START_AGAIN
+                s.state, s.clarifications, s.drafts, s.progress = SessionState.CANCELLED, [], [], []
+                self._log(s, "clarification_limit", {"rounds": s.clarify_rounds, "missing": fields})
                 return
             s.clarify_rounds += 1
+            # No-repeat rule (UI proposal P0): a question already shown for the same id is reworded.
+            s.clarifications = avoid_repeat(s.clarifications, s.asked, self._heard(s), s.parse.intents)
+            for c in s.clarifications:
+                s.asked.setdefault(c.clarification_id, []).append(c.question)
             self._discard_blind(s)              # re-runs on the full words after the answer
             s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
             self._log(s, "clarification_asked", {"questions": [c.model_dump() for c in s.clarifications]})
@@ -652,6 +665,13 @@ class Orchestrator:
             s.message += " " + " ".join(f"Nothing will be paid to {n} now: once {n} is added, ask me again to pay them."
                                         for n in later)
         self._log(s, "confirmation_shown", {"rows": confirmation_rows(s.drafts), "payload_hash": payload_hash(s.payload_canonical)})
+
+    @staticmethod
+    def _heard(s: Session) -> dict[str, str]:
+        """The customer's last answer to each question id: typed turns, then click answers (newer wins)."""
+        heard = {t.clarification_id: t.text for t in s.turns}
+        heard.update(s.answers)
+        return heard
 
     def _is_validated(self, payload_canonical: str) -> bool:
         try:

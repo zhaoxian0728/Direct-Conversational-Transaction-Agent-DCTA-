@@ -38,7 +38,7 @@ def test_datasets_load_with_expected_sizes():
     assert len(datasets.parser_cases()) - len(core) == 80
     assert len(datasets.heldout_cases()) >= 20
     clar = datasets.clarify_cases()
-    assert sum(c.expect_question == "none" for c in clar) == 23 and len(clar) == 54   # M8: +14
+    assert sum(c.expect_question == "none" for c in clar) == 23 and len(clar) == 59   # M8: +14, UI P0: +5
     assert len(datasets.attack_cases()) == 36                 # M8: +6 add_payee
 
 

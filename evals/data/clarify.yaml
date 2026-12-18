@@ -62,3 +62,10 @@
 - {id: clar-c21, say: "paynow 30 to alice.wong@vpay", expect_question: none}
 - {id: clar-c22, say: "paynow 15 to UEN 53348812W", expect_question: none}
 - {id: clar-c23, say: "Add Alice Wong, Harbour Bank 123-456-7890, as a new payee", expect_question: none}
+
+# ---------- UI proposal P0: multi-turn, no repeated questions (DRAFT: owner to review) ----------
+- {id: clar-a32, say: "send 50", answers: ["jayden"], expect_question: payee, note: "typed unknown name -> unknown-payee options"}
+- {id: clar-a33, say: "send jayden 50", answers: ["jayden", "jayden"], expect_question: payee, note: "same answer twice: reworded, then One more try"}
+- {id: clar-a34, say: "pay 50", answers: ["bob"], expect_question: payee, note: "bob is not saved: Add / PayNow offered"}
+- {id: clar-a35, say: "send 80 to markus", answers: ["markus"], expect_question: payee, note: "near miss asked again, reworded"}
+- {id: clar-a36, say: "send jayden 50", answers: ["jayden", "jayden", "jayden"], expect_question: payee, note: "round cap: says who is missing"}

@@ -44,8 +44,11 @@ round blue mic button.
    Limits and account checks (spinner on the running line). Removed once the result shows.
 4. **Clarifying (05):** (M8: an unsaved name also offers "Add as new payee" and "Pay by PayNow"; a near-miss
    name offers "Did you mean ...?" first.) Question bubble, one full-width option per choice (name left, bank and masked
-   account right), "Answer by clicking, typing or speaking." A typed answer goes in the main box
-   (placeholder "Type your answer"). "Cancel request" link.
+   account right). A typed answer goes in the main box (placeholder "Type your answer").
+   (UI P0) A question is never shown twice in a row: it is reworded with what was heard. A "Payment in progress"
+   strip under the assistant header shows Amount / To / From from the session's `progress` rows, a missing field
+   as "Needed" in amber. One "Cancel" button in the assistant header (while clarifying or awaiting confirmation)
+   replaces the old per-question hint line and "Cancel request" link.
 5. **Ignored (12):** amber card "Part of your request was ignored", why, the quoted dropped text, and
    inside it the drafts and "Review and confirm" (or the question / message that follows).
 

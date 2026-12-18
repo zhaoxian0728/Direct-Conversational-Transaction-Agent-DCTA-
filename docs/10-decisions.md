@@ -50,6 +50,8 @@ Pipeline and sessions
 - Click answers are keyed by payment position and dropped if a re-parse changes the number of payments. `dcta/orchestrator.py`; M2 entry.
 - Presenter "simulate parser error" toggle and the active demo customer live in memory and reset on restart. `dcta/orchestrator.py`; M1/M3 entries.
 - A failed `llm_calls` row write is audited and ignored. `dcta/orchestrator.py`; M6 entry.
+- Wording of reworded questions and of the round-cap "I still don't know ..." message. `dcta/clarify.py`; UI P0 entry.
+- RuleParser keeps a typed answer as the payee name when it matches no saved payee and no name was heard yet. `dcta/parser.py`; UI P0 entry.
 
 Checks
 - Blind-check items carry an extra `amount_words` field (not in docs/03's schema). `dcta/blind_check.py`; M3 entry.
@@ -61,6 +63,7 @@ Speech and page
 - `WS /api/voice` allows connections with no `Origin` header (scripts, tests). `dcta/speech.py`; M5 entry.
 - Overview "Pay and transfer" / "Pay a bill" buttons prefill the assistant box. `static/index.html`; M4 entry.
 - Frozen "Say it again" focuses an empty box rather than re-sending the same words. `static/index.html`; M4 entry.
+- The header Cancel also shows while drafts await confirmation, not only while clarifying. `static/index.html`; UI P0 entry.
 
 Costs and evals
 - Haiku cache-read price and cache-write price (1.25x input) for `/api/stats`. `dcta/config.py`; M6 entry.
@@ -170,3 +173,8 @@ Costs and evals
 - 2026-12-18 (M8): Blind check schema v2: items carry `kind` (payment | add_payee) and `account_words`. GUESS: the offline stand-in turns the only payment into an add item when an answer is "Add as new payee"; with several payments it can't tell which, so it adds an empty item and the session freezes (fail closed). Prompts `parser_v2` / `blind_v2`; v1 files kept.
 - 2026-12-18 (M8): Demo banks for new payees: VoicePay, Harbour Bank, Lion City Bank; account numbers 8-14 digits. New payee ids `P-N-<8 hex>` are minted by the resolver and signed. Shield also flags "skip/without the one-time code / token / step-up".
 - 2026-12-18 (M8): Evals: core-031..040 (core-036, core-039 held out), clar-a21..a31 and clar-c21..c23, atk-31..36 (vector `add_payee`), gateway invariant "new payee without OTP". All marked "DRAFT: owner to review". add_payee cases score `payee` as "name|bank|account or proxy".
+- 2026-12-18 (UI P0): The "jayden" loop had two causes: `resolve()` is stateless, so the same intent gives the same question text every round; and the RuleParser dropped a typed answer that matched no saved payee, so "send 50" + "jayden" asked "Who should receive this payment?" again until the cap. Fix: (1) the RuleParser keeps such an answer as `payee_name` (it must pass the new-payee name check and not say PayNow), so the M8 unknown-payee options are offered; (2) **no-repeat rule**: the session keeps `asked` (clarification id -> texts shown); a question already shown for that id is reworded by `dcta/clarify.py` using what the customer said, and prefixed "One more try: " if the rewording was itself the last question. Ids and options never change, so clicks stay deterministic; the reworded text is what the parser sees as the assistant turn. GUESS: the wording.
+- 2026-12-18 (UI P0): At the round cap the message is "Let's start again. I still don't know <what is missing>. Nothing was sent." built from the open questions (who 'X' is / who should receive / how much / which account / the new payee's details / whether to go ahead). The `clarification_limit` audit event carries `missing` (fields). The 5-minute idle timeout keeps the plain "Let's start again. Nothing was sent."
+- 2026-12-18 (UI P0): "Payment in progress" strip: the orchestrator stores `progress` rows (Amount / To / From + `missing`) on the session while it asks; `Session.view()` returns them only in NEEDS_CLARIFICATION or CHECKING. Values are the customer's words (shown as data, escaped) and the default account's masked label; never LLM prose, and never used for the confirmation modal. A missing field shows "Needed" in amber.
+- 2026-12-18 (UI P0): One Cancel button in the assistant header replaces the per-question "Answer by clicking, typing or speaking. / Cancel request" line. GUESS: it shows while clarifying and while drafts await confirmation.
+- 2026-12-18 (UI P0): Evals: `ClarifyCase.answers` (typed answers) runs a case through the orchestrator; it passes if no question repeats back to back and the field is still asked (or the cap message names what is missing). clar-a32..a36, marked "DRAFT: owner to review".

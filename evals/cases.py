@@ -67,6 +67,10 @@ class ClarifyCase(_Strict):
     customer: str = "CUST-0001"
     say: str
     expect_question: QuestionField
+    # P0: typed answers to the first open question, in order. The case then also checks that no question text
+    # is shown twice in a row and that, after the last answer, a question about `expect_question` is still open
+    # (or the session ended at the round cap with a message that says what is missing).
+    answers: list[str] = Field(default_factory=list)
     note: Optional[str] = None
 
 
