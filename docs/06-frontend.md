@@ -16,7 +16,7 @@ them in words. Where mock-up text differs from a decision (banner wording, freez
 | Type | Inter from Google Fonts with a system sans-serif fallback; bold button labels; tabular figures for amounts |
 | Logo | `static/logo.svg` (mark + outlined "VoicePay demo" wordmark), 32 px, in `#logoSlot`; favicons per `static/README.md`. `logo-on-dark.svg` is kept for a later dark surface |
 | Banner | Always visible thin amber strip (32 px, info icon): "Demo, play money. Not a bank and not affiliated with any bank." |
-| Layout (UI P1) | Top bar 64 px; columns 224 px nav / main / 384 px assistant; view title rows and the assistant header are both 72 px (`--top`); card radius 14, inner 12; borders, no shadows; spacing 4/8/12/16/24/32 |
+| Layout (UI P1, P2) | Top bar 64 px; columns 224 px nav / main / 384 px assistant (below 1440 px the nav is a 72 px icon rail with tooltips); view title rows and the assistant header are both 72 px (`--top`); card radius 14, inner 12; borders, no shadows; spacing 4/8/12/16/24/32 |
 | Width | 1280-1440 px desktop, no mobile layout |
 
 ## Page at rest (mock-up 01)
@@ -25,10 +25,15 @@ the user block: initials avatar, name, "Last login 18 Dec, 21:42" (or "First vis
 in localStorage), plus "· KYC pending" in amber. Amber play-money strip under it. Left menu with icons: Overview,
 Pay and transfer, Payees, Cards, Transactions, then a "Security" group with Audit trail; footer "Secure session" and
 "Log out" (demo toast: there is no login). Active item: tint background, dark-blue text.
-- **Overview:** "Good morning/afternoon/evening, {preferred name}" (Singapore time), account cards
-  (name, masked number, S$ balance, "Available balance · default account"), recent transactions
-  ("15 Dec · SP Group · bill payment · -120.35", "Today" for today), "Pay and transfer" / "Pay a bill"
-  buttons that prefill the assistant box.
+- **Overview (UI P2, mock-up 02):** date and "Good morning/afternoon/evening, {preferred name}" (Singapore time) with a
+  quiet "Hide balances" button. One 12-column grid, 24 px gutters. Three equal 148 px cards (span 4), each with the
+  same 4 lines: name (+ "Default" pill and a blue top line on the default account), masked number, S$ amount, footer
+  with one text action. Everyday and Savings: "Available balance" + Transfer; Credit Card: the latest card payment,
+  "Last payment, 12 Dec" + Pay. Below: Recent transactions (span 8; latest 7 rows grouped This week / Last week /
+  Earlier, grey icon or initials, "Type · date", "−S$" amount, View all → Transactions) and Quick actions (span 4;
+  Transfer, PayNow, Pay a bill, then Manage: Add a payee; a reassurance note at the bottom). Both panels share one
+  height, 56 px header and rows. Every card action and quick action only prefills the assistant box.
+  Hide balances masks Overview and Transactions amounts only (never the assistant, modal or receipts).
 - **Pay and transfer:** the "use the assistant" note and four rows (Transfer, PayNow, Pay a bill, Add a payee) that
   only prefill the assistant box.
 - **Payees:** saved payees as 56 px rows: icon or initials, name (+ "New"), type · bank, masked account; the new-payee cap note.

@@ -83,8 +83,16 @@ def test_no_form_based_payment_pages(tags):
     assert forms == ["composer"]
 
 
-def test_pay_and_transfer_rows_only_prefill_the_assistant(tags):
-    rows = [a for t, a in tags if t == "button" and "lrow" in a.get("class", "")]
+def _section(view: str) -> str:
+    start = HTML.index(f'<section class="view')
+    start = HTML.index(f'id="view-{view}"', start)
+    return HTML[start:HTML.index("</section>", start)]
+
+
+def test_pay_and_transfer_rows_only_prefill_the_assistant():
+    t = Tags()
+    t.feed(_section("pay"))
+    rows = [a for tag, a in t.tags if tag == "button" and "lrow" in a.get("class", "")]
     assert len(rows) == 4 and all(a.get("data-prefill") for a in rows)
     assert all(a.get("type") == "button" for a in rows)
 
@@ -97,4 +105,4 @@ def test_every_shown_amount_has_the_currency_prefix():
     # UI P1 tokens: "S$" on all amounts. Raw money(...) only inside sgd() or right after an explicit prefix.
     for m in re.finditer(r"\$\{money\(|\+ money\(", HTML):
         before = HTML[max(0, m.start() - 60):m.start()]
-        assert before.endswith(('"S$ " ', "S$ ", ': d.currency)} ')), before
+        assert before.endswith(('"S$ " ', "S$ ", ': d.currency)} ', "<small>S$</small>")), before

@@ -192,7 +192,8 @@ class Orchestrator:
                             "new": p.added_by == "assistant" and p.added_days_ago * 24 < config.NEW_PAYEE_HOURS}
                            for p in b.payees],
                 "new_payee_cap": float(from_cents(config.LIMITS_CENTS["new_payee_cap"])),
-                "accounts": [{"id": a.account_id, "name": a.name, "masked": a.masked, "balance": a.balance} for a in b.accounts],
+                "accounts": [{"id": a.account_id, "name": a.name, "masked": a.masked, "balance": a.balance,
+                              "is_default": a.account_id == b.default_source} for a in b.accounts],
                 "transactions": txns}
 
     # ---------- drafting ----------

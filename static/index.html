@@ -84,17 +84,42 @@
   .lrow .go { color:var(--faint); width:16px; height:16px; }
   .grp { height:28px; display:flex; align-items:center; padding:0 var(--pad); font-size:11px; font-weight:600; color:var(--faint); letter-spacing:.6px; text-transform:uppercase; }
   .listcard .note { padding:12px var(--pad); border-top:1px solid var(--line-2); }
-  /* temporary ?grid=1 overlay (UI P1/P2 alignment check; remove at the end of P2) */
-  .gridov { position:absolute; left:32px; right:32px; top:0; bottom:0; display:grid; grid-template-columns:repeat(12,1fr); gap:var(--gap); pointer-events:none; z-index:5; }
-  .gridov i { background:rgba(229,72,77,.06); border-left:1px solid rgba(229,72,77,.35); border-right:1px solid rgba(229,72,77,.35); }
-  .gridhl { position:fixed; left:224px; right:0; height:0; border-top:1px dashed rgba(229,72,77,.75); pointer-events:none; z-index:5; }
 
-  .accts { display:flex; gap:18px; flex-wrap:wrap; }
-  .acct { width:300px; background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px var(--pad); }
-  .acct .n { color:var(--muted); font-size:13px; line-height:1.3; }
-  .acct .m { color:var(--muted); font-size:13px; letter-spacing:.6px; }
-  .acct .b { font-size:25px; font-weight:700; margin:10px 0 2px; letter-spacing:-.3px; }
-  .acct .f { color:var(--muted); font-size:12.5px; }
+  /* ---------- Overview (UI P2): one 12-column grid, 24 px gutters ---------- */
+  .ogrid { display:grid; grid-template-columns:repeat(12, 1fr); gap:var(--gap); }
+  #accounts { display:contents; }
+  /* every account card: same 4 lines in the same order, fixed height, so balances share a baseline */
+  .acct { grid-column:span 4; height:148px; position:relative; overflow:hidden; background:var(--card); border:1px solid var(--line);
+          border-radius:var(--r); padding:20px var(--pad); display:grid; grid-template-rows:20px 16px 1fr 20px; }
+  .acct.def::before { content:""; position:absolute; left:0; right:0; top:0; height:2px; background:var(--primary); }
+  .acct .n { font-weight:600; font-size:14px; line-height:20px; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  .acct .m { color:var(--muted); font-size:12.5px; line-height:16px; letter-spacing:.6px; font-variant-numeric:tabular-nums; }
+  .acct .b { align-self:center; font-size:26px; line-height:32px; font-weight:700; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
+  .acct .b small { font-size:13px; font-weight:500; color:var(--muted); margin-right:4px; letter-spacing:0; }
+  .acct .b.none { font-size:14px; font-weight:500; color:var(--muted); letter-spacing:0; }
+  .acct .f { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted); font-size:12.5px; line-height:20px; white-space:nowrap; }
+  .tact { border:0; background:none; padding:0; color:var(--primary); font-weight:600; font-size:13px; text-decoration:none; }
+  .tact:hover { color:var(--primary-dark); }
+  /* the two lower panels: same height (grid stretch), 56 px header, 56 px rows, 28 px group labels */
+  .opanel { display:flex; flex-direction:column; }
+  .opanel.wide { grid-column:span 8; } .opanel.narrow { grid-column:span 4; }
+  .phead { height:56px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 var(--pad);
+           border-bottom:1px solid var(--line-2); font-size:15px; font-weight:600; }
+  .qnote { margin-top:auto; padding:16px var(--pad); border-top:1px solid var(--line-2); display:flex; gap:12px; font-size:12.5px; line-height:18px; color:var(--muted); }
+  .qnote b { display:block; color:var(--ink); font-weight:600; }
+  .qnote svg.i { width:16px; height:16px; color:var(--ok); margin-top:1px; }
+  /* Hide balances (UI P2): Overview and Transactions amounts only; never the assistant, modal or receipts */
+  body.hidebal .hb .v { display:none; }
+  body.hidebal .hb::after { content:"••••••"; letter-spacing:1px; }
+  /* Owner (UI P2): below 1440 px the side nav becomes a 72 px icon rail, so the 12-column Overview still fits
+     (owner chose the rail for 1280-1365 px; 1366-1439 px also wrapped the Quick actions rows, so the rail starts at 1439) */
+  @media (max-width:1439px) {
+    .layout { grid-template-columns:72px 1fr 384px; }
+    .sidenav a { justify-content:center; padding:0; font-size:0; gap:0; }
+    .sidenav .h { font-size:0; padding:8px 0 0; margin:8px 4px 4px; border-top:1px solid var(--line); }
+    .sidenav .foot { font-size:0; flex-direction:column; gap:4px; padding:12px 0; }
+    .sidenav .foot .linkbtn { margin-left:0; font-size:11px; white-space:nowrap; padding:4px 0; }
+  }
   .rows { width:100%; border-collapse:collapse; }
   .rows td, .rows th { padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px; text-align:left; vertical-align:top; }
   .rows th { color:var(--muted); font-weight:500; font-size:12.5px; }
@@ -102,7 +127,6 @@
   .rows td.a, .rows th.a { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .rows tr:first-child td { border-top:1px solid var(--line); }
   .rows .sub { color:var(--muted); font-size:12.5px; }
-  .btnrow { display:flex; gap:12px; margin-top:22px; }
   .btn { border:0; border-radius:999px; padding:9px 18px; background:var(--primary); color:#fff; font-size:14px; }
   .btn:hover:not(:disabled) { background:var(--primary-dark); }
   .btn.out { background:#fff; color:var(--ink); border:1px solid var(--line); }
@@ -280,25 +304,37 @@
 
 <div class="layout">
   <nav class="sidenav" id="sidenav">
-    <a href="#overview" data-view="overview" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
-    <a href="#pay" data-view="pay"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg>Pay and transfer</a>
-    <a href="#payees" data-view="payees"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.3 3.8 2 4.4 4.5"/></svg>Payees</a>
-    <a href="#cards" data-view="cards"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>Cards</a>
-    <a href="#transactions" data-view="transactions"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Transactions</a>
+    <a href="#overview" data-view="overview" class="on" title="Overview" aria-label="Overview"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+    <a href="#pay" data-view="pay" title="Pay and transfer" aria-label="Pay and transfer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg>Pay and transfer</a>
+    <a href="#payees" data-view="payees" title="Payees" aria-label="Payees"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.3 3.8 2 4.4 4.5"/></svg>Payees</a>
+    <a href="#cards" data-view="cards" title="Cards" aria-label="Cards"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>Cards</a>
+    <a href="#transactions" data-view="transactions" title="Transactions" aria-label="Transactions"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Transactions</a>
     <div class="h">Security</div>
-    <a href="#audit" data-view="audit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Audit trail</a>
+    <a href="#audit" data-view="audit" title="Audit trail" aria-label="Audit trail"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Audit trail</a>
     <div class="foot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure session<button class="linkbtn" id="logoutBtn">Log out</button></div>
   </nav>
 
   <main>
     <section class="view on" id="view-overview">
-      <div class="vhead"><div><div class="d" id="today"></div><h1 id="greeting">Hello</h1></div></div>
-      <div class="accts" id="accounts"></div>
-      <h2>Recent transactions</h2>
-      <table class="rows" id="txns"></table>
-      <div class="btnrow">
-        <button class="btn out" data-prefill="Pay ">Pay and transfer</button>
-        <button class="btn out" data-prefill="Pay my ">Pay a bill</button>
+      <div class="vhead"><div><div class="d" id="today"></div><h1 id="greeting">Hello</h1></div>
+        <button type="button" class="linkbtn" id="hideBal" style="display:flex;align-items:center;gap:8px;font-size:13px"><svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Hide balances</span></button></div>
+      <div class="ogrid">
+        <div id="accounts"></div>
+        <div class="listcard opanel wide">
+          <div class="phead">Recent transactions<a class="tact" href="#transactions">View all</a></div>
+          <div id="recent"></div>
+        </div>
+        <!-- Quick actions (UI P2): rows only prefill the assistant box (docs/10: no form pages). -->
+        <div class="listcard opanel narrow" id="quick">
+          <div class="phead">Quick actions</div>
+          <div class="grp">Pay with the assistant</div>
+          <button type="button" class="lrow act" data-prefill="Transfer "><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg></div><div><b>Transfer</b><span class="sub">Accounts or payees</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="lrow act" data-prefill="PayNow "><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></div><div><b>PayNow</b><span class="sub">Mobile or UEN</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button type="button" class="lrow act" data-prefill="Pay my "><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div><b>Pay a bill</b><span class="sub">Your saved billers</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="grp">Manage</div>
+          <button type="button" class="lrow act" data-prefill="Add a new payee "><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/></svg></div><div><b>Add a payee</b><span class="sub">Extra check needed</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          <div class="qnote"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Nothing moves without you.</b>Every payment is checked twice and signed on this device. Over S$10,000 also needs a one-time code.</div></div>
+        </div>
       </div>
     </section>
 
@@ -530,7 +566,12 @@ function showView(name) {
 }
 window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
 // Open (docs/10): the Overview buttons start a request in the assistant (there are no form-based payment pages).
-document.querySelectorAll("[data-prefill]").forEach(b => b.onclick = () => { const i = $("#text"); i.value = b.dataset.prefill; i.focus(); typingHint(); });
+// Prefill rows and card actions (some drawn later) only put text in the assistant box; they never build a payment.
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-prefill]");
+  if (!b) return;
+  const i = $("#text"); i.value = b.dataset.prefill; i.focus(); typingHint();
+});
 $("#logoutBtn").onclick = () => toast("Demo: there is no login. Your play-money accounts stay on this page.");
 
 /* ---------- customer data (Overview, Pay and transfer, Cards) ---------- */
@@ -597,19 +638,66 @@ function drawPayees(c) {
 function drawAllTxns(c) {
   $("#allTxns").innerHTML = c.transactions.length ? c.transactions.map(t => `<div class="lrow">${rowIcon(t.rail, t.payee)}
       <div><b>${esc(t.payee)}</b><span class="sub">${esc(cap(RAIL_LABEL[t.rail] || t.rail))} · ${esc(dayLabel(t.ts))} · from ${esc(t.from)}${t.reference ? ` · ref ${esc(t.reference)}` : ""}</span></div>
-      <div class="a">−${sgd(t.amount)}</div></div>`).join("") : `<div class="note">No transactions yet.</div>`;
+      <div class="a">${hidable("−" + sgd(t.amount))}</div></div>`).join("") : `<div class="note">No transactions yet.</div>`;
 }
+
+// ---------- Overview (UI P2) ----------
+const hidable = (html) => `<span class="hb"><span class="v">${html}</span></span>`;   // Hide balances target
+const shortName = (n) => String(n).replace(/^VoicePay\s+/, "");   // GUESS: cards show "Everyday Account", as in mock-up 02
+function bigAmount(n) { return hidable(`<small>S$</small>${money(n)}`); }
+function acctCard({ name, def, masked, body, foot, action, prefill }) {
+  return `<div class="acct${def ? " def" : ""}"><div class="n">${esc(name)}${def ? ` <span class="kind">Default</span>` : ""}</div>
+    <div class="m">${esc(masked)}</div>${body}
+    <div class="f"><span>${esc(foot)}</span><button type="button" class="tact" data-prefill="${esc(prefill)}">${action}</button></div></div>`;
+}
+// Owner (UI P2): the card tile's big number is the latest card payment; there is no card balance in the demo data.
+function cardTile(c) {
+  const card = c.payees.find(p => p.kind === "card");
+  if (!card) return "";
+  const last = c.transactions.find(t => t.rail === "Card payment");
+  return acctCard({ name: shortName(card.name), masked: `•••• ${String(card.masked).slice(-4)}`,
+    body: last ? `<div class="b">${bigAmount(last.amount)}</div>` : `<div class="b none">No payments yet</div>`,
+    foot: last ? `Last payment, ${dayLabel(last.ts)}` : "Card payments", action: "Pay", prefill: "Pay my credit card " });
+}
+function drawAccounts(c) {
+  $("#accounts").innerHTML = c.accounts.map(a => acctCard({ name: shortName(a.name), def: a.is_default, masked: a.masked,
+    body: `<div class="b">${bigAmount(a.balance)}</div>`, foot: "Available balance", action: "Transfer",
+    prefill: `Transfer from my ${shortName(a.name)} ` })).join("") + cardTile(c);   // GUESS: Transfer prefill text
+}
+// "This week" / "Last week" / "Earlier" in Singapore dates; weeks start on Monday (GUESS).
+function weekGroup(ts) {
+  const day = (s) => Date.UTC(...s.split("-").map((x, i) => Number(x) - (i === 1 ? 1 : 0)));
+  const today = day(new Date().toLocaleDateString("en-CA", { timeZone: SG }));
+  const monday = today - ((new Date(today).getUTCDay() + 6) % 7) * 86400000, t = day(ts.split(" ")[0]);
+  return t >= monday ? "This week" : t >= monday - 7 * 86400000 ? "Last week" : "Earlier";
+}
+const RECENT_ROWS = 7;   // GUESS: fits the Quick actions column at 1280-1440 px; the rest are under View all
+function drawRecent(c) {
+  let last = "";
+  $("#recent").innerHTML = c.transactions.length ? c.transactions.slice(0, RECENT_ROWS).map(t => {
+    const g = weekGroup(t.ts), head = g !== last ? `<div class="grp">${g}</div>` : "";
+    last = g;
+    return `${head}<div class="lrow">${rowIcon(t.rail, t.payee)}
+      <div><b>${esc(t.payee)}</b><span class="sub">${esc(cap(RAIL_LABEL[t.rail] || t.rail))} · ${esc(dayLabel(t.ts))}</span></div>
+      <div class="a">${hidable("−" + sgd(t.amount))}</div></div>`;
+  }).join("") : `<div class="note" style="padding:16px var(--pad)">No transactions yet.</div>`;
+}
+// GUESS: the Hide balances choice is kept in this browser (localStorage), like "last login".
+function setHideBalances(on) {
+  document.body.classList.toggle("hidebal", on);
+  $("#hideBal span").textContent = on ? "Show balances" : "Hide balances";
+  try { localStorage.setItem("vp.hideBalances", on ? "1" : "0"); } catch (e) { /* storage blocked */ }
+}
+$("#hideBal").onclick = () => setHideBalances(!document.body.classList.contains("hidebal"));
+try { setHideBalances(localStorage.getItem("vp.hideBalances") === "1"); } catch (e) { /* storage blocked */ }
 
 async function loadCustomer() {
   const c = customer = await api("/api/customer");
   drawWho(c);
   $("#today").textContent = new Date().toLocaleDateString("en-GB", { timeZone: SG, weekday: "long", day: "numeric", month: "long" });
   $("#greeting").textContent = `${greetingWord()}, ${c.preferred_name}`;
-  $("#accounts").innerHTML = c.accounts.map((a, i) => `<div class="acct"><div class="n">${esc(a.name)}</div><div class="m">${esc(a.masked)}</div>
-    <div class="b num">${sgd(a.balance)}</div><div class="f">Available balance${i === 0 ? " · default account" : ""}</div></div>`).join("");
-  $("#txns").innerHTML = c.transactions.length
-    ? c.transactions.slice(0, 8).map(t => `<tr><td class="d">${esc(dayLabel(t.ts))}</td><td>${esc(t.payee)} · ${esc(RAIL_LABEL[t.rail] || t.rail)}</td><td class="a">−${sgd(t.amount)}</td></tr>`).join("")
-    : `<tr><td class="note">No transactions yet.</td></tr>`;
+  drawAccounts(c);
+  drawRecent(c);
   drawPayees(c);
   drawAllTxns(c);
   const cards = c.payees.filter(p => p.kind === "card");
@@ -1327,21 +1415,6 @@ async function restore() {
   await restore();
 })();
 
-// Temporary alignment check (UI P1/P2): ?grid=1 draws the 12-column grid over the main area and a dashed line at
-// every card/row edge, as in docs/ui-proposal/mockups/05-grid-check.png. Remove at the end of P2.
-function drawGridOverlay() {
-  document.querySelectorAll(".gridov, .gridhl").forEach(n => n.remove());
-  const m = document.querySelector("main"), o = document.createElement("div");
-  o.className = "gridov"; o.innerHTML = "<i></i>".repeat(12); m.append(o);
-  const ys = new Set();
-  document.querySelectorAll(".view.on .acct, .view.on .listcard, .view.on .lrow, .ahead, .vhead")
-    .forEach(e => { const r = e.getBoundingClientRect(); if (r.height) { ys.add(Math.round(r.top)); ys.add(Math.round(r.bottom)); } });
-  ys.forEach(y => { const l = document.createElement("div"); l.className = "gridhl"; l.style.top = y + "px"; document.body.append(l); });
-}
-if (new URLSearchParams(location.search).get("grid")) {
-  setTimeout(drawGridOverlay, 600);
-  window.addEventListener("hashchange", () => setTimeout(drawGridOverlay, 100));
-}
 </script>
 </body>
 </html>
