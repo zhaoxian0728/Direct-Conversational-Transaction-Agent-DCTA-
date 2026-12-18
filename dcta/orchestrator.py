@@ -180,7 +180,7 @@ class Orchestrator:
     def customer_view(self) -> dict:
         b = self.bank()
         names = {a.account_id: a.name for a in b.accounts}
-        txns = [{"txn_id": t["id"], "rail": t["rail"], "payee": t["payee_display"], "to": t["payee_account_masked"],
+        txns = [{"txn_id": t["id"], "rail": t["rail"], "payee": t["payee_display"], "payee_id": t["payee_id"], "to": t["payee_account_masked"],
                  "from": names.get(t["source_account_id"], t["source_account_id"]),
                  "amount": float(from_cents(t["amount_cents"])), "currency": t["currency"], "reference": t["reference"],
                  "ts": sg_time_str(t["created_at"])}
@@ -189,6 +189,7 @@ class Orchestrator:
                 # Masked payee list for the Pay and transfer page. Nicknames are bank free text: shown as data only.
                 "payees": [{"id": p.payee_id, "name": p.display_name, "kind": p.kind, "bank": p.bank,
                             "masked": p.account_masked, "nickname": p.nickname, "added_by": p.added_by,
+                            "usual_amount": p.typical_amount,
                             "new": p.added_by == "assistant" and p.added_days_ago * 24 < config.NEW_PAYEE_HOURS}
                            for p in b.payees],
                 "new_payee_cap": float(from_cents(config.LIMITS_CENTS["new_payee_cap"])),

@@ -75,11 +75,11 @@ def _enclosing_function(pos: int) -> str:
     return re.findall(r"function (\w+)\(", HTML[:pos])[-1]
 
 
-def test_hide_balances_only_masks_overview_and_transactions():
+def test_hide_balances_only_masks_overview_transactions_and_cards():
     assert "body.hidebal .hb .v { display:none; }" in HTML
     assert HTML.count('class="hb"') == 1   # only inside hidable()
     users = {_enclosing_function(m.start()) for m in re.finditer(r"hidable\(", HTML)}
-    assert users == {"drawAllTxns", "bigAmount", "drawRecent"}
+    assert users == {"drawAllTxns", "bigAmount", "drawRecent", "drawCards"}   # drawCards: UI P3 Cards page
 
 
 def test_side_nav_becomes_an_icon_rail_below_1440px(tags):

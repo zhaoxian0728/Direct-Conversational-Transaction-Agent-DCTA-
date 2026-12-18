@@ -135,9 +135,6 @@
   .btn:disabled { opacity:.45; }
   .note { color:var(--muted); font-size:13px; }
   .kind { font-size:11.5px; padding:1px 8px; border-radius:999px; background:var(--tint); color:var(--primary-dark); font-weight:600; }
-  .ccard { width:340px; height:200px; border-radius:16px; padding:22px; color:#fff; background:linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-           display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 8px 24px rgba(27,91,174,.25); }
-  .ccard .t { font-weight:600; } .ccard .no { font-size:18px; letter-spacing:2px; font-variant-numeric:tabular-nums; }
   .audtools { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
   .audtools select { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; min-width:380px; max-width:100%; }
   .hash { font-family:var(--mono); font-size:12px; color:var(--muted); }
@@ -147,23 +144,36 @@
   .assistant { background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
   .ahead { height:var(--top); flex:none; padding:0 24px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .ahead b { font-size:14px; font-weight:600; line-height:20px; } .ahead .sub { color:var(--muted); font-size:12px; line-height:16px; }
-  .ahead .btn { padding:5px 14px; font-size:13px; flex:none; }
+  /* UI P3 header (mock-ups 02-04): icon, title, lock line; one quiet Cancel / New request while a request is open */
+  .ahead .aid { display:flex; align-items:center; gap:12px; min-width:0; }
+  .ahead .aic { width:36px; height:36px; flex:none; border-radius:10px; background:var(--tint); color:var(--primary); display:grid; place-items:center; }
+  .ahead .sub { display:flex; align-items:center; gap:4px; white-space:nowrap; }
+  .ahead .sub svg.i { width:12px; height:12px; color:var(--ok); }
+  .ahead .linkbtn { font-size:13px; flex:none; }
   /* "Payment in progress" strip (UI proposal P0): what the assistant has understood so far */
   .progress { margin:16px 24px 0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 12px; display:flex; flex-direction:column; gap:6px; }
-  .progress[hidden], .ahead .btn[hidden] { display:none; }
+  .progress[hidden], .ahead .linkbtn[hidden] { display:none; }
   .progress .t { font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   .progress .row { display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:12px; }
   .progress .f { min-width:0; } .progress .k { font-size:12px; color:var(--muted); }
   .progress .v { font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .progress .v.need { color:var(--warn); background:var(--warn-bg); border-radius:4px; padding:0 4px; display:inline-block; max-width:100%; }
-  #chat { flex:1; min-height:0; overflow:auto; padding:12px 20px 16px; display:flex; flex-direction:column; gap:12px; }
+  #chat { flex:1; min-height:0; overflow:auto; padding:16px 24px; display:flex; flex-direction:column; gap:12px; }
   .msg { max-width:86%; padding:10px 14px; border-radius:var(--radius); white-space:pre-wrap; font-size:14px; }
   .me { align-self:flex-end; background:var(--primary); color:#fff; }
   .bot { align-self:flex-start; background:#fff; border:1px solid var(--line); }
-  .trysay { color:var(--muted); font-size:13px; margin:4px 0 -4px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { border:1px solid var(--primary); color:var(--primary-dark); background:#fff; border-radius:999px; padding:6px 14px; font-size:13.5px; font-weight:600; }
-  .chip:hover { background:var(--tint); }
+  /* idle (UI P3, mock-up 02): Suggested rows from history; they only prefill the box */
+  .suggest { align-self:stretch; display:flex; flex-direction:column; gap:8px; }
+  .suggest .grp { padding:8px 0 0; }
+  button.lrow.srow { border:1px solid var(--line); border-radius:var(--r-in); padding:8px 16px; }
+  /* finished checks collapse to one line (UI P3, mock-up 04) */
+  .cksum { align-self:stretch; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); }
+  .cksum svg.i { width:15px; height:15px; }
+  .cksum.ok svg.i { color:var(--ok); } .cksum.bad svg.i { color:var(--bad); }
+  .cksum .linkbtn { margin-left:auto; color:var(--primary); font-weight:600; font-size:12.5px; }
+  .ckdetails { align-self:stretch; display:flex; flex-direction:column; gap:6px; padding:0 0 0 23px; }
+  .ckdetails[hidden] { display:none; }
+  .ckdetails .ck { font-size:12.5px; }
   .checklist { align-self:stretch; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px 16px; display:flex; flex-direction:column; gap:9px; }
   .ck { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted); }
   .ck .ic { width:20px; height:20px; flex:none; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; }
@@ -176,19 +186,26 @@
 
   /* clarifying */
   .options { align-self:stretch; display:flex; flex-direction:column; gap:8px; }
-  .option { display:flex; justify-content:space-between; gap:12px; align-items:center; width:100%; text-align:left; border:1px solid var(--primary); background:#fff;
-            border-radius:999px; padding:9px 16px; font-weight:500; font-size:14px; }
-  .option:hover:not(:disabled) { background:var(--tint); }
+  /* options as row cards (UI P3, mock-up 03); same buttons and behaviour as before */
+  .option { display:flex; justify-content:space-between; gap:12px; align-items:center; width:100%; min-height:56px; text-align:left; border:1px solid var(--line); background:#fff;
+            border-radius:var(--r-in); padding:12px 16px; font-weight:600; font-size:14px; }
+  .option:hover:not(:disabled) { border-color:var(--primary); background:var(--tint); }
   .option .r { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .option:disabled { opacity:.45; } .option.sel { background:var(--primary); color:#fff; opacity:1; } .option.sel .r { color:#DCE9FA; }
 
   /* drafts */
-  .draft { align-self:stretch; background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; }
-  .draft .h { display:flex; justify-content:space-between; gap:10px; font-weight:600; }
-  .draft .h .amt { white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .draft .l { color:var(--muted); font-size:13px; }
-  .matches { color:var(--ok); font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px; margin-top:2px; }
-  .matches::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--ok); }
+  /* draft rows (UI P3, mock-up 04): same row style as the lists, then a total and Review and confirm */
+  .drow { align-self:stretch; background:#fff; border:1px solid var(--line); border-radius:var(--r-in); min-height:56px; padding:12px 16px;
+          display:grid; grid-template-columns:32px 1fr auto; gap:12px; align-items:center; }
+  .drow .ic { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:var(--line-2); color:#334155; font-size:11px; font-weight:600; }
+  .drow .ic svg.i { width:16px; height:16px; }
+  .drow b { display:block; font-weight:600; font-size:14px; line-height:20px; }
+  .drow .sub { display:block; font-size:12.5px; color:var(--muted); line-height:18px; }
+  .drow .a { font-weight:600; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .dtotal { align-self:stretch; display:flex; justify-content:space-between; padding:4px 16px; font-size:13.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .signnote { align-self:stretch; text-align:center; color:var(--muted); font-size:12.5px; margin-top:-4px; }
+  .matches { color:var(--ok); font-size:12.5px; font-weight:500; display:flex; align-items:center; gap:4px; line-height:18px; }
+  .matches::before { content:"\2713"; font-weight:700; }
   .stepnote { align-self:stretch; color:var(--warn); font-size:13px; font-weight:600; text-align:center; margin-top:-4px; }
 
   /* result cards: ignored, frozen, blocked, success, not sent */
@@ -202,19 +219,17 @@
   .reasons { background:var(--bad-bg); border:1px solid var(--bad-line); color:var(--bad); border-radius:8px; padding:9px 12px; font-size:13.5px; }
   .reasons div + div { margin-top:6px; }
   .quote { background:var(--warn-bg); border-left:3px solid var(--warn); border-radius:4px; padding:8px 12px; font-size:13px; color:#7C2D12; }
-  .result .draft { box-shadow:none; }
   .receipt { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
   .receipt .amt { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .receipt .ref { color:var(--muted); font-size:12.5px; }
   .signedby { color:var(--muted); font-size:12.5px; }
 
-  .composer { flex:none; display:flex; gap:10px; align-items:center; padding:14px 20px 18px; }
-  .inputwrap { flex:1; position:relative; }
-  .inputwrap input { width:100%; height:44px; border:1px solid var(--line); border-radius:999px; padding:0 108px 0 18px; background:#fff; font-size:14px; outline:none; }
+  /* composer (UI P3): one input with the mic button inside it; Enter sends */
+  .composer { flex:none; padding:16px 24px 20px; border-top:1px solid var(--line); }
+  .inputwrap { position:relative; }
+  .inputwrap input { width:100%; height:48px; border:1px solid var(--line); border-radius:var(--r); padding:0 56px 0 16px; background:#fff; font-size:14px; outline:none; }
   .inputwrap input:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--tint); }
-  .hint { position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:12px; pointer-events:none; display:none; }
-  .inputwrap.typing .hint { display:block; }
-  .mic { width:46px; height:46px; flex:none; border-radius:50%; border:0; background:var(--primary); display:grid; place-items:center; }
+  .mic { position:absolute; right:6px; top:6px; width:36px; height:36px; border-radius:10px; border:0; background:var(--primary); display:grid; place-items:center; }
   .mic:hover { background:var(--primary-dark); }
   .mic.on { box-shadow:0 0 0 4px var(--tint); }
   /* Speaking (mock-up 02) */
@@ -381,19 +396,19 @@
 
   <aside class="assistant">
     <div class="ahead">
-      <div><b>Assistant</b><div class="sub">Pay by voice or text. Nothing is sent until you confirm.</div></div>
-      <button type="button" class="btn out" id="headCancel" hidden>Cancel</button>
+      <div class="aid"><div class="aic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+        <div><b>Payments assistant</b><div class="sub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Nothing is sent until you confirm</div></div></div>
+      <button type="button" class="linkbtn" id="headCancel" hidden>Cancel</button>
     </div>
     <div class="progress" id="progressStrip" hidden aria-live="polite"></div>
     <div id="chat"></div>
     <form class="composer" id="composer" autocomplete="off">
       <div class="inputwrap" id="inputwrap">
-        <input id="text" maxlength="500" placeholder="Type a request" aria-label="Type a request">
-        <span class="hint">Enter to send</span>
+        <input id="text" maxlength="500" placeholder="Say or type a payment" aria-label="Say or type a payment">
+        <button type="button" class="mic" id="micBtn" title="Speak a request" aria-label="Speak a request">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+        </button>
       </div>
-      <button type="button" class="mic" id="micBtn" title="Speak a request" aria-label="Speak a request">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
-      </button>
     </form>
   </aside>
 </div>
@@ -594,6 +609,11 @@ const ICON = {
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>',
   phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  swap: '<path d="M4 7h14l-4-4M20 17H6l4 4"/>',
+  addp: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  stop: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+  go: '<path d="M9 6l6 6-6 6"/>',
 };
 const svgIcon = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`;
 function initials(name) {
@@ -691,6 +711,17 @@ function setHideBalances(on) {
 $("#hideBal").onclick = () => setHideBalances(!document.body.classList.contains("hidebal"));
 try { setHideBalances(localStorage.getItem("vp.hideBalances") === "1"); } catch (e) { /* storage blocked */ }
 
+// Cards page (UI P3): the Overview's card tile and the card's recent payments; no gradient, no shadow.
+function drawCards(c) {
+  const tile = cardTile(c);
+  if (!tile) { $("#cards").innerHTML = `<p class="note">No cards on this profile.</p>`; return; }
+  const paid = c.transactions.filter(t => t.rail === "Card payment");
+  $("#cards").innerHTML = `<div class="ogrid">${tile}<div class="listcard opanel wide"><div class="phead">Recent card payments</div>` +
+    (paid.length ? paid.map(t => `<div class="lrow">${rowIcon(t.rail, t.payee)}<div><b>${esc(t.payee)}</b><span class="sub">Card payment · ${esc(dayLabel(t.ts))} · from ${esc(shortName(t.from))}</span></div>
+      <div class="a">${hidable("−" + sgd(t.amount))}</div></div>`).join("") : `<div class="note" style="padding:16px var(--pad)">No card payments yet.</div>`) +
+    `</div></div><p class="note" style="margin-top:16px">Pay this card from the assistant, for example: "Pay my credit card 1,400".</p>`;
+}
+
 async function loadCustomer() {
   const c = customer = await api("/api/customer");
   drawWho(c);
@@ -700,10 +731,7 @@ async function loadCustomer() {
   drawRecent(c);
   drawPayees(c);
   drawAllTxns(c);
-  const cards = c.payees.filter(p => p.kind === "card");
-  $("#cards").innerHTML = cards.length ? cards.map(p => `<div class="ccard"><div class="t">${esc(p.name)}</div><div class="no">${esc(p.masked)}</div><div style="opacity:.85;font-size:13px">Play-money card</div></div>
-      <p class="note" style="margin-top:16px">Pay this card from the assistant, for example: "Pay my credit card 1,400".</p>`).join("")
-    : `<p class="note">No cards on this profile.</p>`;
+  drawCards(c);
   if (!$("#chat").children.length || $("#chat").dataset.idle === "1") showIdle();
 }
 
@@ -736,7 +764,45 @@ $("#verifyBtn").onclick = async () => chainLabel(await api("/api/audit/verify"))
 function viewAudit(sid) { auditPick = sid; if (location.hash === "#audit") loadAudit(); else location.hash = "#audit"; }
 
 /* ---------- chat basics ---------- */
-const CHIPS = ["Pay my SP bill", "Send mum 200", "Move 1,000 to my savings"];
+// Idle (UI P3, mock-up 02): three Suggested rows built by fixed code from /api/customer (never by an LLM).
+// They only prefill the box (data-prefill, see the delegated listener); the customer still sends.
+const FALLBACK_SUGGESTIONS = [
+  { title: "Pay my SP bill", sub: "Bill payment", prefill: "Pay my SP bill ", icon: "bolt" },
+  { title: "Send mum 200", sub: "Transfer", prefill: "Send mum 200", icon: "swap" },
+  { title: "Move 1,000 to my savings", sub: "Between your accounts", prefill: "Move 1,000 to my savings", icon: "swap" },
+];
+// "Lee Mei Ling (Mum)" -> "Mum"; "Priya Nair" -> "Priya Nair". Never the nickname: it is bank free text.
+function callName(display) {
+  const m = /\(([A-Za-z][A-Za-z '-]{0,19})\)\s*$/.exec(display || "");
+  return m ? m[1] : String(display || "").replace(/\s*\([^)]*\)/g, "").trim();
+}
+const plainAmount = (n) => Number.isInteger(Number(n)) ? String(Number(n)) : Number(n).toFixed(2);
+function suggestions(c) {
+  const out = [];
+  if (c) {
+    const bill = c.transactions.find(t => t.rail === "Bill payment");
+    if (bill) out.push({ title: `Pay my ${bill.payee} bill`, sub: `Last paid ${sgd(bill.amount)} on ${dayLabel(bill.ts)}`,
+      prefill: `Pay my ${bill.payee} bill `, iconHtml: rowIcon("biller", bill.payee) });
+    const people = Object.fromEntries(c.payees.filter(p => p.kind === "person").map(p => [p.id, p]));
+    const count = {};
+    c.transactions.forEach(t => { if (people[t.payee_id]) count[t.payee_id] = (count[t.payee_id] || 0) + 1; });
+    const top = Object.keys(count).sort((a, b) => count[b] - count[a])[0];   // stable: ties keep the most recent first
+    if (top) {
+      const p = people[top], name = callName(p.name);
+      const amt = p.usual_amount || c.transactions.find(t => t.payee_id === top).amount;
+      out.push({ title: `Send ${name} ${sgd(amt)}`, sub: "Usual amount", prefill: `Send ${name} ${plainAmount(amt)}`, iconHtml: rowIcon(null, p.name) });
+    }
+    const card = c.payees.find(p => p.kind === "card");
+    if (card) out.push({ title: "Pay my credit card", sub: `Card ending ${String(card.masked).slice(-4)}`,
+      prefill: "Pay my credit card ", iconHtml: rowIcon("card", card.name) });
+  }
+  for (const f of FALLBACK_SUGGESTIONS) if (out.length < 3) out.push(f);
+  return out.slice(0, 3);
+}
+function suggestRow(x) {
+  return `<button type="button" class="lrow srow" data-prefill="${esc(x.prefill)}">${x.iconHtml || `<div class="ic">${svgIcon(x.icon)}</div>`}
+    <div><b>${esc(x.title)}</b><span class="sub">${esc(x.sub)}</span></div><svg class="i go" viewBox="0 0 24 24" aria-hidden="true">${ICON.go}</svg></button>`;
+}
 function chat() { return $("#chat"); }
 function scrollChat() { chat().scrollTop = 1e9; }
 function add(node) { chat().append(node); scrollChat(); return node; }
@@ -745,10 +811,8 @@ function showIdle() {
   const c = chat();
   c.innerHTML = ""; c.dataset.idle = "1";
   openQuestion = null; setComposer();
-  bubble(`Hi ${esc(customer ? customer.preferred_name : "there")}, what would you like to pay today?`, "bot");
-  add(el("div", "trysay", "Try saying"));
-  const chips = add(el("div", "chips"));
-  CHIPS.forEach(t => { const b = el("button", "chip"); b.type = "button"; b.textContent = t; b.onclick = () => send(t); chips.append(b); });
+  bubble(`Hi ${esc(customer ? customer.preferred_name : "there")}. Who would you like to pay today?`, "bot");
+  add(el("div", "suggest", `<div class="grp">Suggested</div>${suggestions(customer).map(suggestRow).join("")}`));
 }
 function leaveIdle() { if (chat().dataset.idle === "1") { chat().innerHTML = ""; chat().dataset.idle = "0"; } }
 // Buttons of earlier turns stop working once the conversation moves on.
@@ -765,8 +829,8 @@ const MIC_SVG = $("#micBtn").innerHTML;
 let voice = null;   // the recording in progress
 $("#micBtn").onclick = () => voice ? stopVoice() : micClicked();
 function micClicked() {
-  if (chat().dataset.idle === "1") {        // mock-up 02 keeps the greeting; the "Try saying" chips go
-    chat().querySelectorAll(".trysay, .chips").forEach(n => n.remove()); chat().dataset.idle = "0";
+  if (chat().dataset.idle === "1") {        // speaking keeps the greeting; the Suggested rows go
+    chat().querySelectorAll(".suggest").forEach(n => n.remove()); chat().dataset.idle = "0";
   }
   if (info.voice !== "deepgram") { bubble("Voice isn't set up here. Please type your request.", "bot"); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder || !voiceMime()) {
@@ -905,12 +969,30 @@ function follow(sid, card) {
   // A dropped connection reconnects by itself (sending Last-Event-ID); only a closed one ends here.
   es.onerror = () => { if (es.readyState === EventSource.CLOSED) finishRun(sid, card); };
 }
+// Finished checks collapse to one line with Details (UI P3, mock-up 04). GUESS: wording for non-success outcomes.
+function checkSummary(s, card) {
+  const passed = s.validation && s.validation.passed && s.blind && s.blind.passed;
+  const [cls, icon, text] = s.state === "awaiting_confirmation" && passed ? ["ok", "check", "Understood and checked twice"]
+    : s.state === "needs_clarification" ? ["", "check", "Checked what I heard"]
+    : ["frozen", "blocked"].includes(s.state) ? ["bad", "stop", "A check stopped this"] : [];
+  if (!text) return null;
+  const wrap = el("div", "", "");
+  wrap.style.display = "contents";
+  const line = el("div", `cksum ${cls}`, `${svgIcon(icon)}<span>${text}</span><button type="button" class="linkbtn" aria-expanded="false">Details</button>`);
+  const details = el("div", "ckdetails"); details.hidden = true;
+  card.el.querySelectorAll(".ck").forEach(r => details.append(r.cloneNode(true)));
+  const btn = line.querySelector("button");
+  btn.onclick = () => { details.hidden = !details.hidden; btn.setAttribute("aria-expanded", String(!details.hidden)); btn.textContent = details.hidden ? "Details" : "Hide details"; };
+  wrap.append(line, details);
+  return wrap;
+}
 async function finishRun(sid, card) {
   if (card.finished) return;
   card.finished = true;
   try {
     const s = await api(`/api/sessions/${encodeURIComponent(sid)}`);
-    card.el.remove();
+    const sum = checkSummary(s, card);
+    if (sum) card.el.replaceWith(sum); else card.el.remove();
     render(s);
   } catch (e) { card.el.remove(); bubble("Something went wrong on our side. Nothing was sent. Please try again.", "bot"); }
 }
@@ -969,11 +1051,18 @@ function ignoredCard(s, inner) {
 
 // Assistant header (UI proposal P0): one Cancel while a request is open, and the "Payment in progress" strip
 // while the assistant is asking. The strip shows what was heard so far, from the session's `progress` rows.
+// UI P3: the header button reads "Cancel" while asking and "New request" while drafts wait (mock-ups 03, 04).
+let lastProgress = null;   // last "Payment in progress" rows shown, for "Start again with" after the round limit
 function drawHead(s) {
-  $("#headCancel").hidden = !(s && ["needs_clarification", "awaiting_confirmation"].includes(s.state));
+  const btn = $("#headCancel");
+  if (!(s && s.state === "checking")) {
+    btn.hidden = !(s && ["needs_clarification", "awaiting_confirmation"].includes(s.state));
+    btn.textContent = s && s.state === "awaiting_confirmation" ? "New request" : "Cancel";
+  }
   const strip = $("#progressStrip");
   if (s && s.state === "checking") return;                          // re-checking an answer: keep the last strip
   const rows = s && s.state === "needs_clarification" ? (s.progress || []) : [];
+  if (rows.length) lastProgress = { sid: s.session_id, rows };
   strip.hidden = !rows.length;
   const field = (label, value, missing) => `<div class="f"><div class="k">${label}</div>` +
     `<div class="v${missing ? " need" : ""}" title="${esc(value || "")}">${value ? esc(value) : "Needed"}</div></div>`;
@@ -984,8 +1073,13 @@ function drawHead(s) {
 $("#headCancel").onclick = async () => {
   const sid = current && current.session_id;
   if (!sid) return;
+  const fresh = $("#headCancel").textContent === "New request";
   retire(); cancelVoice();
-  try { render(await api(`/api/sessions/${sid}/cancel`, {})); remember(null); } catch (e) { toast(e.message); }
+  try {
+    const s = await api(`/api/sessions/${sid}/cancel`, {});
+    remember(null);
+    if (fresh) startAgain(); else render(s);
+  } catch (e) { toast(e.message); }
 };
 
 // Clarifying (mock-up 05): one question bubble, one option per choice, answer by clicking or typing.
@@ -993,7 +1087,11 @@ let openQuestion = null;
 const pending = {};
 const OPTION_SPLIT = /^(.*?)\s*\(([^()]*)\)$/;   // left: name (may hold its own brackets), right: bank + masked number
 const OPTION_TAIL = /\s*\([^()]*\)$/;
-function setComposer() { $("#text").placeholder = openQuestion ? "Type your answer" : "Type a request"; }
+function setComposer() {   // UI P3: the placeholder follows the state
+  const t = openQuestion ? "Or type your answer"
+    : current && current.state === "awaiting_confirmation" ? "Say or type a new request" : "Say or type a payment";
+  $("#text").placeholder = t; $("#text").setAttribute("aria-label", t);
+}
 function renderQuestion(s, ignoredShown) {
   if (ignoredShown) ignoredCard(s);
   s.clarifications.forEach((c, i) => {
@@ -1034,17 +1132,38 @@ async function answerTyped(q, text) {
 }
 
 // Draft ready (mock-up 06) and partly ignored (mock-up 12). The chat never has a Pay button.
-function draftCard(d, i, n, verified) {
-  return el("div", "draft", `<div class="h"><span>${n > 1 ? `${i + 1} · ` : ""}${esc(draftTitle(d))}</span><span class="amt">${isAdd(d) ? "New payee" : sgd(d.amount)}</span></div>
-    <div class="l">${esc(draftLine(d))}</div>${isAdd(d) ? "" : `<div class="l">You said "${esc(d.heard_amount)}"</div>`}
-    ${verified ? `<div class="matches">Matches your words</div>` : ""}`);
+// Draft rows (UI P3, mock-up 04). The words quoted in "Matches" come from the parser, so they are shown only when
+// they really occur in what the customer said or typed; otherwise the line says "Matches your words".
+function matchText(d, s) {
+  const said = [s.transcript, ...(s.user_words || [])].join(" ").toLowerCase();
+  const parts = [d.heard_payee, d.heard_amount].map(x => String(x || "").trim()).filter(Boolean);
+  return parts.length && parts.every(x => said.includes(x.toLowerCase())) ? `Matches "${parts.join(" … ")}"` : "Matches your words";
+}
+function draftIcon(d) {
+  if (isAdd(d)) return `<div class="ic">${svgIcon("addp")}</div>`;
+  if (d.action === "own_transfer") return `<div class="ic">${svgIcon("swap")}</div>`;
+  return rowIcon({ bill_payment: "biller", card_payment: "card", paynow: "PayNow" }[d.action], d.payee_display);
+}
+function draftCard(d, s, verified) {
+  const line = isAdd(d) ? `<span class="sub">Needs a one-time code</span>`
+    : verified ? `<span class="matches">${esc(matchText(d, s))}</span>` : `<span class="sub">${esc(draftLine(d))}</span>`;
+  return el("div", "drow", `${draftIcon(d)}<div><b>${esc(isAdd(d) ? draftTitle(d) : destShort(d))}</b>${line}</div>
+    <div class="a">${isAdd(d) ? "New payee" : sgd(d.amount)}</div>`);
+}
+function draftTotal(s) {
+  const pays = s.drafts.filter(d => !isAdd(d));
+  if (!pays.length) return null;
+  const cents = pays.reduce((n, d) => n + centsOf(d.amount), 0), from = new Set(pays.map(d => d.source_account));
+  return el("div", "dtotal", `<span>${from.size === 1 ? `Total from ${esc(acctName([...from][0]))}` : "Total"}</span><span>${sgd(cents / 100)}</span>`);
 }
 function renderDrafts(s, ignoredShown) {
   const verified = s.validation && s.validation.passed && s.blind && s.blind.passed;
-  const cards = s.drafts.map((d, i) => draftCard(d, i, s.drafts.length, verified));
+  const cards = s.drafts.map(d => draftCard(d, s, verified));
+  const total = draftTotal(s); if (total) cards.push(total);
   const review = el("button", "btn block", "Review and confirm"); review.type = "button";
-  review.onclick = () => openConfirm(s);
-  const live = el("div"); live.dataset.live = "1"; live.style.display = "contents"; live.append(review);
+  review.onclick = () => openConfirm(s);   // the only way to the confirm modal; there is no Pay button in the chat
+  const live = el("div"); live.dataset.live = "1"; live.style.display = "contents";
+  live.append(review, el("div", "signnote", "You'll check every detail, then sign on this device."));
   const stepNote = s.risk && s.risk.level === "step_up" ? el("div", "stepnote", "This needs an extra check: a one-time code from your security token.") : null;
   if (ignoredShown) {
     const card = ignoredCard(s, [...cards, live]); card.dataset.live = "1";
@@ -1092,7 +1211,27 @@ function renderPlain(s, ignoredShown) {
     again.onclick = () => send(s.transcript);
     const wrap = add(el("div")); wrap.dataset.live = "1"; wrap.append(again);
   }
+  if (s.state === "cancelled" && String(s.message || "").startsWith(START_AGAIN_PREFIX)
+      && lastProgress && lastProgress.sid === s.session_id) {
+    const text = restartText(lastProgress.rows);
+    if (text) {   // owner (UI P3): prefill only, never sent by itself
+      const b = el("button", "btn out", ""); b.type = "button"; b.dataset.prefill = text; b.style.alignSelf = "flex-start";
+      b.textContent = `Start again with: ${text}`;
+      const wrap = add(el("div")); wrap.dataset.live = "1"; wrap.append(b);
+    }
+  }
   if (["cancelled", "rejected"].includes(s.state)) remember(null);
+}
+// "Start again with" (owner, UI P3): built by fixed code from the last "Payment in progress" rows (the customer's
+// words, already masked), never from LLM text. "Send SGD 50.00 to Jayden"; rows joined with " and ".
+const START_AGAIN_PREFIX = "Let's start again.";   // dcta/orchestrator.py START_AGAIN (round limit, idle timeout)
+function restartText(rows) {
+  return (rows || []).map(r => {
+    const to = String(r.to || "").replace(/\?+$/, "").trim();
+    if (r.amount === "No money moves") return to ? `Add ${to} as a new payee` : "";
+    const amt = r.amount && !(r.missing || []).includes("amount") ? r.amount : "";
+    return amt || to ? ["Send", amt, to && `to ${to}`].filter(Boolean).join(" ") : "";
+  }).filter(Boolean).join(" and ");
 }
 
 // Success (mock-up 10).

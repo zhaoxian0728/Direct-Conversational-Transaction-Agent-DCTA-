@@ -17,6 +17,8 @@ def test_api_flow(tmp_path, monkeypatch):
     assert c.get("/").status_code == 200
     accts = c.get("/api/customer").json()["accounts"]
     assert [a["is_default"] for a in accts].count(True) == 1 and accts[0]["is_default"]   # UI P2: Default pill
+    view = c.get("/api/customer").json()   # UI P3: suggestions need payee ids on history and usual amounts
+    assert all("payee_id" in t for t in view["transactions"]) and all("usual_amount" in p for p in view["payees"])
     dev = MockDevice("BROWSER-1")
     assert c.post("/gateway/devices", json={"device_id": dev.device_id, "public_key": dev.public_key_b64()}).status_code == 200
 

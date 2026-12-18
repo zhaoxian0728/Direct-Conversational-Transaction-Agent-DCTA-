@@ -38,36 +38,49 @@ Pay and transfer, Payees, Cards, Transactions, then a "Security" group with Audi
   only prefill the assistant box.
 - **Payees:** saved payees as 56 px rows: icon or initials, name (+ "New"), type · bank, masked account; the new-payee cap note.
 - **Transactions:** the latest 20 payments: icon, payee, type · date · from account · reference, "−S$" amount.
-- **Cards:** the VoicePay Credit Card, masked.
+- **Cards (UI P3):** the Overview's Credit Card tile (span 4, no gradient, no shadow) and "Recent card payments"
+  (span 8, list rows), then the "Pay this card from the assistant" note.
 - **Audit trail:** pick a request (newest 30), its events with time, type, short summary and hash; Verify chain.
-Assistant panel: "Assistant / Pay by voice or text. Nothing is sent until you confirm.", greeting bubble,
-"Try saying" chips ("Pay my SP bill", "Send mum 200", "Move 1,000 to my savings"), rounded text box and
-round blue mic button.
+Assistant panel (UI P3, mock-ups 02-04): header = tint mic icon, "Payments assistant", green lock + "Nothing is sent
+until you confirm"; on the right one quiet text button only while a request is open: "Cancel" while clarifying,
+"New request" while drafts wait (cancels, then idle). Idle: "Hi {name}. Who would you like to pay today?" and a
+"Suggested" label with three row buttons built by fixed code from `/api/customer`: the latest bill ("Pay my SP Group
+bill / Last paid S$ 106.43 on 14 Dec"), the person paid most often ("Send Priya Nair S$ 150.00 / Usual amount"; the
+name is the bracket label such as "Mum" or the name without brackets, never the bank nickname), and the card
+("Pay my credit card / Card ending 2208"); fixed fallbacks fill any gap. They only prefill the box.
+Composer: one rounded input with the mic button inside; Enter sends; placeholder "Say or type a payment",
+"Or type your answer" (question) or "Say or type a new request" (drafts ready).
 
 ## Assistant panel states
 1. **Speaking (mock-up 02):** first mic click shows the consent text (Allow / Not now). Listening: pulsing mic,
    "Listening...", live caption card, "Live captions. Click the mic again to stop.", box placeholder "Listening...".
    Stop -> "Finishing..." -> the transcript is sent like a typed request (or answers the open question).
    If voice fails, what was heard goes into the text box with "Voice stopped working...". Stops by itself at 30 s.
-2. **Typing (03):** "Enter to send" hint inside the box.
+2. **Typing (03):** no hint; Enter sends.
 3. **Checking (04):** user bubble, then a checklist ticking live from SSE `step` events: Heard you /
    Screened for unsafe instructions / Drafted N payments / Double-checked drafts against your words /
-   Limits and account checks (spinner on the running line). Removed once the result shows.
+   Limits and account checks (spinner on the running line). When the result shows it collapses to one line with
+   "Details" (shows the five final steps): green "Understood and checked twice" (drafts, both checks passed),
+   "Checked what I heard" (a question), "A check stopped this" (frozen / blocked); removed otherwise.
 4. **Clarifying (05):** (M8: an unsaved name also offers "Add as new payee" and "Pay by PayNow"; a near-miss
    name offers "Did you mean ...?" first.) Question bubble, one full-width option per choice (name left, bank and masked
    account right). A typed answer goes in the main box (placeholder "Type your answer").
    (UI P0) A question is never shown twice in a row: it is reworded with what was heard. A "Payment in progress"
    strip under the assistant header shows Amount / To / From from the session's `progress` rows, a missing field
    as "Needed" in amber. One "Cancel" button in the assistant header (while clarifying or awaiting confirmation)
-   replaces the old per-question hint line and "Cancel request" link.
+   replaces the old per-question hint line and "Cancel request" link. (UI P3) Options are 56 px row cards.
+   After the round limit ("Let's start again. I still don't know ..."), a button "Start again with: Send SGD 50.00
+   to Jayden", built by fixed code from the last "Payment in progress" rows, only prefills the box.
 5. **Ignored (12):** amber card "Part of your request was ignored", why, the quoted dropped text, and
    inside it the drafts and "Review and confirm" (or the question / message that follows).
 
 ## Draft, confirmation, biometric, step-up
-- **Draft ready (06):** "Here are N payments. Nothing is sent until you confirm." One card per payment:
-  "1 · Own-account transfer  S$ 1,000.00", "Everyday ...678-1 to Savings ...345-0 · Internal",
-  You said "a grand", green "Matches your words" (rules and blind check passed). Only button:
-  "Review and confirm". Step-up needed: an amber line under it.
+- **Draft ready (06, UI P3 mock-up 04):** "Here are N payments. Nothing is sent until you confirm." One row per
+  payment: grey icon (bolt, card, phone, arrows, initials), destination, amount; under it a green
+  `Matches "sp bill … 106.43"` when the rules and blind check passed (the quoted heard words are shown only if they
+  occur in the customer's own words, else "Matches your words"); not verified: the detail line. Then
+  "Total from Everyday  S$ 306.43", the full-width "Review and confirm" (the only button; opens the modal) and
+  "You'll check every detail, then sign on this device." Step-up needed: an amber line under it.
 - **Confirmation modal (07):** dims page; drawn by fixed code from `JSON.parse(payload_canonical)` only:
   "Confirm N payments", numbered rows (destination, amount; type, source, rail; You said "..." (amount
   in words)), Total. Step-up note. Scam-pressure warnings (session's fixed texts) add a required
