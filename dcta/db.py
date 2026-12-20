@@ -81,6 +81,17 @@ class PaynowRow(SQLModel, table=True):
     scam_flag: bool = False
 
 
+class BillerRow(SQLModel, table=True):
+    """F4: read-only biller directory (seeded). A new bill payee picks one and adds its own reference number."""
+    __tablename__ = "billers"
+    id: str = Field(primary_key=True)
+    name: str
+    aliases: list[str] = Field(sa_column=Column(JSON, nullable=False))
+    ref_format: str          # regex the account / reference number must match
+    ref_hint: str
+    example: str
+
+
 class TransactionRow(SQLModel, table=True):
     __tablename__ = "transactions"
     id: str = Field(primary_key=True)

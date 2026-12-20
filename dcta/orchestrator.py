@@ -40,7 +40,8 @@ from .models import (AnswerTurn, BlindReport, Clarification, ParseResult, RiskRe
 from .money import display, from_cents, to_cents
 from .numbers import amount_words
 from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, get_parser
-from .paynow import mask_deep
+from .newpayee import BANKS, card_field_problems, card_words, normalise_card_values
+from .paynow import mask_card, mask_cards_deep, mask_deep
 from .resolver import converted_to_add, resolve
 from .risk import RiskEngine
 from .seed import ensure_seeded
@@ -203,6 +204,10 @@ class Orchestrator:
                             "new": p.added_by == "assistant" and p.added_days_ago * 24 < config.NEW_PAYEE_HOURS}
                            for p in b.payees],
                 "new_payee_cap": float(from_cents(config.LIMITS_CENTS["new_payee_cap"])),
+                # F4: choices for the Save payee card (read-only directory data)
+                "banks": list(BANKS),
+                "billers": [{"id": x["id"], "name": x["name"], "hint": x["ref_hint"], "example": x["example"]}
+                            for x in b.billers.values()],
                 "accounts": [{"id": a.account_id, "name": a.name, "masked": a.masked, "balance": a.balance,
                               "is_default": a.account_id == b.default_source} for a in b.accounts],
                 "transactions": txns}
@@ -265,14 +270,29 @@ class Orchestrator:
                 return self._finish(s)
             s.last_activity = utcnow()
             for cid, value in answers.items():
-                if not self._screen(s, value):
+                words = self._card_words(s, value) if cid.endswith("-savecard") else value
+                if not self._screen(s, words or value):
                     return self._finish(s)
                 if value == DROP_OPTION and s.answers.get(cid) != DROP_OPTION:
                     s.dropped += 1
                 s.answers[cid] = value
-                s.user_words.append(value)
+                if words:
+                    s.user_words.append(words)
             self._accepted(s, {"answers": answers, "mode": "click"})
         return self._continue(s, self._run_click, wait)
+
+    def _card_words(self, s: Session, value: str) -> str:
+        """F4: the Save payee card answer (JSON from fixed UI) as words for the checks. "" when it can't be read: the
+        resolver then asks the card again, and nothing is added to what the customer said."""
+        try:
+            got = json.loads(value)
+        except ValueError:
+            return ""
+        if not isinstance(got, dict):
+            return ""
+        billers = self.bank(s.customer_id).billers
+        np = normalise_card_values(got)
+        return card_words(np, billers) if np["method"] else ""
 
     def _run_click(self, s: Session) -> None:
         self._step(s, "screened", "done")
@@ -454,6 +474,40 @@ class Orchestrator:
         """F3: a field was filled by voice (the transcript went to the page, not to the pipeline). Audit only;
         `AuditLog.write` masks any NRIC/FIN. Nothing else changes. No session: logged under "FIELD" (no audio kept)."""
         self.audit.write(session_id or "FIELD", "field_dictated", {"field": field, "words": mask_deep(words)})
+
+    def edit_new_payee(self, session_id: str, values: dict, wait: bool = True) -> Session:
+        """F4: "Edit" on the payee check (b5): back to the Save payee card with the values kept. The new card values are
+        checked with the same functions as the gateway, then the whole request is resolved, validated, blind-checked and
+        risk-checked again: a fresh pair of drafts, a new canonical payload and 3 fresh biometric tries. The old signed
+        payload fails the gateway's NOT_VALIDATED check. A problem raises EditRejected and changes nothing."""
+        with self._lock(session_id):
+            s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
+            if self._idle_expired(s):
+                s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
+                self._finish(s)
+                raise ValueError("session timed out")
+            key = next((k for k in s.answers if k.endswith("-savecard")), None)
+            if key is None or not isinstance(values, dict):
+                raise ValueError("this request has no new payee to edit")
+            s.last_activity = utcnow()
+            bank = self.bank(s.customer_id)
+            problems = card_field_problems(values, bank.billers)
+            if problems or s.edit_count >= config.MAX_EDITS_PER_SESSION:
+                field, message = next(iter(problems.items()), ("draft", "You've changed this several times. Cancel it and ask again."))
+                self._log(s, "draft_edit_rejected", {"field": field, "reasons": [message]})
+                self._save(s)
+                raise EditRejected(field, message)
+            words = self._card_words(s, json.dumps(values))
+            if not self._screen(s, words):
+                return self._finish(s)
+            s.edit_count += 1
+            s.answers[key] = json.dumps(values)
+            s.user_words.append(words)
+            s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
+            self.otp.discard(s.session_id)
+            self._log(s, "payee_edited", {"clarification_id": key, "method": values.get("method")})
+            self._accepted(s, {"answers": {key: json.dumps(values)}, "mode": "edit_new_payee"})
+        return self._continue(s, self._run_click, wait)
 
     def edit_draft(self, session_id: str, draft_index: int, source_account: str | None = None, amount: str | None = None,
                    note: str | None = None, note_given: bool = False, recipient: str | None = None,
@@ -860,19 +914,19 @@ class Orchestrator:
     def _save(self, s: Session) -> Session:
         """Persist the session row and its current drafts (one transaction)."""
         now = utcnow()
-        snapshot = s.model_dump(mode="json")
+        snapshot = mask_cards_deep(s.model_dump(mode="json"))      # F4: a card number is never persisted
         with write_session("orchestrator", self.db_path) as db:
             row = db.get(SessionRow, s.session_id)
             if row is None:
                 row = SessionRow(id=s.session_id, customer_id=s.customer_id, state=s.state.value, created_at=s.created_at,
                                  updated_at=now)
                 db.add(row)
-            row.state, row.transcript, row.updated_at = s.state.value, s.transcript, now
-            row.answers, row.ignored, row.snapshot = dict(s.answers), list(s.ignored), snapshot
+            row.state, row.transcript, row.updated_at = s.state.value, mask_card(s.transcript), now
+            row.answers, row.ignored, row.snapshot = mask_cards_deep(dict(s.answers)), list(s.ignored), snapshot
             db.execute(delete(DraftRow).where(DraftRow.session_id == s.session_id))
             parse = {**s.parse.model_dump(), "prompt_version": s.prompt_version} if s.parse else None
             for i, d in enumerate(s.drafts):
-                db.add(DraftRow(id=f"{s.session_id}:{d.draft_id}", session_id=s.session_id, seq=i + 1, draft=d.model_dump(),
+                db.add(DraftRow(id=f"{s.session_id}:{d.draft_id}", session_id=s.session_id, seq=i + 1, draft=mask_cards_deep(d.model_dump()),
                                 parser_output=parse, validation=snapshot["validation"], risk=snapshot["risk"]))
         return s
 

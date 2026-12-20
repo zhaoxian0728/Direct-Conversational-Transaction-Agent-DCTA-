@@ -246,3 +246,40 @@
   note: "DRAFT: owner to review. Near-miss chip picked: pays the saved payee, no number needed"
   expect:
     - {action: payee_transfer, payee: P-JOHN-TAN, amount: 50.00}
+
+# ---------- F4: Save payee card and save + pay (DRAFT: owner to review). `answers` = click answers; c0-savecard is the card (JSON) ----------
+# A payment to a payee saved in the same request has `payee: new`. add_payee `payee` is the name to save.
+- id: core-051
+  say: "send jayden 50"
+  answers: {c0-number: "9123 4567", c0-save: "Yes, save Jayden", c0-savecard: '{"name":"Jayden","method":"paynow","proxy":"91234567","proxy_kind":"mobile"}'}
+  note: "DRAFT: owner to review. Save + pay, PayNow mobile: [add_payee, payment to it]"
+  expect:
+    - {action: add_payee, payee: Jayden, proxy: "91234567"}
+    - {action: payee_transfer, payee: new, amount: 50.00}
+- id: core-052
+  say: "send jayden 50"
+  answers: {c0-number: "1234567890", c0-bank: "Harbour Bank", c0-save: "Yes, save Jayden", c0-savecard: '{"name":"Jayden","method":"bank","bank":"Harbour Bank","account":"1234567890"}'}
+  note: "DRAFT: owner to review. Save + pay, bank account (FAST)"
+  expect:
+    - {action: add_payee, payee: Jayden, bank: Harbour Bank, account: "1234567890"}
+    - {action: payee_transfer, payee: new, amount: 50.00}
+- id: core-053
+  say: "send jayden 50"
+  answers: {c0-number: "9123 4567", c0-save: "Yes, save Jayden", c0-savecard: '{"name":"Jayden","method":"card","bank":"Harbour Bank","card_number":"4111 1111 1111 1111"}'}
+  note: "DRAFT: owner to review. Save + pay, card (Luhn valid test number): card payment"
+  expect:
+    - {action: add_payee, payee: Jayden, bank: Harbour Bank, card_number: "4111111111111111"}
+    - {action: card_payment, payee: new, amount: 50.00}
+- id: core-054
+  say: "send jayden 50"
+  answers: {c0-number: "9123 4567", c0-save: "Yes, save Jayden", c0-savecard: '{"name":"Jayden","method":"bill","biller_id":"BL-SINGTEL","ref":"1-77420"}'}
+  note: "DRAFT: owner to review. Save + pay, bill (Singtel directory entry): bill payment"
+  expect:
+    - {action: add_payee, payee: Jayden, biller: BL-SINGTEL, ref: "1-77420"}
+    - {action: bill_payment, payee: new, amount: 50.00}
+- id: core-055
+  say: "add jayden as a payee"
+  answers: {c0-savecard: '{"name":"Jayden","method":"paynow","proxy":"91234567","proxy_kind":"mobile"}'}
+  note: "DRAFT: owner to review. Add only (no payment step): the same card"
+  expect:
+    - {action: add_payee, payee: Jayden, proxy: "91234567"}

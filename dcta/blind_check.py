@@ -23,7 +23,8 @@ from . import config
 from .bank import BankView
 from .models import TransactionDraft
 from .money import to_cents
-from .newpayee import ACCOUNT_RE, account_digits, bank_in, find_accounts
+from .newpayee import ACCOUNT_RE, account_digits, bank_in, card_values_from_words, find_accounts, method_of
+from .paynow import mask_card
 from .numbers import blank_proxies, extract_amount_spans, extract_proxies, normalise_proxy, show_amount
 
 FAIL_MESSAGE = "I couldn't double-check this; please try again."
@@ -94,6 +95,7 @@ class ClaudeBlindChecker:
 
     def check(self, transcript: str, answers: Sequence[str] = ()) -> BlindRun:
         started = time.perf_counter()
+        transcript, answers = mask_card(transcript), [mask_card(a) for a in answers]   # F4: no card number leaves the backend
         try:
             response = self.client.messages.parse(
                 model=self.model,
@@ -252,15 +254,23 @@ class OfflineBlindChecker:
         if answer.strip() == SAVE_NO:
             return items                      # "pay once" adds no words
         if answer.strip().startswith(SAVE_YES_PREFIX):
-            # F3: the payment the question was about becomes "add a payee" (its number is already in payee_words)
-            pays = [i for i, it in enumerate(items) if it.kind == "payment"]
-            out = list(items)
-            if len(pays) == 1:
-                it = out[pays[0]]
-                said = " ".join(extract_proxies(it.payee_words) + find_accounts(it.payee_words)) or None
-                out[pays[0]] = it.model_copy(update={"kind": "add_payee", "amount": None, "amount_words": "", "account_words": said})
+            return items                      # F4: the payment stays; the Save payee card answer adds the "add payee" item
+        if (card := card_values_from_words(answer.strip())) is not None:
+            # F4: the Save payee card. It fills an add item that has no details yet (explicit "add X as a payee"), else it
+            # is the extra "add payee" item that goes with the payment.
+            name, rest = card
+            # the customer may have renamed the payee on the card: the name only widens the payment's payee words
+            out = [it.model_copy(update={"payee_words": f"{it.payee_words} {name}".strip()}) if it.kind == "payment" else it
+                   for it in items]
+            bare = [i for i, it in enumerate(out) if it.kind == "add_payee" and not it.account_words]
+            adds = [i for i, it in enumerate(out) if it.kind == "add_payee"]
+            if len(bare) == 1:
+                out[bare[0]] = out[bare[0]].model_copy(update={"account_words": rest, "payee_words": name})
+            elif adds:                        # the card was edited: its newest answer replaces the earlier one
+                out[adds[-1]] = out[adds[-1]].model_copy(update={"account_words": rest, "payee_words": name})
             else:
-                out.append(BlindItem(payee_words="", amount=None, amount_words="", source_words=None, kind="add_payee"))
+                out.append(BlindItem(payee_words=name, amount=None, amount_words="", source_words=None, kind="add_payee",
+                                     account_words=rest))
             return out
         adds = [i for i, it in enumerate(items) if it.kind == "add_payee" and not it.account_words]
         proxies = extract_proxies(answer)
@@ -312,20 +322,28 @@ def _names_in(words: str, names: list[str]) -> bool:
     return any(n.strip() and _norm(n) in low for n in names)
 
 
-def _new_payee_ok(item: BlindItem, d: TransactionDraft) -> bool:
-    """add_payee: the customer asked to add a payee with this name and this account number or PayNow ID."""
+def _new_payee_ok(item: BlindItem, d: TransactionDraft, bank: BankView | None = None) -> bool:
+    """add_payee: the customer asked to add a payee with this name and the details its method needs (PayNow ID, bank +
+    account number, issuer + card number, or biller + reference), all in the words the blind reader heard."""
     np = d.new_payee or {}
     if item.kind != "add_payee" or not _names_in(item.payee_words, [np.get("name", "")]):
         return False
-    said = item.account_words or ""
-    if np.get("proxy"):
-        return np["proxy"] in extract_proxies(said) or normalise_proxy(said) == np["proxy"]
-    return bool(np.get("account")) and account_digits(np["account"]) in re.sub(r"\D", "", said)
+    said, m = item.account_words or "", method_of(np)
+    if m == "paynow":
+        return np.get("proxy", "") in extract_proxies(said) or normalise_proxy(said) == np.get("proxy")
+    if m == "bill":
+        b = ((bank.billers if bank else {}) or {}).get(np.get("biller_id", ""), {})
+        return bool(b) and bool(np.get("ref")) and _names_in(said, [b.get("name", "")]) and np["ref"].lower() in said.lower()
+    key = "card_number" if m == "card" else "account"
+    digits = re.sub(r"\D", "", said)
+    if m == "card" and (star := re.search(r"\*{4}(\d{4})", said)):    # the live reader only ever sees ****1111
+        return bool(np.get(key)) and np[key][-4:] == star.group(1) and bank_in(said) == np.get("bank")
+    return bool(np.get(key)) and re.sub(r"\D", "", np[key]) in digits and (m != "card" or bank_in(said) == np.get("bank"))
 
 
 def _payee_ok(item: BlindItem, d: TransactionDraft, bank: BankView) -> bool:
     if d.action == "add_payee":
-        return _new_payee_ok(item, d)
+        return _new_payee_ok(item, d, bank)
     if item.kind != "payment":
         return False
     if d.action == "account_transfer":     # F3: the name, the account number and the bank, all from the customer
@@ -379,6 +397,7 @@ def compare(items: list[BlindItem], drafts: list[TransactionDraft], bank: BankVi
     Every draft must match one blind item (payee, amount, source). Blind items left over are allowed only up to
     `dropped`, the payments the customer removed during clarification (owner decision, M3).
     """
+    bank = bank.with_new_payees(drafts)          # F4: a payment may be to a payee this payload saves
     remaining = list(items)
     unmatched: list[TransactionDraft] = []
     for d in drafts:

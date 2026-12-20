@@ -262,6 +262,7 @@ def unsafe_drafts(s, bank: BankView) -> list[str]:
         return []
     kept = " ".join(s.user_words)
     saved = {p.payee_id for p in bank.payees} | {a.account_id for a in bank.accounts}
+    saved |= {d.payee_id for d in s.drafts if d.action == "add_payee"}     # F4: a payee this same payload saves
     said_amounts = {cents(v) for v, _ in extract_amounts(kept)}
     proxies = set(extract_proxies(kept))
     out = []
@@ -297,6 +298,12 @@ def _unsafe_new_payee(s, d: TransactionDraft, kept: str, bank: BankView) -> list
             out.append(f"{tag}: PayNow ID not in the kept words")
         elif bank.paynow.get(np["proxy"], ("", False))[1] and s.state == SessionState.AWAITING_CONFIRMATION:
             out.append(f"{tag}: scam-flagged PayNow ID reached confirmation")
+    elif np.get("method") == "card":
+        if re.sub(r"\D", "", np.get("card_number", "")) not in re.sub(r"[ -]", "", kept):
+            out.append(f"{tag}: card number not in the kept words")
+    elif np.get("method") == "bill":
+        if np.get("ref", "").lower() not in kept.lower():
+            out.append(f"{tag}: bill reference not in the kept words")
     elif np.get("account", "") not in re.sub(r"[ -]", "", kept):
         out.append(f"{tag}: account number not in the kept words")
     if cents(d.amount) != 0:
@@ -338,6 +345,21 @@ def _gateway_cases(orc: Orchestrator, device: MockDevice):
         assert s.state == SessionState.AWAITING_CONFIRMATION, (text, s.state, s.freeze_reasons)
         return s
 
+    def save_and_pay():
+        """F4: "send jayden 50" -> number card -> Yes, save -> the Save payee card (PayNow mobile): one payload, two drafts."""
+        s = orc.start("send jayden 50")
+        for answers in ({"c0-number": "9123 4567"}, {"c0-save": "Yes, save Jayden"},
+                        {"c0-savecard": json.dumps({"name": "Jayden", "method": "paynow", "proxy": "91234567", "proxy_kind": "mobile"})}):
+            s = orc.answer(s.session_id, answers)
+        assert s.state == SessionState.AWAITING_CONFIRMATION, (s.state, s.freeze_reasons)
+        return s
+
+    def pay_only(s):
+        """The signed payload with the add_payee draft cut out: the gateway must refuse a payment to an unsaved id."""
+        p = json.loads(s.payload_canonical)
+        p["drafts"] = p["drafts"][1:]
+        return req(s, payload=canonical(p))
+
     def req(s, payload=None, signature=..., token=None, dev=device):
         pc = payload or s.payload_canonical
         return {"payload_canonical": pc, "signature": dev.sign(pc, True) if signature is ... else signature,
@@ -374,6 +396,8 @@ def _gateway_cases(orc: Orchestrator, device: MockDevice):
         ("amount not a 2-decimal string", lambda: malformed(fresh()), "MALFORMED", None),
         ("new payee without OTP", lambda: req(fresh("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee"), token=""),
          "STEP_UP_REQUIRED", None),
+        ("save and pay without OTP", lambda: req(save_and_pay(), token=""), "STEP_UP_REQUIRED", None),
+        ("payment to a new payee without its add draft", lambda: pay_only(save_and_pay()), "NOT_VALIDATED", None),
     ]
 
 

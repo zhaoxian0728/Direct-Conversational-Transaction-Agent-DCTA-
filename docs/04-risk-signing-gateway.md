@@ -69,3 +69,12 @@ accept/reject writes an audit event. Codes 1-9 exist in the prototype.
 ## Presenter attack buttons
 `POST /api/demo/attack {kind}` fires unsigned, tampered and replayed requests at the gateway and shows
 the reject code. Presenter-only.
+
+## F4: save and pay in one payload
+A new payee can be saved and paid in one signed payload: `drafts = [add_payee, payment]`, the payment's `payee_id` being the
+add draft's new `P-N-` id. The gateway accepts such a payment only when the add draft comes first in the same payload, the payee
+is well formed for its method (PayNow, bank, card or bill: only that method's keys), and the payment's action, rail, name and
+masked text follow from the add draft (`BAD_PAYEE` otherwise). The add always needs step-up. The payee counts as having 0 paid, so the
+S$500 / 24 h cap applies to the payment (S$500.00 passes, S$500.01 is `BLOCKED`). The insert and the payment run in the same
+`BEGIN IMMEDIATE` transaction, so any failure rolls both back. A card number is in the signed bytes (Luhn is re-checked) but is
+never stored: the payee row keeps `Card ****1111`.

@@ -59,7 +59,8 @@ class RiskEngine:
             proxy = (d.new_payee or {}).get("proxy")
             if proxy and bank.paynow.get(proxy, ("", False))[1]:
                 blocked.append(f"{d.payee_account_masked} is flagged in scam reports. I can't save it as a payee.")
-        self._new_payee_cap(drafts, bank, ledger, now, blocked)
+        new_ids = {d.payee_id for d in adds}           # F4: payees this same payload saves
+        self._new_payee_cap(drafts, bank, ledger, now, blocked, new_ids)
         self._one_time_account_cap(drafts, ledger, now, blocked)
         for d in drafts:
             cents = to_cents(d.amount)
@@ -67,9 +68,9 @@ class RiskEngine:
                 blocked.append(f"{d.payee_account_masked} is flagged in scam reports. This payment is blocked to protect you.")
             if cents > LIMITS["step_up_single"]:
                 step_up.append(f"{d.payee_display}: {_sgd(cents)} is above the {_sgd_whole(LIMITS['step_up_single'])} single-payment threshold")
-            if d.payee_id.startswith(("P-", "B-")):
-                p = bank.payee_by_id(d.payee_id)
-                if (p.added_by == "seed" and p.added_days_ago * 24 < config.NEW_PAYEE_HOURS and d.payee_id not in paid_payees
+            if d.payee_id.startswith(("P-", "B-")) and d.payee_id not in new_ids:
+                p = next((x for x in bank.payees if x.payee_id == d.payee_id), None)
+                if p is not None and (p.added_by == "seed" and p.added_days_ago * 24 < config.NEW_PAYEE_HOURS and d.payee_id not in paid_payees
                         and cents > LIMITS["new_payee_amount"]):
                     step_up.append(f"{p.display_name} was added in the last {config.NEW_PAYEE_HOURS} hours and this first "
                                    f"payment is above {_sgd_whole(LIMITS['new_payee_amount'])}")
@@ -97,6 +98,11 @@ class RiskEngine:
             oldest = min((_aware(t["created_at"]) for t in ledger if t["payee_id"] == draft.payee_id), default=now)
             return {"payee": draft.payee_display, "left_cents": LIMITS["new_payee_cap"] - paid - others,
                     "ends_at": oldest + timedelta(hours=config.NEW_PAYEE_HOURS)}
+        if draft.action != "add_payee" and any(d.action == "add_payee" and d.payee_id == draft.payee_id for d in drafts):
+            # F4: saved by this same payload. GUESS: the window really starts when it is saved; shown as now + 24 h.
+            others = sum(to_cents(d.amount) for d in drafts if d is not draft and d.action != "add_payee" and d.payee_id == draft.payee_id)
+            return {"payee": draft.payee_display, "left_cents": LIMITS["new_payee_cap"] - others,
+                    "ends_at": utcnow() + timedelta(hours=config.NEW_PAYEE_HOURS)}
         p = next((x for x in bank.payees if x.payee_id == draft.payee_id), None)
         if draft.action == "add_payee" or p is None or p.added_by != "assistant" or p.added_days_ago * 24 >= config.NEW_PAYEE_HOURS:
             return None
@@ -125,11 +131,18 @@ class RiskEngine:
 
     @staticmethod
     def _new_payee_cap(drafts: list[TransactionDraft], bank: BankView, ledger: list[dict], now: datetime,
-                       blocked: list[str]) -> None:
+                       blocked: list[str], new_ids: set[str] = frozenset()) -> None:
         """Payees added through the assistant may receive at most new_payee_cap in their first NEW_PAYEE_HOURS
         (already paid since they were added plus this payload). Above it: blocked."""
         cap = LIMITS["new_payee_cap"]
         for pid in dict.fromkeys(d.payee_id for d in drafts):
+            if pid in new_ids:              # F4: saved by this payload, so nothing has been paid to it yet
+                total = sum(to_cents(d.amount) for d in drafts if d.payee_id == pid)
+                if total > cap:
+                    name = next(d.payee_display for d in drafts if d.payee_id == pid)
+                    blocked.append(f"{name} is a new payee. New payees can receive up to {_sgd_whole(cap)} in their first "
+                                   f"{config.NEW_PAYEE_HOURS} hours; this would be {_sgd(total)}.")
+                continue
             p = next((x for x in bank.payees if x.payee_id == pid), None)
             if p is None or p.added_by != "assistant" or p.added_days_ago * 24 >= config.NEW_PAYEE_HOURS:
                 continue

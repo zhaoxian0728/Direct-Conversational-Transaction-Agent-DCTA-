@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 
 from .numbers import normalise_proxy
-from .paynow import classify, display_proxy, format_problem
+from .paynow import classify, display_proxy, format_problem, luhn_ok
 
 # Demo banks only (neutral names, docs/01). Bank name -> words a customer may use for it.
 BANKS: dict[str, list[str]] = {
@@ -71,22 +71,192 @@ def masked_account(bank: str, account: str) -> str:
     return f"{bank} ****{account_digits(account)[-4:]}"
 
 
+METHODS = ("paynow", "bank", "card", "bill")
+# F4: the keys a new payee may carry, by method. Anything else is rejected (fail closed); the form drops hidden fields first.
+METHOD_KEYS = {"paynow": {"name", "method", "bank", "proxy"}, "bank": {"name", "method", "bank", "account"},
+               "card": {"name", "method", "bank", "card_number"}, "bill": {"name", "method", "biller_id", "ref"}}
+CAP_LINE = "S$500 limit for 24 hours for payees added through the assistant."
+NAME_EMPTY = "Add a name so you can pay them by voice later."
+MOBILE_PROBLEM = "Singapore mobile numbers have 8 digits and start with 8 or 9."
+CARD_PROBLEM = "That card number doesn't look right. Check every digit."
+BILL_REF_PROBLEM = "That reference doesn't match this biller's format."
+Billers = dict[str, dict]       # biller id -> {"name", "ref_format", "ref_hint", "example", ...}
+
+
+def method_of(np: dict) -> str | None:
+    """`method` as signed; a dict from before F4 (no `method`) is PayNow when bank is PayNow, else a bank account."""
+    m = np.get("method")
+    if m is not None:
+        return m if m in METHODS else None
+    return "paynow" if np.get("bank") == PAYNOW_BANK else "bank"
+
+
+def card_digits(number: str | None) -> str:
+    return re.sub(r"\D", "", number or "")
+
+
+def card_problem(number: str | None) -> str | None:
+    raw = number or ""
+    d = card_digits(raw)
+    if re.search(r"[^\d\s-]", raw) or not 13 <= len(d) <= 19 or not luhn_ok(d):
+        return CARD_PROBLEM
+    return None
+
+
+def bill_problem(biller_id: str | None, ref: str | None, billers: Billers | None) -> str | None:
+    """Reference format per biller (its `ref_format`), 6 to 20 characters of digits, letters and dashes."""
+    if billers is None:
+        return "biller directory unavailable"
+    b = billers.get(biller_id or "")
+    if b is None:
+        return "unknown biller"
+    r = (ref or "").strip()
+    if not 6 <= len(r) <= 20 or not re.fullmatch(r"[A-Za-z0-9-]+", r) or not re.fullmatch(b["ref_format"], r):
+        return f"{BILL_REF_PROBLEM} {b.get('ref_hint', '')}".strip()
+    return None
+
+
+def masked_card(issuer: str, number: str) -> str:
+    return f"{issuer} card ****{card_digits(number)[-4:]}"
+
+
 def masked_destination(np: dict[str, str]) -> str:
-    """What the UI shows for a new payee's account: masked number, or the masked PayNow proxy."""
-    if np.get("bank") == PAYNOW_BANK:
+    """What the UI shows for a new payee's account: masked number, masked card, PayNow proxy or bill reference."""
+    m = method_of(np)
+    if m == "paynow":
         return display_proxy(np.get("proxy", ""))
+    if m == "card":
+        return masked_card(np.get("bank", ""), np.get("card_number", ""))
+    if m == "bill":
+        return f"Acct {np.get('ref', '')}"
     return masked_account(np.get("bank", ""), np.get("account", ""))
 
 
-def details_problem(np: dict[str, str]) -> str | None:
-    """Re-check of a new payee as signed in the payload (gateway): name, then bank + account or proxy."""
+def payee_fields(np: dict[str, str], billers: Billers | None = None) -> dict:
+    """The `payees` columns a new payee becomes (gateway insert). A card number is never stored: last 4 only."""
+    m = method_of(np)
+    if m == "paynow":
+        return {"kind": "person", "bank": PAYNOW_BANK, "account_masked": display_proxy(np["proxy"]), "paynow_proxy": np["proxy"]}
+    if m == "card":
+        return {"kind": "card", "bank": np["bank"], "account_masked": f"Card ****{card_digits(np['card_number'])[-4:]}"}
+    if m == "bill":
+        return {"kind": "biller", "bank": "Biller", "account_masked": f"Acct {np['ref']}", "bill_ref": np["ref"],
+                "bill_ref_format": (billers or {})[np["biller_id"]]["ref_format"]}
+    return {"kind": "person", "bank": np["bank"], "account_masked": f"****{account_digits(np['account'])[-4:]}"}
+
+
+def paynow_proxy_problem(proxy: str | None) -> str | None:
+    p = proxy or ""
+    if not p:
+        return "missing PayNow proxy"
+    if classify(p) is None and re.fullmatch(r"\d{1,12}", p):
+        return MOBILE_PROBLEM
+    return format_problem(p)
+
+
+def details_problem(np: dict[str, str], billers: Billers | None = None) -> str | None:
+    """Re-check of a new payee as signed in the payload (gateway): name, the method, only that method's fields."""
     if name_problem(np.get("name", "")):
         return NAME_PROBLEM
-    if np.get("bank") == PAYNOW_BANK:
-        return format_problem(np.get("proxy", "")) if np.get("proxy") else "missing PayNow proxy"
+    m = method_of(np)
+    if m is None:
+        return f"unknown method {np.get('method')!r}"
+    extra = set(np) - METHOD_KEYS[m]
+    if extra:
+        return f"fields that don't belong to {m}: {sorted(extra)}"
+    if m == "paynow":
+        if np.get("bank") not in (None, PAYNOW_BANK):
+            return "PayNow payee must not name a bank"
+        return paynow_proxy_problem(np.get("proxy"))
+    if m == "bill":
+        return bill_problem(np.get("biller_id"), np.get("ref"), billers)
     if np.get("bank") not in BANKS:
         return f"unknown bank {np.get('bank')!r}"
-    return account_problem(np.get("account"))
+    return card_problem(np.get("card_number")) if m == "card" else account_problem(np.get("account"))
+
+
+def _typed_number(raw: str) -> str:
+    return account_digits(raw) if not re.search(r"[^\d\s-]", raw) else raw
+
+
+def normalise_card_values(values: dict) -> dict[str, str]:
+    """Save payee card values -> a `new_payee` dict. Keeps the chosen method's fields only (typed values of hidden
+    methods are ignored), trims, cleans the name and stores typed numbers as digits. Does not validate."""
+    m = values.get("method")
+    out: dict[str, str] = {"name": clean_name(str(values.get("name") or "")), "method": m if m in METHODS else ""}
+    s = lambda k: str(values.get(k) or "").strip()      # noqa: E731
+    if m == "paynow":
+        out.update(bank=PAYNOW_BANK, proxy=normalise_proxy(s("proxy")))
+    elif m == "bank":
+        out.update(bank=s("bank"), account=_typed_number(s("account")))
+    elif m == "card":
+        out.update(bank=s("bank"), card_number=_typed_number(s("card_number")))
+    elif m == "bill":
+        out.update(biller_id=s("biller_id"), ref=s("ref").upper())
+    return out
+
+
+CARD_WORDS_PREFIX = "Payee details - "
+
+
+def card_words(np: dict[str, str], billers: Billers | None = None) -> str:
+    """The Save payee card as words, appended to what the customer said so the Validation Agent and the blind check see
+    it (the same way F3 adds the typed number). Holds the full number: masked wherever the page, audit or DB sees it."""
+    m = method_of(np)
+    if m == "paynow":
+        what = f"PayNow {np.get('proxy', '')}"
+    elif m == "card":
+        what = f"{np.get('bank', '')} card {np.get('card_number', '')}"
+    elif m == "bill":
+        what = f"{(billers or {}).get(np.get('biller_id', ''), {}).get('name', '')} bill reference {np.get('ref', '')}"
+    else:
+        what = f"{np.get('bank', '')} account {np.get('account', '')}"
+    return f"{CARD_WORDS_PREFIX}{np.get('name', '')}: {what}"
+
+
+def card_values_from_words(words: str) -> tuple[str, str] | None:
+    """(name, rest) from `card_words` text, else None."""
+    if not words.startswith(CARD_WORDS_PREFIX) or ":" not in words:
+        return None
+    name, rest = words[len(CARD_WORDS_PREFIX):].split(":", 1)
+    return name.strip(), rest.strip()
+
+
+def card_field_problems(values: dict, billers: Billers | None = None) -> dict[str, str]:
+    """Per-field messages for the Save payee card (field -> text); {} means it can continue. Same rules as the gateway."""
+    np = normalise_card_values(values)
+    out: dict[str, str] = {}
+    if not np["name"]:
+        out["name"] = NAME_EMPTY
+    elif name_problem(np["name"]):
+        out["name"] = NAME_PROBLEM
+    m = np["method"]
+    if not m:
+        out["method"] = "Choose how you pay them."
+    elif m == "paynow":
+        want = values.get("proxy_kind")                # the second segmented control: mobile | nric | uen
+        if not np["proxy"]:
+            out["proxy"] = "Enter their PayNow number."
+        elif (p := paynow_proxy_problem(np["proxy"])):
+            out["proxy"] = p
+        elif want in ("mobile", "nric", "uen") and classify(np["proxy"]) != want:
+            out["proxy"] = MOBILE_PROBLEM if want == "mobile" else f"That isn't a {'NRIC/FIN' if want == 'nric' else 'UEN'}."
+    elif m == "bank":
+        if np["bank"] not in BANKS:
+            out["bank"] = "Choose a bank."
+        if not np["account"] or account_problem(np["account"]):
+            out["account"] = ACCOUNT_PROBLEM
+    elif m == "card":
+        if np["bank"] not in BANKS:
+            out["bank"] = "Choose the card issuer."
+        if card_problem(np["card_number"]):
+            out["card_number"] = CARD_PROBLEM
+    elif m == "bill":
+        if np["biller_id"] not in (billers or {}):
+            out["biller_id"] = "Choose a biller."
+        elif (p := bill_problem(np["biller_id"], np["ref"], billers)):
+            out["ref"] = p
+    return out
 
 
 def aliases_for(name: str) -> list[str]:

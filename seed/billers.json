@@ -1,0 +1,90 @@
+[
+ {
+  "id": "BL-SP",
+  "name": "SP Group",
+  "aliases": [
+   "sp",
+   "sp group",
+   "sp services"
+  ],
+  "ref_format": "^\\d{2}-\\d{4}-\\d$",
+  "ref_hint": "e.g. 88-2231-4",
+  "example": "88-2231-4"
+ },
+ {
+  "id": "BL-SINGTEL",
+  "name": "Singtel",
+  "aliases": [
+   "singtel"
+  ],
+  "ref_format": "^\\d-\\d{5}$",
+  "ref_hint": "e.g. 1-77420",
+  "example": "1-77420"
+ },
+ {
+  "id": "BL-TOWNCOUNCIL",
+  "name": "Town Council",
+  "aliases": [
+   "town council",
+   "conservancy"
+  ],
+  "ref_format": "^TC-\\d{6}$",
+  "ref_hint": "e.g. TC-104882",
+  "example": "TC-104882"
+ },
+ {
+  "id": "BL-ISLANDBB",
+  "name": "Island Broadband",
+  "aliases": [
+   "island broadband",
+   "island"
+  ],
+  "ref_format": "^\\d{4}-\\d{6}$",
+  "ref_hint": "e.g. 2041-558312",
+  "example": "2041-558312"
+ },
+ {
+  "id": "BL-METROGAS",
+  "name": "Metro Gas",
+  "aliases": [
+   "metro gas",
+   "gas"
+  ],
+  "ref_format": "^MG\\d{8}$",
+  "ref_hint": "e.g. MG20418835",
+  "example": "MG20418835"
+ },
+ {
+  "id": "BL-HARBOURWATER",
+  "name": "Harbour Water Board",
+  "aliases": [
+   "harbour water",
+   "water"
+  ],
+  "ref_format": "^\\d{3}-\\d{3}-\\d{3}$",
+  "ref_hint": "e.g. 410-228-097",
+  "example": "410-228-097"
+ },
+ {
+  "id": "BL-GREENLEAF",
+  "name": "Greenleaf Insurance",
+  "aliases": [
+   "greenleaf",
+   "insurance"
+  ],
+  "ref_format": "^GL-\\d{7}$",
+  "ref_hint": "e.g. GL-5530142",
+  "example": "GL-5530142"
+ },
+ {
+  "id": "BL-SUNRISE",
+  "name": "Sunrise Mobile",
+  "aliases": [
+   "sunrise",
+   "sunrise mobile"
+  ],
+  "ref_format": "^\\d{9}$",
+  "ref_hint": "e.g. 604411872",
+  "example": "604411872"
+ }
+]

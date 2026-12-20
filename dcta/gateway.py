@@ -12,7 +12,8 @@ Checks, in order (docs/04):
   8. risk re-assessed here: blocked -> BLOCKED
   9. step-up needs a valid approval token for this payload -> STEP_UP_REQUIRED
  10. a new payee (add_payee) is well formed, unused and not a saved name -> BAD_PAYEE
- 11. balances still cover the payments -> INSUFFICIENT_FUNDS
+     F4: a payment to a payee that isn't saved yet must follow that payee's add_payee draft in this same payload
+     11. balances still cover the payments -> INSUFFICIENT_FUNDS
 
 An add_payee draft moves no money (amount "0.00"); the gateway inserts the payee row in the same transaction.
 Risk always steps it up, so a payee is only ever saved with a signature and a one-time code.
@@ -43,8 +44,8 @@ from .db import (AccountRow, ApprovalRow, DeviceRow, NonceRow, PayeeRow, Transac
                  sg_time_str, utcnow, write_session)
 from .models import TransactionDraft
 from .money import from_cents, to_cents
-from .newpayee import (BANKS, PAYNOW_BANK, account_digits, account_payee_id, account_problem, aliases_for, details_problem,
-                       masked_account, masked_destination)
+from .newpayee import (BANKS, account_digits, account_payee_id, account_problem, aliases_for, details_problem,
+                       masked_account, masked_destination, method_of, payee_fields)
 from .risk import RiskEngine
 from .signing import OtpService, canonical, load_public_key, payload_hash, verify
 
@@ -132,6 +133,7 @@ class MockGateway:
             drafts = [TransactionDraft(**d) for d in payload["drafts"]]
             cents = [to_cents(d["amount"]) for d in payload["drafts"]]          # from the signed strings, never floats
             view = bank_queries.load(customer_id, self.db_path, db=s)
+            self._check_pay_new(drafts, {p.payee_id for p in view.payees})     # before risk, which looks payees up
             risk = self.risk.assess(drafts, view, db=s)
             if risk.level == "blocked":
                 raise GatewayRejected("BLOCKED", "; ".join(risk.reasons))
@@ -147,7 +149,7 @@ class MockGateway:
             rows, added = [], []
             for d, c in zip(drafts, cents):
                 if d.action == "add_payee":
-                    added.append(self._insert_payee(s, customer_id, d, now))
+                    added.append(self._insert_payee(s, customer_id, d, now, view.billers))
                     continue
                 s.get(AccountRow, (customer_id, d.source_account_id)).balance_cents -= c
                 if d.action == "own_transfer":
@@ -173,7 +175,7 @@ class MockGateway:
             if d.action != "add_payee":
                 continue
             np = d.new_payee or {}
-            problem = details_problem(np) if np else "missing new payee details"
+            problem = details_problem(np, view.billers) if np else "missing new payee details"
             if problem:
                 raise GatewayRejected("BAD_PAYEE", f"new payee: {problem}")
             if not d.payee_id.startswith("P-N-") or ids.count(d.payee_id) > 1 or s.get(PayeeRow, (customer_id, d.payee_id)):
@@ -182,6 +184,30 @@ class MockGateway:
                 raise GatewayRejected("BAD_PAYEE", f"a saved payee is already called {np['name']!r}")
             if d.payee_display != np["name"] or d.payee_account_masked != masked_destination(np):
                 raise GatewayRejected("BAD_PAYEE", "shown payee details don't match the new payee")
+        MockGateway._check_pay_new(drafts, {p.payee_id for p in view.payees})
+
+    @staticmethod
+    def _check_pay_new(drafts: list[TransactionDraft], saved: set[str]) -> None:
+        """F4: a payment to a payee that isn't saved yet is only valid when this payload's own add_payee draft (earlier in
+        the list) saves exactly that payee, and the payment's action, rail and shown details follow from it."""
+        added: dict[str, TransactionDraft] = {}
+        for d in drafts:
+            if d.action == "add_payee":
+                added[d.payee_id] = d
+                continue
+            if d.action not in ("payee_transfer", "bill_payment", "card_payment") or d.payee_id in saved:
+                continue
+            add = added.get(d.payee_id)
+            if add is None:
+                raise GatewayRejected("BAD_PAYEE", f"payment to {d.payee_id!r}, which isn't saved and isn't added earlier in this payload")
+            np, m = add.new_payee or {}, method_of(add.new_payee or {})
+            action, rail = {"paynow": ("payee_transfer", "PayNow"), "card": ("card_payment", "Card payment"),
+                            "bill": ("bill_payment", "Bill payment"),
+                            "bank": ("payee_transfer", "Internal" if np.get("bank") == "VoicePay" else "FAST")}[m]
+            if (d.action, d.rail) != (action, rail):
+                raise GatewayRejected("BAD_PAYEE", f"a payment to a new {m} payee must be {action} on {rail}")
+            if d.payee_display != add.payee_display or d.payee_account_masked != add.payee_account_masked or d.one_time:
+                raise GatewayRejected("BAD_PAYEE", "payment details don't match the payee saved in this payload")
 
     @staticmethod
     def _check_one_time(drafts: list[TransactionDraft], view) -> None:
@@ -209,13 +235,10 @@ class MockGateway:
                 raise GatewayRejected("BAD_RECIPIENT", "a bank-account transfer must be a one-time payment")
 
     @staticmethod
-    def _insert_payee(s: Session, customer_id: str, d: TransactionDraft, now: datetime) -> TransactionDraft:
+    def _insert_payee(s: Session, customer_id: str, d: TransactionDraft, now: datetime, billers: dict) -> TransactionDraft:
         np = d.new_payee or {}
-        proxy = np.get("proxy") if np.get("bank") == PAYNOW_BANK else None
-        masked = masked_destination(np) if proxy else masked_destination(np).removeprefix(f"{np['bank']} ")
-        s.add(PayeeRow(customer_id=customer_id, id=d.payee_id, kind="person", display_name=np["name"],
-                       aliases=aliases_for(np["name"]), bank=np["bank"], account_masked=masked, usual_amount_cents=0,
-                       added_at=now, added_by="assistant", paynow_proxy=proxy))
+        s.add(PayeeRow(customer_id=customer_id, id=d.payee_id, display_name=np["name"], aliases=aliases_for(np["name"]),
+                       usual_amount_cents=0, added_at=now, added_by="assistant", **payee_fields(np, billers)))
         return d
 
     @staticmethod

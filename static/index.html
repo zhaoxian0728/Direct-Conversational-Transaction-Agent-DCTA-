@@ -252,6 +252,19 @@
   .saveopt .ic svg { width:18px; height:18px; fill:none; stroke:#334155; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
   .saveopt b { display:block; font-size:14.5px; } .saveopt small { color:var(--muted); font-weight:400; font-size:13px; }
   .saveopt:disabled { opacity:.45; } .saveopt.sel { background:var(--primary-dark); color:#fff; opacity:1; } .saveopt.sel small { color:#DCE9FA; }
+  /* F4: Save payee card (b4..b4e), payee check (b5) */
+  .scard .schead { display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .scard .schead b { font-size:16px; } .scard .schead span { color:var(--muted); font-size:13px; margin-left:auto; }
+  .scard .seg { display:flex; gap:4px; background:#F1F3F6; border-radius:12px; padding:4px; }
+  .scard .seg button { flex:1; border:0; background:none; border-radius:9px; height:36px; font-weight:600; font-size:14px; color:var(--muted); cursor:pointer; }
+  .scard .seg button[aria-pressed="true"] { background:#fff; color:var(--primary-dark); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .scard .req { color:#B42318; margin-left:4px; }
+  .scard .box .pre { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .scard .ferr { color:var(--bad); font-size:13px; font-weight:600; display:flex; gap:6px; }
+  .scard .fhelp { color:var(--muted); font-size:13px; }
+  .scard .box select { border:0; flex:1; background:none; height:44px; font-size:15px; }
+  .scard .box select:focus-visible { outline:none; }
+  .capbox { display:flex; gap:10px; background:var(--tint); border:1px solid #C9DDF5; color:var(--primary-dark); border-radius:12px; padding:12px 14px; font-size:14px; margin-top:12px; }
+  .capbox svg { width:20px; height:20px; flex:none; fill:none; stroke:var(--primary); stroke-width:1.8; }
   .capline { align-self:stretch; display:flex; gap:8px; color:var(--muted); font-size:13.5px; } .capline b { color:var(--ink); }
   .oncetag { display:inline-block; margin-left:8px; font-size:12px; font-weight:600; background:#F1F3F6; color:#374151; border-radius:999px; padding:1px 10px; vertical-align:2px; }
   .editform .heardbox, .editform .warnline { margin-top:8px; }
@@ -532,11 +545,22 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- F4: payee check (mock-up b5). Filled by fixed code from the add_payee draft in the canonical payload. -->
+<div class="backdrop" id="payeeModal" style="z-index:24" role="dialog" aria-modal="true" aria-labelledby="payeeTitle">
+  <div class="modal">
+    <h3 id="payeeTitle">Is this the right person?</h3>
+    <div class="sub">Check the new payee before we save it.</div>
+    <div id="payeeRows"></div>
+    <div class="capbox" id="payeeCap"></div>
+    <div class="actions"><button class="btn txt" id="payeeCancel" type="button">Cancel</button><button class="btn out" id="payeeEdit" type="button">Edit</button><button class="btn" id="payeeYes" type="button">Yes</button></div>
+  </div>
+</div>
+
 <!-- Confirmation modal: filled only from the canonical payload (the exact bytes that get signed). -->
 <div class="backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
   <div class="modal">
     <h3 id="confirmTitle">Confirm payment</h3>
-    <div class="sub">Check every detail. Next you will verify it's you.</div>
+    <div class="sub" id="confirmSub">Check every detail. Next you will verify it's you.</div>
     <div id="confirmRows"></div>
     <div id="confirmExtra"></div>
     <div class="actions"><button class="btn txt" id="cancelBtn">Cancel payment</button><button class="btn out" id="editBtn">Edit</button><button class="btn" id="confirmBtn">Confirm and sign</button></div>
@@ -1286,6 +1310,7 @@ function renderQuestion(s, ignoredShown) {
   s.clarifications.forEach((c, i) => {
     if (c.kind === "number_card") return numberCard(s, c);
     if (c.kind === "save_choice") return saveChoice(s, c);
+    if (c.kind === "save_card") return saveCard(s, c);
     bubble(esc(c.question), "bot");
     if (!c.options.length) return;                    // a free answer: typed into the main box
     const box = add(el("div", "options")); box.dataset.live = "1";
@@ -1412,6 +1437,179 @@ function saveChoice(s, c) {
   openQuestion = { sid: s.session_id, c }; setComposer();
 }
 
+/* ---------- F4: Save payee card (mock-ups b4 to b4e) ----------
+   Drawn by fixed code. The page only collects what the customer typed, pasted or dictated; every rule (formats, Luhn,
+   NRIC checksum, biller reference) is asked of the backend (`/api/payee/check`) and checked again by the resolver and the
+   gateway. Only the chosen method's fields are shown and sent. The card number goes nowhere but the backend. */
+const CARD_PILL = { said: "From what you said", typed: "You typed this", heard: "Heard, please check" };
+const PROXY_KIND_LABEL = { mobile: "PayNow mobile", nric: "PayNow NRIC/FIN", uen: "PayNow UEN" };
+const CLOCK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const capCents = () => Number((customer && customer.new_payee_cap) || 500);
+const capText = () => `<b>S$${capCents().toLocaleString("en-SG")} limit for 24 hours</b> for payees added through the assistant.`;
+function saveCard(s, c, ctl) {
+  ctl = ctl || {};
+  const cd = c.card || {}, v0 = cd.values || {};
+  const st = { name: v0.name || c.name || "", method: v0.method || "paynow", proxy_kind: v0.proxy_kind || "mobile", proxy: v0.proxy || "",
+    bank: v0.bank || "", account: v0.account || "", card_number: v0.card_number || "", biller_id: v0.biller_id || "", ref: v0.ref || "" };
+  const origin = { ...(cd.origins || {}) }, dirty = {}, problems = { ...(cd.problems || {}) };
+  Object.keys(problems).forEach(k => { dirty[k] = true; });
+  let ok = false, seq = 0, timer = null, found = "";
+  if (c.alert && !ctl.edit) add(el("div", "alertline", `${ALERT_SVG}<span>${esc(c.alert)}</span>`));
+  const root = add(el("div", "ncard scard")); root.dataset.live = "1";
+  const banks = (customer && customer.banks) || ["VoicePay", "Harbour Bank", "Lion City Bank"], billers = (customer && customer.billers) || [];
+  const payload = () => {
+    const v = { name: st.name.trim(), method: st.method, origins: origin };
+    if (st.method === "paynow") Object.assign(v, { proxy: st.proxy, proxy_kind: st.proxy_kind });
+    else if (st.method === "bank") Object.assign(v, { bank: st.bank, account: st.account });
+    else if (st.method === "card") Object.assign(v, { bank: st.bank, card_number: st.card_number });
+    else Object.assign(v, { biller_id: st.biller_id, ref: st.ref });
+    return v;
+  };
+  const fields = () => {
+    if (st.method === "paynow") return [["proxy", PROXY_KIND_LABEL[st.proxy_kind], "number", st.proxy_kind === "mobile" ? "e.g. 9123 4567" : st.proxy_kind === "nric" ? "e.g. S1234567D" : "e.g. 201912345A"]];
+    if (st.method === "bank") return [["bank", "Bank", "select:" + banks.join("|"), "Choose the bank"], ["account", "Account number", "number", "e.g. 201-55318-7"]];
+    if (st.method === "card") return [["bank", "Card issuer", "select:" + banks.join("|"), "Choose issuer"], ["card_number", "Card number", "number", "e.g. 4111 •••• •••• 1111"]];
+    return [["biller_id", "Biller", "select:" + billers.map(b => b.id).join("|"), "Choose a biller"], ["ref", "Account or reference number", "number", "e.g. 1-2345678"]];
+  };
+  const pillCls = (k) => "pillrow " + (origin[k] === "heard" ? "heard" : origin[k] === "said" ? "said" : "");
+  const fieldHtml = ([key, label, type, ph]) => {
+    const sel = type.startsWith("select:"), opts = sel ? type.slice(7).split("|") : [];
+    const options = sel ? `<option value="">${esc(ph || "Choose")}</option>` + opts.map(o => { const b = key === "biller_id" ? billers.find(x => x.id === o) : null;
+      return `<option value="${esc(o)}"${st[key] === o ? " selected" : ""}>${esc(b ? b.name : o)}</option>`; }).join("") : "";
+    const pre = key === "proxy" && st.proxy_kind === "mobile" ? `<span class="pre">+65</span>` : "";
+    const paste = !sel ? `<button type="button" class="pastebtn" data-paste="${key}">Paste</button>` : "";
+    return `<div class="lab"><label for="sp-${key}">${esc(label)}<span class="req" aria-hidden="true">*</span></label><span class="${pillCls(key)}" id="sp-pill-${key}"${origin[key] ? "" : " hidden"}>${esc(CARD_PILL[origin[key]] || "")}</span></div>
+      <div class="box" id="sp-box-${key}">${pre}${sel ? `<select id="sp-${key}" data-key="${key}" aria-label="${esc(label)}">${options}</select>` : `<input id="sp-${key}" data-key="${key}" inputmode="text" autocomplete="off" placeholder="${esc(ph || "")}" value="${esc(st[key])}" aria-describedby="sp-err-${key}">`}${paste}
+        <button type="button" class="micb" data-mic="${key}" aria-label="Say ${esc(label.toLowerCase())}">${EDIT_MIC_SVG}</button></div>
+      <div class="heardbox" id="sp-heard-${key}" hidden>${ALERT_SVG.replace("<svg", '<svg width="18" height="18" style="flex:none;fill:none;stroke:var(--warn);stroke-width:1.8"')}<span></span></div>
+      <div class="ferr" id="sp-err-${key}" role="alert"></div>`;
+  };
+  const build = () => {
+    const bill = st.method === "bill" ? billers.find(b => b.id === st.biller_id) : null;
+    root.innerHTML = `<div class="schead"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:var(--primary);stroke-width:1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/></svg><b>Save payee</b><span>Only a name and one way to pay</span></div>
+      <div class="lab"><label for="sp-name">Name<span class="req" aria-hidden="true">*</span></label><span class="${pillCls("name")}" id="sp-pill-name"${origin.name ? "" : " hidden"}>${esc(CARD_PILL[origin.name] || "")}</span></div>
+      <div class="box" id="sp-box-name"><input id="sp-name" data-key="name" autocomplete="off" placeholder="Name, e.g. Jayden Tan" value="${esc(st.name)}" aria-describedby="sp-err-name"><button type="button" class="micb" data-mic="name" aria-label="Say the name">${EDIT_MIC_SVG}</button></div>
+      <div class="heardbox" id="sp-heard-name" hidden><span></span></div>
+      <div class="ferr" id="sp-err-name" role="alert"></div>
+      <div class="lab"><span id="sp-how">How do you pay them?<span class="req" aria-hidden="true">*</span></span></div>
+      <div class="seg" role="group" aria-labelledby="sp-how">${[["paynow", "PayNow"], ["bank", "Bank"], ["card", "Card"], ["bill", "Bill"]].map(([m, l]) => `<button type="button" data-method="${m}" aria-pressed="${st.method === m}">${l}</button>`).join("")}</div>
+      ${st.method === "paynow" ? `<div class="seg" role="group" aria-label="PayNow type">${[["mobile", "Mobile"], ["nric", "NRIC/FIN"], ["uen", "UEN"]].map(([m, l]) => `<button type="button" data-kind="${m}" aria-pressed="${st.proxy_kind === m}">${l}</button>`).join("")}</div>` : ""}
+      ${fields().map(fieldHtml).join("")}
+      <div class="numkind" id="sp-found" aria-live="polite"></div>
+      ${bill ? `<div class="fhelp">Billers come from the bank's biller list, so you only add your own reference. ${esc(bill.hint || "")}</div>` : ""}
+      ${st.method === "card" ? `<div class="fhelp">We only show the last 4 digits after you save.${ctl.edit && !st.card_number ? " Type the card number again." : ""}</div>` : ""}
+      <div class="capline"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none;fill:none;stroke:var(--primary);stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${capText()}</span></div>
+      <div class="ncbtns"><button type="button" class="btn out" id="sp-cancel">Cancel</button><button type="button" class="btn main" id="sp-go" disabled>Continue</button></div>`;
+    bind(); show();
+  };
+  const show = () => {
+    ["name", ...fields().map(f => f[0])].forEach(k => {
+      const e = root.querySelector(`#sp-err-${k}`), b = root.querySelector(`#sp-box-${k}`), msg = dirty[k] ? problems[k] : "";
+      if (e) e.textContent = msg || ""; if (b) b.classList.toggle("err", !!msg);
+    });
+    root.querySelector("#sp-found").textContent = found;
+    root.querySelector("#sp-go").disabled = !ok;
+  };
+  const check = () => {
+    clearTimeout(timer); ok = false; const go = root.querySelector("#sp-go"); if (go) go.disabled = true;
+    const mine = ++seq;
+    timer = setTimeout(async () => {
+      let r; try { r = await api("/api/payee/check", { values: payload() }); } catch (e) { return; }
+      if (mine !== seq) return;
+      Object.keys(problems).forEach(k => delete problems[k]); Object.assign(problems, r.problems || {});
+      ok = !!r.ok; found = r.registered_name ? `Found: registered to ${r.registered_name}` : "";
+      show();
+    }, 250);
+  };
+  const setField = (key, value, how, words) => {
+    st[key] = value; origin[key] = how; dirty[key] = true;
+    const input = root.querySelector(`#sp-${key}`); if (input && input.value !== value) input.value = value;
+    const pill = root.querySelector(`#sp-pill-${key}`); if (pill) { pill.hidden = false; pill.textContent = CARD_PILL[how]; pill.className = pillCls(key); }
+    const hb = root.querySelector(`#sp-heard-${key}`);
+    if (hb) { hb.hidden = how !== "heard"; if (words) hb.querySelector("span").innerHTML = `Heard <b>"${esc(words)}"</b>. Check every digit before you go on.`; }
+    check();
+  };
+  function bind() {
+    root.querySelectorAll("[data-method]").forEach(b => b.onclick = () => { st.method = b.dataset.method; found = ""; Object.keys(problems).forEach(k => delete problems[k]); build(); check(); });
+    root.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { st.proxy_kind = b.dataset.kind; build(); check(); });
+    root.querySelectorAll("input[data-key], select[data-key]").forEach(i => {
+      i.addEventListener(i.tagName === "SELECT" ? "change" : "input", () => setField(i.dataset.key, i.value, "typed"));
+    });
+    root.querySelectorAll("[data-paste]").forEach(b => b.onclick = async () => {
+      try { const t = await navigator.clipboard.readText(); if (t) setField(b.dataset.paste, t.trim().slice(0, 40), "typed"); }
+      catch (e) { toast("Paste with Ctrl+V into the box."); root.querySelector(`#sp-${b.dataset.paste}`).focus(); }
+    });
+    root.querySelectorAll("[data-mic]").forEach(b => b.onclick = () => {
+      const key = b.dataset.mic, sel = root.querySelector(`select#sp-${key}`);
+      fieldDictate(sel || key === "name" ? "name" : "number", b, (value, words) => {
+        if (!sel) return setField(key, value, "heard", words);
+        const want = (words || value || "").toLowerCase();
+        const hit = [...sel.options].find(o => o.value && want && (o.text.toLowerCase().includes(want) || want.includes(o.text.toLowerCase())));
+        if (hit) { sel.value = hit.value; setField(key, hit.value, "heard", words); } else toast("Pick one from the list.");
+      }, s.session_id);
+    });
+    root.querySelector("#sp-cancel").onclick = async () => {
+      if (ctl.edit) { root.remove(); openPayeeCheck(s); return; }       // back to the check, nothing changed
+      try { retire(); const r = await api(`/api/sessions/${s.session_id}/cancel`, {}); remember(null); render(r); } catch (e) { toast(e.message); }
+    };
+    root.querySelector("#sp-go").onclick = async () => {
+      if (!ok) return;
+      const v = payload();
+      root.querySelectorAll("button, input, select").forEach(b => { b.disabled = true; });
+      const label = st.method === "card" ? `Card ****${st.card_number.replace(/\D/g, "").slice(-4)}` : st.method === "paynow" ? PROXY_KIND_LABEL[st.proxy_kind] : st.method === "bank" ? `${st.bank} account` : `${(billers.find(b => b.id === st.biller_id) || {}).name || "Bill"} reference`;
+      if (ctl.edit) {
+        try { retire(); render(await api(`/api/sessions/${s.session_id}/edit-payee`, { values: v })); }
+        catch (e) { toast((e.detail && e.detail.message) || e.message); build(); check(); }
+        return;
+      }
+      pending[c.clarification_id] = JSON.stringify(v);
+      await sendPending(s, [`Save ${st.name.trim()} · ${label}`]);
+    };
+  }
+  build(); check();
+  openQuestion = ctl.edit ? null : { sid: s.session_id, c }; setComposer();
+  const first = root.querySelector("#sp-name"); if (first && !st.name) first.focus();
+}
+
+/* ---------- F4: payee check (mock-up b5) and the save-and-pay confirmation ---------- */
+const payeeChecked = new Set();      // new payee ids already checked on this page (a new id after "Edit" asks again)
+const addDraftOf = (drafts) => (drafts || []).find(isAdd);
+const isPair = (drafts) => drafts.length === 2 && isAdd(drafts[0]) && !isAdd(drafts[1]) && drafts[1].payee_id === drafts[0].payee_id;
+const needsPayeeCheck = (s) => { const a = addDraftOf(s.drafts); return !!(a && a.new_payee && !payeeChecked.has(a.payee_id)); };
+const methodOf = (np) => np.method || (np.bank === "PayNow" ? "paynow" : "bank");
+function proxyKind(p) { return /^[89]\d{7}$/.test(p || "") ? "mobile" : /^[STFGM]/i.test(p || "") && (p || "").length === 9 ? "nric" : "uen"; }
+function payByText(d) {
+  const np = d.new_payee || {}, m = methodOf(np);
+  if (m === "paynow") { const kind = proxyKind(np.proxy);
+    const shown = kind === "mobile" ? `+65 •••• ${np.proxy.slice(-4)}` : d.payee_account_masked.replace(/^(NRIC\/FIN|UEN|VPA) /, "");
+    return `${PROXY_KIND_LABEL[kind] || "PayNow"} ${shown}`; }
+  if (m === "bill") { const b = ((customer && customer.billers) || []).find(x => x.id === np.biller_id); return `${b ? b.name : "Bill"} · ${d.payee_account_masked}`; }
+  return m === "card" ? d.payee_account_masked : `Bank account · ${d.payee_account_masked}`;
+}
+function openPayeeCheck(s) {
+  const d = addDraftOf(s.drafts); if (!d || !d.new_payee) return;
+  const name = d.payee_display, np = d.new_payee;
+  $("#payeeRows").innerHTML = `<div class="frow"><span class="k">Name</span><span class="v">${esc(name)}<small>What you'll call them</small></span><button type="button" class="tact" data-pe="1" aria-label="Edit Name">Edit</button></div>
+    <div class="frow"><span class="k">Pay by</span><span class="v">${esc(payByText(d))}</span><button type="button" class="tact" data-pe="1" aria-label="Edit Pay by">Edit</button></div>
+    ${methodOf(np) === "paynow" && d.registered_name ? `<div class="frow"><span class="k">PayNow name</span><span class="v">${esc(d.registered_name)}<small>Shown by PayNow for this number</small></span><span></span></div>` : ""}`;
+  $("#payeeCap").innerHTML = `${CLOCK_SVG}<span><b>S$${capCents().toLocaleString("en-SG")} limit for 24 hours.</b> A payee added through the assistant can receive up to ${sgd(capCents())} in the first 24 hours after it is saved.</span>`;
+  $("#payeeYes").textContent = `Yes, that's ${name}`;
+  const edit = () => {                          // back to the card with the values kept (a masked NRIC/FIN or card number is typed again)
+    showModal("#payeeModal", false);
+    const m = methodOf(np), masked = /\*/.test(d.payee_account_masked) && m === "paynow" && proxyKind(np.proxy) === "nric";
+    const vals = { name: np.name, method: m, proxy: masked ? "" : np.proxy || "", proxy_kind: np.proxy ? proxyKind(np.proxy) : "mobile",
+      bank: np.bank === "PayNow" ? "" : np.bank || "", account: np.account || "", card_number: "", biller_id: np.biller_id || "", ref: np.ref || "" };
+    const origins = Object.fromEntries(Object.keys(vals).filter(k => vals[k]).map(k => [k, "typed"]));
+    saveCard(s, { name, card: { values: vals, origins, problems: {}, with_payment: isPair(s.drafts) } }, { edit: true });
+    requestAnimationFrame(scrollChat);
+  };
+  document.querySelectorAll("#payeeRows [data-pe]").forEach(b => { b.onclick = edit; });
+  $("#payeeEdit").onclick = edit;
+  $("#payeeCancel").onclick = async () => { showModal("#payeeModal", false); try { retire(); const r = await api(`/api/sessions/${s.session_id}/cancel`, {}); remember(null); render(r); } catch (e) { toast(e.message); } };
+  $("#payeeYes").onclick = () => { payeeChecked.add(d.payee_id); showModal("#payeeModal", false); openConfirm(s, "after-payee-check"); };
+  showModal("#payeeModal", true); $("#payeeYes").focus();
+}
+
 /* ---------- F3: field dictation. One recording into one field; the words are NOT a request (docs/10). ---------- */
 let fieldVoice = null;
 function fieldDictate(field, btn, onResult, sid) {
@@ -1485,7 +1683,7 @@ function renderDrafts(s, ignoredShown, edited) {
   const total = draftTotal(s); if (total) cards.push(total);
   cards.forEach(c => { c.dataset.draftcard = "1"; });   // F2: an edit replaces these with the new draft
   const review = el("button", "btn block", "Review and confirm"); review.type = "button";
-  review.onclick = () => openConfirm(s);   // the only way to the confirm modal; there is no Pay button in the chat
+  review.onclick = () => needsPayeeCheck(s) ? openPayeeCheck(s) : openConfirm(s);   // the only way to the confirm modal; there is no Pay button in the chat
   const live = el("div"); live.dataset.live = "1"; live.style.display = "contents";
   live.append(review, el("div", "signnote", "You'll check every detail, then sign on this device."));
   live.dataset.draftcard = "1";
@@ -1503,6 +1701,7 @@ function renderDrafts(s, ignoredShown, edited) {
     if (stepNote) add(stepNote);
   }
   const extra = nonPaymentNote(s); if (extra) add(el("div", "", extra));
+  if (!edited && needsPayeeCheck(s)) openPayeeCheck(s);       // F4: the payee check (b5) first, then the confirmation
 }
 
 // Frozen by the Validation Agent (mock-up 11).
@@ -1561,7 +1760,27 @@ function restartText(rows) {
 }
 
 // Success (mock-up 10).
+function untilText(ts) {                               // "2026-12-20 18:05" (Singapore time) + 24 h -> "21 Dec, 18:05"
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(ts || ""); if (!m) return "";
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) + 24 * 3600 * 1000);
+  return `${d.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]}, ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+}
+function renderSavedAndSent(s) {                         // mock-up b8
+  const pay = s.receipts.find(r => r.status !== "PAYEE_ADDED"), add = s.receipts.find(r => r.status === "PAYEE_ADDED");
+  const ad = s.drafts.find(isAdd), name = add.payee, left = Math.max(0, capCents() * 100 - centsOf(pay.amount)) / 100;
+  const reg = ad && ad.registered_name && methodOf(ad.new_payee || {}) === "paynow" ? ` (${ad.registered_name})` : "";
+  const via = { PayNow: " by PayNow", "Bill payment": " as a bill payment", "Card payment": " as a card payment" }[pay.rail] || "";
+  const card = add(el("div", "result", `<div class="icon ok"></div><div class="rt">Sent, and ${esc(name)} is saved</div>
+    <div>${sgd(pay.amount)} to ${esc(name)}${esc(reg)}${via}.</div>
+    <div class="receipt"><div><div class="ref">Reference</div></div><div class="amt">${esc(pay.txn_id)}</div></div>
+    <div class="capbox">${CLOCK_SVG}<span>Next time just say "send ${esc(name)} ...". Up to <b>${sgd(left)} more</b> until ${esc(untilText(pay.ts))}, then your normal limits apply.</span></div>
+    <div class="signedby">Signed by this device's key …${esc((device.id || "").slice(-4))}</div>`));
+  const audit = el("button", "btn block", "View audit trail"); audit.type = "button"; audit.onclick = () => viewAudit(s.session_id);
+  card.append(audit);
+  loadCustomer().catch(() => {});
+}
 function renderSuccess(s) {
+  if (s.drafts && isPair(s.drafts) && s.receipts.some(r => r.status === "PAYEE_ADDED") && s.receipts.some(r => r.status !== "PAYEE_ADDED")) return renderSavedAndSent(s);
   const added = s.receipts.filter(r => r.status === "PAYEE_ADDED").length, n = s.receipts.length - added;
   const title = [n ? (n > 1 ? `${n} payments sent` : "Payment sent") : "", added ? (added > 1 ? `${added} payees added` : "Payee added") : ""].filter(Boolean).join(" · ");
   const card = add(el("div", "result", `<div class="icon ok"></div><div class="rt">${title}</div>
@@ -1617,7 +1836,10 @@ function openConfirm(s) {
            count: p.drafts.length, reasons: s.risk ? s.risk.reasons : [] };
   const total = p.drafts.reduce((t, d) => t + centsOf(d.amount), 0);
   const nAdd = p.drafts.filter(isAdd).length, nPay = p.drafts.length - nAdd;
-  $("#confirmTitle").textContent = !nPay ? (nAdd > 1 ? `Confirm ${nAdd} new payees` : "Confirm new payee")
+  const pair = isPair(p.drafts);
+  $("#confirmSub").textContent = pair ? `One verification saves ${p.drafts[0].payee_display} and sends the payment.` : "Check every detail. Next you will verify it's you.";
+  if (pair) flow.pair = p.drafts[0].payee_display;
+  $("#confirmTitle").textContent = pair ? "Confirm payment" : !nPay ? (nAdd > 1 ? `Confirm ${nAdd} new payees` : "Confirm new payee")
     : nAdd ? `Confirm ${p.drafts.length} steps` : p.drafts.length > 1 ? `Confirm ${p.drafts.length} payments` : "Confirm payment";
   const canEdit = nPay > 0 && (typeof s.edits_left !== "number" || s.edits_left > 0);
   const single = p.drafts.length === 1 && !isAdd(p.drafts[0]);
@@ -1632,6 +1854,14 @@ function openConfirm(s) {
       <div class="frow"><span class="k">Note</span><span class="v">${d.reference ? esc(d.reference) : '<span class="none">None</span>'}</span>${editLink(0, "note")}</div>
       <div class="frow"><span class="k">When</span><span class="v">Now</span><span></span></div>
       <div class="matchline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span>${heardLine(s, d.edited || [])}</span></div>`;
+  } else if (pair) {                                   // mock-ups b6, b6b: one verification saves the payee and sends the payment
+    const a = p.drafts[0], d = p.drafts[1], m = /\(([^)]+)\)\s*$/.exec(d.source_account || "");
+    const reg = methodOf(a.new_payee) === "paynow" && a.registered_name ? `<small>Registered name: <b style="color:var(--ink)">${esc(a.registered_name)}</b></small>` : "";
+    $("#confirmRows").innerHTML = `<div class="frow"><span class="k">To</span><span class="v">${esc(d.payee_display)}<span class="oncetag" style="background:var(--tint);color:var(--primary-dark)">New payee</span><small>${esc(payByText(a))}</small>${reg}</span><span></span></div>
+      <div class="frow"><span class="k">From</span><span class="v">${esc(acctName(d.source_account))}<small>${esc(m ? m[1] : "")}</small></span>${editLink(1, "from")}</div>
+      <div class="frow"><span class="k">Amount</span><span class="v big">${esc(fmtAmount(centsOf(d.amount) / 100, d.currency))}<small>${esc(amountWords(d.amount, d.currency))}</small></span>${editLink(1, "amount")}</div>
+      <div class="frow"><span class="k">Note</span><span class="v">${d.reference ? esc(d.reference) : '<span class="none">None</span>'}</span>${editLink(1, "note")}</div>
+      <div class="matchline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span>${heardLine(s, d.edited || [])}</span></div>`;
   } else {
     $("#confirmRows").innerHTML = p.drafts.map((d, i) => isAdd(d) ? `<div class="crow">
       <div class="h"><span>${i + 1} · Add ${esc(d.payee_display)}</span><b>New payee</b></div>
@@ -1643,8 +1873,8 @@ function openConfirm(s) {
       (nPay ? `<div class="ctotal"><span>Total</span><span>${sgd(total / 100)}</span></div>` : "");
   }
   $("#confirmRows").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEdit(Number(b.dataset.edit), b.dataset.focus));
-  $("#editBtn").hidden = !(single && canEdit);
-  let extra = "";
+  $("#editBtn").hidden = !((single || pair) && canEdit);
+  let extra = pair ? `<div class="capbox">${CLOCK_SVG}<span><b>S$${capCents().toLocaleString("en-SG")} limit for 24 hours.</b> A payee added through the assistant can receive up to ${sgd(capCents())} in the first 24 hours after it is saved.</span></div>` : "";
   if (p.step_up_required) extra += `<div class="warnbox">After your fingerprint you'll enter a one-time code from your security token.</div>`;
   if (s.scam_warnings && s.scam_warnings.length) {
     extra += `<div class="warnbox"><b>Please stop and check.</b>${s.scam_warnings.map(w => `<div>${esc(w)}</div>`).join("")}
@@ -1775,7 +2005,7 @@ function editDiscard() {
   if (flow && current) showConfirmAgain(current);                // the old draft, payload and tries are untouched
 }
 $("#editDiscard").onclick = editDiscard;
-$("#editBtn").onclick = () => openEdit(0, "amount");
+$("#editBtn").onclick = () => openEdit(flow && isPair(JSON.parse(flow.canonical).drafts) ? 1 : 0, "amount");
 $("#editSave").onclick = () => saveEdit();
 async function saveEdit() {
   const c = editCtx;
@@ -1831,6 +2061,10 @@ const BIO_STATES = {
 };
 function bioSummary(canonical, cancelled) {
   const p = JSON.parse(canonical), pays = p.drafts.filter(d => !isAdd(d));
+  if (isPair(p.drafts)) {                              // b7: "Save Jayden and send S$50.00"
+    const amt = fmtAmount(centsOf(pays[0].amount) / 100, pays[0].currency), who = esc(p.drafts[0].payee_display);
+    return cancelled ? `<span>${esc(amt)} to <b>${who}</b></span><span class="ns">Not sent</span>` : `<span>Save <b>${who}</b> and send</span><b>${esc(amt)}</b>`;
+  }
   const who = pays.length === 1 ? destShort(pays[0]) : pays.length ? `${pays.length} payments` : p.drafts.map(d => d.payee_display).join(", ");
   const amt = pays.length === 1 ? fmtAmount(centsOf(pays[0].amount) / 100, pays[0].currency)
     : pays.length ? sgd(pays.reduce((t, d) => t + centsOf(d.amount), 0) / 100) : "";
@@ -1842,7 +2076,7 @@ function renderBio(tries) {
   const f = flow;
   $("#bioIcon").className = "bicon " + st.tone; $("#bioIcon").innerHTML = BIO_ICON[st.icon];
   $("#bioTitle").textContent = st.title;
-  $("#bioText").textContent = st.sub || `Use your fingerprint or face to sign ${f.count > 1 ? `these ${f.count} payments` : "this payment"}.`;
+  $("#bioText").textContent = st.sub || (f.pair ? `Use your fingerprint or face to save ${f.pair} and send this payment.` : `Use your fingerprint or face to sign ${f.count > 1 ? `these ${f.count} payments` : "this payment"}.`);
   $("#bioSum").innerHTML = bioSummary(f.canonical, tries === 0);
   const warn = $("#bioWarn"); warn.hidden = !st.warn;
   warn.innerHTML = st.warn ? `<b>${esc(st.warn[0])}</b>${esc(st.warn[1])}` : "";

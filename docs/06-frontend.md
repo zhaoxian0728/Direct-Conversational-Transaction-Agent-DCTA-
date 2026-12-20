@@ -170,3 +170,9 @@ SHA-256 on demand); Attacks on the gateway (unsigned / tamper / replay, with the
 ## Audit timeline
 The Audit trail page: per session, one row per audit event with time (Singapore), type, short summary and
 hash; Verify chain button.
+
+## F4 states (mock-ups `payee-biometric/b4` to `b8`)
+- **Save payee card** (b4, b4b to b4e): Name, "How do you pay them?" PayNow | Bank | Card | Bill (PayNow: Mobile | NRIC/FIN | UEN). Only the chosen method's fields. Pills "From what you said" / "You typed this" / "Heard, please check", Paste, mic, inline errors from `/api/payee/check`, Continue disabled until valid, cap line.
+- **Payee check** (b5): modal, Name, Pay by (masked), PayNow name (PayNow only), blue cap box, Cancel / Edit / "Yes, that's <Name>".
+- **Confirm payment** (b6, b6b): "One verification saves <Name> and sends the payment.", To with a "New payee" tag, From / Amount / Note editable.
+- **Biometric** (b7): "Use your fingerprint or face to save <Name> and send this payment.", summary "Save <Name> and send S$x". **Success** (b8): "Sent, and <Name> is saved", reference, "Next time just say ..." with the remaining cap and the time it ends.

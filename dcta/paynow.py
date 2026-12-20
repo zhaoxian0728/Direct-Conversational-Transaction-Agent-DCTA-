@@ -112,12 +112,41 @@ def mask_nric(text: str) -> str:
     return _NRIC_IN_TEXT.sub(lambda m: f"{m.group(1).upper()}****{m.group(3)}{m.group(4).upper()}", text)
 
 
-def mask_deep(obj: Any) -> Any:
-    """Same structure, every string masked. Dict keys are left alone (they are our own field names)."""
+_CARD_IN_TEXT = re.compile(r"(?<![\w-])\d(?:[ -]?\d){12,18}(?![\w-])")   # not inside a hash or id
+
+
+def luhn_ok(number: str) -> bool:
+    d = [int(c) for c in number][::-1]
+    return (sum(d[0::2]) + sum(sum(divmod(x * 2, 10)) for x in d[1::2])) % 10 == 0
+
+
+def mask_card(text: str) -> str:
+    """F4: a card number in free text (13 to 19 digits that pass the Luhn check) becomes ****1111."""
+    def sub(m: re.Match) -> str:
+        digits = re.sub(r"\D", "", m.group(0))
+        return f"****{digits[-4:]}" if luhn_ok(digits) else m.group(0)
+    return _CARD_IN_TEXT.sub(sub, text)
+
+
+def mask_cards_deep(obj: Any) -> Any:
+    """Card numbers only (a `card_number` value, or a Luhn-valid digit run in any string). Used before a session is persisted."""
     if isinstance(obj, str):
-        return mask_nric(obj)
+        return mask_card(obj)
     if isinstance(obj, dict):
-        return {k: mask_deep(v) for k, v in obj.items()}
+        return {k: (f"****{re.sub(chr(92) + 'D', '', v)[-4:]}" if k == "card_number" and isinstance(v, str) else mask_cards_deep(v))
+                for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [mask_cards_deep(v) for v in obj]
+    return obj
+
+
+def mask_deep(obj: Any) -> Any:
+    """Same structure, every string masked: NRIC/FIN and card numbers. Dict keys are left alone (they are our own field names)."""
+    if isinstance(obj, str):
+        return mask_card(mask_nric(obj))
+    if isinstance(obj, dict):
+        return {k: (f"****{re.sub(chr(92) + 'D', '', v)[-4:]}" if k == "card_number" and isinstance(v, str) else mask_deep(v))
+                for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
         return [mask_deep(v) for v in obj]
     return obj

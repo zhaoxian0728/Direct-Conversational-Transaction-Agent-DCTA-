@@ -31,7 +31,7 @@ from dcta.events import PAUSE_EVENTS
 from dcta.gateway import GatewayRejected
 from dcta.orchestrator import Orchestrator
 from dcta.money import fmt, to_cents
-from dcta.newpayee import BANKS, classify_number, looks_like
+from dcta.newpayee import BANKS, card_field_problems, classify_number, looks_like, normalise_card_values
 from dcta.paynow import display_proxy, mask_deep
 from dcta.signing import canonical
 
@@ -82,6 +82,15 @@ class NumberCheckReq(BaseModel):
     """F3: ask what a typed number is. Read-only; nothing is stored."""
     value: str = Field(max_length=60)
     name: str | None = Field(default=None, max_length=60)
+
+
+class PayeeCheckReq(BaseModel):
+    """F4: the Save payee card's values (name, method and that method's fields). Read-only; nothing is stored."""
+    values: dict = Field(default_factory=dict)
+
+
+class EditPayeeReq(BaseModel):
+    values: dict = Field(default_factory=dict)
 
 
 class StepUpReq(BaseModel):
@@ -271,6 +280,38 @@ def number_check(req: NumberCheckReq):
     elif found["type"] == "account":
         out["display"] = "Bank account " + "****" + found["value"][-4:]
     return mask_deep(out)
+
+
+@app.post("/api/payee/check")
+def payee_check(req: PayeeCheckReq):
+    """F4: per-field problems for the Save payee card, from the same functions the gateway uses. Read-only. For a PayNow
+    number also the masked registered name (looked up in the PayNow directory) so the page can say what was found."""
+    b = orc.bank()
+    problems = card_field_problems(req.values, b.billers)
+    np = normalise_card_values(req.values)
+    out = {"problems": problems, "ok": not problems, "display": None, "registered_name": None}
+    if np["method"] == "paynow" and not problems.get("proxy") and np["proxy"]:
+        hit = b.paynow.get(np["proxy"])
+        out["display"] = display_proxy(np["proxy"])
+        if hit is None:
+            out["problems"]["proxy"] = f"{display_proxy(np['proxy'])} isn't registered with PayNow. Check the number and try again."
+            out["ok"] = False
+        else:
+            out["registered_name"] = hit[0]
+    return mask_deep(out)
+
+
+@app.post("/api/sessions/{sid}/edit-payee")
+def edit_payee(sid: str, req: EditPayeeReq):
+    """F4: change the new payee's details from the payee check. Re-checked in full; a refusal changes nothing (422)."""
+    try:
+        return orc.edit_new_payee(sid, req.values).view()
+    except EditRejected as e:
+        raise HTTPException(422, {"field": e.field, "message": e.message})
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
 
 
 @app.post("/api/sessions/{sid}/edit")

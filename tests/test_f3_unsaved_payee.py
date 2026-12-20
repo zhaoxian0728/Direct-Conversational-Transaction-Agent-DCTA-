@@ -131,25 +131,26 @@ def test_card_steps_have_their_own_round_cap_and_ambiguity_still_has_its_own(orc
 
 # ---------- Yes and No ----------
 
-def test_yes_turns_the_payment_into_add_payee_with_the_typed_number(orc):
+def test_yes_opens_the_save_payee_card_prefilled_with_the_typed_number(orc):
     s = orc.answer(orc.start("send jayden 50").session_id, {"c0-number": "9123 4567"})
     s = orc.answer(s.session_id, {"c0-save": save_yes("Jayden")})
-    assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons
-    (d,) = s.drafts
-    assert d.action == "add_payee" and d.new_payee == {"name": "Jayden", "bank": "PayNow", "proxy": "91234567"}
-    assert "Nothing will be paid to Jayden now" in s.message and s.risk.level == "step_up"
+    (c,) = s.clarifications                                            # F4: the card, then save + pay in one payload
+    assert c.kind == "save_card" and c.card["values"]["proxy"] == "91234567" and c.card["with_payment"] is True
 
 
-def test_yes_with_a_bank_account_adds_that_account(orc):
+def test_yes_with_a_bank_account_prefills_the_bank_method(orc):
     s = orc.answer(orc.start("send jayden 50").session_id, {"c0-number": "1234567890", "c0-bank": "Lion City Bank"})
     s = orc.answer(s.session_id, {"c0-save": save_yes("Jayden")})
-    assert s.drafts[0].new_payee == {"name": "Jayden", "bank": "Lion City Bank", "account": "1234567890"}
+    v = s.clarifications[0].card["values"]
+    assert (v["method"], v["bank"], v["account"]) == ("bank", "Lion City Bank", "1234567890")
 
 
-def test_converted_to_add_includes_a_save_yes():
+def test_converted_to_add_is_only_the_add_as_new_payee_option():
     from dcta.models import ParsedIntent
+    from dcta.resolver import ADD_PAYEE_OPTION
     it = ParsedIntent(action="payee_transfer", payee_name="jayden", amount=50, amount_text="50")
-    assert converted_to_add([it], {"c0-save": save_yes("Jayden")}) == ["Jayden"]
+    assert converted_to_add([it], {"c0-save": save_yes("Jayden")}) == []          # F4: the payment is kept
+    assert converted_to_add([it], {"c0-payee": ADD_PAYEE_OPTION}) == ["Jayden"]
     assert converted_to_add([it], {"c0-save": SAVE_NO}) == []
 
 
@@ -185,9 +186,9 @@ def test_the_name_is_not_a_filler_word_after_the_number(orc):
 
 def test_prompt_v3_files_exist_and_the_old_ones_are_kept():
     from dcta import config
-    for name in ("parser_v2", "parser_v3", "blind_v2", "blind_v3"):
+    for name in ("parser_v2", "parser_v3", "blind_v2", "blind_v3", "blind_v4"):
         assert (config.PROMPTS_DIR / f"{name}.md").is_file()
-    assert config.PARSER_PROMPT_VERSION == "parser_v3" and config.BLIND_PROMPT_VERSION == "blind_v3"
+    assert config.PARSER_PROMPT_VERSION == "parser_v3" and config.BLIND_PROMPT_VERSION == "blind_v4"
     assert "keep payee_name" in (config.PROMPTS_DIR / "parser_v3.md").read_text(encoding="utf-8")
 
 
@@ -305,8 +306,8 @@ def test_blind_offline_reads_save_yes_as_an_add_and_no_as_nothing():
     chk = OfflineBlindChecker()
     no = chk.check("send jayden 50", ["9123 4567", NO]).result.items
     assert [(i.kind, i.amount) for i in no] == [("payment", "50.00")] and "91234567" in no[0].payee_words.replace(" ", "")
-    yes = chk.check("send jayden 50", ["9123 4567", save_yes("Jayden")]).result.items
-    assert [(i.kind, i.amount) for i in yes] == [("add_payee", None)]
+    yes = chk.check("send jayden 50", ["9123 4567", save_yes("Jayden"), "Payee details - Jayden: PayNow 91234567"]).result.items
+    assert [(i.kind, i.amount) for i in yes] == [("payment", "50.00"), ("add_payee", None)]     # F4: save and pay
 
 
 @pytest.mark.parametrize("change", [

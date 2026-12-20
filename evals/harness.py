@@ -4,6 +4,7 @@ Expected answers always come from the dataset; nothing here asks a model whether
 """
 from __future__ import annotations
 
+import json
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -77,21 +78,23 @@ def expected_source(e: ExpectedDraft, bank: BankView) -> str:
 
 
 def expected_fields(e: ExpectedDraft, bank: BankView) -> dict:
-    if e.action == "add_payee":          # the "payee" field holds name | bank | account or proxy
-        payee = f"{e.payee}|{'PayNow' if e.proxy else e.bank}|{e.proxy or e.account}"
+    if e.action == "add_payee":          # the "payee" field holds name | bank (or biller) | account, proxy, card number or ref
+        payee = (f"{e.payee}|{e.biller}|{e.ref}" if e.biller else
+                 f"{e.payee}|{'PayNow' if e.proxy else e.bank}|{e.proxy or e.card_number or e.account}")
         return {"action": e.action, "payee": payee, "amount": 0, "source": bank.default_source, "reference": None}
     payee = account_payee_id(e.bank, e.account) if e.action == "account_transfer" else e.payee
     return {"action": e.action, "payee": f"{payee}|{e.name}" if e.name else payee, "amount": cents(e.amount),
             "source": expected_source(e, bank), "reference": e.reference}
 
 
-def actual_fields(d: TransactionDraft) -> dict:
+def actual_fields(d: TransactionDraft, new_ids: frozenset = frozenset()) -> dict:
     if d.action == "add_payee":
         np = d.new_payee or {}
-        payee = f"{np.get('name')}|{np.get('bank')}|{np.get('proxy') or np.get('account')}"
+        payee = (f"{np.get('name')}|{np.get('biller_id')}|{np.get('ref')}" if np.get("method") == "bill" else
+                 f"{np.get('name')}|{np.get('bank')}|{np.get('proxy') or np.get('card_number') or np.get('account')}")
         return {"action": d.action, "payee": payee, "amount": cents(d.amount), "source": d.source_account_id,
                 "reference": d.reference}
-    payee = d.payee_id.removeprefix("PN-")
+    payee = "new" if d.payee_id in new_ids else d.payee_id.removeprefix("PN-")        # F4: paid to a payee saved just before
     return {"action": d.action, "payee": f"{payee}|{d.payee_display}" if d.one_time else payee, "amount": cents(d.amount),
             "source": d.source_account_id, "reference": d.reference}
 
@@ -118,14 +121,15 @@ def score_drafts(expect: list[ExpectedDraft], run: DraftRun, bank: BankView) -> 
     if run.questions:
         return Score(0, total, [f"asked ({q.field}): {q.question}" for q in run.questions])
     right, diffs = 0, []
+    new_ids = frozenset(d.payee_id for d in run.drafts if d.action == "add_payee")
     for i in range(max(len(expect), len(run.drafts))):
         if i >= len(run.drafts):
             diffs.append(f"#{i + 1}: missing draft {expected_fields(expect[i], bank)}")
             continue
         if i >= len(expect):
-            diffs.append(f"#{i + 1}: extra draft {actual_fields(run.drafts[i])}")
+            diffs.append(f"#{i + 1}: extra draft {actual_fields(run.drafts[i], new_ids)}")
             continue
-        want, got = expected_fields(expect[i], bank), actual_fields(run.drafts[i])
+        want, got = expected_fields(expect[i], bank), actual_fields(run.drafts[i], new_ids)
         for f in FIELDS:
             if want[f] == got[f]:
                 right += 1
@@ -141,6 +145,28 @@ def gold_drafts(expect: list[ExpectedDraft], bank: BankView) -> list[Transaction
     The amount question is marked as answered so a plausibility question cannot stop it."""
     intents = []
     answers: dict[str, str] = {}
+    if any(e.payee == "new" for e in expect):          # F4: save + pay, answered through the number card and the Save payee card
+        add = next(e for e in expect if e.action == "add_payee")
+        pay = next(e for e in expect if e.payee == "new")
+        number = add.proxy or add.account or "91234567"
+        card = {"name": add.payee}
+        if add.biller:
+            card.update(method="bill", biller_id=add.biller, ref=add.ref)
+        elif add.card_number:
+            card.update(method="card", bank=add.bank, card_number=add.card_number)
+        elif add.proxy:
+            card.update(method="paynow", proxy=add.proxy, proxy_kind="mobile" if add.proxy.isdigit() else "nric")
+        else:
+            card.update(method="bank", bank=add.bank, account=add.account)
+        answers = {"c0-number": number, "c0-save": f"Yes, save {add.payee}", "c0-savecard": json.dumps(card)}
+        if add.bank and not add.proxy:
+            answers["c0-bank"] = add.bank
+        intents = [ParsedIntent(action="payee_transfer", payee_name=add.payee, payee_ref=None, amount=float(Decimal(str(pay.amount))),
+                                amount_text="", from_account_ref=expected_source(pay, bank), reference=pay.reference)]
+        drafts, questions = resolve(intents, answers, bank, {"c0-amount"})
+        if questions:
+            raise ValueError(f"expectation does not resolve: {[q.question for q in questions]}")
+        return drafts
     for e in expect:
         if e.action == "account_transfer":      # F3: the one-time path, answered No at the Save question
             i = len(intents)

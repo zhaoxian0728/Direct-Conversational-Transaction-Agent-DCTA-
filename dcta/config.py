@@ -50,7 +50,7 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 BLIND_TIMEOUT_S = 8           # whole blind check, from the moment it starts (runs beside the parser)
 BLIND_EFFORT = "low"
 BLIND_MAX_TOKENS = 2048
-BLIND_PROMPT_VERSION = "blind_v3"     # v3 (F3): payments carry account_words, "Yes, save"; v2 (M8): add_payee items, PayNow proxies
+BLIND_PROMPT_VERSION = "blind_v4"     # v4 (F4): "Payee details - " answers, save + pay; v3 (F3): payments carry account_words, "Yes, save"; v2 (M8): add_payee items, PayNow proxies
 
 # US$ per million tokens, for /api/stats "cost today" (docs/05). Cache reads for Haiku and cache writes
 # (1.25x input, 5-minute cache) are open (docs/10); docs/05 gives only Opus in/out/cache-read and Haiku in/out.

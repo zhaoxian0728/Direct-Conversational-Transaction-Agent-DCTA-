@@ -24,7 +24,9 @@ class ExpectedDraft(_Strict):
     Omitted `source` = the default account (or the other account when the destination is the default one);
     omitted `reference` = none.
 
-    add_payee (M8): `payee` is the name to save, plus `bank` + `account` (digits) or `proxy`; no amount."""
+    add_payee (M8): `payee` is the name to save, plus `bank` + `account` (digits) or `proxy`; no amount.
+    F4: or `bank` (issuer) + `card_number`, or `biller` (a directory id) + `ref`. A payment to a payee saved in the same
+    request has `payee: new` (the add_payee draft before it)."""
     action: DraftAction
     payee: str
     amount: Optional[float] = None
@@ -34,6 +36,9 @@ class ExpectedDraft(_Strict):
     bank: Optional[str] = None
     account: Optional[str] = None
     proxy: Optional[str] = None
+    card_number: Optional[str] = None
+    biller: Optional[str] = None
+    ref: Optional[str] = None
 
     @model_validator(mode="after")
     def _amount_and_details(self):
@@ -48,15 +53,15 @@ class ExpectedDraft(_Strict):
         if self.action == "add_payee":
             if self.amount is not None:
                 raise ValueError("add_payee moves no money: leave amount out")
-            if not ((self.bank and self.account) or self.proxy):
-                raise ValueError("add_payee needs bank + account, or proxy")
+            if not ((self.bank and self.account) or self.proxy or (self.bank and self.card_number) or (self.biller and self.ref)):
+                raise ValueError("add_payee needs bank + account, proxy, bank + card_number, or biller + ref")
         elif self.amount is None or to_cents(self.amount) <= 0:
             raise ValueError("amount must be positive")
-        elif self.bank or self.account or self.proxy:
+        elif self.bank or self.account or self.proxy or self.card_number or self.biller or self.ref:
             raise ValueError("bank/account/proxy are for add_payee only")
         return self
 
-    @field_validator("payee", "reference", "account", "proxy", mode="before")
+    @field_validator("payee", "reference", "account", "proxy", "card_number", "ref", mode="before")
     @classmethod
     def _as_text(cls, v):
         return None if v is None else str(v)

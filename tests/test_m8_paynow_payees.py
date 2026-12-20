@@ -219,24 +219,25 @@ def test_pay_by_paynow_with_a_bad_proxy_asks_again(orc):
 def test_add_as_new_payee_turns_the_payment_into_an_add_only(orc, device):
     s = orc.start("send 300 to alice wong")
     s = orc.answer(s.session_id, {"c0-payee": ADD_PAYEE_OPTION})
-    (q,) = s.clarifications
-    assert q.clarification_id == "c0-new_payee" and "Alice Wong" in q.question
-    s = orc.answer_text(s.session_id, "c0-new_payee", "Harbour Bank 123-456-7890")
+    (q,) = s.clarifications                                          # F4: the Save payee card, with nothing to pay yet
+    assert q.clarification_id == "c0-savecard" and q.kind == "save_card" and q.name == "Alice Wong" and q.card["with_payment"] is False
+    card = json.dumps({"name": "Alice Wong", "method": "bank", "bank": "Harbour Bank", "account": "123-456-7890"})
+    s = orc.answer(s.session_id, {"c0-savecard": card})
     assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons
     (d,) = s.drafts                                                  # no payment: add only (owner decision)
     assert (d.action, d.amount, d.rail) == ("add_payee", 0.0, "Payee setup")
-    assert d.new_payee == {"name": "Alice Wong", "bank": "Harbour Bank", "account": "1234567890"}
+    assert d.new_payee == {"name": "Alice Wong", "method": "bank", "bank": "Harbour Bank", "account": "1234567890"}
     assert "Nothing will be paid to Alice Wong" in s.message
     assert s.risk.level == "step_up" and json.loads(s.payload_canonical)["drafts"][0]["amount"] == "0.00"
 
 
-def test_add_as_new_payee_asks_for_the_bank_when_only_a_number_is_given(orc):
+def test_the_card_asks_for_the_bank_when_it_is_missing(orc):
     s = orc.start("send 300 to alice wong")
     s = orc.answer(s.session_id, {"c0-payee": ADD_PAYEE_OPTION})
-    s = orc.answer_text(s.session_id, "c0-new_payee", "account 1234567890")
-    (q,) = s.clarifications
-    assert q.clarification_id == "c0-bank" and q.options == ["VoicePay", "Harbour Bank", "Lion City Bank"]
-    s = orc.answer(s.session_id, {"c0-bank": "Lion City Bank"})
+    card = {"name": "Alice Wong", "method": "bank", "account": "1234567890"}
+    s = orc.answer(s.session_id, {"c0-savecard": json.dumps(card)})
+    assert s.clarifications[0].card["problems"] == {"bank": "Choose a bank."}
+    s = orc.answer(s.session_id, {"c0-savecard": json.dumps({**card, "bank": "Lion City Bank"})})
     assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons
     assert s.drafts[0].new_payee["bank"] == "Lion City Bank"
 
@@ -277,7 +278,7 @@ def test_picking_the_suggestion_drafts_to_that_payee_and_passes_both_checks(orc)
 def test_near_miss_can_still_add_a_new_payee(orc):
     s = orc.start("send 50 to priyah")
     s = orc.answer(s.session_id, {"c0-payee": ADD_PAYEE_OPTION})
-    assert s.clarifications[0].clarification_id == "c0-new_payee" and "Priyah" in s.clarifications[0].question
+    assert s.clarifications[0].clarification_id == "c0-savecard" and s.clarifications[0].name == "Priyah"
 
 
 def test_no_near_miss_for_an_unrelated_name(bank):
@@ -288,10 +289,10 @@ def test_no_near_miss_for_an_unrelated_name(bank):
 # ---------- 6. add_payee: parse, resolve, validate ----------
 
 @pytest.mark.parametrize("text, new", [
-    ("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee", {"name": "Alice Wong", "bank": "Harbour Bank", "account": "1234567890"}),
-    ("add a new payee called mei tan with paynow 9123 4567", {"name": "Mei Tan", "bank": "PayNow", "proxy": "91234567"}),
-    ("save kopi corner as a payee, UEN 53348812W", {"name": "Kopi Corner", "bank": "PayNow", "proxy": "53348812W"}),
-    ("add rahul kumar as a payee by paynow T0312847J", {"name": "Rahul Kumar", "bank": "PayNow", "proxy": "T0312847J"}),
+    ("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee", {"name": "Alice Wong", "method": "bank", "bank": "Harbour Bank", "account": "1234567890"}),
+    ("add a new payee called mei tan with paynow 9123 4567", {"name": "Mei Tan", "method": "paynow", "bank": "PayNow", "proxy": "91234567"}),
+    ("save kopi corner as a payee, UEN 53348812W", {"name": "Kopi Corner", "method": "paynow", "bank": "PayNow", "proxy": "53348812W"}),
+    ("add rahul kumar as a payee by paynow T0312847J", {"name": "Rahul Kumar", "method": "paynow", "bank": "PayNow", "proxy": "T0312847J"}),
 ])
 def test_add_payee_drafts(bank, text, new):
     r, drafts, questions = parse(text, bank)
@@ -306,16 +307,16 @@ def test_add_payee_with_nric_is_masked_on_screen(bank):
     assert d.payee_account_masked == "NRIC/FIN T****847J"
 
 
-@pytest.mark.parametrize("text, cid, words", [
-    ("add alice wong as a payee", "c0-new_payee", "Which bank and account number"),
-    ("add alice wong as a payee, harbour bank 12345", "c0-new_payee", "8 to 14 digits"),
-    ("add mum as a new payee, lion city 12345678", "c0-new_payee_name", "already have a saved payee"),
-    ("add bob as a payee by paynow S1234567A", "c0-new_payee", "check letter"),
-    ("add bob as a payee by paynow nobody@vpay", "c0-new_payee", "isn't registered"),
+@pytest.mark.parametrize("text, words", [
+    ("add alice wong as a payee", "Which bank and account number"),
+    ("add alice wong as a payee, harbour bank 12345", "8 to 14 digits"),
+    ("add mum as a new payee, lion city 12345678", "already have a saved payee"),
+    ("add bob as a payee by paynow S1234567A", "check letter"),
+    ("add bob as a payee by paynow nobody@vpay", "isn't registered"),
 ])
-def test_add_payee_asks_for_what_is_missing_or_wrong(bank, text, cid, words):
-    _, drafts, (q,) = parse(text, bank)
-    assert not drafts and q.clarification_id == cid and q.field == "new_payee" and words in q.question
+def test_add_payee_asks_for_what_is_missing_or_wrong(bank, text, words):
+    _, drafts, (q,) = parse(text, bank)                      # F4: the Save payee card, with the reason above it
+    assert not drafts and q.clarification_id == "c0-savecard" and q.kind == "save_card" and words in (q.alert or "")
 
 
 def test_add_and_pay_in_one_request_adds_and_pays_others_only(orc):
@@ -537,7 +538,7 @@ def test_claude_parser_add_payee_output_reaches_confirmation(tmp_path):
     orc = Orchestrator(db_path=tmp_path / "c.db", parser=ClaudeParser(client=client))
     s = orc.start("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee")
     assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons
-    assert s.drafts[0].new_payee == {"name": "Alice Wong", "bank": "Harbour Bank", "account": "1234567890"}
+    assert s.drafts[0].new_payee == {"name": "Alice Wong", "method": "bank", "bank": "Harbour Bank", "account": "1234567890"}
 
 
 def test_claude_parser_cannot_invent_an_account(tmp_path):

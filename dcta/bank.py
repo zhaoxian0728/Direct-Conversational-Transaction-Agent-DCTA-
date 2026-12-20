@@ -6,7 +6,7 @@ as the pipeline's Pydantic models. Nothing here writes; it only uses `read_sessi
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import median_low
@@ -14,8 +14,9 @@ from statistics import median_low
 from sqlmodel import Session, col, select
 
 from . import config
-from .db import AccountRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, read_session, utcnow
+from .db import AccountRow, BillerRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, read_session, utcnow
 from .models import Account, Payee
+from .newpayee import aliases_for, method_of, payee_fields
 from .money import from_cents, to_cents
 
 
@@ -29,6 +30,7 @@ class BankView:
     default_source: str
     balances_cents: dict[str, int] = field(default_factory=dict)
     history: dict[str, list[int]] = field(default_factory=dict)   # payee_id -> last HISTORY_N amounts (cents), newest first
+    billers: dict[str, dict] = field(default_factory=dict)        # F4: biller directory, id -> its row as a dict
 
     @property
     def customer_id(self) -> str:
@@ -45,6 +47,24 @@ class BankView:
             if p.payee_id == payee_id:
                 return p
         raise KeyError(payee_id)
+
+    def with_new_payees(self, drafts) -> "BankView":
+        """F4: a copy that also lists the payees this payload's add_payee drafts would save, so a payment to one of them
+        resolves like a saved payee. In memory only; the gateway never uses it for its 'is this name taken' check."""
+        known = {p.payee_id for p in self.payees}
+        extra = []
+        for d in drafts:
+            np = d.new_payee
+            if d.action != "add_payee" or not np or d.payee_id in known or method_of(np) is None:
+                continue
+            try:
+                f = payee_fields(np, self.billers)
+            except (KeyError, TypeError):
+                continue                      # malformed: details_problem reports it
+            extra.append(Payee(payee_id=d.payee_id, display_name=np.get("name", ""), aliases=aliases_for(np.get("name") or "x"),
+                               kind=f["kind"], bank=f["bank"], account_masked=f["account_masked"], typical_amount=0.0,
+                               added_days_ago=0.0, added_by="assistant", paynow_proxy=f.get("paynow_proxy")))
+        return replace(self, payees=self.payees + extra) if extra else self
 
     def typical_cents(self, payee_id: str) -> int:
         """Median of the payee's recent payments; the seeded usual amount if there is no history.
@@ -94,6 +114,7 @@ def load(customer_id: str, path: Path | None = None, db: Session | None = None) 
         accts = s.exec(select(AccountRow).where(AccountRow.customer_id == customer_id).order_by(col(AccountRow.is_default).desc(), AccountRow.id)).all()
         payees = s.exec(select(PayeeRow).where(PayeeRow.customer_id == customer_id)).all()
         paynow = s.exec(select(PaynowRow)).all()
+        billers = {b.id: b.model_dump() for b in s.exec(select(BillerRow)).all()}
         txns = s.exec(select(TransactionRow.payee_id, TransactionRow.amount_cents)
                       .where(TransactionRow.customer_id == customer_id)
                       .order_by(col(TransactionRow.created_at).desc(), col(TransactionRow.id).desc())).all()
@@ -109,6 +130,7 @@ def load(customer_id: str, path: Path | None = None, db: Session | None = None) 
         default_source=default,
         balances_cents={a.id: a.balance_cents for a in accts},
         history=_recent_by_payee(txns, config.HISTORY_N),
+        billers=billers,
     )
 
 

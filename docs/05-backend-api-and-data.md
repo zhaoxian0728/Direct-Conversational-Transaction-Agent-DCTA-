@@ -111,3 +111,11 @@ gateway in one `BEGIN IMMEDIATE` transaction.
   (transcripts/drafts go to the audit log only).
 - Cache-read tokens of zero on repeat calls = cached prefix broke.
 - Prices for reference: Opus 5.5 US$4 in / $20 out per M tokens, cache reads $0.20; Haiku 5.5 $0.10 / $0.50.
+
+## F4 additions
+- Table `billers` (id, name, aliases, `ref_format`, `ref_hint`, example): seeded from `seed/billers.json`, read-only for everyone else.
+- `POST /api/payee/check` `{values}` -> `{ok, problems{field: text}, display, registered_name}` (read-only; the card number is never echoed).
+- `POST /api/sessions/{sid}/edit-payee` `{values}` -> the session (422 `{field, message}` on a refusal; nothing changes).
+- `GET /api/customer` also returns `banks` and `billers` for the Save payee card.
+- Clarification `kind: "save_card"` (`field: "save_card"`, id `c<i>-savecard`) with `card {values, origins, problems, with_payment}`.
+- Audit: `payee_edited`; the card number is masked (`****1111`) in every event and in persisted session data.

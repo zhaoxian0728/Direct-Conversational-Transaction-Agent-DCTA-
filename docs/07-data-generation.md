@@ -42,3 +42,7 @@ Clarify cases add `expect_question: payee|amount|reference|none`. Attack cases a
 
 **Rules:** once API credits exist, Claude may write extra phrasings, but the owner reviews each and the
 expected answer is copied from the source case; a model never grades its own test.
+
+## F4: biller directory
+`seed/billers.json`: list of `{id, name, aliases, ref_format, ref_hint, example}`; `example` must match `ref_format` (the seed checks it). Names are neutral; no bank names.
+Parser eval cases may use `card_number`, `biller` + `ref` on an `add_payee` expectation, and `payee: new` for a payment to the payee saved just before it.

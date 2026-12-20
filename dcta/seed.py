@@ -7,15 +7,17 @@ This is the only module besides the write-list owners allowed to write, and only
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from datetime import timedelta
 from pathlib import Path
 from typing import Literal, Optional
 
+from sqlmodel import select
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from . import config
-from .db import (AccountRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, dispose, init_db, read_session,
+from .db import (AccountRow, BillerRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, dispose, init_db, read_session,
                  utcnow, write_session)
 from .money import to_cents
 from .paynow import format_problem
@@ -76,6 +78,21 @@ class SeedPaynow(BaseModel):
         return v
 
 
+class SeedBiller(BaseModel):
+    id: str
+    name: str
+    aliases: list[str]
+    ref_format: str
+    ref_hint: str
+    example: str
+
+    @model_validator(mode="after")
+    def _example_fits(self):
+        if not re.fullmatch(self.ref_format, self.example):
+            raise ValueError(f"biller {self.id}: example doesn't match ref_format")
+        return self
+
+
 class SeedHistory(BaseModel):
     id: str
     customer_id: str
@@ -100,6 +117,7 @@ class SeedData(BaseModel):
     payees: list[SeedPayee]
     paynow: list[SeedPaynow]
     history: list[SeedHistory]
+    billers: list[SeedBiller] = []
 
     @model_validator(mode="after")
     def _consistent(self):
@@ -109,6 +127,7 @@ class SeedData(BaseModel):
         _unique("payee id", [(p.customer_id, p.id) for p in self.payees])
         _unique("PayNow proxy", [p.proxy for p in self.paynow])
         _unique("history id", [h.id for h in self.history])
+        _unique("biller id", [b.id for b in self.billers])
         for row in [*self.accounts, *self.payees, *self.history]:
             if row.customer_id not in cids:
                 raise ValueError(f"{type(row).__name__} {row.id} has unknown customer {row.customer_id}")
@@ -139,7 +158,8 @@ def load_seed(seed_dir: Path = config.SEED_DIR) -> SeedData:
     def read(name: str):
         return json.loads((seed_dir / f"{name}.json").read_text(encoding="utf-8"))
     return SeedData(customers=read("customers"), accounts=read("accounts"), payees=read("payees"),
-                    paynow=read("paynow"), history=read("history"))
+                    paynow=read("paynow"), history=read("history"),
+                    billers=read("billers") if (seed_dir / "billers.json").exists() else [])
 
 
 def _rows(data: SeedData) -> list:
@@ -153,6 +173,7 @@ def _rows(data: SeedData) -> list:
                       bill_ref_format=p.bill_ref_format, usual_amount_cents=to_cents(p.usual_amount),
                       added_at=now - timedelta(hours=p.added_hours_ago)) for p in data.payees]
     rows += [PaynowRow(**p.model_dump()) for p in data.paynow]
+    rows += [BillerRow(**b.model_dump()) for b in data.billers]
     for h in data.history:
         p = payees[(h.customer_id, h.payee_id)]
         masked = p.account_masked if p.kind in ("biller", "card") else f"{p.bank} {p.account_masked}"
@@ -178,7 +199,7 @@ def rebuild(path: Path | None = None, seed_dir: Path = config.SEED_DIR) -> dict[
         s.flush()
         s.add_all([r for r in rows if not isinstance(r, CustomerRow)])
     return {"customers": len(data.customers), "accounts": len(data.accounts), "payees": len(data.payees),
-            "paynow": len(data.paynow), "transactions": len(data.history)}
+            "paynow": len(data.paynow), "billers": len(data.billers), "transactions": len(data.history)}
 
 
 def ensure_seeded(path: Path | None = None) -> bool:
@@ -187,8 +208,8 @@ def ensure_seeded(path: Path | None = None) -> bool:
     if p.exists():
         init_db(p)   # adds any table created since the DB was built
         with read_session(p) as s:
-            if s.get(CustomerRow, config.DEFAULT_CUSTOMER) is not None:
-                return False
+            if s.get(CustomerRow, config.DEFAULT_CUSTOMER) is not None and s.exec(select(BillerRow)).first() is not None:
+                return False                  # F4: a DB built before the biller directory is rebuilt (play money only)
     rebuild(p)
     return True
 
