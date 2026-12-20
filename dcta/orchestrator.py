@@ -55,6 +55,7 @@ PARSER_FAILURE_MESSAGE = {
 }
 START_AGAIN = "Let's start again. Nothing was sent."
 SUPERSEDED = "Replaced by a newer request. Nothing was sent."
+BIO_CANCELLED = "We couldn't verify it's you after 3 tries, so we cancelled this payment. Nothing was sent."
 OPEN_STATES = (SessionState.CHECKING, SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
 # The blind check runs beside the parser. The orchestrator and the Anthropic client are synchronous, so a
@@ -96,6 +97,7 @@ class Session(BaseModel):
     payload_canonical: str | None = None
     step_up_token: str | None = None
     demo_otp: str | None = None
+    bio_failures: int = 0                                         # failed biometric tries for the current payload
     receipts: list[dict] = Field(default_factory=list)
     run_ms: list[int] = Field(default_factory=list)               # each pipeline run's duration (for /api/stats)
     message: str = ""
@@ -129,6 +131,7 @@ class Session(BaseModel):
             "demo_otp": self.demo_otp, "step_up_token": self.step_up_token, "receipts": self.receipts,
             "payload_canonical": self.payload_canonical,
             "payload_hash": payload_hash(self.payload_canonical) if self.payload_canonical else None,
+            "tries_left": max(0, config.BIO_MAX_TRIES - self.bio_failures),
         }
 
 
@@ -322,8 +325,10 @@ class Orchestrator:
         if s is None:
             raise KeyError("unknown session")
         with self._lock(session_id):
-            if s.state != SessionState.EXECUTED:
+            if s.state not in (SessionState.EXECUTED, SessionState.CANCELLED):
                 s.state, s.message = SessionState.CANCELLED, "Cancelled. Nothing was sent."
+                # GUESS: a cancelled session keeps no signable payload (the gateway refuses it anyway).
+                s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
                 self._log(s, "cancelled", {})
             return self._save(s)
 
@@ -423,8 +428,20 @@ class Orchestrator:
     def record_biometric(self, session_id: str, passed: bool, device_id: str) -> Session:
         with self._lock(session_id):
             s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
-            self._log(s, "biometric_result", {"passed": passed, "device_id": device_id})
-            return s
+            if passed:                       # a pass never resets the count
+                self._log(s, "biometric_result", {"passed": True, "device_id": device_id, "attempt": s.bio_failures + 1})
+                return s
+            s.bio_failures += 1
+            self._log(s, "biometric_result", {"passed": False, "device_id": device_id, "attempt": s.bio_failures})
+            if s.bio_failures >= config.BIO_MAX_TRIES:
+                s.state, s.message = SessionState.CANCELLED, BIO_CANCELLED
+                s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
+                self._log(s, "cancelled", {"reason": "biometric_failed_3"})
+                self._save(s)
+                self.events.publish(session_id, "done", {"state": s.state.value, "message": s.message})
+                self.events.close(session_id)
+                return s
+            return self._save(s)
 
     def verify_step_up(self, session_id: str, code: str) -> Session:
         with self._lock(session_id):
@@ -657,7 +674,7 @@ class Orchestrator:
             return
         self._step(s, "risk", "done", "extra check needed" if s.risk.level == "step_up" else None)
         payload = build_payload(s.session_id, s.customer_id, [d.model_dump() for d in s.drafts], s.risk.level == "step_up")
-        s.payload_canonical = canonical(payload)
+        self._new_payload(s, canonical(payload))
         if s.risk.level == "step_up":
             s.demo_otp = self.otp.send(s.session_id)
             self._log(s, "step_up_sent", {"channel": "hardware token (mock)"})
@@ -667,6 +684,11 @@ class Orchestrator:
             s.message += " " + " ".join(f"Nothing will be paid to {n} now: once {n} is added, ask me again to pay them."
                                         for n in later)
         self._log(s, "confirmation_shown", {"rows": confirmation_rows(s.drafts), "payload_hash": payload_hash(s.payload_canonical)})
+
+    @staticmethod
+    def _new_payload(s: Session, payload_canonical: str) -> None:
+        """The only place a canonical payload is set. A new payload (first draft, or an F2 edit) gets 3 fresh tries."""
+        s.payload_canonical, s.bio_failures = payload_canonical, 0
 
     @staticmethod
     def _heard(s: Session) -> dict[str, str]:

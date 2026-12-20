@@ -95,7 +95,7 @@ def test_empty_state_actions_only_prefill():
 
 
 def test_confirm_modal_cancel_returns_to_idle():
-    h = HTML[HTML.index('$("#cancelBtn").onclick'):HTML.index('$("#bioCancel")')]
+    h = HTML[HTML.index("async function cancelPayment()"):HTML.index("/* ---------- biometric: 3 tries")]
     assert "/cancel" in h and "startAgain();" in h and "render(" not in h
 
 

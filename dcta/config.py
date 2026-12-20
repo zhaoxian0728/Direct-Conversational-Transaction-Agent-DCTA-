@@ -62,6 +62,7 @@ PRICES_PER_MTOK = {
 # Clarifications
 MAX_CLARIFY_ROUNDS = 3
 IDLE_TIMEOUT_S = 300
+BIO_MAX_TRIES = 3              # biometric tries per canonical payload (docs/10, 2026-12-20)
 HISTORY_N = 5                  # payments per payee that get_payee_history and the plausibility rule look at
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 

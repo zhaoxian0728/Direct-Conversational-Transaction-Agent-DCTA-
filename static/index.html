@@ -287,11 +287,32 @@
   .actions .btn { min-width:110px; }
   .modalmsg { color:var(--bad); font-size:13px; min-height:18px; margin-top:10px; }
   .bio { width:420px; text-align:center; }
-  .bio .t { font-weight:700; font-size:20px; margin-top:10px; }
-  .bio .s { color:var(--muted); font-size:13.5px; margin:4px 0 2px; }
-  .bio .hashline { font-family:var(--mono); font-size:12.5px; color:var(--muted); margin-bottom:18px; }
-  .bio .btns { display:flex; gap:12px; justify-content:center; }
-  .bio .btns .btn { min-width:140px; }
+  .bio .bicon { width:76px; height:76px; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; background:var(--tint); }
+  .bio .bicon svg { width:36px; height:36px; fill:none; stroke:var(--primary); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .bio .bicon.red { background:var(--bad-bg); } .bio .bicon.red svg { stroke:#DC2626; }
+  .bio .bicon.amber { background:var(--warn-bg); } .bio .bicon.amber svg { stroke:var(--warn); }
+  .bio .bicon.grey { background:#F1F3F6; } .bio .bicon.grey svg { stroke:#5F6E82; }
+  .bio .t { font-weight:700; font-size:20px; margin-top:14px; }
+  .bio .s { color:var(--muted); font-size:13.5px; margin:4px 0 14px; }
+  .bio .bsum { display:flex; justify-content:space-between; gap:12px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:14px; font-variant-numeric:tabular-nums; text-align:left; }
+  .bio .bsum .ns { color:var(--muted); }
+  .bio .bwarn { background:var(--warn-bg); border:1px solid var(--warn-line); color:#7C2D12; border-radius:10px; padding:10px 12px; font-size:13.5px; margin-top:12px; text-align:left; }
+  .bio .bwarn[hidden], .bio .bnote[hidden], .bio .tries[hidden], .bio .demo[hidden] { display:none; }
+  .bio .bwarn b { display:block; }
+  .bio .bnote { color:var(--muted); font-size:13px; margin-top:12px; }
+  .bio .tries { display:flex; align-items:center; justify-content:center; gap:10px; margin:16px 0 4px; font-size:13px; color:var(--muted); }
+  .bio .bar { display:inline-flex; gap:6px; }
+  .bio .bar i { width:26px; height:5px; border-radius:3px; background:#E5E7EB; display:block; }
+  .bio .bar i.used { background:#DC2626; }
+  .bio .btns { display:flex; gap:12px; justify-content:center; margin-top:16px; }
+  .bio .btns .btn { min-width:120px; }
+  .bio .btns .btn[hidden] { display:none; }
+  .bio .demo { margin-top:16px; padding-top:12px; border-top:1px dashed var(--line); font-size:12.5px; color:#5F6E82; }
+  .bio .demobtn { margin-left:8px; border:1px solid var(--line); background:#fff; border-radius:999px; padding:2px 12px; font-size:12.5px; font-weight:600; color:var(--ink); cursor:pointer; }
+  .bio .demobtn:hover:not(:disabled) { border-color:var(--primary); color:var(--primary-dark); }
+  .bio .hashline { font-family:var(--mono); font-size:12px; color:#5F6E82; margin-top:8px; }
+  .statusline { display:flex; gap:8px; align-items:center; border:1px dashed var(--line); border-radius:10px; padding:10px 12px; font-size:13.5px; color:var(--bad); margin:8px 0; }
+  .statusline svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
   .badge { display:inline-block; background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn-line); border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:700; margin-bottom:10px; }
   .codeboxes { display:flex; gap:10px; margin:16px 0 12px; }
   .codeboxes input { width:46px; height:52px; text-align:center; font-size:22px; font-weight:600; border:1px solid var(--line); border-radius:8px; outline:none; font-variant-numeric:tabular-nums; }
@@ -445,17 +466,19 @@
   </div>
 </div>
 
-<div class="backdrop" id="bioModal" style="z-index:30" role="dialog" aria-modal="true">
+<div class="backdrop" id="bioModal" style="z-index:30" role="dialog" aria-modal="true" aria-labelledby="bioTitle">
   <div class="modal bio">
-    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#2A78D6" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-      <path d="M12 11v5"/><path d="M9 11a3 3 0 0 1 6 0v3"/><path d="M6.5 11a5.5 5.5 0 0 1 11 0v4"/><path d="M4 11a8 8 0 0 1 16 0v2"/><path d="M9 14v3"/>
-    </svg>
-    <div class="t">Verify it's you</div>
-    <div class="s" id="bioText">Use your fingerprint or face to sign this payment.</div>
+    <div class="bicon" id="bioIcon" aria-hidden="true"></div>
+    <div class="t" id="bioTitle">Verify it's you</div>
+    <div class="s" id="bioText"></div>
+    <div class="bsum" id="bioSum"></div>
+    <div class="bwarn" id="bioWarn" hidden></div>
+    <div class="tries"><span class="bar" id="bioBar" role="img"><i></i><i></i><i></i></span><span id="bioTries"></span></div>
+    <div class="bnote" id="bioNote" hidden></div>
+    <div class="btns"><button type="button" class="btn out" id="bioSecondary"></button><button type="button" class="btn" id="bioPrimary"></button></div>
+    <div class="modalmsg" id="bioMsg" role="status"></div>
+    <div class="demo" id="bioDemo">Demo only: <button type="button" class="demobtn" id="bioPass">Pass</button><button type="button" class="demobtn" id="bioFail">Fail</button></div>
     <div class="hashline" id="bioHash">Signs payload hash …</div>
-    <div class="btns"><button class="btn out" id="bioFail">Fail (demo)</button><button class="btn" id="bioPass">Pass (demo)</button></div>
-    <div class="modalmsg" id="bioMsg"></div>
-    <div class="note">Demo only: no biometric data is read. <button class="linkbtn" id="bioCancel" style="font-size:13px">Cancel</button></div>
   </div>
 </div>
 
@@ -1351,6 +1374,7 @@ function openConfirm(s) {
   const canonical = s.payload_canonical;
   const p = JSON.parse(canonical);
   flow = { sid: s.session_id, canonical, stepUp: !!p.step_up_required, signature: null, submitting: false,
+           triesLeft: typeof s.tries_left === "number" ? s.tries_left : 3,       // the backend's count, never the page's
            count: p.drafts.length, reasons: s.risk ? s.risk.reasons : [] };
   const total = p.drafts.reduce((t, d) => t + centsOf(d.amount), 0);
   const nAdd = p.drafts.filter(isAdd).length, nPay = p.drafts.length - nAdd;
@@ -1384,29 +1408,97 @@ $("#confirmBtn").onclick = async () => {
   if (!flow || b.disabled) return;
   b.disabled = true;                                  // a double click opens the fingerprint prompt once
   showModal("#confirmModal", false);
-  $("#bioText").textContent = `Use your fingerprint or face to sign ${flow.count > 1 ? `these ${flow.count} payments` : "this payment"}.`;
   const h = await sha256Hex(flow.canonical);
   $("#bioHash").textContent = `Signs payload hash ${h.slice(0, 6)}...${h.slice(-4)}`;
-  $("#bioMsg").textContent = "";
-  ["#bioPass", "#bioFail"].forEach(id => $(id).disabled = false);
+  renderBio(flow.triesLeft);
   showModal("#bioModal", true);
+  bioFocus();
 };
-$("#cancelBtn").onclick = async () => {
-  showModal("#confirmModal", false);
+async function cancelPayment() {
+  showModal("#confirmModal", false); showModal("#bioModal", false);
   const sid = flow ? flow.sid : current.session_id; flow = null;
   // UI P4 (owner): cancelling here returns the assistant to idle (greeting + suggestions).
   try { await api(`/api/sessions/${sid}/cancel`, {}); startAgain(); toast("Cancelled. Nothing was sent."); } catch (e) { toast(e.message); }
+}
+$("#cancelBtn").onclick = cancelPayment;
+
+/* ---------- biometric: 3 tries (mock-ups a4 to a7). The backend counts; the page only shows `tries_left`. ---------- */
+const BIO_ICON = {
+  finger: '<svg viewBox="0 0 24 24"><path d="M12 11v5"/><path d="M9 11a3 3 0 0 1 6 0v3"/><path d="M6.5 11a5.5 5.5 0 0 1 11 0v4"/><path d="M4 11a8 8 0 0 1 16 0v2"/><path d="M9 14v3"/></svg>',
+  alert: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5v.01"/></svg>',
+  cross: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
 };
-$("#bioCancel").onclick = () => { showModal("#bioModal", false); flow = null; };
+// Index = tries left. Copy comes from the mock-ups; nothing here comes from LLM text.
+const BIO_STATES = {
+  3: { icon: "finger", tone: "", title: "Verify it's you", sub: null, secondary: "Cancel", primary: null, bar: "3 tries", label: "3 tries left" },
+  2: { icon: "finger", tone: "red", title: "That didn't match", sub: "Nothing was sent. Try again with your fingerprint or face.",
+       secondary: "Cancel payment", primary: "Try again", bar: "2 tries left", label: "2 tries left" },
+  1: { icon: "alert", tone: "amber", title: "One try left", sub: "That didn't match again. Nothing was sent.",
+       warn: ["If the next try fails, this payment is cancelled.", "You'll need to say or type the request again to start over."],
+       secondary: "Cancel payment", primary: "Try one last time", bar: "1 try left", label: "1 try left" },
+  0: { icon: "cross", tone: "grey", title: "Payment cancelled", sub: "We couldn't verify it's you after 3 tries, so we cancelled this payment for your safety.",
+       note: "No money left your account. To try again, say or type the payment from the start.",
+       secondary: "Close", primary: "Start again", bar: null, label: "No tries left" },
+};
+function bioSummary(canonical, cancelled) {
+  const p = JSON.parse(canonical), pays = p.drafts.filter(d => !isAdd(d));
+  const who = pays.length === 1 ? destShort(pays[0]) : pays.length ? `${pays.length} payments` : p.drafts.map(d => d.payee_display).join(", ");
+  const amt = pays.length === 1 ? fmtAmount(centsOf(pays[0].amount) / 100, pays[0].currency)
+    : pays.length ? sgd(pays.reduce((t, d) => t + centsOf(d.amount), 0) / 100) : "";
+  if (cancelled) return `<span>${amt ? esc(amt) + " to " : ""}<b>${esc(who)}</b></span><span class="ns">Not sent</span>`;
+  return `<span>${pays.length ? "To" : "Add"} <b>${esc(who)}</b></span>${amt ? `<b>${esc(amt)}</b>` : ""}`;
+}
+function renderBio(tries) {
+  const st = BIO_STATES[Math.max(0, Math.min(3, tries))];
+  const f = flow;
+  $("#bioIcon").className = "bicon " + st.tone; $("#bioIcon").innerHTML = BIO_ICON[st.icon];
+  $("#bioTitle").textContent = st.title;
+  $("#bioText").textContent = st.sub || `Use your fingerprint or face to sign ${f.count > 1 ? `these ${f.count} payments` : "this payment"}.`;
+  $("#bioSum").innerHTML = bioSummary(f.canonical, tries === 0);
+  const warn = $("#bioWarn"); warn.hidden = !st.warn;
+  warn.innerHTML = st.warn ? `<b>${esc(st.warn[0])}</b>${esc(st.warn[1])}` : "";
+  const note = $("#bioNote"); note.hidden = !st.note; note.textContent = st.note || "";
+  $(".bio .tries").hidden = !st.bar;
+  const bar = $("#bioBar"); bar.setAttribute("aria-label", st.label);
+  [...bar.children].forEach((seg, i) => seg.classList.toggle("used", i < 3 - tries));
+  $("#bioTries").textContent = st.bar || "";
+  $("#bioSecondary").textContent = st.secondary;
+  const primary = $("#bioPrimary"); primary.hidden = !st.primary;
+  primary.innerHTML = tries === 0 ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>${esc(st.primary)}` : esc(st.primary || "");
+  $("#bioDemo").hidden = tries === 0;
+  $("#bioMsg").textContent = "";
+  ["#bioPass", "#bioFail"].forEach(id => $(id).disabled = false);
+  f.shownTries = tries;
+  $("#bioSecondary").onclick = tries === 3 ? () => { showModal("#bioModal", false); flow = null; }   // draft and tries stay
+    : tries === 0 ? bioClose : cancelPayment;
+  primary.onclick = tries === 0 ? bioStartAgain : () => { $("#bioMsg").textContent = ""; $("#bioPass").focus(); };
+  bioFocus();
+}
+function bioFocus() {
+  const p = $("#bioPrimary"); (p.hidden ? $("#bioSecondary") : p).focus();
+}
+function bioClose() { showModal("#bioModal", false); flow = null; startAgain(); }
+function bioStartAgain() { bioClose(); micClicked(); }
 $("#bioFail").onclick = async () => {
-  try { await api(`/api/sessions/${flow.sid}/biometric`, { passed: false, device_id: device.id }); } catch (e) {}
-  $("#bioMsg").textContent = "Not recognised. The device key stays locked and nothing was signed. Try again or cancel.";
+  if (!flow || flow.signature) return;
+  const f = flow;
+  try {
+    const s = await api(`/api/sessions/${f.sid}/biometric`, { passed: false, device_id: device.id });
+    current = s; f.triesLeft = s.tries_left;
+    if (s.state === "cancelled") {
+      retire(); remember(null); leaveIdle();
+      add(el("div", "statusline", `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span>Payment cancelled. Nothing was sent.</span>`));
+      drawHead(s); drawInspector();
+    }
+    renderBio(s.tries_left);
+  } catch (e) { $("#bioMsg").textContent = e.message; }
 };
 $("#bioPass").onclick = async () => {
   if (!flow || flow.signature) return;
   ["#bioPass", "#bioFail"].forEach(id => $(id).disabled = true);
   try {
-    await api(`/api/sessions/${flow.sid}/biometric`, { passed: true, device_id: device.id });
+    const s = await api(`/api/sessions/${flow.sid}/biometric`, { passed: true, device_id: device.id });
+    current = s;
     flow.signature = await deviceSign(flow.canonical);
   } catch (e) {
     $("#bioMsg").textContent = "This device couldn't sign: " + e.message;
