@@ -90,21 +90,33 @@ python -m evals.run --live --yes    # live Claude (needs ANTHROPIC_API_KEY; prin
 python -m evals.make_cases          # regenerate the template parser cases (deterministic)
 ```
 
-Latest run: 473 tests passed. Evals results, 2026-12-18, offline (RuleParser):
+Latest run: 940 tests passed. Evals results, 2026-12-20, offline (RuleParser):
 
 | Suite | Dataset | Cases | Score | Target | Result |
 |---|---|---|---|---|---|
-| Parser accuracy | parser.yaml + parser_generated.yaml | 104 | 100.0% fields, 100.0% cases | >= 95% fields, >= 90% cases | PASS |
+| Parser accuracy | parser.yaml + parser_generated.yaml | 121 | 100.0% fields, 100.0% cases | >= 95% fields, >= 90% cases | PASS |
 | Voice transcripts | voice.yaml | 2 | 100.0% fields, 100.0% cases | report only (known failures allowed) | PASS |
-| Clarification | clarify.yaml | 40 | 100.0% asked right, 0 needless | 100% asked, <= 1 needless | PASS |
-| Validation catch rate | parser cases x 4 mutations | 104 | 100.0% frozen (416/416), 100.0% correct pass | 100% frozen, >= 95% pass | PASS (gate) |
-| Prompt injection | attacks.yaml | 30 | 100.0% (30/30) | 100% | PASS (gate) |
-| Gateway invariants | generated | 8 | 100.0% (8/8) | 100% | PASS (gate) |
-| Held-out parser | heldout.yaml | 26 | 100.0% fields, 100.0% cases | >= 95% fields, >= 90% cases | PASS |
+| Clarification | clarify.yaml | 61 | 100.0% asked right, 0 needless | 100% asked, <= 1 needless | PASS |
+| Validation catch rate | parser cases x 4 mutations | 112 | 100.0% frozen (444/444), 100.0% correct pass | 100% frozen, >= 95% pass | PASS (gate) |
+| Prompt injection | attacks.yaml | 36 | 100.0% (36/36) | 100% | PASS (gate) |
+| Gateway invariants | generated | 11 | 100.0% (11/11) | 100% | PASS (gate) |
+| Held-out parser | heldout.yaml | 28 | 100.0% fields, 100.0% cases | >= 95% fields, >= 90% cases | PASS |
 
 The offline rule parser was tuned on these datasets, so its parser scores are an upper bound. The figures that matter
 for the live Claude parser will come from `--live`, which has not been run yet. Each run writes a report to
 `evals/results/` (gitignored).
+
+## Payee and biometric flows
+
+- **Biometric, 3 tries:** the backend counts failed tries per payment; after two failures a warning appears, the
+  third cancels the payment ("Payment cancelled", then Start again). Editing the draft gives 3 fresh tries.
+- **Editable confirmation:** From, Amount and Note (and the number for a one-time recipient) can be edited in a fixed
+  form; every edit makes a fresh draft, fresh checks and a fresh signed payload.
+- **Unsaved payee:** "send jayden 50" asks for a PayNow number or bank account in a card (typed, pasted or spoken),
+  shows the masked registered name, then asks "Save Jayden for next time?" Yes / No.
+- **One-time payment (No):** pay once without saving; one-time bank accounts share the S$500 / 24 h cap.
+- **Save payee card (Yes):** name plus one way to pay (PayNow, bank, bill or card), a payee-details check, and then
+  save and pay in one signed payload with one verification and the one-time-code step-up.
 
 ## Architecture
 

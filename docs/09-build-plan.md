@@ -64,6 +64,9 @@ Read: 07 (B), 08.
 - README rewrite (setup on Windows, demo scripts, architecture summary), clean up GUESS list into 10-decisions.md.
 - Run all tests, push to GitHub.
 
+## F0-F5. Payee and biometric flows
+F0-F5 payee and biometric flows: done (mock-ups a1-a8, b1-b8 in `docs/mockups/payee-biometric/`; decisions in docs/10).
+
 ## Later (not part of the first build)
 - **Live Claude:** buy Console API credits, set `ANTHROPIC_API_KEY`, `DCTA_PARSER=claude`, run `python -m evals.run --live`,
   tune effort (medium vs low), check cache reads > 0.

@@ -12,7 +12,7 @@ from dcta.newpayee import BANKS
 from dcta.money import to_cents
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
-QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other", "pay_number", "save_choice", "none"]
+QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other", "pay_number", "save_choice", "save_card", "none"]
 
 
 class _Strict(BaseModel):
