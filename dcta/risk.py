@@ -85,6 +85,20 @@ class RiskEngine:
             return RiskReport(level="blocked", reasons=blocked + step_up)
         return RiskReport(level="step_up" if step_up else "low", reasons=step_up)
 
+    def cap_headroom(self, draft: TransactionDraft, drafts: list[TransactionDraft], bank: BankView) -> dict | None:
+        """F2: for the edit form's message. If `draft` pays an assistant-added payee still inside its first
+        NEW_PAYEE_HOURS, what is left under the cap for it (cents) and when the window ends. Read-only; else None."""
+        p = next((x for x in bank.payees if x.payee_id == draft.payee_id), None)
+        if draft.action == "add_payee" or p is None or p.added_by != "assistant" or p.added_days_ago * 24 >= config.NEW_PAYEE_HOURS:
+            return None
+        now = utcnow()
+        since = now - timedelta(days=p.added_days_ago)
+        ledger = transactions(bank.customer_id, since=now - timedelta(days=2), path=self.db_path)
+        paid = sum(t["amount_cents"] for t in ledger if t["payee_id"] == p.payee_id and _aware(t["created_at"]) >= since)
+        others = sum(to_cents(d.amount) for d in drafts if d is not draft and d.payee_id == p.payee_id)
+        ends = since + timedelta(hours=config.NEW_PAYEE_HOURS)
+        return {"payee": p.display_name, "left_cents": LIMITS["new_payee_cap"] - paid - others, "ends_at": ends}
+
     @staticmethod
     def _new_payee_cap(drafts: list[TransactionDraft], bank: BankView, ledger: list[dict], now: datetime,
                        blocked: list[str]) -> None:

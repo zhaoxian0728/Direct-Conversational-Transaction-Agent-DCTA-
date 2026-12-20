@@ -286,6 +286,38 @@
   .actions { display:flex; gap:12px; justify-content:flex-end; margin-top:22px; align-items:center; }
   .actions .btn { min-width:110px; }
   .modalmsg { color:var(--bad); font-size:13px; min-height:18px; margin-top:10px; }
+  /* F2: confirmation rows (a2) and the edit form (a3, b6b) */
+  .frow { display:grid; grid-template-columns:88px 1fr auto; gap:4px 12px; align-items:baseline; padding:12px 0; border-bottom:1px solid var(--line); }
+  .frow .k { color:var(--muted); font-size:14px; }
+  .frow .v { font-weight:600; font-size:15px; min-width:0; overflow-wrap:anywhere; }
+  .frow .v.big { font-size:20px; font-variant-numeric:tabular-nums; }
+  .frow .v small { display:block; font-weight:400; font-size:13px; color:var(--muted); }
+  .frow .none { color:var(--muted); font-weight:400; }
+  .matchline { display:flex; gap:8px; align-items:flex-start; font-size:13.5px; color:var(--ok); padding:12px 0 0; }
+  .matchline svg { width:16px; height:16px; flex:none; margin-top:2px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .matchline span { color:#374151; }
+  .actions .btn.txt { background:none; border:0; color:var(--muted); font-weight:700; padding-left:0; margin-right:auto; }
+  .actions .btn.txt:hover:not(:disabled) { background:none; color:var(--ink); }
+  .editform .fld { margin-top:14px; }
+  .editform .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .editform .lab { display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:14px; margin-bottom:6px; min-height:22px; }
+  .editform .lab .opt { color:var(--muted); font-weight:400; margin-left:6px; }
+  .editform .typed { font-size:12px; font-weight:500; background:#F1F3F6; color:#374151; border-radius:999px; padding:2px 10px; }
+  .editform .box { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:10px; padding:0 8px 0 12px; background:#fff; height:46px; }
+  .editform .box:focus-within { border-color:var(--primary); box-shadow:0 0 0 3px var(--tint); }
+  .editform .box.err { border-color:#DC2626; }
+  .editform .box .pre { color:var(--muted); }
+  .editform .box input { flex:1; min-width:0; border:0; background:none; font-size:15px; font-variant-numeric:tabular-nums; }
+  .editform .box input:focus-visible { outline:none; }   /* the box shows the focus ring (:focus-within) */
+  .editform select { width:100%; height:46px; border:1px solid var(--line); border-radius:10px; padding:0 12px; background:#fff; font-size:15px; }
+  .editform .micb { width:32px; height:32px; border:0; border-radius:8px; background:var(--tint); display:grid; place-items:center; padding:0; }
+  .editform .micb svg { width:16px; height:16px; fill:none; stroke:var(--primary); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .editform .cnt { color:var(--muted); font-size:12px; text-align:right; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .editform .toline { padding:12px 0; border-bottom:1px solid var(--line); }
+  .editform .toline small { display:block; color:var(--muted); font-size:13px; }
+  .editform .ferr { color:var(--bad); font-size:13.5px; margin-top:8px; min-height:0; }
+  .editform .finfo { display:flex; gap:8px; align-items:flex-start; color:var(--muted); font-size:13.5px; margin-top:12px; }
+  .editform .finfo b { color:var(--ink); }
   .bio { width:420px; text-align:center; }
   .bio .bicon { width:76px; height:76px; border-radius:50%; margin:0 auto; display:flex; align-items:center; justify-content:center; background:var(--tint); }
   .bio .bicon svg { width:36px; height:36px; fill:none; stroke:var(--primary); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
@@ -462,7 +494,21 @@
     <div class="sub">Check every detail. Next you will verify it's you.</div>
     <div id="confirmRows"></div>
     <div id="confirmExtra"></div>
-    <div class="actions"><button class="btn out" id="cancelBtn">Cancel</button><button class="btn" id="confirmBtn">Confirm and sign</button></div>
+    <div class="actions"><button class="btn txt" id="cancelBtn">Cancel payment</button><button class="btn out" id="editBtn">Edit</button><button class="btn" id="confirmBtn">Confirm and sign</button></div>
+  </div>
+</div>
+
+<!-- F2: edit form (mock-ups a3, b6b), built by fixed code. Sent to /api/sessions/{sid}/edit, re-checked there. -->
+<div class="backdrop" id="editModal" style="z-index:25" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal editform">
+    <h3 id="editTitle">Edit payment</h3>
+    <div class="sub">Change what you need. The assistant checks it again after you save.</div>
+    <div class="toline" id="editTo"></div>
+    <div id="editFields"></div>
+    <div class="ferr" id="editErr" role="alert"></div>
+    <div class="finfo"><svg class="i" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="flex:none;margin-top:2px;fill:none;stroke:var(--primary);stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>
+      <span>Saving changes makes a fresh draft, so you get <b>3 new verification tries</b>.</span></div>
+    <div class="actions"><button class="btn txt" id="editDiscard" type="button">Discard changes</button><button class="btn" id="editSave" type="button" disabled>Save changes</button></div>
   </div>
 </div>
 
@@ -515,8 +561,9 @@ async function api(path, body) {
   const r = await fetch(path, { method: body === undefined ? "GET" : "POST", headers: {"Content-Type":"application/json"}, body: body === undefined ? undefined : JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
-    const d = j.detail, err = new Error(typeof d === "object" && d ? `${d.code}: ${d.reason}` : (d || r.statusText));
+    const d = j.detail, err = new Error(typeof d === "object" && d ? (d.message || `${d.code}: ${d.reason}`) : (d || r.statusText));
     err.code = typeof d === "object" && d ? d.code : null; err.status = r.status;
+    err.field = typeof d === "object" && d ? d.field || null : null;       // F2: which edit-form field a 422 is about
     throw err;
   }
   return j;
@@ -1124,7 +1171,7 @@ function render(s, opts = {}) {
   current = s; retire();
   const ignoredShown = s.ignored && s.ignored.length;
   if (s.state === "needs_clarification") renderQuestion(s, ignoredShown);
-  else if (s.state === "awaiting_confirmation") renderDrafts(s, ignoredShown);
+  else if (s.state === "awaiting_confirmation") renderDrafts(s, ignoredShown, opts.edited);
   else if (s.state === "frozen") renderFrozen(s, ignoredShown);
   else if (s.state === "blocked") renderBlocked(s, ignoredShown);
   else if (s.state === "executed") renderSuccess(s, opts.restored);
@@ -1229,6 +1276,7 @@ async function answerTyped(q, text) {
 // Draft rows (UI P3, mock-up 04). The words quoted in "Matches" come from the parser, so they are shown only when
 // they really occur in what the customer said or typed; otherwise the line says "Matches your words".
 function matchText(d, s) {
+  if ((d.edited || []).length) return `You changed ${editedNames(d.edited)}`;   // F2: no longer exactly what was said
   const said = [s.transcript, ...(s.user_words || [])].join(" ").toLowerCase();
   const parts = [d.heard_payee, d.heard_amount].map(x => String(x || "").trim()).filter(Boolean);
   return parts.length && parts.every(x => said.includes(x.toLowerCase())) ? `Matches "${parts.join(" … ")}"` : "Matches your words";
@@ -1250,14 +1298,16 @@ function draftTotal(s) {
   const cents = pays.reduce((n, d) => n + centsOf(d.amount), 0), from = new Set(pays.map(d => d.source_account));
   return el("div", "dtotal", `<span>${from.size === 1 ? `Total from ${esc(acctName([...from][0]))}` : "Total"}</span><span>${sgd(cents / 100)}</span>`);
 }
-function renderDrafts(s, ignoredShown) {
+function renderDrafts(s, ignoredShown, edited) {
   const verified = s.validation && s.validation.passed && s.blind && s.blind.passed;
   const cards = s.drafts.map(d => draftCard(d, s, verified));
   const total = draftTotal(s); if (total) cards.push(total);
+  cards.forEach(c => { c.dataset.draftcard = "1"; });   // F2: an edit replaces these with the new draft
   const review = el("button", "btn block", "Review and confirm"); review.type = "button";
   review.onclick = () => openConfirm(s);   // the only way to the confirm modal; there is no Pay button in the chat
   const live = el("div"); live.dataset.live = "1"; live.style.display = "contents";
   live.append(review, el("div", "signnote", "You'll check every detail, then sign on this device."));
+  live.dataset.draftcard = "1";
   const stepNote = s.risk && s.risk.level === "step_up" ? el("div", "stepnote", "This needs an extra check: a one-time code from your security token.") : null;
   if (ignoredShown) {
     const card = ignoredCard(s, [...cards, live]); card.dataset.live = "1";
@@ -1265,7 +1315,8 @@ function renderDrafts(s, ignoredShown) {
   } else {
     const adds = s.drafts.filter(isAdd).length, pays = s.drafts.length - adds;
     const what = [pays ? (pays > 1 ? `${pays} payments` : "the payment") : "", adds ? (adds > 1 ? `${adds} new payees` : "the new payee") : ""].filter(Boolean).join(" and ");
-    bubble(`Here ${s.drafts.length > 1 ? "are" : "is"} ${what}. Nothing is sent until you confirm.`, "bot");
+    bubble(edited ? "Updated and checked again. Nothing is sent until you confirm."
+      : `Here ${s.drafts.length > 1 ? "are" : "is"} ${what}. Nothing is sent until you confirm.`, "bot");
     if (/Nothing will be paid to/.test(s.message || "")) bubble(esc(s.message.replace(/^Please review and confirm\.\s*/, "")), "bot");
     cards.forEach(add); add(live);
     if (stepNote) add(stepNote);
@@ -1369,6 +1420,13 @@ function renderNotSent(code) {
 let flow = null;
 function showModal(id, on) { $(id).classList.toggle("show", on); }
 
+// F2. The words quoted come from what the customer said or typed (data, escaped; NRIC masked), never from LLM text.
+const EDIT_FIELD_NAME = { source_account: "From", amount: "Amount", reference: "Note" };
+const editedNames = (fields) => fields.map(f => EDIT_FIELD_NAME[f] || f).join(" and ");
+function heardLine(s, edited) {
+  const said = `"${esc(maskNric(s.transcript || ""))}"`;
+  return edited.length ? `Matches what you said, except what you changed (${esc(editedNames(edited))}): ${said}` : `Matches what you said: ${said}`;
+}
 function openConfirm(s) {
   if (!s.payload_canonical || s.state !== "awaiting_confirmation") return;
   const canonical = s.payload_canonical;
@@ -1380,14 +1438,29 @@ function openConfirm(s) {
   const nAdd = p.drafts.filter(isAdd).length, nPay = p.drafts.length - nAdd;
   $("#confirmTitle").textContent = !nPay ? (nAdd > 1 ? `Confirm ${nAdd} new payees` : "Confirm new payee")
     : nAdd ? `Confirm ${p.drafts.length} steps` : p.drafts.length > 1 ? `Confirm ${p.drafts.length} payments` : "Confirm payment";
-  $("#confirmRows").innerHTML = p.drafts.map((d, i) => isAdd(d) ? `<div class="crow">
+  const canEdit = nPay > 0 && (typeof s.edits_left !== "number" || s.edits_left > 0);
+  const single = p.drafts.length === 1 && !isAdd(p.drafts[0]);
+  const editLink = (i, focus) => canEdit ? `<button type="button" class="tact" data-edit="${i}" data-focus="${focus}" aria-label="Edit ${focus === "from" ? "From" : focus === "amount" ? "Amount" : "Note"}">Edit</button>` : "<span></span>";
+  if (single) {                                       // mock-up a2: To / From / Amount / Note / When
+    const d = p.drafts[0], m = /\(([^)]+)\)\s*$/.exec(d.source_account || "");
+    $("#confirmRows").innerHTML = `<div class="frow"><span class="k">To</span><span class="v">${esc(d.payee_display)}<small>${esc(`${d.payee_account_masked} · ${TYPE[d.action]} · ${d.rail}`)}</small></span><span></span></div>
+      <div class="frow"><span class="k">From</span><span class="v">${esc(acctName(d.source_account))}<small>${esc(m ? m[1] : "")}</small></span>${editLink(0, "from")}</div>
+      <div class="frow"><span class="k">Amount</span><span class="v big">${esc(fmtAmount(centsOf(d.amount) / 100, d.currency))}<small>${esc(amountWords(d.amount, d.currency))}</small></span>${editLink(0, "amount")}</div>
+      <div class="frow"><span class="k">Note</span><span class="v">${d.reference ? esc(d.reference) : '<span class="none">None</span>'}</span>${editLink(0, "note")}</div>
+      <div class="frow"><span class="k">When</span><span class="v">Now</span><span></span></div>
+      <div class="matchline"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span>${heardLine(s, d.edited || [])}</span></div>`;
+  } else {
+    $("#confirmRows").innerHTML = p.drafts.map((d, i) => isAdd(d) ? `<div class="crow">
       <div class="h"><span>${i + 1} · Add ${esc(d.payee_display)}</span><b>New payee</b></div>
       <div class="l">${esc(confirmLine(d))}</div>
       <div class="said">Saving a payee needs a one-time code. New payees can receive up to S$500 in their first 24 hours.</div></div>` : `<div class="crow">
-      <div class="h"><span>${i + 1} · ${esc(destShort(d))}</span><b>${esc(fmtAmount(centsOf(d.amount) / 100, d.currency))}</b></div>
-      <div class="l">${esc(confirmLine(d))}</div>
-      <div class="said">You said "${esc(d.heard_amount)}" (${esc(amountWords(d.amount, d.currency))})</div></div>`).join("") +
-    (nPay ? `<div class="ctotal"><span>Total</span><span>${sgd(total / 100)}</span></div>` : "");
+      <div class="h"><span>${i + 1} · ${esc(destShort(d))}</span><span><b>${esc(fmtAmount(centsOf(d.amount) / 100, d.currency))}</b> ${editLink(i, "amount")}</span></div>
+      <div class="l">${esc(confirmLine(d))}${d.reference ? esc(` · Note: ${d.reference}`) : ""}</div>
+      <div class="said">${(d.edited || []).length ? `You changed ${esc(editedNames(d.edited))}` : `You said "${esc(d.heard_amount)}" (${esc(amountWords(d.amount, d.currency))})`}</div></div>`).join("") +
+      (nPay ? `<div class="ctotal"><span>Total</span><span>${sgd(total / 100)}</span></div>` : "");
+  }
+  $("#confirmRows").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEdit(Number(b.dataset.edit), b.dataset.focus));
+  $("#editBtn").hidden = !(single && canEdit);
   let extra = "";
   if (p.step_up_required) extra += `<div class="warnbox">After your fingerprint you'll enter a one-time code from your security token.</div>`;
   if (s.scam_warnings && s.scam_warnings.length) {
@@ -1403,6 +1476,9 @@ function openConfirm(s) {
   confirm.focus();
 }
 
+// F2: re-show the confirmation after an edit was saved or discarded (same modal, built from the payload it is given).
+function showConfirmAgain(next) { openConfirm(next); }
+
 $("#confirmBtn").onclick = async () => {
   const b = $("#confirmBtn");
   if (!flow || b.disabled) return;
@@ -1414,6 +1490,93 @@ $("#confirmBtn").onclick = async () => {
   showModal("#bioModal", true);
   bioFocus();
 };
+/* ---------- edit form (mock-ups a3, b6b; F2) ----------
+   Fixed code builds the form. The values are only what the customer types; the backend (POST .../edit) checks them
+   again from scratch and either makes a fresh draft and payload or refuses and changes nothing. Nothing here signs. */
+const EDIT_MIC = false;       // F3 turns on field dictation; until then the mic buttons are not drawn
+const EDIT_MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const AMOUNT_RE = /^(\d{1,3}(,\d{3})+(\.\d{1,2})?|\d+(\.\d{1,2})?)$/, NOTE_RE = /^[A-Za-z0-9 .,\-'\/&()#:]*$/;
+const NOTE_MAX = 35;
+let editCtx = null;
+
+function openEdit(i, focus) {
+  if (!flow) return;
+  const p = JSON.parse(flow.canonical), d = p.drafts[i];
+  if (!d || isAdd(d)) return;
+  // The customer's own accounts (bank data from /api/customer). For an own transfer the destination can't be the source.
+  const accts = ((customer && customer.accounts) || []).filter(a => !(d.action === "own_transfer" && a.id === d.payee_id));
+  editCtx = { sid: flow.sid, i, init: { source: d.source_account_id, amount: d.amount, note: d.reference || "" }, serverErr: false };
+  const cur = d.currency === "SGD" || !d.currency ? "S$" : d.currency;
+  const mic = (id) => EDIT_MIC ? `<button type="button" class="micb" data-mic="${id}" aria-label="Speak this field">${EDIT_MIC_SVG}</button>` : "";
+  $("#editTo").innerHTML = `<div style="display:grid;grid-template-columns:88px 1fr;gap:12px"><span class="k" style="color:var(--muted)">To</span>
+    <span><b>${esc(d.payee_display)}</b><small>To pay someone else, cancel and ask again</small></span></div>`;
+  $("#editFields").innerHTML = `<div class="fld"><div class="lab"><label for="editFrom">From</label></div>
+      <select id="editFrom">${accts.map(a => `<option value="${esc(a.id)}"${a.id === d.source_account_id ? " selected" : ""}>${esc(a.name)} · ${esc(a.masked)}</option>`).join("")}</select></div>
+    <div class="row2 fld"><div><div class="lab"><label for="editAmount">Amount</label><span class="typed" id="editAmountPill" hidden>You typed this</span></div>
+        <div class="box" id="editAmountBox"><span class="pre">${esc(cur)}</span><input id="editAmount" inputmode="decimal" autocomplete="off" value="${esc(d.amount)}">${mic("amount")}</div></div>
+      <div><div class="lab"><span><label for="editNote">Note</label><span class="opt">optional</span></span><span class="typed" id="editNotePill" hidden>You typed this</span></div>
+        <div class="box" id="editNoteBox"><input id="editNote" maxlength="35" autocomplete="off" value="${esc(d.reference || "")}">${mic("note")}</div>
+        <div class="cnt" id="editNoteCnt"></div></div></div>`;
+  $("#editErr").textContent = "";
+  ["#editFrom", "#editAmount", "#editNote"].forEach(id => { $(id).oninput = $(id).onchange = editInput; $(id).onkeydown = (e) => { if (e.key === "Enter") saveEdit(); }; });
+  editInput();
+  showModal("#confirmModal", false); showModal("#editModal", true);
+  $({ from: "#editFrom", note: "#editNote" }[focus] || "#editAmount").focus();
+}
+
+function editVals() {
+  const c = editCtx, raw = $("#editAmount").value.trim().replace(/\s/g, "").replace(/^S\$/i, "");
+  const amountOk = AMOUNT_RE.test(raw) && centsOf(raw.replace(/,/g, "")) > 0;
+  const note = $("#editNote").value.replace(/\s+/g, " ").trim(), source = $("#editFrom").value;
+  const amountChanged = amountOk && centsOf(raw.replace(/,/g, "")) !== centsOf(c.init.amount);
+  return { source, sourceChanged: source !== c.init.source, raw, clean: raw.replace(/,/g, ""), amountOk, amountChanged,
+           amountTyped: $("#editAmount").value.trim() !== String(c.init.amount), note, noteChanged: note !== c.init.note,
+           noteTyped: $("#editNote").value !== c.init.note, noteOk: NOTE_RE.test(note) && note.length <= NOTE_MAX };
+}
+function editInput() {
+  if (!editCtx) return;
+  const v = editVals();
+  editCtx.serverErr = false;                                // typing again clears a message from the server
+  $("#editAmountPill").hidden = !v.amountTyped; $("#editNotePill").hidden = !v.noteTyped;
+  $("#editNoteCnt").textContent = `${$("#editNote").value.length}/${NOTE_MAX}`;
+  const bad = (v.amountTyped && !v.amountOk) ? ["amount", "Enter an amount like 250.00, with at most 2 decimals, above zero."]
+    : !v.noteOk ? ["note", `The note can be at most ${NOTE_MAX} characters: letters, numbers, spaces and . , - ' / & ( ) # : only.`] : null;
+  $("#editErr").textContent = bad ? bad[1] : "";
+  $("#editAmountBox").classList.toggle("err", !!bad && bad[0] === "amount"); $("#editNoteBox").classList.toggle("err", !!bad && bad[0] === "note");
+  $("#editSave").disabled = !((v.sourceChanged || v.amountChanged || v.noteChanged) && v.amountOk && v.noteOk);
+}
+function editDiscard() {
+  editCtx = null; showModal("#editModal", false);
+  if (flow && current) showConfirmAgain(current);                // the old draft, payload and tries are untouched
+}
+$("#editDiscard").onclick = editDiscard;
+$("#editBtn").onclick = () => openEdit(0, "amount");
+$("#editSave").onclick = () => saveEdit();
+async function saveEdit() {
+  const c = editCtx;
+  if (!c || $("#editSave").disabled) return;
+  const v = editVals(), body = { draft_index: c.i };
+  if (v.sourceChanged) body.source_account = v.source;
+  if (v.amountChanged) body.amount = v.clean;
+  if (v.noteChanged) body.note = v.note;
+  $("#editSave").disabled = true;
+  try {
+    const s = await api(`/api/sessions/${c.sid}/edit`, body);
+    editCtx = null; showModal("#editModal", false);
+    chat().querySelectorAll("[data-draftcard]").forEach(n => n.remove());   // the old draft cards go; the new ones replace them
+    render(s, { edited: true });                            // chat cards show the new draft
+    showConfirmAgain(s);                                       // a new payload: the flow (and its tries) start again
+    toast("Saved. You have 3 new verification tries.");
+  } catch (e) {
+    if (e.status === 409 || e.status === 404) {             // the session is no longer waiting for confirmation
+      editCtx = null; flow = null; showModal("#editModal", false); startAgain(); toast(e.message); return;
+    }
+    $("#editErr").textContent = e.message; c.serverErr = true;   // Save stays disabled until the next keystroke
+    const box = { amount: "#editAmountBox", note: "#editNoteBox" }[e.field];
+    if (box) $(box).classList.add("err");
+  }
+}
+
 async function cancelPayment() {
   showModal("#confirmModal", false); showModal("#bioModal", false);
   const sid = flow ? flow.sid : current.session_id; flow = null;
@@ -1614,11 +1777,15 @@ async function drawInspector() {
   if (s && s.validation) {
     // The rules run per draft; show one line per rule, failed if it failed for any draft.
     const byName = new Map();
-    s.validation.checks.forEach(c => { const o = byName.get(c.name); byName.set(c.name, o ? { ...o, passed: o.passed && c.passed, detail: c.passed ? o.detail : c.detail } : { ...c }); });
+    s.validation.checks.forEach(c => { const o = byName.get(c.name); byName.set(c.name, o ? { ...o, passed: o.passed && c.passed, detail: c.passed ? o.detail : c.detail, source: o.source === "edit" || c.source === "edit" ? "edit" : "words" } : { ...c }); });
     const checks = [...byName.values()], passed = checks.filter(c => c.passed).length, b = s.blind;
-    const blind = b ? `Blind check (${b.mode === "offline" ? "offline" : "Haiku"}) ${b.passed ? "diff empty" : plural(b.reasons.length, "difference", "differences")}` : "Blind check not run";
+    // F2: the blind check is not run again after an edit; its first result is kept and edited fields are labelled.
+    const edits = s.edits || [], editedFields = [...new Set(edits.map(e => EDIT_FIELD_NAME[e.field] || e.field))];
+    const blind = b ? `Blind check (${b.mode === "offline" ? "offline" : "Haiku"}) ${b.passed ? "diff empty" : plural(b.reasons.length, "difference", "differences")}` +
+      (editedFields.length ? ` · ${editedFields.join(", ")}: customer edited` : "") : "Blind check not run";
     parts.push(sec(`Validation Agent · rules ${passed}/${checks.length} · ${blind}`,
-      `<div class="rulegrid">${checks.map(c => `<span class="${c.passed ? "p" : "f"}" title="${esc(c.detail)}">${esc(c.name)}</span>`).join("")}</div>` +
+      `<div class="rulegrid">${checks.map(c => `<span class="${c.passed ? "p" : "f"}" title="${esc(c.detail)}">${esc(c.name)}${c.source === "edit" ? " · customer edited" : ""}</span>`).join("")}</div>` +
+      (edits.length ? `<div class="note" style="margin-top:8px">${edits.map(e => `Draft ${e.draft_index + 1} · ${esc(EDIT_FIELD_NAME[e.field] || e.field)}: ${esc(e.before == null ? "none" : e.before)} → ${esc(e.after == null ? "none" : e.after)} (source: edit)`).join("<br>")}</div>` : "") +
       (b && !b.passed ? `<div class="reasons" style="margin-top:8px">${b.reasons.map(r => `<div>${esc(r)}</div>`).join("")}</div>` : "")));
   } else if (s && s.freeze_reasons && s.freeze_reasons.length) {
     parts.push(sec("Validation Agent", `<div class="note">Stopped before validation: ${s.freeze_reasons.map(esc).join("; ")}</div>`));

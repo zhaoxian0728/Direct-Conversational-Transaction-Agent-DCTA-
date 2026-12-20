@@ -123,6 +123,14 @@ Two checks, both must pass. Any failure = `FROZEN`. A frozen draft can only be d
    (`DCTA_PARSER=rules`, or `auto` with no key). Freeze only on a real mismatch or a live call error;
    tests mock the Claude call to prove each freeze path.
 
+**After a confirmation edit (F2).** `validate()` re-runs on all drafts when the customer saves the edit form. A field
+listed in `draft.edited` (set only by `dcta/editing.py`, never by the parser) is grounded by the edit instead of by the
+customer's words: `amount_grounded` and `source_grounded` pass with `Check.source = "edit"` and "(source: edit)" in the
+detail. Every other field and every other rule is checked as before. Drafts with an edited amount are skipped in
+`no_extra_drafts` and `pairing`. The blind check is **not** called again: its stored result must exist and have passed
+(else the edit is refused), and `blind_check.compare` is re-run (code only) against the stored items with edited fields
+put back to their first-confirmed values, so unedited fields must still match what the blind reader heard.
+
 ## Prompt-injection layers (summary)
 Input shield -> prompt isolation (transcript and tool results are data) -> strict output schema with
 refs only from tools -> resolver re-checks refs -> Validation Agent -> fixed-code confirmation ->

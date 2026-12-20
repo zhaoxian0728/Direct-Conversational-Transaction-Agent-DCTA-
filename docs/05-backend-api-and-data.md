@@ -12,6 +12,7 @@
 | `GET /api/sessions/{id}` | none | full snapshot (state, drafts, checks, questions) | exists |
 | `POST /api/sessions/{id}/answer` | `{answers: {clarification_id: option}}` or `{clarification_id, text}`, plus `wait?` | new snapshot | exists |
 | `POST /api/sessions/{id}/biometric` | `{passed}` | logged | exists |
+| `POST /api/sessions/{id}/edit` | `{draft_index, source_account?, amount? (string), note?}` | new snapshot (new payload, `tries_left` 3). 422 `{field, message}` and no change if any check refuses it; 409 unless `awaiting_confirmation`. Audit: `draft_edited {draft_index, field, before, after}` per field, or `draft_edit_rejected`. At most `MAX_EDITS_PER_SESSION` (5) | F2 |
 | `POST /api/sessions/{id}/step-up` | `{code}` | approval token | exists |
 | `POST /api/sessions/{id}/cancel` | none | final snapshot | exists |
 | `POST /gateway/devices` | `{device_id, public_key}` | enrolled | exists |

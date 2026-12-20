@@ -55,7 +55,8 @@ def _name_spans(segment: str, d: TransactionDraft, bank: BankView) -> list[tuple
 
 
 def _pairing(user_words: list[str], drafts: list[TransactionDraft], bank: BankView) -> list[tuple[bool, str]]:
-    drafts = [d for d in drafts if d.action != "add_payee"]       # moves no money: no amount to pair
+    # add_payee moves no money: no amount to pair. An amount typed in the edit form (F2) is not in the words.
+    drafts = [d for d in drafts if d.action != "add_payee" and "amount" not in d.edited]
     return _pair_payments(user_words, drafts, bank)
 
 
@@ -144,7 +145,8 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
     stated = Counter(round(v, 2) for v, _ in extract_amounts(text))
     proxies = set(extract_proxies(text))
     checks: list[Check] = []
-    add = lambda name, ok, detail: checks.append(Check(name=name, passed=bool(ok), detail=detail))  # noqa: E731
+    def add(name, ok, detail, source="words"):
+        checks.append(Check(name=name, passed=bool(ok), detail=detail, source=source))
 
     kyc = bank.customer["kyc_status"]
     add("kyc", kyc == "Verified", f"Customer KYC status is {kyc}")
@@ -160,10 +162,16 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
             continue
         tag = f"{d.payee_display}, {display(to_cents(d.amount), d.currency)}"
         amt = show_amount(d.amount)
+        # F2: a field in `d.edited` was typed by the customer in the fixed edit form (set only by editing.apply_edit,
+        # never by the parser), so that field is grounded by the edit. Every other field keeps its grounding in the words.
+        amount_edited = "amount" in d.edited
         n = stated[round(d.amount, 2)] > 0
-        add("amount_grounded", n, f"{tag}: amount appears in the customer's words" if n
-            else f"Amount in draft ({amt}) doesn't appear in what you said.")
-        used[round(d.amount, 2)] += 1
+        if amount_edited:
+            add("amount_grounded", True, f"{tag}: amount typed by you in the edit form (source: edit)", "edit")
+        else:
+            add("amount_grounded", n, f"{tag}: amount appears in the customer's words" if n
+                else f"Amount in draft ({amt}) doesn't appear in what you said.")
+            used[round(d.amount, 2)] += 1
         by_source[d.source_account_id] += to_cents(d.amount)
 
         if d.action == "paynow":
@@ -200,9 +208,13 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
         if d.source_account_id != bank.default_source:
             src = bank.account_by_id(d.source_account_id)
             implicit = d.action == "own_transfer"  # "move 500 to my current" implies the other account
-            ok = implicit or _said(low, src.aliases + [src.name])
-            add("source_grounded", ok, f"{tag}: non-default source account {src.name} was chosen by the customer" if ok
-                else f"Source account in draft ({src.name}) wasn't chosen by you.")
+            if "source_account" in d.edited:     # picked in the edit form's list of the customer's own accounts
+                add("source_grounded", True, f"{tag}: source account {src.name} chosen by you in the edit form (source: edit)",
+                    "edit")
+            else:
+                ok = implicit or _said(low, src.aliases + [src.name])
+                add("source_grounded", ok, f"{tag}: non-default source account {src.name} was chosen by the customer" if ok
+                    else f"Source account in draft ({src.name}) wasn't chosen by you.")
 
         ok = d.currency == "SGD" or _said(low, CURRENCY_WORDS.get(d.currency, [d.currency]))
         add("currency_grounded", ok, f"{tag}: currency {d.currency}" if ok

@@ -32,6 +32,9 @@ Built by the backend; keys sorted, no spaces, amounts as strings with 2 decimals
 {"customer_id":"CUST-0001","drafts":[{"action":"own_transfer","amount":"1000.00","currency":"SGD","payee_id":"A-SAVE","rail":"Internal","reference":null,"source_account_id":"A-MULTI"}],"expires_at":"2026-12-17T10:02:00Z","nonce":"b7f1c2...","session_id":"ses_8Q...","step_up":false}
 ```
 The modal renders from this same object. Signature is over `SHA-256(canonical bytes)`.
+Each draft also carries `edited`: the fields the customer changed in the confirmation edit form (`[]`, or any of
+`source_account`, `amount`, `reference`). After an edit the payload is rebuilt (new nonce and expiry), the old one is
+refused by the gateway as `NOT_VALIDATED`, any step-up approval token for it is dropped and the biometric count is 0.
 
 ## Signing flow
 1. Backend canonicalises the validated drafts, adds nonce + expiry.

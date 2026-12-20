@@ -30,7 +30,8 @@ from . import config, shield
 from .clarify import avoid_repeat, missing_summary, progress_rows
 from .audit import AuditLog
 from .bank import BankView
-from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindUnavailable, compare, get_blind_checker
+from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindItem, BlindUnavailable, compare, get_blind_checker
+from .editing import EditRejected, apply_edit, cap_message
 from .db import DraftRow, LlmCallRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
 from .events import EventHub
 from .gateway import MockGateway
@@ -98,6 +99,9 @@ class Session(BaseModel):
     step_up_token: str | None = None
     demo_otp: str | None = None
     bio_failures: int = 0                                         # failed biometric tries for the current payload
+    original_drafts: list[TransactionDraft] = Field(default_factory=list)   # drafts as first confirmed (F2 blind guard)
+    edits: list[dict] = Field(default_factory=list)               # F2: fields the customer edited (presenter drawer)
+    edit_count: int = 0                                           # F2: successful edits (capped per session)
     receipts: list[dict] = Field(default_factory=list)
     run_ms: list[int] = Field(default_factory=list)               # each pipeline run's duration (for /api/stats)
     message: str = ""
@@ -132,6 +136,7 @@ class Session(BaseModel):
             "payload_canonical": self.payload_canonical,
             "payload_hash": payload_hash(self.payload_canonical) if self.payload_canonical else None,
             "tries_left": max(0, config.BIO_MAX_TRIES - self.bio_failures),
+            "edits": self.edits, "edits_left": max(0, config.MAX_EDITS_PER_SESSION - self.edit_count),
         }
 
 
@@ -141,7 +146,7 @@ def confirmation_rows(drafts: list[TransactionDraft]) -> list[dict]:
              "to_account": d.payee_account_masked, "from": None if d.action == "add_payee" else d.source_account,
              "amount": "No money moves" if d.action == "add_payee" else display(to_cents(d.amount), d.currency),
              "amount_words": "" if d.action == "add_payee" else amount_words(d.amount, d.currency),
-             "heard": d.heard_amount, "reference": d.reference} for i, d in enumerate(drafts)]
+             "heard": d.heard_amount, "reference": d.reference, "edited": d.edited} for i, d in enumerate(drafts)]
 
 
 class Orchestrator:
@@ -443,6 +448,99 @@ class Orchestrator:
                 return s
             return self._save(s)
 
+    def edit_draft(self, session_id: str, draft_index: int, source_account: str | None = None, amount: str | None = None,
+                   note: str | None = None, note_given: bool = False) -> Session:
+        """F2: the customer changed From, Amount or Note in the fixed edit form (docs/10, 2026-12-20).
+
+        All or nothing. The new drafts are built on copies and every check runs before the session is touched:
+        fixed-code input checks, the full Validation Agent (an edited field is grounded by the edit, the rest by the
+        customer's words), the stored blind result (not called again) against the unedited fields, and the risk
+        rules on all drafts. Any failure raises EditRejected and leaves the old drafts, payload, tries and one-time
+        code exactly as they were. Success makes a new canonical payload (fresh nonce, 3 fresh tries); the old signed
+        payload then fails the gateway's NOT_VALIDATED check. No LLM is involved at any point.
+        """
+        with self._lock(session_id):
+            s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
+            if self._idle_expired(s):
+                s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
+                self._finish(s)
+                raise ValueError("session timed out")
+            s.last_activity = utcnow()
+
+            def reject(field: str, message: str, reasons: list[str] | None = None):
+                self._log(s, "draft_edit_rejected", {"draft_index": draft_index, "field": field, "reasons": reasons or [message]})
+                self._save(s)
+                raise EditRejected(field, message)
+
+            if not 0 <= draft_index < len(s.drafts):
+                reject("draft", "That payment isn't in this confirmation.")
+            if s.edit_count >= config.MAX_EDITS_PER_SESSION:
+                reject("draft", "You've changed this payment several times. Cancel it and ask again.")
+            if s.blind is None or not s.blind.passed:        # never passes by default
+                reject("draft", "This payment can't be changed. Cancel it and ask again.")
+            bank = self.bank(s.customer_id)
+            try:
+                new_draft, records = apply_edit(s.drafts[draft_index], bank, source_account, amount, note, note_given)
+            except EditRejected as e:
+                reject(e.field, e.message)
+            drafts = [new_draft if i == draft_index else d for i, d in enumerate(s.drafts)]
+            # where the form shows an error (the form calls the draft's `reference` its "note")
+            field = "amount" if any(r.field == "amount" for r in records) else {"reference": "note"}.get(records[0].field, records[0].field)
+
+            # Unedited fields must still agree with what the blind reader heard: compare against the drafts with
+            # every edited field put back to its first-confirmed value (a regression guard, not a second LLM read).
+            originals = {d.draft_id: d for d in s.original_drafts}
+            view = []
+            for d in drafts:
+                o = originals.get(d.draft_id)
+                view.append(d if o is None or not d.edited else d.model_copy(update={
+                    "amount": o.amount if "amount" in d.edited else d.amount,
+                    "source_account_id": o.source_account_id if "source_account" in d.edited else d.source_account_id,
+                    "source_account": o.source_account if "source_account" in d.edited else d.source_account}))
+            try:
+                blind_reasons = compare([BlindItem(**i) for i in s.blind.items], view, bank, s.dropped)
+            except Exception as e:  # noqa: BLE001 - fail closed
+                blind_reasons = [f"compare: {type(e).__name__}: {e}"]
+            if blind_reasons:
+                reject(field, "That change doesn't fit what you originally said. Cancel and ask again.", blind_reasons)
+
+            validation = validate(s.user_words, drafts, bank)
+            failed = [c for c in validation.checks if not c.passed]
+            if failed:
+                reject(field, failed[0].detail, [c.detail for c in failed])
+            risk = self.risk.assess(drafts, bank)
+            if risk.level == "blocked":
+                info = self.risk.cap_headroom(new_draft, drafts, bank)
+                cents = to_cents(new_draft.amount)
+                if info and cents > info["left_cents"]:
+                    until = info["ends_at"].astimezone(config.SG_TZ).strftime("%d %b, %H:%M").lstrip("0")
+                    msg = cap_message(info["payee"], config.LIMITS_CENTS["new_payee_cap"], info["left_cents"],
+                                      config.NEW_PAYEE_HOURS, until)
+                else:
+                    msg = " ".join(risk.reasons[:1])
+                reject(field, msg, risk.reasons)
+
+            # Everything passed: only now does the session change.
+            s.drafts, s.validation, s.risk = drafts, validation, risk
+            s.edit_count += 1
+            s.edits += [{"draft_index": draft_index, **r.model_dump()} for r in records]
+            step_up = risk.level == "step_up"
+            payload = build_payload(s.session_id, s.customer_id, [d.model_dump() for d in drafts], step_up)
+            self._new_payload(s, canonical(payload))         # resets the biometric tries
+            s.step_up_token = None                           # an approval was bound to the old payload hash
+            if step_up:
+                s.demo_otp = self.otp.send(s.session_id)
+                self._log(s, "step_up_sent", {"channel": "hardware token (mock)"})
+            else:
+                s.demo_otp = None
+                self.otp.discard(s.session_id)
+            for r in records:
+                self._log(s, "draft_edited", {"draft_index": draft_index, "field": r.field, "before": r.before, "after": r.after})
+            self._log(s, "validation_report", {**validation.model_dump(), "blind": s.blind.model_dump(), "after_edit": True})
+            self._log(s, "risk_report", risk.model_dump())
+            self._log(s, "confirmation_shown", {"rows": confirmation_rows(s.drafts), "payload_hash": payload_hash(s.payload_canonical)})
+            return self._save(s)
+
     def verify_step_up(self, session_id: str, code: str) -> Session:
         with self._lock(session_id):
             s = self._get(session_id, SessionState.AWAITING_CONFIRMATION)
@@ -673,6 +771,7 @@ class Orchestrator:
             self._block(s, s.risk.reasons)
             return
         self._step(s, "risk", "done", "extra check needed" if s.risk.level == "step_up" else None)
+        s.original_drafts = [d.model_copy(deep=True) for d in s.drafts]
         payload = build_payload(s.session_id, s.customer_id, [d.model_dump() for d in s.drafts], s.risk.level == "step_up")
         self._new_payload(s, canonical(payload))
         if s.risk.level == "step_up":

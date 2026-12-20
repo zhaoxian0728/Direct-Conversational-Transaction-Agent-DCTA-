@@ -63,7 +63,10 @@ PRICES_PER_MTOK = {
 MAX_CLARIFY_ROUNDS = 3
 IDLE_TIMEOUT_S = 300
 BIO_MAX_TRIES = 3              # biometric tries per canonical payload (docs/10, 2026-12-20)
-HISTORY_N = 5                  # payments per payee that get_payee_history and the plausibility rule look at
+EDIT_NOTE_MAX = 35             # F2: longest note typed in the edit form
+# GUESS (open, docs/10): each edit resets the biometric tries, so cap edits per session to stop unlimited tries.
+MAX_EDITS_PER_SESSION = 5
+HISTORY_N = 5                 # payments per payee that get_payee_history and the plausibility rule look at
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 
 PAYLOAD_TTL_S = 120

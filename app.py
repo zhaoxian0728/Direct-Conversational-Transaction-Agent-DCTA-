@@ -26,6 +26,7 @@ from sqlalchemy import text
 
 from dcta import bank, config, speech, stats
 from dcta.db import read_session
+from dcta.editing import EditRejected
 from dcta.events import PAUSE_EVENTS
 from dcta.gateway import GatewayRejected
 from dcta.orchestrator import Orchestrator
@@ -63,6 +64,14 @@ class AnswerReq(BaseModel):
 class BiometricReq(BaseModel):
     passed: bool
     device_id: str
+
+
+class EditReq(BaseModel):
+    """F2: the confirmation edit form. Omitted = unchanged; `note: ""` clears the note. Amount is a string (rule 7)."""
+    draft_index: int = Field(ge=0)
+    source_account: str | None = Field(default=None, max_length=40)
+    amount: str | None = Field(default=None, max_length=20)
+    note: str | None = Field(default=None, max_length=200)
 
 
 class StepUpReq(BaseModel):
@@ -231,6 +240,20 @@ def answer(sid: str, req: AnswerReq):
 @app.post("/api/sessions/{sid}/biometric")
 def biometric(sid: str, req: BiometricReq):
     return _wrap(orc.record_biometric, sid, req.passed, req.device_id)
+
+
+@app.post("/api/sessions/{sid}/edit")
+def edit(sid: str, req: EditReq):
+    """F2: change From, Amount or Note of one draft. Re-checked in full; on a refusal nothing changes (422)."""
+    try:
+        return orc.edit_draft(sid, req.draft_index, req.source_account, req.amount, req.note,
+                              "note" in req.model_fields_set).view()
+    except EditRejected as e:
+        raise HTTPException(422, {"field": e.field, "message": e.message})
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
 
 
 @app.post("/api/sessions/{sid}/step-up")

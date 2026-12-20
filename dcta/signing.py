@@ -90,6 +90,10 @@ class OtpService:
         self._codes[session_id] = code
         return code
 
+    def discard(self, session_id: str) -> None:
+        """Forget a pending code (the payload it belonged to was replaced)."""
+        self._codes.pop(session_id, None)
+
     def verify(self, session_id: str, code: str) -> bool:
         expected = self._codes.get(session_id)
         if not code or expected is None or not hmac.compare_digest(expected, code):

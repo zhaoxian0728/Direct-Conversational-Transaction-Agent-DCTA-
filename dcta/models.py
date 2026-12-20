@@ -101,6 +101,17 @@ class TransactionDraft(BaseModel):
     heard_amount: str
     # add_payee only (amount is 0, nothing is paid): {"name", "bank", "account"} or {"name", "bank": "PayNow", "proxy"}
     new_payee: Optional[dict[str, str]] = None
+    # F2: fields the customer changed in the edit form ("source_account", "amount", "reference"). Goes into the
+    # signed payload so the audit log and the gateway can see it. Empty for a draft nobody edited.
+    edited: list[str] = Field(default_factory=list)
+
+
+class EditRecord(BaseModel):
+    """One field the customer changed in the confirmation edit form (audit event `draft_edited`)."""
+    draft_id: str
+    field: Literal["source_account", "amount", "reference"]
+    before: Optional[str] = None
+    after: Optional[str] = None
 
 
 class Clarification(BaseModel):
@@ -115,6 +126,7 @@ class Check(BaseModel):
     name: str
     passed: bool
     detail: str
+    source: str = "words"      # "edit": grounded by a value the customer typed in the edit form (F2)
 
 
 class ValidationReport(BaseModel):

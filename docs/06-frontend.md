@@ -133,6 +133,9 @@ Flow A, saved payee ("Send mum 200 for dinner"):
 - a1 (`a1.png`): draft ready in the assistant with "Review and confirm".
 - a2 (`a2.png`): payment details confirmation (To, From, Amount, Note, When; Edit, Cancel payment, Confirm and sign).
 - a3 (`a3.png`): edit state, From / Amount / Note editable with a mic each; saving makes a fresh draft and 3 new tries.
+  Built (F2): one payment shows To / From / Amount / Note / When with Edit links and "Matches what you said"; several
+  payments keep the list layout with an Edit link per row. The form posts to `/api/sessions/{id}/edit`; a refusal shows
+  inline (b6b) and Save stays off until the next keystroke. The mic buttons are behind `EDIT_MIC` (off until F3).
 - a4 (`a4.png`): biometric, try 1 of 3 (3-segment bar).
 - a5 (`a5.png`): failed once, "That didn't match", 2 tries left, Try again.
 - a6 (`a6.png`): failed twice, amber "One try left": the next failure cancels the payment.
