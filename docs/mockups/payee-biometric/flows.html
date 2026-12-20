@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoicePay demo: payee and biometric flows</title>
+<!-- Static mock-up. ?state=idle | unknown | draft   add &grid=1 to show the 12-column grid and shared edges -->
+<style>
+:root{
+  --primary:#2A78D6; --primary-dark:#1B5BAE; --tint:#EAF2FC;
+  --ink:#0F172A; --ink-2:#334155; --muted:#64748B; --faint:#94A3B8;
+  --line:#E5E9F0; --line-2:#F0F3F7; --bg:#F6F8FB;
+  --ok:#15803D; --warn:#B45309; --warn-bg:#FFF8EB; --warn-line:#F5DDB0;
+  /* spacing scale: 4 8 12 16 24 32 */
+  --gap:24px; --pad:24px; --r:14px;
+  --top:72px;               /* shared header height: main greeting row == assistant header */
+  --card-h:148px;           /* every account card is exactly this tall */
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/20px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* top bar: 3 things only */
+.top{height:64px;flex:none;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo-slot{width:32px;height:32px;border-radius:9px;border:1.5px dashed #9DBCE6;background:var(--tint);display:grid;place-items:center;font-size:8px;font-weight:700;color:var(--primary)}
+.word{font-weight:700;font-size:18px;letter-spacing:-.3px}
+.tag{font-size:10px;font-weight:700;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);padding:0 7px;border-radius:999px;letter-spacing:.4px;line-height:18px}
+.sp{flex:1}
+.link{font-size:13px;font-weight:500;color:var(--muted);margin-right:24px}
+.user{display:flex;align-items:center;gap:10px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--tint);color:var(--primary-dark);display:grid;place-items:center;font-weight:700;font-size:12px}
+.user .n{font-weight:600;font-size:13px;line-height:16px}
+.user .s{font-size:11.5px;color:var(--muted);line-height:16px}
+.strip{flex:none;height:32px;background:var(--warn-bg);border-bottom:1px solid var(--warn-line);color:#7C3E06;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:224px 1fr 384px}
+
+/* nav */
+.nav{background:#fff;border-right:1px solid var(--line);padding:0 12px 16px;display:flex;flex-direction:column}
+.nav .gap{height:16px}
+.nav a{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;color:var(--ink-2);font-weight:500;text-decoration:none}
+.nav a.on{background:var(--tint);color:var(--primary-dark);font-weight:600}
+.nav .h{font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.6px;text-transform:uppercase;padding:20px 12px 4px}
+.nav .foot{margin-top:auto;padding:12px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.nav .foot svg{width:15px;height:15px;color:var(--ok)}
+
+/* main: ONE 12-column grid for everything, so every edge lines up */
+main{overflow:hidden;padding:0 32px 32px;display:flex;flex-direction:column;position:relative}
+.head{height:var(--top);flex:none;display:flex;align-items:center;justify-content:space-between}
+.head h1{font-size:20px;line-height:28px;margin:0;letter-spacing:-.3px;font-weight:650}
+.head .d{font-size:12.5px;color:var(--muted);line-height:16px}
+.ghost{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;font-weight:500}
+.ghost svg{width:15px;height:15px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:var(--card-h) 1fr;gap:var(--gap)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);min-height:0}
+
+/* account cards: identical structure -> identical baselines */
+.acct{grid-column:span 4;padding:20px var(--pad);display:grid;grid-template-rows:20px 16px 1fr 20px}
+.acct .l1{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13.5px}
+.acct .l2{font-size:12px;color:var(--muted);line-height:16px;letter-spacing:.2px}
+.acct .bal{align-self:end;font-size:24px;line-height:32px;font-weight:650;letter-spacing:-.4px;padding-bottom:4px}
+.acct .bal small{font-size:13px;font-weight:600;color:var(--muted);margin-right:3px}
+.acct .l4{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.acct .l4 a{color:var(--primary);font-weight:600}
+.pill{font-size:11px;font-weight:600;color:var(--primary-dark);background:var(--tint);border-radius:999px;padding:0 8px;line-height:18px}
+.acct.def{border-color:#C9DCF4;box-shadow:inset 0 3px 0 var(--primary)}
+
+/* lower row: 8 + 4 columns = exactly two account cards + one */
+.tx{grid-column:span 8;display:flex;flex-direction:column;overflow:hidden}
+.side{grid-column:span 4;display:flex;flex-direction:column}
+.ph{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);border-bottom:1px solid var(--line-2)}
+.ph b{font-size:14px;font-weight:600}
+.ph a{font-size:12.5px;font-weight:600;color:var(--primary)}
+.row{height:56px;flex:none;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:0 var(--pad);border-bottom:1px solid var(--line-2)}
+.row .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:600}
+.row .ic svg{width:16px;height:16px}
+.row b{font-weight:500;font-size:13.5px;display:block;line-height:18px}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:12px;color:var(--muted);line-height:16px}
+.row .a{text-align:right;font-weight:500;font-size:13.5px}
+.grp{height:28px;flex:none;display:flex;align-items:center;padding:0 var(--pad);font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.6px;text-transform:uppercase}
+
+.row.act .ic{background:var(--tint);color:var(--primary)}
+.row.act .go{color:var(--faint);width:16px;height:16px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:var(--pad)}
+.q{height:76px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.q svg{color:var(--primary);width:20px;height:20px}
+.note{margin-top:auto;padding:16px var(--pad);border-top:1px solid var(--line-2);font-size:12px;line-height:18px;color:var(--muted);display:flex;gap:10px}
+.note svg{color:var(--ok);width:16px;height:16px;margin-top:1px}
+.note b{color:var(--ink);font-weight:600}
+
+/* assistant */
+.asst{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ah{height:var(--top);flex:none;padding:0 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.ah .bot{width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--primary);display:grid;place-items:center}
+.ah b{font-size:14px;font-weight:600;display:block;line-height:20px}
+.ah .s{white-space:nowrap;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;line-height:16px}
+.ah .s svg{width:12px;height:12px;color:var(--ok)}
+.ah .x{margin-left:auto;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--muted)}
+.chat{flex:1;min-height:0;overflow:hidden;padding:24px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:20px}
+.msg.b{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.msg.u{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.lbl{font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.6px;text-transform:uppercase;margin-top:12px}
+.opt{height:56px;flex:none;display:grid;grid-template-columns:32px 1fr 16px;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.opt .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:600}
+.opt .ic svg{width:16px;height:16px}
+.opt b{font-size:13px;font-weight:600;display:block;line-height:18px}
+.opt span{font-size:12px;color:var(--muted);line-height:16px}
+.opt .go{color:var(--faint);width:16px;height:16px}
+.opt.pri{border-color:var(--primary)}
+.slot{flex:none;margin:16px 24px 0;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr)}
+.slot div{padding:10px 14px;font-size:11.5px;color:var(--muted);line-height:16px}
+.slot div+div{border-left:1px solid var(--line-2)}
+.slot b{display:block;font-size:13px;color:var(--ink);font-weight:600;line-height:20px}
+.slot .miss b{color:var(--warn)}
+.alert{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:20px;display:flex;gap:10px}
+.alert svg{color:var(--warn);margin-top:1px}
+.done{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.done svg{width:14px;height:14px;color:var(--ok)}
+.done a{margin-left:auto;color:var(--primary);font-weight:600}
+.draft{height:64px;flex:none;display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.draft .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:600}
+.draft .ic svg{width:16px;height:16px}
+.draft b{font-size:13.5px;font-weight:600;display:block;line-height:18px}
+.draft span{font-size:12px;color:var(--muted);line-height:16px}
+.draft .v{color:var(--ok)}
+.draft .a{font-weight:600}
+.tot{display:flex;justify-content:space-between;padding:4px 14px 0;font-weight:600}
+.tot span{color:var(--muted);font-weight:500;font-size:12.5px}
+.btn{height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--primary);color:#fff;font-weight:600;border-radius:12px}
+.fine{font-size:12px;color:var(--muted);text-align:center}
+.comp{flex:none;border-top:1px solid var(--line);padding:16px 24px 20px}
+.box{height:48px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:0 6px 0 16px}
+.box .ph2{flex:1;color:var(--faint);font-size:13.5px}
+.mic{width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:grid;place-items:center}
+.mic svg{width:17px;height:17px}
+
+/* grid overlay for review */
+.ov{position:absolute;left:32px;right:32px;top:0;bottom:0;display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap);pointer-events:none}
+.ov i{background:rgba(229,72,77,.06);border-left:1px solid rgba(229,72,77,.35);border-right:1px solid rgba(229,72,77,.35)}
+.hl{position:fixed;left:224px;right:0;height:0;border-top:1px dashed rgba(229,72,77,.75);pointer-events:none}
+
+/* ---------- additions for payee + biometric flows ---------- */
+.logo-img{width:32px;height:32px;display:block}
+.dim{position:fixed;inset:0;background:rgba(15,23,42,.40);display:none;align-items:center;justify-content:center;z-index:5}
+.dim.on{display:flex}
+.modal{width:560px;background:#fff;border-radius:16px;box-shadow:0 24px 64px rgba(15,23,42,.22);padding:28px 32px 24px}
+.modal.sm{width:440px;text-align:center}
+.modal h2{margin:0;font-size:20px;line-height:28px;font-weight:650;letter-spacing:-.3px}
+.modal .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.kv{margin-top:20px;border-top:1px solid var(--line-2)}
+.kv .r{display:grid;grid-template-columns:120px 1fr auto;gap:16px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.kv .k{font-size:12.5px;color:var(--muted);line-height:20px}
+.kv .v{font-weight:600;line-height:20px}
+.kv .v span{display:block;font-weight:400;font-size:12.5px;color:var(--muted);line-height:18px}
+.kv .v .ok{color:var(--ok)}
+.kv .e{font-size:12.5px;font-weight:600;color:var(--primary);line-height:20px}
+.kv .big{font-size:18px}
+.said{margin-top:12px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.said svg{width:14px;height:14px;color:var(--ok)}
+.acts{display:flex;gap:12px;align-items:center;margin-top:24px}
+.acts .sp{flex:1}
+.b1{height:44px;padding:0 20px;border-radius:12px;background:var(--primary);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.b1.off{background:#B9CFEA}
+.b2{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);font-weight:600;color:var(--ink-2);display:flex;align-items:center}
+.b3{font-weight:600;color:var(--muted);font-size:13px}
+.b3.red{color:#B91C1C}
+.modal.sm .acts{justify-content:center}
+.fine2{font-size:12px;color:var(--muted);margin-top:14px;line-height:18px}
+.modal.sm .fine2{text-align:center}
+
+/* fields */
+.fld{margin-top:16px;text-align:left}
+.fld label{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.fld label i{font-style:normal;color:#B91C1C}
+.fld label .opt2{font-weight:500;color:var(--faint)}
+.inp{height:44px;border:1px solid #CBD5E1;border-radius:12px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;background:#fff}
+.inp .t{flex:1;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.inp .t.ph{color:var(--faint)}
+.inp .pre{color:var(--muted);font-weight:500}
+.inp.focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(42,120,214,.15)}
+.inp.bad{border-color:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.10)}
+.inp .caret{display:inline-block;width:1.5px;height:18px;background:var(--primary);vertical-align:-3px;margin-left:1px}
+.mb{width:32px;height:32px;border-radius:9px;background:var(--tint);color:var(--primary);display:grid;place-items:center;flex:none}
+.mb svg{width:16px;height:16px}
+.mb.live{background:var(--primary);color:#fff}
+.pst{font-size:12px;font-weight:600;color:var(--primary);padding:0 6px}
+.sel .t::after{content:''}
+.chev2{width:16px;height:16px;color:var(--muted);margin-right:8px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:16px}
+.err{font-size:12px;color:#B91C1C;margin-top:6px;line-height:16px;display:flex;gap:6px}
+.err svg{width:14px;height:14px;margin-top:1px}
+.from{white-space:nowrap;font-size:10.5px;font-weight:600;color:var(--primary-dark);background:var(--tint);border-radius:999px;padding:0 7px;line-height:18px;margin-left:auto}
+.from.typed{color:var(--ink-2);background:var(--line-2)}
+.from.heard{color:#7C3E06;background:var(--warn-bg)}
+.heard{margin-top:8px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:18px;color:#7C3E06;display:flex;gap:8px}
+.heard svg{width:15px;height:15px;color:var(--warn);margin-top:1px}
+.seg{display:grid;gap:4px;padding:4px;background:var(--line-2);border-radius:12px}
+.seg div{height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;color:var(--muted);gap:6px}
+.seg div svg{width:15px;height:15px}
+.seg .on{background:#fff;color:var(--primary-dark);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.seg.c4{grid-template-columns:repeat(4,1fr)}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg.s div{height:30px;font-size:12px}
+
+/* assistant cards */
+.acard{flex:none;border:1px solid var(--line);border-radius:14px;padding:16px}
+.acard.pri{border-color:#C9DCF4;box-shadow:inset 0 3px 0 var(--primary)}
+.acard h3{margin:0;font-size:14px;font-weight:650;line-height:20px;display:flex;align-items:center;gap:8px}
+.acard h3 .n{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--muted)}
+.acard .fld:first-of-type{margin-top:12px}
+.acard .acts{margin-top:16px}
+.acard .acts .b1,.acard .acts .b2{height:40px;font-size:13px}
+.acard .acts .b1{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:30px;border:1px solid var(--line);border-radius:999px;padding:0 12px;display:flex;align-items:center;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.cap{display:flex;gap:8px;font-size:12px;line-height:17px;color:var(--muted);margin-top:12px}
+.cap svg{width:14px;height:14px;color:var(--primary);margin-top:1px}
+.cap b{color:var(--ink);font-weight:600}
+.capbox{margin-top:16px;border:1px solid #C9DCF4;background:var(--tint);border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:18px;color:var(--primary-dark);display:flex;gap:10px;text-align:left}
+.capbox svg{width:16px;height:16px;margin-top:1px}
+.warnbox{margin-top:16px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:12px;padding:12px 14px;font-size:13px;line-height:19px;color:#7C3E06;display:flex;gap:10px;text-align:left}
+.warnbox svg{width:17px;height:17px;color:var(--warn);margin-top:1px}
+.warnbox b{color:#7C3E06}
+.status{flex:none;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:8px 12px}
+.status svg{width:15px;height:15px}
+.status.wait svg{color:var(--primary)}
+.status.bad svg{color:#B91C1C}
+.status.ok svg{color:var(--ok)}
+.kv .v span.tagx{display:inline-block;font-size:10.5px;font-weight:600;color:var(--ink-2);line-height:18px}
+.kv .v span.tagx.new{color:var(--primary-dark)}
+.tagx{font-size:10.5px;font-weight:600;border-radius:999px;padding:0 7px;line-height:18px;background:var(--line-2);color:var(--ink-2);margin-left:6px;vertical-align:1px}
+.tagx.new{background:var(--tint);color:var(--primary-dark)}
+
+/* biometric */
+.bio{width:76px;height:76px;border-radius:50%;margin:4px auto 16px;display:grid;place-items:center;background:var(--tint);color:var(--primary)}
+.bio svg{width:38px;height:38px;stroke-width:1.5}
+.bio.bad{background:#FEF2F2;color:#DC2626}
+.bio.warn{background:var(--warn-bg);color:var(--warn)}
+.bio.gone{background:var(--line-2);color:var(--muted)}
+.bio.ok{background:#ECFDF3;color:var(--ok)}
+.tries{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:16px;font-size:12px;color:var(--muted)}
+.tries i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.tries i.x{background:#DC2626}
+.tries span{margin-left:6px}
+.sumline{margin:16px auto 0;border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;font-size:13px;text-align:left}
+.sumline b{font-weight:600}
+.demo{margin-top:20px;padding-top:12px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--faint);display:flex;justify-content:center;gap:12px}
+.demo u{text-decoration:none;color:var(--muted);font-weight:600;border:1px solid var(--line);border-radius:6px;padding:0 8px;line-height:20px}
+
+/* frame label for review */
+.flabel{position:fixed;left:12px;bottom:12px;z-index:9;background:#0F172A;color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img class="logo-img" src="icon.svg" alt=""><div class="word">VoicePay</div><span class="tag">DEMO</span></div>
+  <div class="sp"></div>
+  <span class="link">Behind the scenes</span>
+  <div class="user"><div class="av">WM</div><div><div class="n">Tan Wei Ming</div><div class="s">Last login 17 Dec, 21:42</div></div></div>
+</header>
+<div class="strip"><svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Demo with play money. Not a bank and not affiliated with any bank.</div>
+
+<div class="layout">
+  <nav class="nav">
+    <div class="gap"></div>
+    <a class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg>Pay and transfer</a>
+    <a><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.3 3.8 2 4.4 4.5"/></svg>Payees</a>
+    <a><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>Cards</a>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Transactions</a>
+    <div class="h">Security</div>
+    <a><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Audit trail</a>
+    <div class="foot"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure session<span style="margin-left:auto;font-weight:600;color:var(--ink-2)">Log out</span></div>
+  </nav>
+
+  <main id="main">
+    <div class="head">
+      <div><div class="d">Thursday, 18 December</div><h1>Good afternoon, Wei Ming</h1></div>
+      <span class="ghost"><svg class="i" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>Hide balances</span>
+    </div>
+    <div class="grid">
+      <div class="card acct def">
+        <div class="l1">Everyday Account<span class="pill">Default</span></div>
+        <div class="l2 num">120-45678-1</div>
+        <div class="bal num"><small>S$</small>28,450.00</div>
+        <div class="l4">Available balance<a>Transfer</a></div>
+      </div>
+      <div class="card acct">
+        <div class="l1">Savings Account</div>
+        <div class="l2 num">190-12345-0</div>
+        <div class="bal num"><small>S$</small>12,300.00</div>
+        <div class="l4">Available balance<a>Transfer</a></div>
+      </div>
+      <div class="card acct">
+        <div class="l1">Credit Card</div>
+        <div class="l2 num">•••• 2208</div>
+        <div class="bal num"><small>S$</small>1,521.38</div>
+        <div class="l4">Last payment, 06 Dec<a>Pay</a></div>
+      </div>
+
+      <div class="card tx">
+        <div class="ph"><b>Recent transactions</b><a>View all</a></div>
+        <div class="grp">This week</div>
+        <div class="row"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div><b>SP Group</b><span>Bill payment · 14 Dec</span></div><div class="a num">−S$106.43</div></div>
+        <div class="row"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div><div><b>Credit card payment</b><span>Card payment · 12 Dec</span></div><div class="a num">−S$1,278.34</div></div>
+        <div class="row"><div class="ic">KP</div><div><b>Kumar Plumbing</b><span>Transfer · 12 Dec</span></div><div class="a num">−S$144.86</div></div>
+        <div class="grp">Last week</div>
+        <div class="row"><div class="ic">PN</div><div><b>Priya Nair</b><span>Transfer · 11 Dec</span></div><div class="a num">−S$175.85</div></div>
+        <div class="row"><div class="ic">PN</div><div><b>Priya Nair</b><span>Transfer · 10 Dec</span></div><div class="a num">−S$162.98</div></div>
+        <div class="row"><div class="ic">MO</div><div><b>Marcus Ong</b><span>Transfer · 09 Dec</span></div><div class="a num">−S$48.97</div></div>
+        <div class="row" style="border-bottom:0"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div><div><b>Credit card payment</b><span>Card payment · 06 Dec</span></div><div class="a num">−S$1,521.38</div></div>
+      </div>
+
+      <div class="card side">
+        <div class="ph"><b>Quick actions</b></div>
+        <div class="grp">Pay with the assistant</div>
+        <div class="row act"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h14l-4-4M20 17H6l4 4"/></svg></div><div><b>Transfer</b><span>Accounts or payees</span></div><svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="row act"><div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg></div><div><b>PayNow</b><span>Mobile or UEN</span></div><svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="row act"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div><b>Pay a bill</b><span>Your saved billers</span></div><svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="grp">Manage</div>
+        <div class="row act"><div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/></svg></div><div><b>Add a payee</b><span>Extra check needed</span></div><svg class="i go" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="note"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Nothing moves without you.</b> Every payment is checked twice and signed on this device. Over S$10,000 also needs a one-time code.</div></div>
+      </div>
+    </div>
+  </main>
+
+    <aside class="asst">
+    <div class="ah"><div class="bot"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <div><b>Payments assistant</b><div class="s"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Nothing is sent until you confirm</div></div>
+      <span class="x" id="x">Cancel</span></div>
+    <div id="slot"></div>
+    <div class="chat" id="chat"></div>
+    <div class="comp"><div class="box"><div class="ph2" id="ph">Say or type a payment</div><div class="mic"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div></div>
+  </aside>
+</div>
+<div class="dim" id="dim"><div id="modal"></div></div>
+<div class="flabel" id="flabel"></div>
+
+<script>
+const I = {
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  bank:'<path d="M3 9.5L12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>',
+  bill:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  userplus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/>',
+  user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>', down:'<path d="M6 9l6 6 6-6"/>', check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>',
+  tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  x:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  fp:'<path d="M12 11v3.5c0 2.2-.6 4.2-1.7 6"/><path d="M8.6 9.2A4 4 0 0 1 16 11v2.5c0 1.6-.2 3.2-.7 4.7"/><path d="M5.6 7.4A8 8 0 0 1 20 11v1.5"/><path d="M4 11v2.5c0 1.2.2 2.4.5 3.5"/><path d="M8 12v2a12 12 0 0 1-1.2 5.3"/><path d="M19.6 16.5c-.2 1-.5 2-.9 3"/>'
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
+const opt = (icon, t, s, cls='') => `<div class="opt ${cls}"><div class="ic">${icon}</div><div><b>${t}</b><span>${s}</span></div><svg class="i go" viewBox="0 0 24 24">${I.chev}</svg></div>`;
+const mb = (live) => `<div class="mb ${live?'live':''}">${ic('mic')}</div>`;
+const inp = (val, o={}) => `<div class="inp ${o.cls||''}">${o.pre?`<span class="pre">${o.pre}</span>`:''}<span class="t ${o.ph?'ph':''}">${val}${o.caret?'<span class="caret"></span>':''}</span>${o.sel?`<svg class="i chev2" viewBox="0 0 24 24">${I.down}</svg>`:''}${o.paste?'<span class="pst">Paste</span>':''}${o.nomic?'':mb(o.live)}</div>`;
+const fld = (label, inner, o={}) => `<div class="fld"><label>${label}${o.req?'<i>*</i>':''}${o.optl?'<span class="opt2">optional</span>':''}${o.from?`<span class="from ${o.fromCls||''}">${o.from}</span>`:''}</label>${inner}${o.after||''}</div>`;
+const heard = (said, tail='Check every digit before you go on.') => `<div class="heard">${ic('alert')}<div>Heard <b>"${said}"</b>. ${tail}</div></div>`;
+const err = t => `<div class="err">${ic('alert')}<span>${t}</span></div>`;
+const tries = (n, label) => `<div class="tries">${[0,1,2].map(i=>`<i class="${i<n?'x':''}"></i>`).join('')}<span>${label}</span></div>`;
+const demo = `<div class="demo">Demo only:<u>Pass</u><u>Fail</u></div>`;
+const capbox = (t) => `<div class="capbox">${ic('clock')}<div>${t}</div></div>`;
+const CAP = '<b>S$500 limit for 24 hours.</b> A payee added through the assistant can receive up to S$500.00 in the first 24 hours after it is saved.';
+
+/* ---- common chat histories ---- */
+const mumChat = (c) => { c.push(`<div class="msg u">Send mum 200 for dinner</div>`,
+  `<div class="done">${ic('check')}Understood and checked twice<a>Details</a></div>`,
+  `<div class="msg b">Here's your payment. Nothing is sent until you confirm.</div>`,
+  `<div class="draft"><div class="ic">LM</div><div><b>Lee Mei Ling (Mum)</b><span class="v">✓ Matches "send mum 200 for dinner"</span></div><div class="a num">S$200.00</div></div>`); return c; };
+const jayStart = [`<div class="msg u">Send jayden 50</div>`,
+  `<div class="alert">${ic('alert')}<div><b style="font-weight:600">Jayden isn't one of your saved payees.</b></div></div>`];
+const jayFound = [...jayStart,
+  `<div class="msg u num">PayNow +65 9123 4567</div>`,
+  `<div class="done">${ic('check')}PayNow found this number: TAN J** H**</div>`];
+
+/* ---- modals ---- */
+const mumRows = (o={}) => `<div class="kv">
+  <div class="r"><div class="k">To</div><div class="v">Lee Mei Ling (Mum)<span>VoicePay account ••••0099 · saved payee</span></div><div></div></div>
+  <div class="r"><div class="k">From</div><div class="v">Everyday Account<span class="num">120-45678-1 · S$28,450.00 available</span></div><div class="e">Edit</div></div>
+  <div class="r"><div class="k">Amount</div><div class="v big num">S$200.00</div><div class="e">Edit</div></div>
+  <div class="r"><div class="k">Note</div><div class="v">dinner</div><div class="e">Edit</div></div>
+  <div class="r"><div class="k">When</div><div class="v">Now</div><div></div></div></div>`;
+const confirmMum = `<div class="modal"><h2>Confirm payment</h2><div class="sub">Check every detail. Next you'll verify it's you.</div>${mumRows()}
+  <div class="said">${ic('check')}Matches what you said: "send mum 200 for dinner"</div>
+  <div class="acts"><span class="b3">Cancel payment</span><span class="sp"></span><span class="b2">Edit</span><span class="b1">Confirm and sign</span></div></div>`;
+const editMum = `<div class="modal"><h2>Edit payment</h2><div class="sub">Change what you need. The assistant checks it again after you save.</div>
+  <div class="kv"><div class="r"><div class="k">To</div><div class="v">Lee Mei Ling (Mum)<span>To pay someone else, cancel and ask again</span></div><div></div></div></div>
+  ${fld('From', inp('Everyday Account · 120-45678-1',{sel:1,nomic:1}))}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  ${fld('Amount', inp('250.00',{pre:'S$',cls:'focus',caret:1}), {from:'You typed this',fromCls:'typed'})}
+  ${fld('Note', inp('dinner'), {optl:1})}</div>
+  <div class="cap">${ic('info')}<span>Saving changes makes a fresh draft, so you get <b>3 new verification tries</b>.</span></div>
+  <div class="acts"><span class="b3">Discard changes</span><span class="sp"></span><span class="b1">Save changes</span></div></div>`;
+
+const bioModal = (o) => `<div class="modal sm"><div class="bio ${o.cls||''}">${ic(o.icon||'fp')}</div><h2>${o.title}</h2><div class="sub">${o.sub}</div>
+  ${o.sum||''}${o.box||''}${o.tries!==undefined?tries(o.tries,o.tlabel):''}
+  <div class="acts">${o.acts}</div>${o.demo===false?'':demo}</div>`;
+const sumMum = `<div class="sumline"><span>To <b>Lee Mei Ling (Mum)</b></span><b class="num">S$200.00</b></div>`;
+const sumJay = `<div class="sumline"><span>Save <b>Jayden</b> and send</span><b class="num">S$50.00</b></div>`;
+
+const jayRows = (o={}) => `<div class="kv">
+  <div class="r"><div class="k">To</div><div class="v">Jayden${o.saved?'<span class="tagx new">New payee</span>':'<span class="tagx">This time only</span>'}<span class="num">PayNow mobile +65 •••• 4567</span><span>Registered name: <b style="color:var(--ink);font-weight:600">TAN J** H**</b></span></div><div class="e">${o.saved?'':'Edit'}</div></div>
+  <div class="r"><div class="k">From</div><div class="v">Everyday Account<span class="num">120-45678-1 · S$28,450.00 available</span></div><div class="e">Edit</div></div>
+  <div class="r"><div class="k">Amount</div><div class="v big num">S$50.00</div><div class="e">Edit</div></div>
+  <div class="r"><div class="k">Note</div><div class="v" style="color:var(--faint);font-weight:500">None</div><div class="e">Add</div></div></div>`;
+
+/* ---- states ---- */
+const S = {};
+S.a1 = {label:'A1 · Saved payee: draft ready', chat:[...mumChat([]), `<div class="tot"><span>From Everyday</span><span class="num">S$200.00</span></div>`, `<div class="btn">Review and confirm</div>`, `<div class="fine">You'll check every detail, then sign on this device.</div>`], x:'New request'};
+S.a2 = {label:'A2 · Payment details confirmation', chat:mumChat([]), modal:confirmMum};
+S.a3 = {label:'A3 · Edit state (resets the 3 tries)', chat:mumChat([]), modal:editMum};
+S.a4 = {label:'A4 · Biometric, attempt 1 of 3', chat:[...mumChat([]), `<div class="status wait">${ic('fp')}Waiting for you to verify on this device</div>`],
+  modal:bioModal({title:"Verify it's you",sub:'Use your fingerprint or face to sign this payment.',sum:sumMum,tries:0,tlabel:'3 tries',acts:'<span class="b2">Cancel</span>'})};
+S.a5 = {label:'A5 · Failed once: try again', chat:[...mumChat([]), `<div class="status wait">${ic('fp')}Waiting for you to verify on this device</div>`],
+  modal:bioModal({cls:'bad',title:"That didn't match",sub:'Nothing was sent. Try again with your fingerprint or face.',sum:sumMum,tries:1,tlabel:'2 tries left',acts:'<span class="b2">Cancel payment</span><span class="b1">Try again</span>'})};
+S.a6 = {label:'A6 · Failed twice: warning before the last try', chat:[...mumChat([]), `<div class="status wait">${ic('fp')}Waiting for you to verify on this device</div>`],
+  modal:bioModal({cls:'warn',icon:'alert',title:'One try left',sub:"That didn't match again. Nothing was sent.",sum:sumMum,
+   box:`<div class="warnbox">${ic('alert')}<div><b>If the next try fails, this payment is cancelled.</b> You'll need to say or type the request again to start over.</div></div>`,
+   tries:2,tlabel:'1 try left',acts:'<span class="b2">Cancel payment</span><span class="b1">Try one last time</span>'})};
+S.a7 = {label:'A7 · Failed 3 times: payment cancelled', chat:[...mumChat([]), `<div class="status bad">${ic('x')}Payment cancelled. Nothing was sent.</div>`], x:'',ph:'Say or type the payment again',
+  modal:bioModal({cls:'gone',icon:'x',title:'Payment cancelled',sub:"We couldn't verify it's you after 3 tries, so we cancelled this payment for your safety.",
+   sum:`<div class="sumline"><span>S$200.00 to <b>Lee Mei Ling (Mum)</b></span><b style="color:var(--muted)">Not sent</b></div>`,
+   box:`<div class="fine2">No money left your account. To try again, say or type the payment from the start.</div>`,
+   acts:'<span class="b2">Close</span><span class="b1">'+ic('mic')+'Start again</span>',demo:false})};
+S.a8 = {label:'A8 · Verified: payment sent', chat:[...mumChat([]), `<div class="status ok">${ic('check')}Sent S$200.00 to Lee Mei Ling (Mum)</div>`], x:'New request',
+  modal:bioModal({cls:'ok',icon:'check',title:'Payment sent',sub:'S$200.00 to Lee Mei Ling (Mum) from Everyday.',sum:`<div class="sumline"><span>Reference</span><b class="num">VP-20261220-0417</b></div>`,acts:'<span class="b1">Done</span>',demo:false})};
+
+/* Flow B */
+const askCard = (o) => `<div class="acard pri"><h3>How should we pay Jayden?</h3>
+  ${fld('PayNow number or bank account', o.inp, {from:o.from, fromCls:o.fromCls, after:o.after})}
+  <div class="acts">${o.acts}</div></div>`;
+S.b1 = {label:'B1 · Unsaved payee: ask for PayNow or account number', slot:true,
+  chat:[...jayStart, `<div class="msg b">What's Jayden's PayNow number or bank account number? Type or paste it, or tap the mic.</div>`,
+   askCard({inp:inp('e.g. 9123 4567',{ph:1,paste:1,cls:'focus'}), after:`<div class="hint">Typing or pasting numbers is safest. If you say them, we'll show what we heard so you can check.</div>`, acts:'<span class="b1 off">Continue</span>'}),
+   `<div class="lbl">Or did you mean</div>`, `<div class="chips"><span class="chip">John Tan</span><span class="chip">Jason Lim</span></div>`], ph:'Or type another name'};
+S.b1b = {label:'B1b · Number spoken: heard value shown for checking', slot:true,
+  chat:[...jayStart, `<div class="msg b">What's Jayden's PayNow number or bank account number? Type or paste it, or tap the mic.</div>`,
+   askCard({inp:inp('<span class="num">9123 4567</span>',{caret:1,cls:'focus'}), from:'Heard, please check', fromCls:'heard',
+    after: heard('nine one two three, four five six seven','Edit any digit that\'s wrong.')+`<div class="hint">Looks like a <b>PayNow mobile</b> (+65).</div>`,
+    acts:'<span class="b2">Clear</span><span class="b1">Use this number</span>'})], ph:'Or type another name'};
+S.b2 = {label:'B2 · Save for future?', slot:true,
+  chat:[...jayFound, `<div class="msg b">Do you want to save Jayden for next time?</div>`,
+   opt(ic('userplus'),'Yes, save Jayden','Pay by name next time','pri'),
+   opt(ic('user'),'No, just this once','Pay now without saving'),
+   `<div class="cap">${ic('clock')}<span><b>S$500 limit for 24 hours</b> if you save Jayden through the assistant.</span></div>`]};
+S.b3 = {label:'B3 · "No": editable payment confirmation (then biometric as A4 to A8)', chat:[...jayFound, `<div class="msg u">Just this once</div>`],
+  modal:`<div class="modal"><h2>Confirm payment</h2><div class="sub">Check every detail. Next you'll verify it's you.</div>${jayRows()}
+  <div class="said">${ic('check')}Matches what you said: "send jayden 50"</div>
+  <div class="acts"><span class="b3">Cancel payment</span><span class="sp"></span><span class="b2">Edit</span><span class="b1">Confirm and sign</span></div></div>`};
+S.b3e = {label:'B3e · Edit state for a one-time payee (number changed, name looked up again)', chat:[...jayFound, `<div class="msg u">Just this once</div>`],
+  modal:`<div class="modal"><h2>Edit payment</h2><div class="sub">Change what you need. The assistant checks it again after you save.</div>
+  ${fld('PayNow mobile', inp('<span class="num">9123 4576</span>',{pre:'+65',cls:'focus',caret:1,paste:1}), {from:'You typed this',fromCls:'typed', after:`<div class="hint">PayNow name for this number: <b style="color:var(--ink)">LIM S** K**</b>. This doesn't look like Jayden. Check the number.</div>`})}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${fld('Amount', inp('50.00',{pre:'S$'}))}${fld('From', inp('Everyday',{sel:1,nomic:1}))}</div>
+  <div class="cap">${ic('info')}<span>Saving changes makes a fresh draft, so you get <b>3 new verification tries</b>.</span></div>
+  <div class="acts"><span class="b3">Discard changes</span><span class="sp"></span><span class="b1">Save changes</span></div></div>`};
+
+const saveCard = (o) => `<div class="acard pri"><h3>${ic('userplus')}Save payee<span class="n">Only a name and one way to pay</span></h3>
+  ${fld('Name', o.name, {req:1, from:o.nameFrom||'From what you said', after:o.nameAfter||''})}
+  <div class="fld"><label>How do you pay them?<i>*</i></label><div class="seg c4">${['PayNow','Bank','Card','Bill'].map(m=>`<div class="${m===o.m?'on':''}">${m}</div>`).join('')}</div></div>
+  ${o.fields}
+  <div class="cap">${ic('clock')}<span>${'<b>S$500 limit for 24 hours</b> for payees added through the assistant.'}</span></div>
+  <div class="acts"><span class="b2">Cancel</span><span class="b1 ${o.off?'off':''}">Continue</span></div></div>`;
+const savedChat = [`<div class="msg u">Send jayden 50</div>`, `<div class="done">${ic('check')}Jayden isn't saved yet · PayNow +65 9123 4567 found</div>`, `<div class="msg u">Yes, save Jayden</div>`];
+S.b4 = {label:'B4 · "Yes": Save payee card, PayNow mobile (name + mobile is enough)', chat:[...savedChat,
+  saveCard({m:'PayNow', name:inp('Jayden'), fields:
+   `<div class="fld"><div class="seg c3 s"><div class="on">Mobile</div><div>NRIC/FIN</div><div>UEN</div></div></div>`+
+   fld('PayNow mobile', inp('<span class="num">9123 4567</span>',{pre:'+65',paste:1}), {req:1, from:'You typed this', fromCls:'typed'})})], ph:'Or say what to change'};
+S.b4b = {label:'B4b · Save payee, bank account chosen (other fields hidden)', chat:[...savedChat.slice(0,1), `<div class="msg u">Yes, save Jayden. He's with Harbour City Bank</div>`,
+  saveCard({m:'Bank', name:inp('Jayden'), fields:
+   fld('Bank', inp('Harbour City Bank',{sel:1}), {req:1, from:'From what you said'})+
+   fld('Account number', inp('<span class="num">201-55318-7</span>',{paste:1,cls:'focus',caret:1}), {req:1, from:'Heard, please check', fromCls:'heard', after:heard('two oh one, five five three one eight, seven')})})], ph:'Or say what to change'};
+S.b4c = {label:'B4c · Save payee, bill or subscription', chat:[`<div class="msg u">Pay my Singtel mobile bill 45.90</div>`, `<div class="done">${ic('check')}Singtel isn't one of your saved billers</div>`, `<div class="msg u">Yes, save it</div>`,
+  saveCard({m:'Bill', name:inp('Singtel'), nameFrom:'From what you said', fields:
+   fld('Biller', inp('Singtel (mobile and broadband)',{sel:1,nomic:1}), {req:1, from:'From what you said', after:`<div class="hint">Billers come from the bank's biller list, so you only add your own reference.</div>`})+
+   fld('Account or reference number', inp('e.g. 1-2345678',{ph:1,paste:1,cls:'focus'}), {req:1, after:`<div class="hint">Printed on your bill. Typing or pasting is safest.</div>`})}).replace('Continue','Continue').replace('class="b1 "','class="b1 off"')], ph:'Or say what to change'};
+S.b4d = {label:'B4d · Save payee, edit state with checks', chat:[...savedChat,
+  saveCard({m:'PayNow', name:inp('Name, e.g. Jayden Tan',{ph:1,cls:'bad'}), nameFrom:' ', nameAfter:err('Add a name so you can pay them by voice later.'), off:1, fields:
+   `<div class="fld"><div class="seg c3 s"><div class="on">Mobile</div><div>NRIC/FIN</div><div>UEN</div></div></div>`+
+   fld('PayNow mobile', inp('<span class="num">9123 456</span>',{pre:'+65',paste:1,cls:'bad',caret:1}), {req:1, from:'You typed this', fromCls:'typed', after:err('Singapore mobile numbers have 8 digits and start with 8 or 9.')})}).replace('<span class="from "> </span>','')], ph:'Or say what to change'};
+S.b4e = {label:'B4e · Save payee, card chosen', chat:[...savedChat,
+  saveCard({m:'Card', name:inp('Jayden'), off:1, fields:
+   fld('Card issuer', inp('Choose issuer',{sel:1,nomic:1}), {req:1})+
+   fld('Card number', inp('e.g. 4111 •••• •••• 1111',{ph:1,paste:1}), {req:1, after:`<div class="hint">We only show the last 4 digits after you save.</div>`})})], ph:'Or say what to change'};
+S.b5 = {label:'B5 · Payee details confirmation (masked PayNow name)', chat:[...savedChat, `<div class="status wait">${ic('user')}Checking the new payee with you</div>`],
+  modal:`<div class="modal"><h2>Is this the right person?</h2><div class="sub">Check the new payee before we save it.</div><div class="kv">
+  <div class="r"><div class="k">Name</div><div class="v">Jayden<span>What you'll call them</span></div><div class="e">Edit</div></div>
+  <div class="r"><div class="k">Pay by</div><div class="v num">PayNow mobile +65 •••• 4567</div><div class="e">Edit</div></div>
+  <div class="r"><div class="k">PayNow name</div><div class="v">TAN J** H**<span>Shown by PayNow for this number</span></div><div></div></div></div>
+  ${capbox(CAP)}
+  <div class="acts"><span class="b3">Cancel</span><span class="sp"></span><span class="b2">Edit</span><span class="b1">Yes, that's Jayden</span></div></div>`};
+S.b6 = {label:'B6 · Full payment confirmation (amount editable)', chat:[...savedChat, `<div class="status ok">${ic('check')}Jayden checked. Saved after you sign.</div>`],
+  modal:`<div class="modal"><h2>Confirm payment</h2><div class="sub">One verification saves Jayden and sends the payment.</div>${jayRows({saved:1})}
+  ${capbox(CAP)}
+  <div class="acts"><span class="b3">Cancel payment</span><span class="sp"></span><span class="b2">Edit</span><span class="b1">Confirm and sign</span></div></div>`};
+S.b6b = {label:'B6b · Edit amount over the S$500 new-payee cap', chat:[...savedChat, `<div class="status ok">${ic('check')}Jayden checked. Saved after you sign.</div>`],
+  modal:`<div class="modal"><h2>Edit payment</h2><div class="sub">Change what you need. The assistant checks it again after you save.</div>
+  <div class="kv"><div class="r"><div class="k">To</div><div class="v">Jayden<span class="tagx new">New payee</span><span class="num">PayNow mobile +65 •••• 4567 · TAN J** H**</span></div><div></div></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${fld('Amount', inp('800.00',{pre:'S$',cls:'bad',caret:1}), {from:'You typed this',fromCls:'typed'})}${fld('From', inp('Everyday',{sel:1,nomic:1}))}</div>
+  ${err('Jayden is a new payee, so the limit is S$500.00 for the first 24 hours. Enter S$500.00 or less, or send the rest after 21 Dec, 19:52.')}
+  <div class="cap">${ic('info')}<span>Saving changes makes a fresh draft, so you get <b>3 new verification tries</b>.</span></div>
+  <div class="acts"><span class="b3">Discard changes</span><span class="sp"></span><span class="b1 off">Save changes</span></div></div>`};
+S.b7 = {label:'B7 · Biometric (same 3-try rule as A4 to A7)', chat:[...savedChat, `<div class="status wait">${ic('fp')}Waiting for you to verify on this device</div>`],
+  modal:bioModal({title:"Verify it's you",sub:'Use your fingerprint or face to save Jayden and send this payment.',sum:sumJay,tries:0,tlabel:'3 tries',acts:'<span class="b2">Cancel</span>'})};
+S.b8 = {label:'B8 · Payee saved and payment sent', chat:[...savedChat, `<div class="status ok">${ic('check')}Saved Jayden and sent S$50.00</div>`], x:'New request',
+  modal:bioModal({cls:'ok',icon:'check',title:'Sent, and Jayden is saved',sub:'S$50.00 to Jayden (TAN J** H**) by PayNow.',sum:`<div class="sumline"><span>Reference</span><b class="num">VP-20261220-0418</b></div>`,
+   box:capbox('Next time just say "send Jayden …". Up to <b>S$450.00 more</b> until 21 Dec, 19:52, then your normal limits apply.'),acts:'<span class="b1">Done</span>',demo:false})};
+
+const q = new URLSearchParams(location.search), st = S[q.get('state')||'a1'];
+document.getElementById('chat').innerHTML = st.chat.join('');
+if (st.x !== undefined) document.getElementById('x').textContent = st.x;
+if (st.ph) document.getElementById('ph').textContent = st.ph;
+if (st.slot) document.getElementById('slot').innerHTML = `<div class="slot"><div>Amount<b class="num">S$50.00</b></div><div class="miss">To<b>Jayden?</b></div><div>From<b>Everyday</b></div></div>`;
+if (st.modal) { document.getElementById('modal').innerHTML = st.modal; document.getElementById('dim').classList.add('on'); }
+if (!q.get('nolabel')) document.getElementById('flabel').textContent = st.label; else document.getElementById('flabel').remove();
+const ch=document.getElementById('chat'); ch.scrollTop=ch.scrollHeight;
+window.STATES = Object.fromEntries(Object.entries(S).map(([k,v])=>[k,v.label]));
+</script>
+</body>
+</html>

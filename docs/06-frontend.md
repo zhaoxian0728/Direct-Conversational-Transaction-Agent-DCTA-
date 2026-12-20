@@ -101,10 +101,13 @@ Composer: one rounded input with the mic button inside; Enter sends; placeholder
   "Confirm N payments", numbered rows (destination, amount; type, source, rail; You said "..." (amount
   in words)), Total. Step-up note. Scam-pressure warnings (session's fixed texts) add a required
   "I understand" tick before "Confirm and sign" is enabled. Buttons: Cancel / Confirm and sign
-  (disabled after the first click).
+  (disabled after the first click). Payee and biometric flows add an Edit form (below).
 - **Mock biometric (08):** fingerprint icon, "Verify it's you", "Signs payload hash 9f2c41...e1a7"
   (SHA-256 computed in the browser), Fail (demo) / Pass (demo), "Demo only: no biometric data is read."
-  Pass signs with the device key; Fail says nothing was signed and allows a retry.
+  Pass signs with the device key. Fail says nothing was signed. 3 tries per payment request, counted by the
+  backend: tries 1 and 2 show "Try again", after the 2nd a warning says one more failure cancels the payment, the
+  3rd cancels the session ("Payment cancelled", "Start again"). Editing the draft or cancelling resets the count
+  (a4 to a7 below).
 - **Step-up token (09), after the biometric:** "Extra check needed" badge, "Enter your token code",
   the risk reasons, six digit boxes (paste fills all), "The code is shown in the presenter drawer.
   It expires in 2 minutes.", Cancel / Verify and send. A wrong code clears the boxes and asks again.
@@ -121,6 +124,37 @@ Composer: one rounded input with the mic button inside; Enter sends; placeholder
 - **Error / nothing drafted / cancelled:** plain bubble; a parser failure adds "Try again".
 - **Refresh:** the open request (sessionStorage) is restored from `GET /api/sessions/{id}`; a run still
   `checking` reconnects to its stream.
+
+## Payee and biometric flows (20 Dec)
+Owner-approved mock-ups in `docs/mockups/payee-biometric/` (README there; `flows.html?state=<id>` shows one live).
+Decisions: docs/10 "2026-12-20 (owner)". Where a mock-up differs from a decision or the frontend rule, the decision wins.
+
+Flow A, saved payee ("Send mum 200 for dinner"):
+- a1 (`a1.png`): draft ready in the assistant with "Review and confirm".
+- a2 (`a2.png`): payment details confirmation (To, From, Amount, Note, When; Edit, Cancel payment, Confirm and sign).
+- a3 (`a3.png`): edit state, From / Amount / Note editable with a mic each; saving makes a fresh draft and 3 new tries.
+- a4 (`a4.png`): biometric, try 1 of 3 (3-segment bar).
+- a5 (`a5.png`): failed once, "That didn't match", 2 tries left, Try again.
+- a6 (`a6.png`): failed twice, amber "One try left": the next failure cancels the payment.
+- a7 (`a7.png`): failed 3 times, "Payment cancelled", nothing sent, Close / Start again (opens the mic).
+- a8 (`a8.png`): verified, payment sent, reference.
+
+Flow B, unsaved payee ("Send jayden 50"):
+- b1 (`b1.png`): "Jayden isn't one of your saved payees", card with one field (PayNow number or account; Paste + mic), near-miss chips.
+- b1b (`b1b.png`): number spoken, field filled, amber "Heard ...", detected type, "Use this number".
+- b2 (`b2.png`): masked PayNow name found, "Save Jayden for next time?" Yes / No, S$500 / 24 h note.
+- b3 (`b3.png`): No, one-time recipient confirmation ("This time only"), all fields editable, then a4 to a8.
+- b3e (`b3e.png`): No, edit state; changing the number re-runs the name lookup and warns if it looks wrong.
+- b4 (`b4.png`): Yes, Save payee card with PayNow + Mobile; only name + one way to pay required.
+- b4b (`b4b.png`): Save payee, Bank: bank + account number (heard value flagged).
+- b4c (`b4c.png`): Save payee, Bill: biller from the biller directory + account or reference number.
+- b4d (`b4d.png`): Save payee edit state with inline errors; Continue disabled.
+- b4e (`b4e.png`): Save payee, Card: issuer + card number.
+- b5 (`b5.png`): payee details confirmation: name, masked mobile, masked registered name, S$500 / 24 h box.
+- b6 (`b6.png`): full payment confirmation, amount editable; one verification saves and pays.
+- b6b (`b6b.png`): amount above the new-payee cap refused with the reason and when the cap ends.
+- b7 (`b7.png`): biometric for save + pay (same 3-try rule); the one-time-code step-up still follows.
+- b8 (`b8.png`): sent and saved, remaining cap and when it ends.
 
 ## Presenter drawer ("Demo: behind the scenes", mock-up 14)
 One scrolling panel over a dimmed page: "Presenter view · session {id}"; Parser (model or "offline rules
