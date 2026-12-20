@@ -12,14 +12,15 @@ from collections import Counter, defaultdict
 from .bank import BankView
 from .models import Check, TransactionDraft, ValidationReport
 from .money import display, to_cents
-from .newpayee import PAYNOW_BANK, account_digits, bank_in, details_problem, find_accounts
+from .newpayee import (BANKS, PAYNOW_BANK, account_digits, account_payee_id, account_problem, bank_in, details_problem,
+                       find_accounts)
 from .numbers import blank_proxies, extract_amount_spans, extract_amounts, extract_proxies, proxy_spans, show_amount
 from .paynow import format_problem
 
 CURRENCY_WORDS = {"USD": ["usd", "us dollar", "us$"], "MYR": ["myr", "ringgit", "rm"]}
 EXPECTED_RAIL = {"own_transfer": {"Internal"}, "payee_transfer": {"Internal", "FAST", "PayNow"},
                  "paynow": {"PayNow"}, "bill_payment": {"Bill payment"}, "card_payment": {"Card payment"},
-                 "add_payee": {"Payee setup"}}
+                 "add_payee": {"Payee setup"}, "account_transfer": {"Internal", "FAST"}}
 
 
 # Clause boundaries for `pairing`: commas/periods not inside a number, semicolons, and joining words.
@@ -34,6 +35,8 @@ def payee_names(d: TransactionDraft, bank: BankView) -> list[str]:
     """Words that name this draft's destination: PayNow number, own account or saved payee names."""
     if d.action == "paynow":
         return [d.payee_id.removeprefix("PN-")]
+    if d.one_time:                       # F3: not a saved payee; the customer's name for them
+        return [d.payee_display]
     if d.action == "own_transfer":
         a = bank.account_by_id(d.payee_id)
         return a.aliases + [a.name]
@@ -88,6 +91,37 @@ def _check_new_payee(d: TransactionDraft, text: str, low: str, bank: BankView, a
         ok = np.get("bank") in said_banks or _said(low, [np.get("bank", "")])
         add("new_payee_bank_grounded", ok, f"New payee {name}: bank was named by you" if ok
             else f"Bank for the new payee ({np.get('bank')}) wasn't named by you.")
+
+
+def _check_one_time(d: TransactionDraft, tag: str, text: str, low: str, add) -> None:
+    """F3: a payment to someone who isn't a saved payee (PayNow number or bank account typed or said by the customer).
+    The name, the number and (for an account) the bank must all come from the customer's words; a value changed in the
+    edit form (`recipient` in `d.edited`) is grounded by the edit instead."""
+    rec = d.recipient or {}
+    edited = "recipient" in d.edited
+    ok = bool(d.payee_display) and _said(low, [d.payee_display])
+    add("one_time_name_grounded", ok, f"{tag}: the name was said by the customer" if ok
+        else f"The name in draft ({d.payee_display}) wasn't said by you.")
+    if d.action == "paynow":
+        return                                           # the PayNow checks below cover the number
+    digits = account_digits(rec.get("account"))
+    problem = account_problem(digits) or (None if rec.get("bank") in BANKS else f"unknown bank {rec.get('bank')!r}")
+    add("account_format", problem is None, f"{tag}: bank account number is well formed" if problem is None
+        else f"Account number in draft isn't valid: {problem}")
+    id_ok = d.payee_id == account_payee_id(rec.get("bank", ""), digits)
+    add("account_id_matches", id_ok, f"{tag}: recipient id matches the account number" if id_ok
+        else "The recipient id in draft doesn't match its account number.")
+    if edited:
+        add("payee_grounded", True, f"{tag}: account number typed by you in the edit form (source: edit)", "edit")
+        add("bank_grounded", True, f"{tag}: bank chosen by you in the edit form (source: edit)", "edit")
+        return
+    ok = digits in find_accounts(blank_proxies(text))
+    add("payee_grounded", ok, f"{tag}: account number was said or typed by the customer" if ok
+        else f"Account number in draft ({d.payee_account_masked}) wasn't said by you.")
+    said_banks = {bank_in(w) for w in text.split("\n")} | {bank_in(text)}
+    ok = rec.get("bank") in said_banks
+    add("bank_grounded", ok, f"{tag}: bank was named by the customer" if ok
+        else f"Bank in draft ({rec.get('bank')}) wasn't named by you.")
 
 
 def _pair_payments(user_words: list[str], drafts: list[TransactionDraft], bank: BankView) -> list[tuple[bool, str]]:
@@ -176,12 +210,19 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
 
         if d.action == "paynow":
             proxy = d.payee_id.removeprefix("PN-")
-            ok = proxy in proxies and proxy in bank.paynow
-            add("payee_grounded", ok, f"{tag}: PayNow ID was said by the customer" if ok
-                else f"PayNow number in draft ({d.payee_account_masked}) wasn't said by you.")
+            if "recipient" in d.edited and d.one_time:     # F3: the number was typed in the edit form
+                ok = proxy in bank.paynow and (d.recipient or {}).get("proxy") == proxy
+                add("payee_grounded", ok, f"{tag}: PayNow number typed by you in the edit form (source: edit)" if ok
+                    else f"PayNow number in draft ({d.payee_account_masked}) isn't a registered PayNow number.", "edit")
+            else:
+                ok = proxy in proxies and proxy in bank.paynow
+                add("payee_grounded", ok, f"{tag}: PayNow ID was said by the customer" if ok
+                    else f"PayNow number in draft ({d.payee_account_masked}) wasn't said by you.")
             problem = format_problem(proxy)
             add("proxy_format", problem is None, f"{tag}: PayNow ID is well formed" if problem is None
                 else f"PayNow ID in draft ({d.payee_account_masked}) isn't valid: {problem}")
+        elif d.action == "account_transfer":
+            pass                                  # grounded by `_check_one_time` below
         elif d.action == "own_transfer":
             a = bank.account_by_id(d.payee_id)
             ok = _said(low, a.aliases + [a.name])
@@ -199,7 +240,11 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
             add("action_matches_payee", kind_ok, f"{tag}: {d.action} to a saved {p.kind}" if kind_ok
                 else f"Payment type in draft ({d.action}) doesn't fit {p.display_name}, a saved {p.kind}.")
 
+        if d.one_time:
+            _check_one_time(d, tag, text, low, add)
         rail_ok = d.rail in EXPECTED_RAIL[d.action]
+        if d.action == "account_transfer":     # the same rail rule as a saved payee: VoicePay is Internal, other banks FAST
+            rail_ok = rail_ok and (d.rail == "Internal") == ((d.recipient or {}).get("bank") == "VoicePay")
         if d.action == "payee_transfer":     # PayNow only for a payee saved by PayNow proxy, and then always PayNow
             rail_ok = rail_ok and (d.rail == "PayNow") == bool(bank.payee_by_id(d.payee_id).paynow_proxy)
         add("rail_matches_action", rail_ok, f"{tag}: {d.action} via {d.rail}" if rail_ok

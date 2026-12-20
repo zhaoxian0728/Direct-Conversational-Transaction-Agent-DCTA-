@@ -12,7 +12,9 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 Action = Literal["own_transfer", "payee_transfer", "paynow", "bill_payment", "card_payment", "add_payee"]
-QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other"]
+# Draft-only (F3): a one-time payment to a bank account the customer typed. The parser never returns it.
+DraftAction = Literal["own_transfer", "payee_transfer", "paynow", "bill_payment", "card_payment", "add_payee", "account_transfer"]
+QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other", "pay_number", "save_choice"]
 
 
 # ---------- What the parser (LLM or rule-based) returns ----------
@@ -87,7 +89,7 @@ class TransactionDraft(BaseModel):
     """A fully resolved draft. This is what the customer confirms and signs."""
 
     draft_id: str
-    action: Action
+    action: DraftAction
     rail: Literal["Internal", "FAST", "PayNow", "Bill payment", "Card payment", "Payee setup"]
     payee_id: str
     payee_display: str
@@ -104,12 +106,17 @@ class TransactionDraft(BaseModel):
     # F2: fields the customer changed in the edit form ("source_account", "amount", "reference"). Goes into the
     # signed payload so the audit log and the gateway can see it. Empty for a draft nobody edited.
     edited: list[str] = Field(default_factory=list)
+    # F3: a payment to someone who isn't a saved payee, paid once ("No, just this once"). `recipient` is
+    # {"proxy"} (PayNow) or {"bank", "account"}; `registered_name` is the PayNow directory's masked name.
+    one_time: bool = False
+    recipient: Optional[dict[str, str]] = None
+    registered_name: Optional[str] = None
 
 
 class EditRecord(BaseModel):
     """One field the customer changed in the confirmation edit form (audit event `draft_edited`)."""
     draft_id: str
-    field: Literal["source_account", "amount", "reference"]
+    field: Literal["source_account", "amount", "reference", "recipient"]
     before: Optional[str] = None
     after: Optional[str] = None
 
@@ -120,6 +127,14 @@ class Clarification(BaseModel):
     field: QuestionField
     question: str
     options: list[str]
+    # F3: how the page draws it. "choice" = option buttons (default); "number_card" = alert + one number field + chips
+    # (options = near-miss chips); "save_choice" = "Save X for next time?" (options = the two fixed answers).
+    kind: Literal["choice", "number_card", "save_choice"] = "choice"
+    alert: Optional[str] = None      # amber line above the question ("Jayden isn't one of your saved payees.")
+    info: Optional[str] = None       # a fact found by code ("PayNow found this number: TAN J** H**")
+    prefill: Optional[str] = None    # a number the customer already said, shown in the card ("From what you said")
+    problem: Optional[str] = None    # why that number can't be used
+    name: Optional[str] = None       # the payee name the card is about
 
 
 class Check(BaseModel):

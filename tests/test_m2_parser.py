@@ -88,9 +88,9 @@ def test_prompt_comes_from_versioned_file(bank):
     p, msgs, go = run(bank, final())
     go()
     text = msgs.calls[0]["system"][0]["text"]
-    assert text == load_prompt("parser_v2") and (config.PROMPTS_DIR / "parser_v2.md").is_file()
+    assert text == load_prompt("parser_v3") and (config.PROMPTS_DIR / "parser_v3.md").is_file()
     assert "<answer>" in text and "get_payee_history" in text
-    assert p.prompt_version == "parser_v2" and p.last_calls[0]["prompt_version"] == "parser_v2"
+    assert p.prompt_version == "parser_v3" and p.last_calls[0]["prompt_version"] == "parser_v3"
 
 
 def test_client_default_timeout_and_retries(monkeypatch):
@@ -330,14 +330,14 @@ def test_claude_path_end_to_end_logs_calls_and_prompt_version(tmp_path):
     o = _orc(tmp_path, resp("tool_use", [tool_use("t1", "search_payees", name="mum")]), final())
     s = o.start("send mum 800")
     assert s.state == SessionState.AWAITING_CONFIRMATION and s.drafts[0].payee_id == "P-MUM"
-    assert s.prompt_version == "parser_v2"
+    assert s.prompt_version == "parser_v3"
     events = o.audit.entries(s.session_id)
     assert [e["data"]["stop_reason"] for e in events if e["event"] == "llm_call"] == ["tool_use", "end_turn"]
-    assert next(e for e in events if e["event"] == "parser_output")["data"]["prompt_version"] == "parser_v2"
+    assert next(e for e in events if e["event"] == "parser_output")["data"]["prompt_version"] == "parser_v3"
     import sqlite3
     with sqlite3.connect(o.db_path) as con:
         row = con.execute("SELECT parser_output FROM drafts WHERE session_id = ?", (s.session_id,)).fetchone()
-    assert json.loads(row[0])["prompt_version"] == "parser_v2"
+    assert json.loads(row[0])["prompt_version"] == "parser_v3"
 
 
 def test_claude_typed_answer_is_sent_as_turns(tmp_path):

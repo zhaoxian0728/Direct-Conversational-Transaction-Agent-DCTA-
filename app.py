@@ -31,6 +31,8 @@ from dcta.events import PAUSE_EVENTS
 from dcta.gateway import GatewayRejected
 from dcta.orchestrator import Orchestrator
 from dcta.money import fmt, to_cents
+from dcta.newpayee import BANKS, classify_number, looks_like
+from dcta.paynow import display_proxy, mask_deep
 from dcta.signing import canonical
 
 app = FastAPI(title="VoicePay demo (DCTA)")
@@ -72,6 +74,14 @@ class EditReq(BaseModel):
     source_account: str | None = Field(default=None, max_length=40)
     amount: str | None = Field(default=None, max_length=20)
     note: str | None = Field(default=None, max_length=200)
+    recipient: str | None = Field(default=None, max_length=40)        # F3: a one-time recipient's new number
+    recipient_bank: str | None = Field(default=None, max_length=40)   # F3: and its bank (accounts only)
+
+
+class NumberCheckReq(BaseModel):
+    """F3: ask what a typed number is. Read-only; nothing is stored."""
+    value: str = Field(max_length=60)
+    name: str | None = Field(default=None, max_length=60)
 
 
 class StepUpReq(BaseModel):
@@ -242,12 +252,33 @@ def biometric(sid: str, req: BiometricReq):
     return _wrap(orc.record_biometric, sid, req.passed, req.device_id)
 
 
+@app.post("/api/number/check")
+def number_check(req: NumberCheckReq):
+    """F3: the number card and the edit form ask what a typed, pasted or heard number is. Read-only, masked data only.
+    The resolver and the gateway re-check everything; this only enables the page's Continue button."""
+    found = classify_number(req.value)
+    out = {"type": found["type"], "problem": found["problem"], "ok": found["type"] is not None and not found["problem"],
+           "registered": None, "registered_name": None, "looks_like": None, "display": None, "banks": list(BANKS)}
+    if found["type"] in ("mobile", "nric", "uen", "vpa") and not found["problem"]:
+        out["display"] = display_proxy(found["value"])
+        hit = orc.bank().paynow.get(found["value"])
+        out["registered"] = hit is not None
+        if hit is None:
+            out["ok"], out["problem"] = False, f"{display_proxy(found['value'])} isn't registered with PayNow. Check the number."
+        else:
+            out["registered_name"] = hit[0]
+            out["looks_like"] = looks_like(req.name, hit[0]) if req.name else None
+    elif found["type"] == "account":
+        out["display"] = "Bank account " + "****" + found["value"][-4:]
+    return mask_deep(out)
+
+
 @app.post("/api/sessions/{sid}/edit")
 def edit(sid: str, req: EditReq):
     """F2: change From, Amount or Note of one draft. Re-checked in full; on a refusal nothing changes (422)."""
     try:
         return orc.edit_draft(sid, req.draft_index, req.source_account, req.amount, req.note,
-                              "note" in req.model_fields_set).view()
+                              "note" in req.model_fields_set, req.recipient, req.recipient_bank).view()
     except EditRejected as e:
         raise HTTPException(422, {"field": e.field, "message": e.message})
     except KeyError as e:

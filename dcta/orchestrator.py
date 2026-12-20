@@ -27,7 +27,7 @@ from sqlmodel import col, select
 
 from . import bank as bank_queries
 from . import config, shield
-from .clarify import avoid_repeat, missing_summary, progress_rows
+from .clarify import avoid_repeat, is_card_step, missing_summary, progress_rows
 from .audit import AuditLog
 from .bank import BankView
 from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindItem, BlindUnavailable, compare, get_blind_checker
@@ -66,7 +66,7 @@ _BLIND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="blind")
 _RUN_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="run")
 
 ACTION_LABEL = {"own_transfer": "Transfer between own accounts", "payee_transfer": "Transfer to payee",
-                "paynow": "PayNow", "bill_payment": "Bill payment", "card_payment": "Credit card payment",
+                "account_transfer": "Bank transfer (one time)", "paynow": "PayNow", "bill_payment": "Bill payment", "card_payment": "Credit card payment",
                 "add_payee": "Add new payee"}
 
 
@@ -80,6 +80,7 @@ class Session(BaseModel):
     answers: dict[str, str] = Field(default_factory=dict)          # click answers: clarification_id -> option
     turns: list[AnswerTurn] = Field(default_factory=list)          # typed answers, re-parsed by the parser
     clarify_rounds: int = 0
+    card_rounds: int = 0                                           # F3: number card / bank / save steps (own cap)
     asked: dict[str, list[str]] = Field(default_factory=dict)      # clarification_id -> question texts shown (no-repeat rule)
     progress: list[dict] = Field(default_factory=list)             # "Payment in progress" rows while clarifying
     drafts: list[TransactionDraft] = Field(default_factory=list)
@@ -146,7 +147,8 @@ def confirmation_rows(drafts: list[TransactionDraft]) -> list[dict]:
              "to_account": d.payee_account_masked, "from": None if d.action == "add_payee" else d.source_account,
              "amount": "No money moves" if d.action == "add_payee" else display(to_cents(d.amount), d.currency),
              "amount_words": "" if d.action == "add_payee" else amount_words(d.amount, d.currency),
-             "heard": d.heard_amount, "reference": d.reference, "edited": d.edited} for i, d in enumerate(drafts)]
+             "heard": d.heard_amount, "reference": d.reference, "edited": d.edited, "one_time": d.one_time,
+             "registered_name": d.registered_name} for i, d in enumerate(drafts)]
 
 
 class Orchestrator:
@@ -448,8 +450,14 @@ class Orchestrator:
                 return s
             return self._save(s)
 
+    def log_field_dictated(self, session_id: str | None, field: str, words: str) -> None:
+        """F3: a field was filled by voice (the transcript went to the page, not to the pipeline). Audit only;
+        `AuditLog.write` masks any NRIC/FIN. Nothing else changes. No session: logged under "FIELD" (no audio kept)."""
+        self.audit.write(session_id or "FIELD", "field_dictated", {"field": field, "words": mask_deep(words)})
+
     def edit_draft(self, session_id: str, draft_index: int, source_account: str | None = None, amount: str | None = None,
-                   note: str | None = None, note_given: bool = False) -> Session:
+                   note: str | None = None, note_given: bool = False, recipient: str | None = None,
+                   recipient_bank: str | None = None) -> Session:
         """F2: the customer changed From, Amount or Note in the fixed edit form (docs/10, 2026-12-20).
 
         All or nothing. The new drafts are built on copies and every check runs before the session is touched:
@@ -480,12 +488,13 @@ class Orchestrator:
                 reject("draft", "This payment can't be changed. Cancel it and ask again.")
             bank = self.bank(s.customer_id)
             try:
-                new_draft, records = apply_edit(s.drafts[draft_index], bank, source_account, amount, note, note_given)
+                new_draft, records = apply_edit(s.drafts[draft_index], bank, source_account, amount, note, note_given, recipient, recipient_bank)
             except EditRejected as e:
                 reject(e.field, e.message)
             drafts = [new_draft if i == draft_index else d for i, d in enumerate(s.drafts)]
             # where the form shows an error (the form calls the draft's `reference` its "note")
-            field = "amount" if any(r.field == "amount" for r in records) else {"reference": "note"}.get(records[0].field, records[0].field)
+            field = ("recipient" if any(r.field == "recipient" for r in records) else
+                     "amount" if any(r.field == "amount" for r in records) else {"reference": "note"}.get(records[0].field, records[0].field))
 
             # Unedited fields must still agree with what the blind reader heard: compare against the drafts with
             # every edited field put back to its first-confirmed value (a regression guard, not a second LLM read).
@@ -494,6 +503,8 @@ class Orchestrator:
             for d in drafts:
                 o = originals.get(d.draft_id)
                 view.append(d if o is None or not d.edited else d.model_copy(update={
+                    **({"payee_id": o.payee_id, "payee_account_masked": o.payee_account_masked, "recipient": o.recipient,
+                        "rail": o.rail, "registered_name": o.registered_name} if "recipient" in d.edited else {}),
                     "amount": o.amount if "amount" in d.edited else d.amount,
                     "source_account_id": o.source_account_id if "source_account" in d.edited else d.source_account_id,
                     "source_account": o.source_account if "source_account" in d.edited else d.source_account}))
@@ -726,7 +737,10 @@ class Orchestrator:
         s.drafts, s.clarifications = resolve(s.parse.intents, s.answers, bank, {t.clarification_id for t in s.turns})
         s.progress = progress_rows(s.parse.intents, s.clarifications, bank) if s.clarifications else []
         if s.clarifications:
-            if s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS:
+            card_only = all(is_card_step(c) for c in s.clarifications)
+            if card_only:
+                s.card_rounds += 1
+            if (s.card_rounds > config.MAX_CARD_ROUNDS) if card_only else (s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS):
                 self._discard_blind(s)
                 # Open (docs/10): the cap counts rounds of questions (one round may ask about several payments).
                 # The message says what was still missing (UI proposal P0), not only "start again".
@@ -734,9 +748,10 @@ class Orchestrator:
                 fields = sorted({c.field for c in s.clarifications})
                 s.message = START_AGAIN.replace(" Nothing was sent.", f" {missing} Nothing was sent.") if missing else START_AGAIN
                 s.state, s.clarifications, s.drafts, s.progress = SessionState.CANCELLED, [], [], []
-                self._log(s, "clarification_limit", {"rounds": s.clarify_rounds, "missing": fields})
+                self._log(s, "clarification_limit", {"rounds": s.clarify_rounds + s.card_rounds, "missing": fields})
                 return
-            s.clarify_rounds += 1
+            if not card_only:
+                s.clarify_rounds += 1
             # No-repeat rule (UI proposal P0): a question already shown for the same id is reworded.
             s.clarifications = avoid_repeat(s.clarifications, s.asked, self._heard(s), s.parse.intents)
             for c in s.clarifications:

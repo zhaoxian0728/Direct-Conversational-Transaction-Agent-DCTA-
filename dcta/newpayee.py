@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import re
 
-from .paynow import display_proxy, format_problem
+from .numbers import normalise_proxy
+from .paynow import classify, display_proxy, format_problem
 
 # Demo banks only (neutral names, docs/01). Bank name -> words a customer may use for it.
 BANKS: dict[str, list[str]] = {
@@ -129,3 +130,53 @@ def near_distance(heard: str, names: list[str]) -> int | None:
         if d <= NEAR_MAX_DISTANCE and (best is None or d < best):
             best = d
     return best
+
+
+# ---------- F3: what kind of number did the customer type? ----------
+
+BANK_CODES = {"VoicePay": "VP", "Harbour Bank": "HB", "Lion City Bank": "LC"}
+NUMBER_PROBLEM = "Enter a PayNow mobile number, NRIC/FIN or UEN, or a bank account number (8 to 14 digits)."
+
+
+def classify_number(text: str | None) -> dict:
+    """What a typed, pasted or heard number is: {"type", "value", "problem"}.
+
+    type: mobile | nric | uen | vpa (PayNow proxies), account (bank account), or None when it is neither.
+    `value` is the normalised proxy or the account digits. `problem` is None when the shape and checks pass
+    (NRIC check letter, UEN shape, VPA bank code, 8 to 14 account digits). Shape only: whether a proxy is
+    registered is the PayNow directory's job. An 8-digit number starting 8 or 9 is a mobile; any other
+    8 to 14 digits are a bank account (Open, docs/10).
+    """
+    raw = (text or "").strip()
+    if not raw:
+        return {"type": None, "value": "", "problem": NUMBER_PROBLEM}
+    if re.search(r"[A-Za-z@]", raw):
+        proxy = normalise_proxy(raw)
+        kind = classify(proxy)
+        if kind is None:
+            return {"type": None, "value": proxy, "problem": NUMBER_PROBLEM}
+        return {"type": kind, "value": proxy, "problem": format_problem(proxy)}
+    if re.search(r"[^\d\s+-]", raw):
+        return {"type": None, "value": "", "problem": NUMBER_PROBLEM}
+    digits = re.sub(r"\D", "", raw)
+    proxy = normalise_proxy(raw)
+    if classify(proxy) == "mobile":
+        return {"type": "mobile", "value": proxy, "problem": None}
+    if raw.lstrip().startswith("+"):
+        return {"type": None, "value": digits, "problem": format_problem(proxy)}
+    problem = account_problem(digits)
+    return {"type": "account" if not problem else None, "value": digits, "problem": problem}
+
+
+def account_payee_id(bank: str, digits: str) -> str:
+    """Id of a one-time bank-account recipient: AC-<bank code>-<digits>. The cap counts payments per id."""
+    return f"AC-{BANK_CODES.get(bank, 'XX')}-{account_digits(digits)}"
+
+
+def looks_like(name: str, masked_name: str) -> bool:
+    """Does a PayNow registered name (masked, "TAN J** H**") fit the name the customer used ("Jayden")?
+    True when some word of the name starts with the same letter as some word of the masked name. A loose, advisory
+    test: it only decides whether to show "This doesn't look like <Name>". Open (docs/10)."""
+    mine = {w[0] for w in re.findall(r"[a-z]+", (name or "").lower())}
+    theirs = {w[0] for w in re.findall(r"[a-z]+", (masked_name or "").lower())}
+    return bool(mine & theirs)

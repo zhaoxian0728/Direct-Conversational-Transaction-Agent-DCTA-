@@ -213,6 +213,51 @@
   .option .r { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .option:disabled { opacity:.45; } .option.sel { background:var(--primary-dark); color:#fff; opacity:1; } .option.sel .r { color:#DCE9FA; }
 
+  /* F3: unsaved payee (mock-ups b1, b1b, b2): alert, number card, chips, save choice */
+  .alertline { align-self:stretch; display:flex; gap:10px; align-items:center; background:var(--warn-bg); border:1px solid var(--warn-line); color:#7C2D12;
+               border-radius:var(--r-in); padding:12px 16px; font-weight:600; font-size:14.5px; }
+  .alertline svg { width:20px; height:20px; flex:none; fill:none; stroke:var(--warn); stroke-width:1.8; stroke-linecap:round; }
+  .ncard { align-self:stretch; background:#fff; border:1px solid var(--line); border-top:3px solid var(--primary); border-radius:var(--r-in); padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .ncard h4 { margin:0 0 4px; font-size:16px; }
+  .ncard .lab { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:600; font-size:14px; min-height:28px; }
+  .ncard .pillrow { font-size:12px; font-weight:500; border-radius:999px; padding:2px 10px; background:#F1F3F6; color:#374151; }
+  .ncard .pillrow.heard { background:var(--warn-bg); color:#7C2D12; border:1px solid var(--warn-line); }
+  .ncard .pillrow.said { background:var(--tint); color:var(--primary-dark); }
+  .ncard .box { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:10px; padding:0 8px 0 12px; background:#fff; height:46px; }
+  .ncard .box:focus-within { border-color:var(--primary); box-shadow:0 0 0 3px var(--tint); }
+  .ncard .box.err { border-color:#DC2626; }
+  .ncard .box input { flex:1; min-width:0; border:0; background:none; font-size:15px; font-variant-numeric:tabular-nums; }
+  .ncard .box input:focus-visible { outline:none; }
+  .ncard select { border:1px solid var(--line); border-radius:10px; height:44px; padding:0 10px; background:#fff; font-size:14.5px; }
+  .ncard .help { color:var(--faint-text); font-size:13px; }
+  .ncard .numkind { color:var(--muted); font-size:13px; }
+  .ncard .numkind b { color:var(--ink); }
+  .ncard .problem { color:var(--bad); font-size:13px; font-weight:600; }
+  .ncard .ncbtns { display:flex; gap:8px; margin-top:4px; } .ncard .ncbtns .btn.main { flex:1; }
+  .heardbox[hidden], .ncard [hidden] { display:none !important; }
+  .heardbox { display:flex; gap:8px; background:var(--warn-bg); border:1px solid var(--warn-line); color:#7C2D12; border-radius:10px; padding:8px 12px; font-size:13.5px; }
+  .pastebtn { border:0; background:none; color:var(--primary-dark); font-weight:600; font-size:13px; padding:4px 6px; }
+  .micb { width:32px; height:32px; border:0; border-radius:8px; background:var(--tint); display:grid; place-items:center; padding:0; flex:none; }
+  .micb svg { width:16px; height:16px; fill:none; stroke:var(--primary); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .micb.on { background:var(--primary-dark); } .micb.on svg { stroke:#fff; }
+  .nearlab { align-self:stretch; color:var(--faint-text); font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-top:4px; }
+  .nearlist { align-self:stretch; display:flex; flex-wrap:wrap; gap:8px; }
+  .near { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 14px; font-size:14px; font-weight:500; }
+  .near:hover:not(:disabled) { border-color:var(--primary); background:var(--tint); }
+  .near:disabled { opacity:.45; } .near.sel { background:var(--primary-dark); color:#fff; opacity:1; }
+  .foundline { align-self:stretch; display:flex; gap:8px; align-items:center; color:var(--ok); font-size:13.5px; }
+  .saveopt { display:grid; grid-template-columns:36px 1fr auto; gap:12px; align-items:center; width:100%; text-align:left; border:1px solid var(--line); background:#fff; border-radius:var(--r-in); padding:12px 16px; }
+  .saveopt:hover:not(:disabled) { border-color:var(--primary); background:var(--tint); }
+  .saveopt .ic { width:36px; height:36px; border-radius:50%; background:var(--line-2); display:grid; place-items:center; }
+  .saveopt .ic svg { width:18px; height:18px; fill:none; stroke:#334155; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .saveopt b { display:block; font-size:14.5px; } .saveopt small { color:var(--muted); font-weight:400; font-size:13px; }
+  .saveopt:disabled { opacity:.45; } .saveopt.sel { background:var(--primary-dark); color:#fff; opacity:1; } .saveopt.sel small { color:#DCE9FA; }
+  .capline { align-self:stretch; display:flex; gap:8px; color:var(--muted); font-size:13.5px; } .capline b { color:var(--ink); }
+  .oncetag { display:inline-block; margin-left:8px; font-size:12px; font-weight:600; background:#F1F3F6; color:#374151; border-radius:999px; padding:1px 10px; vertical-align:2px; }
+  .editform .heardbox, .editform .warnline { margin-top:8px; }
+  .editform .warnline { color:#7C2D12; background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:10px; padding:8px 12px; font-size:13.5px; }
+  .editform .fnote { color:var(--muted); font-size:13px; margin-top:6px; }
+
   /* drafts */
   /* draft rows (UI P3, mock-up 04): same row style as the lists, then a total and Review and confirm */
   .drow { align-self:stretch; background:#fff; border:1px solid var(--line); border-radius:var(--r-in); min-height:56px; padding:12px 16px;
@@ -299,7 +344,7 @@
   .actions .btn.txt { background:none; border:0; color:var(--muted); font-weight:700; padding-left:0; margin-right:auto; }
   .actions .btn.txt:hover:not(:disabled) { background:none; color:var(--ink); }
   .editform .fld { margin-top:14px; }
-  .editform .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .editform .row2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
   .editform .lab { display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:14px; margin-bottom:6px; min-height:22px; }
   .editform .lab .opt { color:var(--muted); font-weight:400; margin-left:6px; }
   .editform .typed { font-size:12px; font-weight:500; background:#F1F3F6; color:#374151; border-radius:999px; padding:2px 10px; }
@@ -630,7 +675,7 @@ const lastDigits = (masked) => String(masked || "").slice(-5);
 // NRIC/FIN is never shown in full (S1234567D -> S****567D), even the customer's own words once sent.
 function maskNric(text) { return String(text == null ? "" : text).replace(/(^|[^A-Za-z0-9])([STFGMstfgm])\s?(\d{4})(\d{3})\s?([A-Za-z])(?![A-Za-z0-9])/g, (m, pre, a, _b, c, d) => `${pre}${a.toUpperCase()}****${c}${d.toUpperCase()}`); }
 const isAdd = (d) => d.action === "add_payee";
-const paidName = (d) => String(d.payee_display || "").replace(/\s*\(PayNow\)$/, "");
+const paidName = (d) => d.one_time ? String(d.registered_name || "") : String(d.payee_display || "").replace(/\s*\(PayNow\)$/, "");
 function acctName(label) { return String(label || "").replace(/\s*\([^)]*\)\s*$/, "").replace(/^VoicePay\s+/, "").replace(/\s+Account$/, ""); }
 function acctShort(label) {           // "VoicePay Everyday Account (120-45678-1)" -> "Everyday ...678-1"
   const m = /\(([^)]+)\)\s*$/.exec(label || "");
@@ -638,7 +683,7 @@ function acctShort(label) {           // "VoicePay Everyday Account (120-45678-1
 }
 function destShort(d) { return d.action === "own_transfer" ? `${acctName(d.payee_display)} ...${lastDigits(d.payee_account_masked)}` : d.payee_display; }
 function billRef(d) { return d.reference ? `ref ${d.reference}` : String(d.payee_account_masked || "").replace(/^(?:Biller\s+)?Acct\s*/i, "ref "); }
-const TYPE = { own_transfer: "Own-account transfer", payee_transfer: "Transfer", paynow: "PayNow", bill_payment: "Bill payment", card_payment: "Credit card payment", add_payee: "Add new payee" };
+const TYPE = { own_transfer: "Own-account transfer", account_transfer: "Bank transfer (this time only)", payee_transfer: "Transfer", paynow: "PayNow", bill_payment: "Bill payment", card_payment: "Credit card payment", add_payee: "Add new payee" };
 function draftTitle(d) {
   if (isAdd(d)) return `Add ${d.payee_display} as a new payee`;
   if (d.action === "payee_transfer") return `Transfer to ${d.payee_display}`;
@@ -653,6 +698,7 @@ function draftLine(d) {
   return `${acctShort(d.source_account)} to ${d.payee_account_masked} · ${d.rail}`;
 }
 function confirmLine(d) {             // modal: type, source, rail
+  if (d.one_time) return `This time only · ${d.payee_account_masked}${d.registered_name ? ` · registered name ${d.registered_name}` : ""} · from ${acctShort(d.source_account)} · ${d.rail}`;
   if (isAdd(d)) return `New payee · ${d.payee_account_masked} · no money moves`;
   if (d.action === "paynow") return `${d.payee_account_masked} · registered name ${paidName(d)} · PayNow from ${acctShort(d.source_account)}`;
   if (d.action === "bill_payment" || d.action === "card_payment") return `${d.action === "bill_payment" ? "Bill" : "Card"} ${billRef(d)} from ${acctShort(d.source_account)} · ${d.rail}`;
@@ -1233,9 +1279,13 @@ function setComposer() {   // UI P3: the placeholder follows the state
     : current && current.state === "awaiting_confirmation" ? "Say or type a new request" : "Say or type a payment";
   $("#text").placeholder = t; $("#text").setAttribute("aria-label", t);
 }
+const ALERT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
+const SAVE_SUB = { yes: "Pay by name next time", no: "Pay now without saving" };
 function renderQuestion(s, ignoredShown) {
   if (ignoredShown) ignoredCard(s);
   s.clarifications.forEach((c, i) => {
+    if (c.kind === "number_card") return numberCard(s, c);
+    if (c.kind === "save_choice") return saveChoice(s, c);
     bubble(esc(c.question), "bot");
     if (!c.options.length) return;                    // a free answer: typed into the main box
     const box = add(el("div", "options")); box.dataset.live = "1";
@@ -1249,18 +1299,149 @@ function renderQuestion(s, ignoredShown) {
   openQuestion = s.clarifications[0] ? { sid: s.session_id, c: s.clarifications[0] } : null;
   setComposer(); $("#text").focus();
 }
+// Which answer keys satisfy a question. The number card answers with its number (and bank), the chips with the payee.
+const answerKeys = (c) => c.kind === "number_card" ? [c.clarification_id, `c${c.intent_index}-number`] : [c.clarification_id];
 async function answerClick(s, c, value, box, btn) {
   pending[c.clarification_id] = value;
   box.querySelectorAll("button").forEach(b => b.disabled = true); btn.classList.add("sel");
-  const need = s.clarifications.map(x => x.clarification_id);
-  if (!need.every(id => id in pending)) return;
-  const answers = {}; need.forEach(id => { answers[id] = pending[id]; delete pending[id]; });
+  await sendPending(s, [value.replace(OPTION_TAIL, "")]);
+}
+async function sendPending(s, said) {
+  if (!s.clarifications.every(x => answerKeys(x).some(k => k in pending))) return;
+  const answers = {}; Object.keys(pending).forEach(k => { answers[k] = pending[k]; delete pending[k]; });
   retire(); openQuestion = null; setComposer();
-  bubble(esc(Object.values(answers).map(v => v.replace(OPTION_TAIL, "")).join(" · ")), "me");
+  bubble(esc(said.join(" · ")), "me");
   const card = checklist(true);
   try { startedRun(await api(`/api/sessions/${s.session_id}/answer`, { answers, wait: false }), card); }
   catch (e) { card.el.remove(); bubble(esc(e.message), "bot"); }
 }
+
+/* ---------- F3: unsaved payee (mock-ups b1, b1b, b2) ----------
+   The alert, the card and the chips are drawn by fixed code from the question's fields. A number typed, pasted or heard
+   only goes back as an answer (`cN-number`, `cN-bank`); the backend checks it again and never trusts this page. */
+function numberCard(s, c) {
+  add(el("div", "alertline", `${ALERT_SVG}<span>${esc(c.alert || "")}</span>`));
+  bubble(esc(c.question), "bot");
+  const sid = s.session_id, i = c.intent_index;
+  const card = add(el("div", "ncard", `<h4>How should we pay ${esc(c.name || "them")}?</h4>
+    <div class="lab"><label for="numIn${i}">PayNow number or bank account</label><span class="pillrow" id="numPill${i}" hidden></span></div>
+    <div class="box" id="numBox${i}"><input id="numIn${i}" inputmode="text" autocomplete="off" placeholder="e.g. 9123 4567" aria-describedby="numHelp${i}">
+      <button type="button" class="pastebtn" id="numPaste${i}">Paste</button>
+      <button type="button" class="micb" id="numMic${i}" aria-label="Say the number">${EDIT_MIC_SVG}</button></div>
+    <div class="heardbox" id="numHeard${i}" hidden>${ALERT_SVG.replace("<svg", '<svg width="18" height="18" style="flex:none;fill:none;stroke:var(--warn);stroke-width:1.8"')}<span></span></div>
+    <div class="numkind" id="numKind${i}" aria-live="polite"></div>
+    <select id="numBank${i}" aria-label="Bank" hidden></select>
+    <div class="problem" id="numProb${i}" role="alert"></div>
+    <div class="help" id="numHelp${i}">Typing or pasting numbers is safest. If you say them, we'll show what we heard so you can check.</div>
+    <div class="ncbtns"><button type="button" class="btn out" id="numClear${i}" hidden>Clear</button><button type="button" class="btn main" id="numGo${i}" disabled>Continue</button></div>`));
+  card.dataset.live = "1";
+  const $c = (id) => card.querySelector(`#${id}${i}`);
+  const st = { ok: false, type: null, display: "", source: "", timer: null, seq: 0 };
+  const input = $c("numIn");
+  const pill = (kind) => { const p = $c("numPill"); p.hidden = !kind; p.className = "pillrow " + ({ heard: "heard", said: "said" }[kind] || "");
+    p.textContent = { heard: "Heard, please check", said: "From what you said", typed: "You typed this" }[kind] || ""; };
+  const bankSel = $c("numBank");
+  bankSel.innerHTML = `<option value="">Choose the bank</option>` + ((info.banks || ["VoicePay", "Harbour Bank", "Lion City Bank"]).map(b => `<option>${esc(b)}</option>`).join(""));
+  const refresh = () => {
+    const v = input.value.trim();
+    $c("numClear").hidden = !v; clearTimeout(st.timer);
+    if (!v) { st.ok = false; $c("numKind").textContent = ""; $c("numProb").textContent = ""; bankSel.hidden = true; $c("numGo").disabled = true; return; }
+    const seq = ++st.seq;
+    st.timer = setTimeout(async () => {
+      let r; try { r = await api("/api/number/check", { value: v, name: c.name }); } catch (e) { return; }
+      if (seq !== st.seq) return;
+      st.type = r.type; st.display = r.display || "";
+      st.ok = !!r.ok && (r.type !== "account" || !!bankSel.value);
+      bankSel.hidden = r.type !== "account";
+      const label = { mobile: "PayNow mobile (+65)", nric: "PayNow NRIC/FIN", uen: "PayNow UEN", vpa: "PayNow VPA", account: "bank account number" }[r.type];
+      $c("numKind").innerHTML = label ? `Looks like a <b>${esc(label)}</b>${r.registered_name ? ` · registered to ${esc(r.registered_name)}` : ""}` : "";
+      $c("numProb").textContent = r.problem && (r.type || v.length > 3) ? r.problem : "";
+      $c("numBox").classList.toggle("err", !!$c("numProb").textContent);
+      $c("numGo").disabled = !st.ok;
+    }, 250);
+  };
+  const setValue = (value, source, words) => {
+    input.value = value; st.source = source;
+    pill(source);
+    const hb = $c("numHeard"); hb.hidden = source !== "heard";
+    if (words) hb.querySelector("span").innerHTML = `Heard <b>"${esc(words)}"</b>. Edit any digit that's wrong.`;
+    refresh();
+  };
+  input.addEventListener("input", () => { if (st.source === "heard") $c("numHeard").hidden = true; st.source = "typed"; pill("typed"); refresh(); });
+  bankSel.onchange = () => { st.ok = st.ok || false; refresh(); };
+  $c("numPaste").onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (t) setValue(t.trim().slice(0, 40), "typed"); }
+    catch (e) { toast("Paste with Ctrl+V into the box."); input.focus(); }
+  };
+  $c("numClear").onclick = () => { setValue("", ""); input.focus(); };
+  $c("numMic").onclick = () => fieldDictate("number", $c("numMic"), (value, words) => setValue(value, "heard", words), sid);
+  $c("numGo").onclick = async () => {
+    if ($c("numGo").disabled) return;
+    const answers = { [`c${i}-number`]: input.value.trim() };
+    if (st.type === "account") answers[`c${i}-bank`] = bankSel.value;
+    Object.assign(pending, answers);
+    card.querySelectorAll("button, input, select").forEach(b => b.disabled = true);
+    await sendPending(s, [st.type === "account" ? `Bank account ${st.display.replace("Bank account ", "")} · ${bankSel.value}` : `PayNow ${st.display || input.value.trim()}`]);
+  };
+  if (c.prefill) { setValue(c.prefill, "said"); }
+  if (c.problem) { $c("numProb").textContent = c.problem; $c("numBox").classList.add("err"); }
+  if (c.options.length) {
+    add(el("div", "nearlab", "Or did you mean"));
+    const box = add(el("div", "nearlist")); box.dataset.live = "1";
+    c.options.forEach(o => {
+      const m = OPTION_SPLIT.exec(o), b = el("button", "near", esc(m ? m[1] : o));
+      b.type = "button"; b.title = o; b.onclick = () => { delete pending[`c${i}-number`]; answerClick(s, c, o, box, b); };
+      box.append(b);
+    });
+  }
+  openQuestion = { sid, c }; setComposer(); input.focus();
+}
+function saveChoice(s, c) {
+  const name = c.name || "them", cap = (customer && customer.new_payee_cap) || 500;
+  if (c.info) add(el("div", "foundline", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="fill:none;stroke:var(--ok);stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><span>${esc(c.info)}</span>`));
+  bubble(esc(`Do you want to save ${name} for next time?`), "bot");
+  const box = add(el("div", "options")); box.dataset.live = "1";
+  const ICON = { yes: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/></svg>',
+                 no: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.4-5.5 7-5.5s6.2 2 7 5.5"/></svg>' };
+  c.options.forEach(o => {
+    const yes = o.startsWith("Yes"), b = el("button", "saveopt", `<span class="ic">${ICON[yes ? "yes" : "no"]}</span><span><b>${esc(o)}</b><small>${SAVE_SUB[yes ? "yes" : "no"]}</small></span><span></span>`);
+    b.type = "button"; b.onclick = () => answerClick(s, c, o, box, b);
+    box.append(b);
+  });
+  add(el("div", "capline", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none;fill:none;stroke:var(--primary);stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>S$${Number(cap).toLocaleString("en-SG")} limit for 24 hours</b> if you save ${esc(name)} through the assistant.</span>`));
+  openQuestion = { sid: s.session_id, c }; setComposer();
+}
+
+/* ---------- F3: field dictation. One recording into one field; the words are NOT a request (docs/10). ---------- */
+let fieldVoice = null;
+function fieldDictate(field, btn, onResult, sid) {
+  if (fieldVoice) { fieldVoice.stop(); return; }
+  if (info.voice !== "deepgram") { toast("Voice isn't set up here. Please type it."); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder || !voiceMime()) { toast("This browser can't record audio here. Please type it."); return; }
+  if (localStorage.getItem(VOICE_CONSENT) !== "yes") {
+    if (!window.confirm("Your voice is sent to Deepgram to turn it into text. Play money only. Allow?")) return;
+    localStorage.setItem(VOICE_CONSENT, "yes");
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(media => {
+    const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/voice`);
+    const v = fieldVoice = { ws, media, rec: null, done: false, timer: null, stop() { if (v.rec && v.rec.state !== "inactive") v.rec.stop(); else finish(); } };
+    const finish = () => { v.done = true; clearTimeout(v.timer); media.getTracks().forEach(t => t.stop()); if (ws.readyState <= 1) ws.close(); btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false"); if (fieldVoice === v) fieldVoice = null; };
+    btn.classList.add("on"); btn.setAttribute("aria-pressed", "true");
+    ws.onopen = () => ws.send(JSON.stringify({ type: "start", mode: "field", field, ...(sid ? { session_id: sid } : {}) }));
+    ws.onmessage = (ev) => {
+      let f; try { f = JSON.parse(ev.data); } catch (e) { toast("Voice stopped working. Please type it."); return finish(); }
+      if (f.type === "ready") {
+        v.rec = new MediaRecorder(media, { mimeType: voiceMime() });
+        v.rec.ondataavailable = (e) => { if (e.data.size && ws.readyState === 1) ws.send(e.data); };
+        v.rec.onstop = () => { if (ws.readyState === 1) ws.send(JSON.stringify({ type: "stop" })); };
+        v.rec.start(250); v.timer = setTimeout(() => v.stop(), 15000);
+      } else if (f.type === "field") { finish(); onResult(f.value, f.words); }
+      else if (f.type === "empty" || f.type === "error") { finish(); toast(f.message || "Voice stopped working. Please type it."); }
+    };
+    ws.onclose = () => { if (!v.done) { finish(); toast("Voice stopped working. Please type it."); } };
+  }).catch(() => toast("I can't use the microphone (permission was not given). You can type instead."));
+}
+
 async function answerTyped(q, text) {
   text = (text || "").trim();
   if (!text) return;
@@ -1440,10 +1621,12 @@ function openConfirm(s) {
     : nAdd ? `Confirm ${p.drafts.length} steps` : p.drafts.length > 1 ? `Confirm ${p.drafts.length} payments` : "Confirm payment";
   const canEdit = nPay > 0 && (typeof s.edits_left !== "number" || s.edits_left > 0);
   const single = p.drafts.length === 1 && !isAdd(p.drafts[0]);
-  const editLink = (i, focus) => canEdit ? `<button type="button" class="tact" data-edit="${i}" data-focus="${focus}" aria-label="Edit ${focus === "from" ? "From" : focus === "amount" ? "Amount" : "Note"}">Edit</button>` : "<span></span>";
+  const editLink = (i, focus) => canEdit ? `<button type="button" class="tact" data-edit="${i}" data-focus="${focus}" aria-label="Edit ${focus === "to" ? "To" : focus === "from" ? "From" : focus === "amount" ? "Amount" : "Note"}">Edit</button>` : "<span></span>";
   if (single) {                                       // mock-up a2: To / From / Amount / Note / When
     const d = p.drafts[0], m = /\(([^)]+)\)\s*$/.exec(d.source_account || "");
-    $("#confirmRows").innerHTML = `<div class="frow"><span class="k">To</span><span class="v">${esc(d.payee_display)}<small>${esc(`${d.payee_account_masked} · ${TYPE[d.action]} · ${d.rail}`)}</small></span><span></span></div>
+    const once = d.one_time ? `<span class="oncetag">This time only</span>` : "";
+    const reg = d.one_time && d.registered_name ? `<small>Registered name: <b style="color:var(--ink)">${esc(d.registered_name)}</b></small>` : "";
+    $("#confirmRows").innerHTML = `<div class="frow"><span class="k">To</span><span class="v">${esc(d.payee_display)}${once}<small>${esc(`${d.payee_account_masked} · ${TYPE[d.action]} · ${d.rail}`)}</small>${reg}</span>${d.one_time ? editLink(0, "to") : "<span></span>"}</div>
       <div class="frow"><span class="k">From</span><span class="v">${esc(acctName(d.source_account))}<small>${esc(m ? m[1] : "")}</small></span>${editLink(0, "from")}</div>
       <div class="frow"><span class="k">Amount</span><span class="v big">${esc(fmtAmount(centsOf(d.amount) / 100, d.currency))}<small>${esc(amountWords(d.amount, d.currency))}</small></span>${editLink(0, "amount")}</div>
       <div class="frow"><span class="k">Note</span><span class="v">${d.reference ? esc(d.reference) : '<span class="none">None</span>'}</span>${editLink(0, "note")}</div>
@@ -1493,7 +1676,7 @@ $("#confirmBtn").onclick = async () => {
 /* ---------- edit form (mock-ups a3, b6b; F2) ----------
    Fixed code builds the form. The values are only what the customer types; the backend (POST .../edit) checks them
    again from scratch and either makes a fresh draft and payload or refuses and changes nothing. Nothing here signs. */
-const EDIT_MIC = false;       // F3 turns on field dictation; until then the mic buttons are not drawn
+const EDIT_MIC = true;        // F3: field dictation is on (the mic sends words to the field, never to the pipeline)
 const EDIT_MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const AMOUNT_RE = /^(\d{1,3}(,\d{3})+(\.\d{1,2})?|\d+(\.\d{1,2})?)$/, NOTE_RE = /^[A-Za-z0-9 .,\-'\/&()#:]*$/;
 const NOTE_MAX = 35;
@@ -1505,12 +1688,21 @@ function openEdit(i, focus) {
   if (!d || isAdd(d)) return;
   // The customer's own accounts (bank data from /api/customer). For an own transfer the destination can't be the source.
   const accts = ((customer && customer.accounts) || []).filter(a => !(d.action === "own_transfer" && a.id === d.payee_id));
-  editCtx = { sid: flow.sid, i, init: { source: d.source_account_id, amount: d.amount, note: d.reference || "" }, serverErr: false };
+  const rec = d.recipient || {}, once = !!d.one_time;
+  const numInit = !once ? "" : rec.proxy ? (/^[89]\d{7}$/.test(rec.proxy) ? rec.proxy.replace(/^(\d{4})(\d{4})$/, "$1 $2") : d.payee_account_masked) : rec.account;
+  const numLabel = !once ? "" : rec.proxy ? (/^[89]\d{7}$/.test(rec.proxy) ? "PayNow mobile" : "PayNow number") : "Bank account number";
+  editCtx = { sid: flow.sid, i, init: { source: d.source_account_id, amount: d.amount, note: d.reference || "", num: numInit, bank: rec.bank || "" },
+              serverErr: false, once, isAccount: once && !rec.proxy, name: d.payee_display, numOk: true, numSeq: 0 };
   const cur = d.currency === "SGD" || !d.currency ? "S$" : d.currency;
   const mic = (id) => EDIT_MIC ? `<button type="button" class="micb" data-mic="${id}" aria-label="Speak this field">${EDIT_MIC_SVG}</button>` : "";
   $("#editTo").innerHTML = `<div style="display:grid;grid-template-columns:88px 1fr;gap:12px"><span class="k" style="color:var(--muted)">To</span>
-    <span><b>${esc(d.payee_display)}</b><small>To pay someone else, cancel and ask again</small></span></div>`;
-  $("#editFields").innerHTML = `<div class="fld"><div class="lab"><label for="editFrom">From</label></div>
+    <span><b>${esc(d.payee_display)}</b>${once ? `<span class="oncetag">This time only</span>` : ""}<small>${once ? "To pay a different person, cancel and ask again" : "To pay someone else, cancel and ask again"}</small></span></div>`;
+  const numField = !once ? "" : `<div class="fld"><div class="lab"><label for="editNum">${esc(numLabel)}</label><span class="typed" id="editNumPill" hidden>You typed this</span></div>
+      <div class="box" id="editNumBox">${/^[89]\d{7}$/.test(rec.proxy || "") ? `<span class="pre">+65</span>` : ""}<input id="editNum" inputmode="text" autocomplete="off" value="${esc(numInit)}">
+        <button type="button" class="pastebtn" id="editNumPaste">Paste</button>${mic("number")}</div>
+      ${rec.proxy ? "" : `<select id="editBank" aria-label="Bank" style="margin-top:8px;width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px">${["VoicePay", "Harbour Bank", "Lion City Bank"].map(b => `<option${b === rec.bank ? " selected" : ""}>${esc(b)}</option>`).join("")}</select>`}
+      <div class="heardbox" id="editNumHeard" hidden><span></span></div><div class="fnote" id="editNumNote" aria-live="polite"></div></div>`;
+  $("#editFields").innerHTML = numField + `<div class="fld"><div class="lab"><label for="editFrom">From</label></div>
       <select id="editFrom">${accts.map(a => `<option value="${esc(a.id)}"${a.id === d.source_account_id ? " selected" : ""}>${esc(a.name)} · ${esc(a.masked)}</option>`).join("")}</select></div>
     <div class="row2 fld"><div><div class="lab"><label for="editAmount">Amount</label><span class="typed" id="editAmountPill" hidden>You typed this</span></div>
         <div class="box" id="editAmountBox"><span class="pre">${esc(cur)}</span><input id="editAmount" inputmode="decimal" autocomplete="off" value="${esc(d.amount)}">${mic("amount")}</div></div>
@@ -1518,10 +1710,42 @@ function openEdit(i, focus) {
         <div class="box" id="editNoteBox"><input id="editNote" maxlength="35" autocomplete="off" value="${esc(d.reference || "")}">${mic("note")}</div>
         <div class="cnt" id="editNoteCnt"></div></div></div>`;
   $("#editErr").textContent = "";
-  ["#editFrom", "#editAmount", "#editNote"].forEach(id => { $(id).oninput = $(id).onchange = editInput; $(id).onkeydown = (e) => { if (e.key === "Enter") saveEdit(); }; });
+  ["#editFrom", "#editAmount", "#editNote", ...(once ? ["#editNum"] : []), ...(once && $("#editBank") ? ["#editBank"] : [])]
+    .forEach(id => { $(id).oninput = $(id).onchange = (id === "#editNum" || id === "#editBank") ? numInput : editInput; $(id).onkeydown = (e) => { if (e.key === "Enter") saveEdit(); }; });
+  if (once) {
+    $("#editNumPaste").onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $("#editNum").value = t.trim().slice(0, 40); $("#editNumHeard").hidden = true; numInput(); } } catch (e) { toast("Paste with Ctrl+V into the box."); } };
+    const nm = $("#editFields").querySelector('[data-mic="number"]');
+    if (nm) nm.onclick = () => fieldDictate("number", nm, (value, words) => { $("#editNum").value = value; const hb = $("#editNumHeard"); hb.hidden = false; hb.querySelector("span").innerHTML = `Heard <b>"${esc(words)}"</b>. Edit any digit that's wrong.`; numInput(true); }, editCtx.sid);
+  }
+  for (const f of ["amount", "note"]) { const b = $("#editFields").querySelector(`[data-mic="${f}"]`);
+    if (b) b.onclick = () => fieldDictate(f, b, (value, words) => { $(f === "amount" ? "#editAmount" : "#editNote").value = value; editInput(); }, editCtx.sid); }
   editInput();
   showModal("#confirmModal", false); showModal("#editModal", true);
-  $({ from: "#editFrom", note: "#editNote" }[focus] || "#editAmount").focus();
+  $({ from: "#editFrom", note: "#editNote", to: "#editNum" }[focus] && once ? { from: "#editFrom", note: "#editNote", to: "#editNum" }[focus] : { from: "#editFrom", note: "#editNote" }[focus] || "#editAmount").focus();
+}
+// F3: a one-time recipient's number changed: ask the backend what it is (a PayNow number is looked up again).
+let numTimer = null;
+function numInput(heard) {
+  const c = editCtx; if (!c) return;
+  if (heard !== true) $("#editNumHeard").hidden = true;
+  $("#editNumPill").hidden = !!heard || $("#editNum").value.trim() === c.init.num;
+  clearTimeout(numTimer); c.numOk = $("#editNum").value.trim() === c.init.num; c.serverErr = false; editInput();
+  if (c.numOk) { $("#editNumNote").textContent = ""; $("#editNumNote").className = "fnote"; return; }
+  const seq = ++c.numSeq, v = $("#editNum").value.trim();
+  numTimer = setTimeout(async () => {
+    let r; try { r = await api("/api/number/check", { value: v, name: c.name }); } catch (e) { return; }
+    if (!editCtx || seq !== c.numSeq) return;
+    const wrongKind = c.isAccount ? r.type && r.type !== "account" : r.type === "account";
+    c.numOk = !!r.ok && !wrongKind && (!c.isAccount || !!$("#editBank").value);
+    const note = $("#editNumNote");
+    if (wrongKind) { note.textContent = c.isAccount ? "That is a PayNow number. To pay by PayNow, cancel and ask again." : "That is a bank account number. To pay a bank account, cancel and ask again."; note.className = "fnote"; }
+    else if (!r.ok) { note.textContent = r.problem || ""; note.className = "fnote"; }
+    else if (r.registered_name) {
+      note.className = r.looks_like === false ? "warnline" : "fnote";
+      note.innerHTML = `PayNow name for this number: <b style="color:var(--ink)">${esc(r.registered_name)}</b>.${r.looks_like === false ? ` This doesn't look like ${esc(c.name)}. Check the number.` : ""}`;
+    } else { note.textContent = ""; note.className = "fnote"; }
+    editInput();
+  }, 250);
 }
 
 function editVals() {
@@ -1529,7 +1753,8 @@ function editVals() {
   const amountOk = AMOUNT_RE.test(raw) && centsOf(raw.replace(/,/g, "")) > 0;
   const note = $("#editNote").value.replace(/\s+/g, " ").trim(), source = $("#editFrom").value;
   const amountChanged = amountOk && centsOf(raw.replace(/,/g, "")) !== centsOf(c.init.amount);
-  return { source, sourceChanged: source !== c.init.source, raw, clean: raw.replace(/,/g, ""), amountOk, amountChanged,
+  const num = c.once ? $("#editNum").value.trim() : "", bankV = c.once && c.isAccount ? $("#editBank").value : "";
+  return { num, bankV, numChanged: c.once && (num !== c.init.num || bankV !== c.init.bank), source, sourceChanged: source !== c.init.source, raw, clean: raw.replace(/,/g, ""), amountOk, amountChanged,
            amountTyped: $("#editAmount").value.trim() !== String(c.init.amount), note, noteChanged: note !== c.init.note,
            noteTyped: $("#editNote").value !== c.init.note, noteOk: NOTE_RE.test(note) && note.length <= NOTE_MAX };
 }
@@ -1543,7 +1768,7 @@ function editInput() {
     : !v.noteOk ? ["note", `The note can be at most ${NOTE_MAX} characters: letters, numbers, spaces and . , - ' / & ( ) # : only.`] : null;
   $("#editErr").textContent = bad ? bad[1] : "";
   $("#editAmountBox").classList.toggle("err", !!bad && bad[0] === "amount"); $("#editNoteBox").classList.toggle("err", !!bad && bad[0] === "note");
-  $("#editSave").disabled = !((v.sourceChanged || v.amountChanged || v.noteChanged) && v.amountOk && v.noteOk);
+  $("#editSave").disabled = !((v.sourceChanged || v.amountChanged || v.noteChanged || v.numChanged) && v.amountOk && v.noteOk && (!v.numChanged || editCtx.numOk));
 }
 function editDiscard() {
   editCtx = null; showModal("#editModal", false);
@@ -1559,6 +1784,7 @@ async function saveEdit() {
   if (v.sourceChanged) body.source_account = v.source;
   if (v.amountChanged) body.amount = v.clean;
   if (v.noteChanged) body.note = v.note;
+  if (v.numChanged) { body.recipient = v.num || c.init.num; if (c.isAccount) body.recipient_bank = v.bankV; }
   $("#editSave").disabled = true;
   try {
     const s = await api(`/api/sessions/${c.sid}/edit`, body);
@@ -1572,7 +1798,7 @@ async function saveEdit() {
       editCtx = null; flow = null; showModal("#editModal", false); startAgain(); toast(e.message); return;
     }
     $("#editErr").textContent = e.message; c.serverErr = true;   // Save stays disabled until the next keystroke
-    const box = { amount: "#editAmountBox", note: "#editNoteBox" }[e.field];
+    const box = { amount: "#editAmountBox", note: "#editNoteBox", recipient: "#editNumBox" }[e.field];
     if (box) $(box).classList.add("err");
   }
 }

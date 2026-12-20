@@ -74,11 +74,12 @@ It makes the same lookups and returns the same `ParseResult`.
   still missing ("I still don't know who 'Jayden' is for the SGD 50.00 payment"); a question is never repeated
   word for word in the next round (UI P0, docs/10).
 - A new utterance after drafts or a result **starts a new session** and discards old drafts (decided).
-- Once the modal opens: only Confirm or Cancel. No edits.
+- Once the modal opens: Confirm, Cancel or Edit (F2: From, Amount, Note; F3: a one-time recipient's number). Every edit is re-checked from scratch.
 
 ## Resolver (`dcta/resolver.py`, plain code, never guesses, re-checks every ref)
 | Field | Rule | Question on failure |
 |---|---|---|
+| Unsaved person (F3) | Alert "X isn't one of your saved payees" + near-miss chips; no number given: number card (`kind number_card`, field `pay_number`); number given: lookup (PayNow registered, masked name) or bank question; then "Save X for next time?" (`save_choice`). Card values go back as click answers (`cN-number`, `cN-bank`, `cN-save`), never to the parser. No: one-time `paynow` or `account_transfer` draft; Yes: `add_payee` (F4 replaces it with the Save payee card) | Card again with the problem ("isn't registered with PayNow", check letter, 8 to 14 digits). Card, bank and save steps have their own cap `MAX_CARD_ROUNDS` (6) |
 | Destination | `payee_ref` must belong to this customer; else match `payee_name` against names/aliases; exactly one match wins | 2+: "Which X?" with buttons. 0 with a name within edit distance 2 of a saved name (aliases of 4+ letters): "Did you mean Y?" with [Y, "Add as new payee", "Pay by PayNow"]. 0 otherwise: "I couldn't find X" with ["Add as new payee", "Pay by PayNow"] (people only, not bills/cards) |
 | PayNow | Proxy well formed (mobile; NRIC/FIN check letter; UEN shape; VPA `name@vpay|harbour|lioncity`) and registered in the mock directory; show masked name, NRIC/FIN masked | Format message ("the check letter doesn't match"), or "X isn't registered with PayNow." |
 | New payee (add_payee) | Name (letters, up to 4 words) not already a saved payee's name; demo bank + 8-14 digit account, or a valid registered proxy. "Add as new payee" turns that payment into an add only | One question at a time: name, then "Which bank and account number, or PayNow number?", then bank buttons |

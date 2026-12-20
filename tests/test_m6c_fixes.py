@@ -187,11 +187,11 @@ def test_missing_amount_answered_then_both_payments_go_to_confirmation(orc):
 
 # ---------- 4. options are only the matching candidates ----------
 
-def test_unknown_payee_question_offers_only_add_or_paynow(bank):
-    # M8: no saved payee is listed; the customer can add a new payee or pay by PayNow (or type who)
+def test_unknown_payee_question_lists_no_saved_payee(bank):
+    # F3: an unsaved name gets the number card; no saved payee is listed (chips are near misses only)
     _, _, questions = run("send 100 to bob", bank)
     (q,) = questions
-    assert q.field == "payee" and q.options == ["Add as new payee", "Pay by PayNow"]
+    assert q.field == "pay_number" and q.kind == "number_card" and q.options == []
 
 
 @pytest.mark.parametrize("text", [

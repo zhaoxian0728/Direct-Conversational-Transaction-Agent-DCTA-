@@ -143,11 +143,11 @@ Flow A, saved payee ("Send mum 200 for dinner"):
 - a8 (`a8.png`): verified, payment sent, reference.
 
 Flow B, unsaved payee ("Send jayden 50"):
-- b1 (`b1.png`): "Jayden isn't one of your saved payees", card with one field (PayNow number or account; Paste + mic), near-miss chips.
-- b1b (`b1b.png`): number spoken, field filled, amber "Heard ...", detected type, "Use this number".
+- b1 (`b1.png`): "Jayden isn't one of your saved payees", card with one field (PayNow number or account; Paste + mic), near-miss chips. Built (F3): drawn by `numberCard()` from the question's `alert`, `name`, `prefill`, `problem`; Continue is enabled by `/api/number/check`; a bank select appears under the field for an account number.
+- b1b (`b1b.png`): number spoken, field filled, amber "Heard ...", detected type, "Use this number". Built (F3): pills "Heard, please check" / "You typed this" / "From what you said"; the heard box goes away when the customer edits a digit. The button reads Continue.
 - b2 (`b2.png`): masked PayNow name found, "Save Jayden for next time?" Yes / No, S$500 / 24 h note.
 - b3 (`b3.png`): No, one-time recipient confirmation ("This time only"), all fields editable, then a4 to a8.
-- b3e (`b3e.png`): No, edit state; changing the number re-runs the name lookup and warns if it looks wrong.
+- b3e (`b3e.png`): No, edit state; changing the number re-runs the name lookup and warns if it looks wrong (advisory: Save stays enabled). Built (F3): mics on number, amount and note (`EDIT_MIC = true`).
 - b4 (`b4.png`): Yes, Save payee card with PayNow + Mobile; only name + one way to pay required.
 - b4b (`b4b.png`): Save payee, Bank: bank + account number (heard value flagged).
 - b4c (`b4c.png`): Save payee, Bill: biller from the biller directory + account or reference number.

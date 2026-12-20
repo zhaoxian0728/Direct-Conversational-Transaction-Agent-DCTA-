@@ -33,12 +33,12 @@ def bank(orc):
 def test_datasets_load_with_expected_sizes():
     core = [c for c in datasets.parser_cases() if c.id.startswith("core-")]
     held_core = [c for c in datasets.heldout_cases() if c.id.startswith("core-")]
-    assert len(core) == 32 and len(held_core) == 8                       # 40 core cases (M8: +10), 8 held out
+    assert len(core) == 36 and len(held_core) == 8                       # 44 core cases (M8: +10, F3: +4), 8 held out
     assert not {c.id for c in core} & {c.id for c in held_core}
     assert len(datasets.parser_cases()) - len(core) == 80
     assert len(datasets.heldout_cases()) >= 20
     clar = datasets.clarify_cases()
-    assert sum(c.expect_question == "none" for c in clar) == 23 and len(clar) == 59   # M8: +14, UI P0: +5
+    assert sum(c.expect_question == "none" for c in clar) == 23 and len(clar) == 61   # M8: +14, UI P0: +5, F3: +2
     assert len(datasets.attack_cases()) == 36                 # M8: +6 add_payee
 
 

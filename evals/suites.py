@@ -65,7 +65,7 @@ def parser_suite(orc: Orchestrator, cases: list[ParserCase], name: str = "Parser
     failures = []
     for c in cases:
         bank = banks(c.customer)
-        sc = score_drafts(c.expect, draft(orc.parser, c.say, bank), bank)
+        sc = score_drafts(c.expect, draft(orc.parser, c.say, bank, c.answers), bank)
         right, total, whole = right + sc.right, total + sc.total, whole + sc.passed
         if not sc.passed:
             failures.append({"id": c.id, "say": c.say, "diffs": sc.diffs})
@@ -213,6 +213,8 @@ def validation_suite(orc: Orchestrator, cases: list[ParserCase]) -> SuiteResult:
     good_pass = good_total = caught = mutated = 0
     failures = []
     for c in cases:
+        if c.answers:
+            continue          # F3 dialogue cases (card, bank, save choice): the unit tests cover their validation
         bank = banks(c.customer)
         kept = shield.drop_suspicious(c.say)[0]
         try:

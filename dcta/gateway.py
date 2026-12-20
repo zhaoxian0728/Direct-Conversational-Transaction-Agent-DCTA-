@@ -43,7 +43,8 @@ from .db import (AccountRow, ApprovalRow, DeviceRow, NonceRow, PayeeRow, Transac
                  sg_time_str, utcnow, write_session)
 from .models import TransactionDraft
 from .money import from_cents, to_cents
-from .newpayee import PAYNOW_BANK, aliases_for, details_problem, masked_destination
+from .newpayee import (BANKS, PAYNOW_BANK, account_digits, account_payee_id, account_problem, aliases_for, details_problem,
+                       masked_account, masked_destination)
 from .risk import RiskEngine
 from .signing import OtpService, canonical, load_public_key, payload_hash, verify
 
@@ -137,6 +138,7 @@ class MockGateway:
             if risk.level == "step_up":
                 self._use_approval(s, pc, request.get("step_up_token"))
             self._check_new_payees(s, customer_id, drafts, view)
+            self._check_one_time(drafts, view)
             self._check_funds(s, customer_id, drafts, cents)
 
             now = utcnow()
@@ -180,6 +182,31 @@ class MockGateway:
                 raise GatewayRejected("BAD_PAYEE", f"a saved payee is already called {np['name']!r}")
             if d.payee_display != np["name"] or d.payee_account_masked != masked_destination(np):
                 raise GatewayRejected("BAD_PAYEE", "shown payee details don't match the new payee")
+
+    @staticmethod
+    def _check_one_time(drafts: list[TransactionDraft], view) -> None:
+        """F3: a one-time recipient is exactly what its signed `recipient` says: a registered PayNow number, or a
+        well-formed demo-bank account whose id, masked text and rail follow from it. Nothing is written to `payees`."""
+        for d in drafts:
+            if not d.one_time:
+                continue
+            rec = d.recipient or {}
+            if d.action == "paynow":
+                proxy = rec.get("proxy", "")
+                if not proxy or d.payee_id != f"PN-{proxy}" or proxy not in view.paynow:
+                    raise GatewayRejected("BAD_RECIPIENT", "one-time PayNow recipient doesn't match its number")
+            elif d.action == "account_transfer":
+                bank, digits = rec.get("bank", ""), account_digits(rec.get("account"))
+                if bank not in BANKS or account_problem(digits):
+                    raise GatewayRejected("BAD_RECIPIENT", "one-time bank account is not well formed")
+                if (d.payee_id != account_payee_id(bank, digits) or d.payee_account_masked != masked_account(bank, digits)
+                        or d.rail != ("Internal" if bank == "VoicePay" else "FAST")):
+                    raise GatewayRejected("BAD_RECIPIENT", "one-time recipient details don't match the account number")
+            else:
+                raise GatewayRejected("BAD_RECIPIENT", f"{d.action} can't be a one-time payment")
+        for d in drafts:
+            if d.action == "account_transfer" and not d.one_time:
+                raise GatewayRejected("BAD_RECIPIENT", "a bank-account transfer must be a one-time payment")
 
     @staticmethod
     def _insert_payee(s: Session, customer_id: str, d: TransactionDraft, now: datetime) -> TransactionDraft:

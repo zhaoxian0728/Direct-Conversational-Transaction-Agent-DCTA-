@@ -10,6 +10,7 @@ The LLM is never told the thresholds.
 | PayNow proxy on scam list (any type; also a saved PayNow payee, or a new payee by proxy) | Block + scam warning |
 | Adding a new payee (add_payee) | Step-up, always |
 | Payee added through the assistant, first 24 h: already paid + this payload > S$500 | Block (M8 owner decision) |
+| One-time payment to a typed bank account (`account_transfer`): paid to that account number in the last 24 h (rolling) + this payload > S$500 | Block (F3 owner decision; S$500.00 passes, S$500.01 blocks). One-time PayNow has no cap |
 | More than 5 payments in 10 minutes (each draft counts as one payment) | Block, "try again later" |
 | Customer risk rating High | Step-up on every payment |
 | Single payment > S$10,000 | Step-up |
@@ -57,6 +58,7 @@ refused by the gateway as `NOT_VALIDATED`, any step-up approval token for it is 
 | 8 | Risk engine: not blocked | `BLOCKED` |
 | 9 | Step-up approval token present and bound to this payload, if needed | `STEP_UP_REQUIRED` |
 | 10 | New payee well formed, new id `P-N-...`, name not already saved, shown details match | `BAD_PAYEE` (M8) |
+| 10b | One-time recipient (`one_time`): PayNow `recipient.proxy` is registered and matches `PN-<proxy>`; or a demo bank + 8-14 digit account whose id `AC-<bank code>-<digits>`, masked text and rail follow from it. No `payees` row is written | `BAD_RECIPIENT` (F3) |
 | 11 | Balance still sufficient at execution | `INSUFFICIENT_FUNDS` (new) |
 An add_payee draft carries amount `"0.00"` (any other draft must be above zero, else `MALFORMED`); on success the
 gateway inserts the payee (`added_by = assistant`) in the same transaction and returns a `PAYEE_ADDED` receipt.

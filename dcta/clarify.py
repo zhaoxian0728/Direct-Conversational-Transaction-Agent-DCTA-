@@ -17,7 +17,13 @@ from .resolver import ADD_PAYEE_OPTION, PAYNOW_OPTION, account_option
 
 ONE_MORE_TRY = "One more try: "
 # Question field -> the strip's column that is still missing.
-STRIP_FIELD = {"payee": "to", "new_payee": "to", "amount": "amount", "source": "from"}
+STRIP_FIELD = {"payee": "to", "new_payee": "to", "pay_number": "to", "save_choice": "to", "amount": "amount", "source": "from"}
+
+
+def is_card_step(c: Clarification) -> bool:
+    """F3: questions of the unsaved-payee steps (number card, bank for that number, save choice). They are fixed UI
+    steps with their own round cap (`config.MAX_CARD_ROUNDS`), so they don't use up the ambiguity questions."""
+    return c.field in ("pay_number", "save_choice") or c.clarification_id.endswith("-bank")
 
 
 def _quote(text: str, limit: int = 40) -> str:
@@ -43,6 +49,11 @@ def rephrase(c: Clarification, heard: str, intent: ParsedIntent | None) -> str:
     """A different wording of a question the customer has already seen, using what they said."""
     said = _quote(heard)
     name = _to(intent)
+    if c.field == "pay_number":
+        who = f"{name}'s" if name else "their"
+        return f"That number can't be used. Type or paste {who} PayNow number or bank account number again."
+    if c.field == "save_choice":
+        return f"Please choose: save {name or 'them'} for next time, or pay just this once."
     if c.field == "payee" and name and (ADD_PAYEE_OPTION in c.options or PAYNOW_OPTION in c.options):
         return (f"'{name}' still doesn't match a saved payee. Choose {PAYNOW_OPTION} or {ADD_PAYEE_OPTION}, "
                 "or type the name of a saved payee.")
@@ -82,12 +93,14 @@ def avoid_repeat(questions: Sequence[Clarification], asked: Mapping[str, Sequenc
 def _missing_phrase(c: Clarification, intent: ParsedIntent | None) -> str:
     amount, name = _amount(intent), _to(intent)
     payment = f"the {amount} payment" if amount else "this payment"
-    if c.field == "payee":
+    if c.field in ("payee", "pay_number"):
         return f"who '{name}' is for {payment}" if name else f"who should receive {payment}"
     if c.field == "amount":
         return f"how much to send to {name}" if name else "how much to send"
     if c.field == "source":
         return f"which account to pay {payment} from"
+    if c.field == "save_choice":
+        return f"whether to save {name} for next time" if name else "whether to save the payee for next time"
     if c.field == "new_payee":
         return f"the new payee's details for {name}" if name else "the new payee's details"
     if c.field == "reference":

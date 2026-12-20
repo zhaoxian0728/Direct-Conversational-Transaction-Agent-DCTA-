@@ -49,20 +49,21 @@ def test_typed_unknown_name_reaches_the_unknown_payee_options(orc, first):
     s = orc.answer_text(s.session_id, "c0-payee", "jayden")
     c = s.clarifications[0]
     assert "jayden" in c.question.lower() and c.question != "Who should receive this payment?"
-    assert ADD_PAYEE_OPTION in c.options and PAYNOW_OPTION in c.options
+    assert c.kind == "number_card" and c.alert == "Jayden isn't one of your saved payees."
 
 
 @pytest.mark.parametrize("first", ["send jayden 50", "send 50"])
 def test_no_question_is_asked_twice_in_a_row(orc, first):
-    s, questions = answer_until_done(orc, orc.start(first), "jayden", config.MAX_CLARIFY_ROUNDS - 1)
-    assert len(questions) == config.MAX_CLARIFY_ROUNDS
+    # F3: the number card steps have their own round cap (MAX_CARD_ROUNDS)
+    s, questions = answer_until_done(orc, orc.start(first), "jayden", config.MAX_CARD_ROUNDS - 1)
+    assert len(questions) == config.MAX_CARD_ROUNDS
     assert all(a != b for a, b in zip(questions, questions[1:])), questions
-    assert s.clarifications[0].options == [ADD_PAYEE_OPTION, PAYNOW_OPTION]     # options never change
+    assert s.clarifications[0].options == [] and s.clarifications[0].kind == "number_card"     # options never change
 
 
 def test_third_identical_answer_gets_one_more_try(orc):
     s, questions = answer_until_done(orc, orc.start("send jayden 50"), "jayden", 2)
-    assert questions[1].startswith("'Jayden' still doesn't match a saved payee")
+    assert questions[1].startswith("That number can't be used. Type or paste Jayden's PayNow number")
     assert questions[2] == ONE_MORE_TRY + questions[1]
 
 
@@ -134,11 +135,11 @@ def test_avoid_repeat_keeps_ids_and_options():
 # ---------- the round-cap message ----------
 
 def test_cap_message_names_the_missing_payee(orc):
-    s, _ = answer_until_done(orc, orc.start("send jayden 50"), "jayden", config.MAX_CLARIFY_ROUNDS)
+    s, _ = answer_until_done(orc, orc.start("send jayden 50"), "jayden", config.MAX_CARD_ROUNDS)
     assert s.state == SessionState.CANCELLED
     assert s.message == "Let's start again. I still don't know who 'Jayden' is for the S$50.00 payment. Nothing was sent."
     ev = [e for e in orc.audit.entries(s.session_id) if e["event"] == "clarification_limit"]
-    assert ev and ev[-1]["data"]["missing"] == ["payee"]
+    assert ev and ev[-1]["data"]["missing"] == ["pay_number"]
 
 
 def test_cap_message_names_the_missing_amount(orc):

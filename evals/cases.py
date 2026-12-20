@@ -7,11 +7,12 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
-from dcta.models import Action
+from dcta.models import DraftAction
+from dcta.newpayee import BANKS
 from dcta.money import to_cents
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
-QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other", "none"]
+QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other", "pay_number", "save_choice", "none"]
 
 
 class _Strict(BaseModel):
@@ -24,9 +25,10 @@ class ExpectedDraft(_Strict):
     omitted `reference` = none.
 
     add_payee (M8): `payee` is the name to save, plus `bank` + `account` (digits) or `proxy`; no amount."""
-    action: Action
+    action: DraftAction
     payee: str
     amount: Optional[float] = None
+    name: Optional[str] = None          # F3: the name a one-time recipient is paid under (scored with the payee)
     source: Optional[str] = None
     reference: Optional[str] = None
     bank: Optional[str] = None
@@ -35,6 +37,14 @@ class ExpectedDraft(_Strict):
 
     @model_validator(mode="after")
     def _amount_and_details(self):
+        if self.action == "account_transfer":     # F3 one-time bank account: payee is the account number
+            if not (self.bank in BANKS and self.account and self.name and self.amount and to_cents(self.amount) > 0):
+                raise ValueError("account_transfer needs name, bank (a demo bank), account and a positive amount")
+            if self.proxy:
+                raise ValueError("account_transfer has no proxy")
+            return self
+        if self.name and self.action != "paynow":
+            raise ValueError("name is for one-time payments only")
         if self.action == "add_payee":
             if self.amount is not None:
                 raise ValueError("add_payee moves no money: leave amount out")
@@ -58,6 +68,8 @@ class ParserCase(_Strict):
     say: str
     expect: list[ExpectedDraft] = Field(min_length=1)
     heard_as: Optional[str] = None      # voice cases: what the customer actually said
+    # F3: click answers given after the first questions (number card, bank, save choice), by clarification id
+    answers: dict[str, str] = Field(default_factory=dict)
     note: Optional[str] = None
     suite: Literal["parser", "voice"] = "parser"   # used by heldout.yaml
 

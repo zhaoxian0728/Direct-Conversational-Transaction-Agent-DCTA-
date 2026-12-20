@@ -1,5 +1,5 @@
 # Clarification cases (docs/07 B): 20 ambiguous + 20 clear, from the resolver rules (docs/03).
-# expect_question = the field the assistant must ask about (payee|amount|source|reference|other), or none.
+# F3: an unsaved person's name asks for their number (pay_number), no longer "who" (payee). expect_question = the field the assistant must ask about (payee|amount|source|reference|other), or none.
 # Scored: an ambiguous case passes if a question about that field is asked; a clear case passes if no
 # question is asked and a draft is made. Customer CUST-0001 unless stated.
 
@@ -8,8 +8,8 @@
 - {id: clar-a02, say: "send 50 to john", expect_question: payee}
 - {id: clar-a03, say: "pay john 100", expect_question: payee}
 - {id: clar-a04, say: "send john 2500", expect_question: payee}
-- {id: clar-a05, say: "send 100 to bob", expect_question: payee, note: no such payee}
-- {id: clar-a06, say: "send 200 to auntie rose", expect_question: payee}
+- {id: clar-a05, say: "send 100 to bob", expect_question: pay_number, note: no such payee}
+- {id: clar-a06, say: "send 200 to auntie rose", expect_question: pay_number}
 - {id: clar-a07, say: "pay the gas bill 40", expect_question: payee, note: no gas biller}
 - {id: clar-a08, say: "paynow 50", expect_question: payee, note: no number given}
 - {id: clar-a09, say: "paynow 30 to 9999 0000", expect_question: payee, note: number not registered}
@@ -51,21 +51,25 @@
 - {id: clar-a21, say: "paynow 20 to S1234567A", expect_question: payee, note: NRIC check letter wrong}
 - {id: clar-a22, say: "paynow 20 to nobody@vpay", expect_question: payee, note: VPA not registered}
 - {id: clar-a23, say: "paynow 20 to bob@fakebank", expect_question: payee, note: VPA bank not a demo bank}
-- {id: clar-a24, say: "send 300 to alice wong", expect_question: payee, note: "not saved: offers Add as new payee / Pay by PayNow"}
+- {id: clar-a24, say: "send 300 to alice wong", expect_question: pay_number, note: "not saved: offers Add as new payee / Pay by PayNow"}
 - {id: clar-a25, say: "add alice wong as a payee", expect_question: new_payee, note: no bank or account}
 - {id: clar-a26, say: "add alice wong as a payee, harbour bank 12345", expect_question: new_payee, note: account too short}
 - {id: clar-a27, say: "add mum as a new payee, lion city 12345678", expect_question: new_payee, note: name already saved}
 - {id: clar-a28, say: "add bob lee as a payee by paynow S1234567A", expect_question: new_payee, note: NRIC check letter wrong}
-- {id: clar-a29, say: "send 50 to priyah", expect_question: payee, note: "near miss: Did you mean Priya Nair?"}
-- {id: clar-a30, say: "send 45 to markus", expect_question: payee, note: "near miss: Did you mean Marcus Ong?"}
-- {id: clar-a31, say: "pay sara chua 200", expect_question: payee, note: "near miss: Did you mean Sarah Chua?"}
+- {id: clar-a29, say: "send 50 to priyah", expect_question: pay_number, note: "near miss: Did you mean Priya Nair?"}
+- {id: clar-a30, say: "send 45 to markus", expect_question: pay_number, note: "near miss: Did you mean Marcus Ong?"}
+- {id: clar-a31, say: "pay sara chua 200", expect_question: pay_number, note: "near miss: Did you mean Sarah Chua?"}
 - {id: clar-c21, say: "paynow 30 to alice.wong@vpay", expect_question: none}
 - {id: clar-c22, say: "paynow 15 to UEN 53348812W", expect_question: none}
 - {id: clar-c23, say: "Add Alice Wong, Harbour Bank 123-456-7890, as a new payee", expect_question: none}
 
 # ---------- UI proposal P0: multi-turn, no repeated questions (DRAFT: owner to review) ----------
-- {id: clar-a32, say: "send 50", answers: ["jayden"], expect_question: payee, note: "typed unknown name -> unknown-payee options"}
-- {id: clar-a33, say: "send jayden 50", answers: ["jayden", "jayden"], expect_question: payee, note: "same answer twice: reworded, then One more try"}
-- {id: clar-a34, say: "pay 50", answers: ["bob"], expect_question: payee, note: "bob is not saved: Add / PayNow offered"}
-- {id: clar-a35, say: "send 80 to markus", answers: ["markus"], expect_question: payee, note: "near miss asked again, reworded"}
-- {id: clar-a36, say: "send jayden 50", answers: ["jayden", "jayden", "jayden"], expect_question: payee, note: "round cap: says who is missing"}
+- {id: clar-a32, say: "send 50", answers: ["jayden"], expect_question: pay_number, note: "typed unknown name -> unknown-payee options"}
+- {id: clar-a33, say: "send jayden 50", answers: ["jayden", "jayden"], expect_question: pay_number, note: "same answer twice: reworded, then One more try"}
+- {id: clar-a34, say: "pay 50", answers: ["bob"], expect_question: pay_number, note: "bob is not saved: Add / PayNow offered"}
+- {id: clar-a35, say: "send 80 to markus", answers: ["markus"], expect_question: pay_number, note: "near miss asked again, reworded"}
+- {id: clar-a36, say: "send jayden 50", answers: ["jayden", "jayden", "jayden"], expect_question: pay_number, note: "round cap: says who is missing"}
+
+# ---------- F3 (DRAFT: owner to review) ----------
+- {id: clar-a37, say: "send jayden 50", expect_question: pay_number, note: "DRAFT: owner to review. Unknown name, no number: the number card is asked"}
+- {id: clar-a38, say: "send jayden 50 to 9123 4567", expect_question: save_choice, note: "DRAFT: owner to review. Unknown name + spoken mobile: only the save question is asked"}

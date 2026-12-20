@@ -192,10 +192,10 @@ def test_gateway_still_executes_the_unmasked_payload(orc, device):
 
 # ---------- 4. unknown payee: Add as new payee / Pay by PayNow ----------
 
-def test_unknown_person_gets_add_or_paynow_options(bank):
+def test_unknown_person_gets_the_number_card(bank):
     _, _, (q,) = parse("send 300 to alice wong", bank)
-    assert q.clarification_id == "c0-payee" and q.options == [ADD_PAYEE_OPTION, PAYNOW_OPTION]
-    assert "alice wong" in q.question
+    assert q.clarification_id == "c0-payee" and q.kind == "number_card" and q.options == []
+    assert "Alice Wong" in q.question and q.alert == "Alice Wong isn't one of your saved payees."
 
 
 def test_pay_by_paynow_then_typed_proxy_drafts_a_paynow(orc):
@@ -256,10 +256,10 @@ def test_edit_distance():
     ("send 45 to markus", "Marcus Ong", "Marcus Ong (VoicePay ****2864)"),
     ("pay sara chua 200", "Sarah Chua", "Sarah Chua (Harbour Bank ****9031)"),
 ])
-def test_near_miss_asks_did_you_mean_with_add_and_paynow(bank, text, name, option):
+def test_near_miss_is_a_chip_on_the_number_card(bank, text, name, option):
     _, drafts, (q,) = parse(text, bank)
-    assert not drafts and q.field == "payee" and f"Did you mean {name}?" in q.question
-    assert q.options == [option, ADD_PAYEE_OPTION, PAYNOW_OPTION]
+    assert not drafts and q.field == "pay_number" and q.kind == "number_card" and "isn't one of your saved payees" in q.alert
+    assert q.options == [option]
 
 
 def test_near_miss_bill_offers_the_biller_but_not_add_payee(bank):
@@ -282,7 +282,7 @@ def test_near_miss_can_still_add_a_new_payee(orc):
 
 def test_no_near_miss_for_an_unrelated_name(bank):
     _, _, (q,) = parse("send 100 to bartholomew", bank)
-    assert "Did you mean" not in q.question and q.options == [ADD_PAYEE_OPTION, PAYNOW_OPTION]
+    assert "Did you mean" not in q.question and q.options == [] and q.kind == "number_card"
 
 
 # ---------- 6. add_payee: parse, resolve, validate ----------

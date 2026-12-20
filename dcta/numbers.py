@@ -198,3 +198,39 @@ def amount_words(amount: float, currency: str = "SGD") -> str:
     unit = "dollars" if currency in ("SGD", "USD") else currency
     text = f"{text} {unit}" + (f" and {below_1000(cents)} cents" if cents else "")
     return text[0].upper() + text[1:]
+
+
+# ---------- spoken digits (field dictation, F3) ----------
+
+_DIGIT_WORD = {"zero": "0", "oh": "0", "o": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+               "six": "6", "seven": "7", "eight": "8", "nine": "9"}
+_REPEAT = {"double": 2, "triple": 3}
+_SPOKEN_LETTER = re.compile(r"^[a-z]$")
+
+
+def words_to_digits(text: str) -> str:
+    """'nine one two three, four five six seven' -> '91234567'. For the number field's heard value.
+
+    Digit words (zero/oh/o = 0), "double"/"triple" before a digit word, "plus" -> "+", numerals pass through, and
+    single spoken letters stay as capitals (an NRIC/FIN or UEN: "S one two ... D"). Anything else is dropped, so
+    the field only ever holds characters a number can have. The customer still checks every digit (the page shows
+    the words that were heard next to the result). Never used to decide a payment on its own.
+    """
+    out: list[str] = []
+    repeat = 1
+    for tok in re.findall(r"[a-z]+|\d+|@|\+", (text or "").lower()):
+        if tok in _REPEAT:
+            repeat = _REPEAT[tok]
+        elif tok in _DIGIT_WORD and not (tok == "o" and out and out[-1].isalpha()):
+            out.append(_DIGIT_WORD[tok] * repeat); repeat = 1
+        elif tok.isdigit():
+            out.append(tok * repeat); repeat = 1
+        elif tok == "plus" or tok == "+":
+            out.append("+")
+        elif tok == "at" or tok == "@":
+            out.append("@")
+        elif _SPOKEN_LETTER.match(tok):
+            out.append(tok.upper()); repeat = 1
+        else:
+            repeat = 1
+    return "".join(out)

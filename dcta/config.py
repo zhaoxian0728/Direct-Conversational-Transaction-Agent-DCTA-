@@ -45,12 +45,12 @@ PARSER_MAX_RETRIES = 2
 PARSER_DEADLINE_S = 60         # whole parse (all rounds and retries); past it, fail closed
 PARSER_EFFORT = "medium"
 PARSER_MAX_TOKENS = 16000
-PARSER_PROMPT_VERSION = "parser_v2"   # v2 (M8): PayNow proxy types, add_payee
+PARSER_PROMPT_VERSION = "parser_v3"   # v3 (F3): a named person + number keeps the name; v2 (M8): PayNow proxy types, add_payee
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 BLIND_TIMEOUT_S = 8           # whole blind check, from the moment it starts (runs beside the parser)
 BLIND_EFFORT = "low"
 BLIND_MAX_TOKENS = 2048
-BLIND_PROMPT_VERSION = "blind_v2"     # v2 (M8): add_payee items, PayNow proxies
+BLIND_PROMPT_VERSION = "blind_v3"     # v3 (F3): payments carry account_words, "Yes, save"; v2 (M8): add_payee items, PayNow proxies
 
 # US$ per million tokens, for /api/stats "cost today" (docs/05). Cache reads for Haiku and cache writes
 # (1.25x input, 5-minute cache) are open (docs/10); docs/05 gives only Opus in/out/cache-read and Haiku in/out.
@@ -61,6 +61,7 @@ PRICES_PER_MTOK = {
 
 # Clarifications
 MAX_CLARIFY_ROUNDS = 3
+MAX_CARD_ROUNDS = 6            # F3: number card, bank and save steps for an unsaved payee (GUESS, open: docs/10)
 IDLE_TIMEOUT_S = 300
 BIO_MAX_TRIES = 3              # biometric tries per canonical payload (docs/10, 2026-12-20)
 EDIT_NOTE_MAX = 35             # F2: longest note typed in the edit form

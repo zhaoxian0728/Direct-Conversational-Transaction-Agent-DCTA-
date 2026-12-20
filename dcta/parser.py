@@ -22,7 +22,7 @@ from . import config
 from .bank import BankView
 from .lookup import TOOLS, list_my_accounts, lookup_paynow, run_tool, search_payees
 from .models import AnswerTurn, ParsedIntent, ParseResult
-from .newpayee import BANKS, bank_in, clean_name, find_accounts, name_problem
+from .newpayee import ACCOUNT_RE, BANKS, bank_in, clean_name, find_accounts, name_problem
 from .numbers import NUMBER_WORDS, blank_proxies, extract_amount_spans, extract_amounts, extract_proxies
 
 MAX_TOOL_ROUNDS = config.MAX_TOOL_ROUNDS
@@ -396,9 +396,14 @@ class RuleParser:
             body = body.replace(frm.group(0), " ")
         proxies = extract_proxies(body)
         amounts = extract_amounts(body)
+        new_account = new_bank = None
 
         if proxies or re.search(r"\bpay\s?now\b", body, re.I):
             action, payee_name = "paynow", ""
+            if proxies:       # F3: "send Jayden 50 to 9123 4567": keep the name unless it is someone saved
+                name = self._name_near_number(body)
+                if name and not self._match(name, [(a.aliases, "a") for a in accounts] + [(p.aliases, p.kind) for p in payees]):
+                    payee_name = name
         else:
             own = self._match(body, [(a.aliases, "account") for a in accounts])
             payee = self._match(body, [(p.aliases, p.kind) for p in payees])
@@ -408,7 +413,11 @@ class RuleParser:
             elif own:
                 action, payee_name = "own_transfer", own[0]
             else:
-                action, payee_name = "payee_transfer", self._heard_name(body)
+                action, payee_name = "payee_transfer", self._name_near_number(body, accounts=False) or self._heard_name(body)
+                found = find_accounts(body) if payee_name else []
+                if found:     # F3: "send Jayden 50 to Harbour Bank 1234567890" (an unsaved person and an account number)
+                    new_account, new_bank = found[0], bank_in(body)
+                    amounts = extract_amounts(self._without_account(body, found[0]))
 
         payee_ref = from_ref = None
         if from_hint or action == "own_transfer":
@@ -429,7 +438,36 @@ class RuleParser:
             amount=amounts[0][0] if amounts else None,
             amount_text=amounts[0][1] if amounts else "",
             currency="SGD", reference=ref.group(1) if ref else None, ambiguity=ambiguity,
+            new_payee_account=new_account, new_payee_bank=new_bank,
         )
+
+    _NUMBER_FILLER = {"by", "through", "thru", "using", "via", "paynow", "pay", "now", "number", "account", "acct", "bank", "mobile", "phone", "uen",
+                      "nric", "fin", "at", "on", "with", "using", "my"}
+
+    def _name_near_number(self, body: str, accounts: bool = True) -> str:
+        """The unsaved person's name in a request that also gives a PayNow number or an account number:
+        "send jayden 50 to 9123 4567" -> "jayden". The words after the verb, else after "to"."""
+        text = blank_proxies(body)
+        for _, _, a, b in sorted(extract_amount_spans(text), key=lambda t: -t[2]):
+            text = text[:a] + " | " + text[b:]
+        for acct in find_accounts(text):
+            text = self._without_account(text, acct)
+        bad = self._NAME_FILLER | self._NUMBER_FILLER | {w for ws in BANKS.values() for w in " ".join(ws).split()}
+        for pattern in (self._VERB.pattern + r"\s+([^|]+)", r"\bto\s+([^|]+)"):
+            m = re.search(pattern, text, re.I)
+            if m:
+                words = [w for w in re.sub(r"[^a-z' ]", " ", m.group(m.lastindex).lower()).split() if w not in bad]
+                if words:
+                    return " ".join(words[:4])
+        return ""
+
+    @staticmethod
+    def _without_account(text: str, digits: str) -> str:
+        """`text` with the (spaced or dashed) account number `digits` blanked out."""
+        for m in ACCOUNT_RE.finditer(text):
+            if re.sub(r"\D", "", m.group(0)) == digits:
+                return text[:m.start()] + " " * (m.end() - m.start()) + text[m.end():]
+        return text
 
     def _apply_turn(self, result: ParseResult, turn: AnswerTurn, bank: BankView) -> ParseResult:
         """Refine the one intent the answer is about. Unknown index: the answer changes nothing."""
@@ -445,7 +483,7 @@ class RuleParser:
 
     def _turn_update(self, intent: ParsedIntent, turn: AnswerTurn, bank: BankView) -> dict:
         text = turn.text.strip()
-        if turn.field == "payee":
+        if turn.field in ("payee", "pay_number"):
             return self._payee_update(intent, text, bank)
         if turn.field == "new_payee":
             return self._new_payee_update(turn, text, bank)
@@ -485,6 +523,9 @@ class RuleParser:
                 self._call("lookup_paynow", lookup_paynow, bank, proxy=proxies[0])
                 return {"action": "paynow", "paynow_proxy": proxies[0]}
             return {}
+        if intent.action == "payee_transfer" and intent.payee_name and not proxies and (accts := find_accounts(text)):
+            # F3: a bank account number typed for an unsaved person ("jayden" asked for a number)
+            return {"new_payee_account": accts[0], "new_payee_bank": bank_in(text)}
         if intent.action == "payee_transfer" and re.fullmatch(r"\s*add(?: (?:as|a|them|him|her))*(?: (?:a|new))* payee\s*", text.lower()):
             return {"action": "add_payee"}
         if intent.action == "own_transfer":

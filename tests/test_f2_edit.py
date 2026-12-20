@@ -377,7 +377,7 @@ def test_page_has_the_a2_and_a3_copy_and_controls():
                  "You typed this", "Matches what you said", "optional"):
         assert text in HTML, text
     assert 'id="editModal"' in HTML and 'id="editSave"' in HTML and 'id="editDiscard"' in HTML
-    assert "const EDIT_MIC = false" in HTML and 'maxlength="35"' in HTML
+    assert "const EDIT_MIC = true" in HTML and 'maxlength="35"' in HTML
 
 
 def test_page_edit_sends_only_typed_values_to_the_edit_route_and_never_to_the_gateway():

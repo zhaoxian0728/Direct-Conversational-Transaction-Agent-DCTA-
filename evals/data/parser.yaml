@@ -220,3 +220,29 @@
   note: "DRAFT: owner to review. New payee by NRIC"
   expect:
     - {action: add_payee, payee: Rahul Kumar, proxy: T0312847J}
+
+# ---------- F3: unsaved payee (docs/10, 2026-12-20). All DRAFT: owner to review. `answers` = click answers ----------
+- id: core-041
+  say: "send jayden 50 to 9123 4567"
+  answers: {c0-save: "No, just this once"}
+  note: "DRAFT: owner to review. Unknown name + spoken mobile; No path PayNow (registered, paid once as Jayden)"
+  expect:
+    - {action: paynow, payee: "91234567", name: Jayden, amount: 50.00}
+- id: core-042
+  say: "send jayden 50"
+  answers: {c0-number: "9123 4567", c0-save: "No, just this once"}
+  note: "DRAFT: owner to review. Unknown name + number typed into the card; No path PayNow"
+  expect:
+    - {action: paynow, payee: "91234567", name: Jayden, amount: 50.00}
+- id: core-043
+  say: "send jayden 50"
+  answers: {c0-number: "1234567890", c0-bank: "Harbour Bank", c0-save: "No, just this once"}
+  note: "DRAFT: owner to review. No path bank account (one-time FAST transfer, masked account)"
+  expect:
+    - {action: account_transfer, payee: "1234567890", name: Jayden, bank: Harbour Bank, account: "1234567890", amount: 50.00}
+- id: core-044
+  say: "send johnn 50"
+  answers: {c0-payee: "John Tan (VoicePay ****1182)"}
+  note: "DRAFT: owner to review. Near-miss chip picked: pays the saved payee, no number needed"
+  expect:
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 50.00}

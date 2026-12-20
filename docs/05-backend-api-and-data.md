@@ -7,12 +7,14 @@
 | `GET /api/customer` | none | name, greeting name, masked accounts, masked saved payees, recent transactions | exists |
 | `POST /api/customer/switch` | `{customer_id}` | switches demo customer (presenter) | new |
 | `WS /api/voice` | `{type:start, session_id?, clarification_id?}`, binary webm/opus chunks, `{type:stop}` | `ready`, `caption {text, final}`, `stopping {reason}`, `final {transcript, session}`, `empty`, `error {message, partial}` | M5 |
+| `WS /api/voice` (field mode, F3) | `{type:start, mode:"field", field:"number"\|"name"\|"amount"\|"note", session_id?}` (no `clarification_id`), audio, `{type:stop}` | as above, but the result is `field {field, words, value}`. Starts no session, answers no question, **saves no audio**; audit `field_dictated {field, words}` (NRIC masked) | F3 |
+| `POST /api/number/check` | `{value, name?}` | `{type, ok, problem, display, registered, registered_name, looks_like, banks}`. Read-only, masked; drives the number card's Continue and the edit form's warning | F3 |
 | `POST /api/sessions` | `{text, wait?}` | `session_id` + snapshot. `wait: false` returns at once in state `checking` and runs in the background | exists; `wait` M4 |
 | `GET /api/sessions/{id}/events?after=N` | none (`Last-Event-ID` header honoured) | SSE stream: replays events after N, follows the run, closes on a pause event | M4 |
 | `GET /api/sessions/{id}` | none | full snapshot (state, drafts, checks, questions) | exists |
 | `POST /api/sessions/{id}/answer` | `{answers: {clarification_id: option}}` or `{clarification_id, text}`, plus `wait?` | new snapshot | exists |
 | `POST /api/sessions/{id}/biometric` | `{passed}` | logged | exists |
-| `POST /api/sessions/{id}/edit` | `{draft_index, source_account?, amount? (string), note?}` | new snapshot (new payload, `tries_left` 3). 422 `{field, message}` and no change if any check refuses it; 409 unless `awaiting_confirmation`. Audit: `draft_edited {draft_index, field, before, after}` per field, or `draft_edit_rejected`. At most `MAX_EDITS_PER_SESSION` (5) | F2 |
+| `POST /api/sessions/{id}/edit` | `{draft_index, source_account?, amount? (string), note?, recipient?, recipient_bank?}` (F3: `recipient` = a one-time recipient's new number) | new snapshot (new payload, `tries_left` 3). 422 `{field, message}` and no change if any check refuses it; 409 unless `awaiting_confirmation`. Audit: `draft_edited {draft_index, field, before, after}` per field, or `draft_edit_rejected`. At most `MAX_EDITS_PER_SESSION` (5) | F2 |
 | `POST /api/sessions/{id}/step-up` | `{code}` | approval token | exists |
 | `POST /api/sessions/{id}/cancel` | none | final snapshot | exists |
 | `POST /gateway/devices` | `{device_id, public_key}` | enrolled | exists |

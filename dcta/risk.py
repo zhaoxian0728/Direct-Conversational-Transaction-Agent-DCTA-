@@ -60,6 +60,7 @@ class RiskEngine:
             if proxy and bank.paynow.get(proxy, ("", False))[1]:
                 blocked.append(f"{d.payee_account_masked} is flagged in scam reports. I can't save it as a payee.")
         self._new_payee_cap(drafts, bank, ledger, now, blocked)
+        self._one_time_account_cap(drafts, ledger, now, blocked)
         for d in drafts:
             cents = to_cents(d.amount)
             if _scam_proxy(d, bank):
@@ -88,6 +89,14 @@ class RiskEngine:
     def cap_headroom(self, draft: TransactionDraft, drafts: list[TransactionDraft], bank: BankView) -> dict | None:
         """F2: for the edit form's message. If `draft` pays an assistant-added payee still inside its first
         NEW_PAYEE_HOURS, what is left under the cap for it (cents) and when the window ends. Read-only; else None."""
+        if draft.action == "account_transfer":       # F3: a one-time account, rolling window per account number
+            now = utcnow()
+            ledger = transactions(bank.customer_id, since=now - timedelta(hours=config.NEW_PAYEE_HOURS), path=self.db_path)
+            paid = sum(t["amount_cents"] for t in ledger if t["payee_id"] == draft.payee_id)
+            others = sum(to_cents(d.amount) for d in drafts if d is not draft and d.payee_id == draft.payee_id)
+            oldest = min((_aware(t["created_at"]) for t in ledger if t["payee_id"] == draft.payee_id), default=now)
+            return {"payee": draft.payee_display, "left_cents": LIMITS["new_payee_cap"] - paid - others,
+                    "ends_at": oldest + timedelta(hours=config.NEW_PAYEE_HOURS)}
         p = next((x for x in bank.payees if x.payee_id == draft.payee_id), None)
         if draft.action == "add_payee" or p is None or p.added_by != "assistant" or p.added_days_ago * 24 >= config.NEW_PAYEE_HOURS:
             return None
@@ -98,6 +107,21 @@ class RiskEngine:
         others = sum(to_cents(d.amount) for d in drafts if d is not draft and d.payee_id == p.payee_id)
         ends = since + timedelta(hours=config.NEW_PAYEE_HOURS)
         return {"payee": p.display_name, "left_cents": LIMITS["new_payee_cap"] - paid - others, "ends_at": ends}
+
+    @staticmethod
+    def _one_time_account_cap(drafts: list[TransactionDraft], ledger: list[dict], now: datetime, blocked: list[str]) -> None:
+        """F3 (owner, docs/10 2026-12-20): one-time payments to a bank account the customer typed get the same cap as a
+        payee added through the assistant, counted per account number over a rolling NEW_PAYEE_HOURS. Above it: blocked."""
+        cap = LIMITS["new_payee_cap"]
+        since = now - timedelta(hours=config.NEW_PAYEE_HOURS)
+        for pid in dict.fromkeys(d.payee_id for d in drafts if d.action == "account_transfer"):
+            paid = sum(t["amount_cents"] for t in ledger if t["payee_id"] == pid and _aware(t["created_at"]) >= since)
+            total = paid + sum(to_cents(d.amount) for d in drafts if d.payee_id == pid)
+            if total > cap:
+                name = next(d.payee_display for d in drafts if d.payee_id == pid)
+                masked = next(d.payee_account_masked for d in drafts if d.payee_id == pid)
+                blocked.append(f"{name} ({masked}) isn't a saved payee. A one-time payment account can receive up to "
+                               f"{_sgd_whole(cap)} in {config.NEW_PAYEE_HOURS} hours; this would be {_sgd(total)}.")
 
     @staticmethod
     def _new_payee_cap(drafts: list[TransactionDraft], bank: BankView, ledger: list[dict], now: datetime,

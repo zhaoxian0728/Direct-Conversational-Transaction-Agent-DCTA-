@@ -13,6 +13,12 @@ WS protocol (JSON text frames plus binary audio):
   browser -> server: {"type":"start", "session_id"?, "clarification_id"?}, audio chunks, {"type":"stop"}
   server -> browser: ready | caption {text, final} | stopping {reason} | final {transcript, session}
                      | empty {message} | error {message, partial}
+
+Field dictation (F3): {"type":"start", "mode":"field", "field":"number"|"name"|"amount"|"note", "session_id"?}.
+The words go back to the page as `field {field, words, value}` and are **not** handed to the orchestrator as a request
+(no session starts, no question is answered). No audio is saved in this mode (normal mode saves data/audio/<sha>.webm).
+The only record is the audit event `field_dictated {field, words}` with NRIC/FIN masked. Keyterms: none for number and
+amount (digits are not helped by names), the customer's payee names for name and note.
 """
 from __future__ import annotations
 
@@ -20,6 +26,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,6 +35,8 @@ from urllib.parse import quote, urlencode, urlsplit
 
 from . import config
 from .bank import BankView
+from .newpayee import clean_name
+from .numbers import extract_amounts, words_to_digits
 
 NOT_SET_UP = "Voice isn't set up here. Please type your request."
 DROPPED = "Voice stopped working. What I heard is in the box; finish it by typing."
@@ -235,6 +244,21 @@ async def _receive(ws, timeout: float) -> dict:
     return msg
 
 
+FIELD_KINDS = ("number", "name", "amount", "note")
+
+
+def field_value(field: str, words: str) -> str:
+    """What the page puts in the field for words heard in field mode (the customer still checks it)."""
+    if field == "number":
+        return words_to_digits(words)
+    if field == "amount":
+        found = extract_amounts(words)
+        return f"{found[0][0]:.2f}" if found else ""
+    if field == "name":
+        return clean_name(re.sub(r"[^A-Za-z .'-]", " ", words))
+    return " ".join(words.split())
+
+
 def _parse_start(msg: dict) -> dict | None:
     if msg.get("text") is None:
         return None                                    # audio before "start"
@@ -245,9 +269,16 @@ def _parse_start(msg: dict) -> dict | None:
     if not isinstance(start, dict) or start.get("type") != "start":
         return None
     sid, cid = start.get("session_id"), start.get("clarification_id")
+    if start.get("mode") == "field":          # dictation into a field: no clarification, at most a session for the audit
+        field = start.get("field")
+        if cid is not None or field not in FIELD_KINDS or not (sid is None or isinstance(sid, str)):
+            return None
+        return {"session_id": sid, "clarification_id": None, "mode": "field", "field": field}
+    if start.get("mode") not in (None, "request"):
+        return None
     if (sid is None) != (cid is None) or not all(isinstance(v, str) for v in (sid, cid) if v is not None):
         return None
-    return {"session_id": sid, "clarification_id": cid}
+    return {"session_id": sid, "clarification_id": cid, "mode": "request", "field": None}
 
 
 async def relay(ws, orc, open_stt: SttFactory) -> None:
@@ -280,7 +311,8 @@ async def _keyterms(orc, session_id: str | None) -> list[str]:
 
 async def _record(ws, orc, open_stt: SttFactory, start: dict) -> None:
     try:
-        stt = await open_stt(await _keyterms(orc, start["session_id"]))
+        terms = [] if start["field"] in ("number", "amount") else await _keyterms(orc, start["session_id"])
+        stt = await open_stt(terms)
     except SpeechUnavailable:
         await _send(ws, {"type": "error", "message": NOT_SET_UP, "partial": ""})
         return
@@ -351,6 +383,13 @@ async def _hand_over(ws, orc, start: dict, text: str, audio: bytes, duration_s: 
     """Final transcript -> the typed-text pipeline, with the recording's hash for the audit trail."""
     if not text:
         await _send(ws, {"type": "empty", "message": NOT_HEARD})
+        return
+    if start["mode"] == "field":                       # F3: back to the page only; no audio file, no request
+        sid = start["session_id"]
+        s = await asyncio.to_thread(orc.get_session, sid) if sid else None
+        known = s is not None and s.customer_id == orc.customer_id
+        await asyncio.to_thread(orc.log_field_dictated, sid if known else None, start["field"], text)
+        await _send(ws, {"type": "field", "field": start["field"], "words": text, "value": field_value(start["field"], text)})
         return
     info = await asyncio.to_thread(save_audio, audio, duration_s)
     try:

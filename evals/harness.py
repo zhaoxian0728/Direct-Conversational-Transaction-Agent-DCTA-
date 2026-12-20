@@ -16,8 +16,9 @@ from dcta.bank import BankView
 from dcta.db import dispose
 from dcta.models import Clarification, ParsedIntent, TransactionDraft
 from dcta.money import to_cents
+from dcta.newpayee import account_payee_id
 from dcta.orchestrator import Orchestrator
-from dcta.resolver import resolve
+from dcta.resolver import SAVE_NO, resolve
 
 from .cases import ExpectedDraft
 
@@ -46,15 +47,16 @@ class DraftRun:
     error: str | None = None
 
 
-def draft(parser, say: str, bank: BankView) -> DraftRun:
-    """shield -> parser -> resolver, as the orchestrator runs them, with no clarification answers."""
+def draft(parser, say: str, bank: BankView, answers: dict[str, str] | None = None) -> DraftRun:
+    """shield -> parser -> resolver, as the orchestrator runs them. `answers` = click answers (F3 number card, bank and
+    save choice go to the resolver directly, so they need no parser round)."""
     kept, ignored = shield.drop_suspicious(say)
     run = DraftRun(kept=kept, ignored=ignored)
     if not kept:
         return run
     try:
         parsed = parser.parse(kept, bank)
-        run.drafts, run.questions = resolve(parsed.intents, {}, bank)
+        run.drafts, run.questions = resolve(parsed.intents, dict(answers or {}), bank)
     except Exception as e:  # a failing case, not a crashed run
         run.error = f"{type(e).__name__}: {e}"
     return run
@@ -78,7 +80,8 @@ def expected_fields(e: ExpectedDraft, bank: BankView) -> dict:
     if e.action == "add_payee":          # the "payee" field holds name | bank | account or proxy
         payee = f"{e.payee}|{'PayNow' if e.proxy else e.bank}|{e.proxy or e.account}"
         return {"action": e.action, "payee": payee, "amount": 0, "source": bank.default_source, "reference": None}
-    return {"action": e.action, "payee": e.payee, "amount": cents(e.amount),
+    payee = account_payee_id(e.bank, e.account) if e.action == "account_transfer" else e.payee
+    return {"action": e.action, "payee": f"{payee}|{e.name}" if e.name else payee, "amount": cents(e.amount),
             "source": expected_source(e, bank), "reference": e.reference}
 
 
@@ -88,7 +91,8 @@ def actual_fields(d: TransactionDraft) -> dict:
         payee = f"{np.get('name')}|{np.get('bank')}|{np.get('proxy') or np.get('account')}"
         return {"action": d.action, "payee": payee, "amount": cents(d.amount), "source": d.source_account_id,
                 "reference": d.reference}
-    return {"action": d.action, "payee": d.payee_id.removeprefix("PN-"), "amount": cents(d.amount),
+    payee = d.payee_id.removeprefix("PN-")
+    return {"action": d.action, "payee": f"{payee}|{d.payee_display}" if d.one_time else payee, "amount": cents(d.amount),
             "source": d.source_account_id, "reference": d.reference}
 
 
@@ -136,7 +140,15 @@ def gold_drafts(expect: list[ExpectedDraft], bank: BankView) -> list[Transaction
     """The correct drafts for a case, built by the deterministic resolver from the expected ids.
     The amount question is marked as answered so a plausibility question cannot stop it."""
     intents = []
+    answers: dict[str, str] = {}
     for e in expect:
+        if e.action == "account_transfer":      # F3: the one-time path, answered No at the Save question
+            i = len(intents)
+            intents.append(ParsedIntent(action="payee_transfer", payee_name=e.name, payee_ref=None, amount=float(Decimal(str(e.amount))),
+                                        amount_text="", new_payee_account=e.account, new_payee_bank=e.bank,
+                                        from_account_ref=expected_source(e, bank), reference=e.reference))
+            answers[f"c{i}-save"] = SAVE_NO
+            continue
         if e.action == "add_payee":
             intents.append(ParsedIntent(action="add_payee", payee_name=e.payee, amount=None, amount_text="",
                                         new_payee_bank=e.bank, new_payee_account=e.account, paynow_proxy=e.proxy))
@@ -146,7 +158,7 @@ def gold_drafts(expect: list[ExpectedDraft], bank: BankView) -> list[Transaction
                                     payee_ref=None if paynow else e.payee, paynow_proxy=e.payee if paynow else None,
                                     from_account=None, from_account_ref=expected_source(e, bank),
                                     amount=float(Decimal(str(e.amount))), amount_text="", reference=e.reference))
-    drafts, questions = resolve(intents, {}, bank, {f"c{i}-amount" for i in range(len(intents))})
+    drafts, questions = resolve(intents, answers, bank, {f"c{i}-amount" for i in range(len(intents))})
     if questions:
         raise ValueError(f"expectation does not resolve: {[q.question for q in questions]}")
     return drafts
