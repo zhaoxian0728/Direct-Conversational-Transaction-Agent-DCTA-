@@ -143,10 +143,14 @@ class Session(BaseModel):
         """Pipeline v3 fields. Empty for an offline session, so its view is the same as before v3."""
         if self.flow is None:
             return {}
-        conversation = self.flow.conversation
+        conversation, answer = self.flow.conversation, self.flow.parser_answer
+        waiting = self.state == SessionState.AWAITING_CONFIRMATION
         return {"questions": conversation.questions_view() if self.state == SessionState.NEEDS_CLARIFICATION else [],
                 "stop_reason": self.stop_reason, "removed_message": self.flow.removed_message,
                 "restore_text": conversation.request_text() if self.stop_reason else None,
+                "kept_text": conversation.request_text(),
+                "typo_fixes": [f.model_dump() for f in answer.typo_fixes] if waiting and answer else [],
+                "parser_message": self.flow.parser_message if waiting else None,
                 "confirmation": self.confirmation()}
 
     def confirmation(self) -> list[dict]:

@@ -14,8 +14,8 @@ WS protocol (JSON text frames plus binary audio):
   server -> browser: ready | caption {text, final} | stopping {reason} | final {transcript, session}
                      | empty {message} | error {message, partial}
 
-Live mode (pipeline v3): while questions are open the start frame has only the `session_id`. The words are then the reply to every
-open question, and go through the shield like typed ones.
+Live mode (pipeline v3): while questions are open the start frame has the `session_id`, and `replies`: the answers already tapped, in the
+same form as `POST /reply`. The words are then the reply to every question that was not tapped, and go through the shield like typed ones.
 
 Field dictation (F3): {"type":"start", "mode":"field", "field":"number"|"name"|"amount"|"note", "session_id"?}.
 The words go back to the page as `field {field, words, value}` and are **not** handed to the orchestrator as a request
@@ -36,9 +36,12 @@ from pathlib import Path
 from typing import AsyncIterator, Awaitable, Callable, Protocol
 from urllib.parse import quote, urlencode, urlsplit
 
+from pydantic import ValidationError
+
 from . import config
 from .bank import BankView
-from .conversation import CardOpen
+from .conversation import CardOpen, ReplyItem
+from .models import MAX_REPLIES, ReplyItemReq
 from .newpayee import clean_name
 from .numbers import extract_amounts, words_to_digits
 
@@ -263,6 +266,22 @@ def field_value(field: str, words: str) -> str:
     return " ".join(words.split())
 
 
+def _parse_taps(start: dict, live: bool) -> list[ReplyItem] | None:
+    """The answers tapped before the mic was used. None = not a form the page sends. Whether they fit the open questions is
+    checked by Orchestrator.reply(), with the same rules as POST /reply."""
+    if "replies" not in start:
+        return []
+    raw = start["replies"]
+    if not live or start.get("session_id") is None or start.get("clarification_id") is not None or start.get("mode") == "field":
+        return None
+    if not isinstance(raw, list) or len(raw) > MAX_REPLIES:
+        return None
+    try:
+        return [ReplyItem(**ReplyItemReq.model_validate(x).model_dump()) for x in raw]
+    except ValidationError:
+        return None
+
+
 def _parse_start(msg: dict, live: bool) -> dict | None:
     if msg.get("text") is None:
         return None                                    # audio before "start"
@@ -271,6 +290,9 @@ def _parse_start(msg: dict, live: bool) -> dict | None:
     except ValueError:
         return None
     if not isinstance(start, dict) or start.get("type") != "start":
+        return None
+    taps = _parse_taps(start, live)
+    if taps is None:
         return None
     sid, cid = start.get("session_id"), start.get("clarification_id")
     if start.get("mode") == "field":          # dictation into a field: no clarification, at most a session for the audit
@@ -283,7 +305,7 @@ def _parse_start(msg: dict, live: bool) -> dict | None:
     alone = live and cid is None                       # live questions have no clarification_id: all are answered together
     if ((sid is None) != (cid is None) and not alone) or not all(isinstance(v, str) for v in (sid, cid) if v is not None):
         return None
-    return {"session_id": sid, "clarification_id": cid, "mode": "request", "field": None}
+    return {"session_id": sid, "clarification_id": cid, "mode": "request", "field": None, "replies": taps}
 
 
 async def relay(ws, orc, open_stt: SttFactory) -> None:
@@ -399,7 +421,7 @@ async def _hand_over(ws, orc, start: dict, text: str, audio: bytes, duration_s: 
     info = await asyncio.to_thread(save_audio, audio, duration_s)
     try:
         if start["session_id"] and orc.flow is not None:   # live mode: never answer_text(), which skips the shield agent
-            s = await asyncio.to_thread(orc.reply, start["session_id"], [], text, False, info.audit_data())
+            s = await asyncio.to_thread(orc.reply, start["session_id"], start["replies"], text, False, info.audit_data())
         elif start["clarification_id"]:
             s = await asyncio.to_thread(orc.answer_text, start["session_id"], start["clarification_id"], text, False,
                                         info.audit_data())

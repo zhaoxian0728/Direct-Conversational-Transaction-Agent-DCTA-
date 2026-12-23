@@ -9,7 +9,9 @@ from __future__ import annotations
 from enum import Enum
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
+
+from . import config
 
 Action = Literal["own_transfer", "payee_transfer", "paynow", "bill_payment", "card_payment", "add_payee"]
 # Draft-only (F3): a one-time payment to a bank account the customer typed. The parser never returns it.
@@ -186,3 +188,16 @@ class SessionState(str, Enum):
     EXECUTED = "executed"
     REJECTED = "rejected"
     CANCELLED = "cancelled"
+
+
+# ---------- What the page sends (pipeline v3) ----------
+
+MAX_REPLIES = 20                    # items in one round, far above the 4 questions a round can hold
+
+
+class ReplyItemReq(BaseModel):
+    """The answer to one live question. The same form in `POST /reply` and in the mic's start message."""
+    model_config = ConfigDict(extra="forbid")
+    question_id: StrictInt
+    option: StrictInt | Literal["none"] | None = None
+    text: str | None = Field(default=None, max_length=config.REPLY_MAX_CHARS)

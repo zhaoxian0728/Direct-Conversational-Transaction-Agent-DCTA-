@@ -21,7 +21,7 @@ load_dotenv(HERE / ".env", override=False)
 from fastapi import FastAPI, Header, HTTPException, Request, WebSocket
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from sqlalchemy import text
 
@@ -31,6 +31,7 @@ from dcta.db import read_session
 from dcta.editing import EditRejected
 from dcta.events import PAUSE_EVENTS
 from dcta.gateway import GatewayRejected
+from dcta.models import MAX_REPLIES, ReplyItemReq
 from dcta.orchestrator import Orchestrator
 from dcta.money import fmt, to_cents
 from dcta.newpayee import BANKS, card_field_problems, classify_number, looks_like, normalise_card_values
@@ -65,18 +66,11 @@ class AnswerReq(BaseModel):
         return self
 
 
-class ReplyItemReq(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    question_id: StrictInt
-    option: StrictInt | Literal["none"] | None = None
-    text: str | None = Field(default=None, max_length=config.REPLY_MAX_CHARS)
-
-
 class ReplyReq(BaseModel):
     """Live mode (docs/11): all answers of a round together. The outer `text` is the main input box or the mic: it answers
     every question of the round that was not tapped."""
     model_config = ConfigDict(extra="forbid")
-    replies: list[ReplyItemReq] = Field(default_factory=list, max_length=20)
+    replies: list[ReplyItemReq] = Field(default_factory=list, max_length=MAX_REPLIES)
     text: str | None = Field(default=None, max_length=config.REPLY_MAX_CHARS)
     wait: bool = True
 

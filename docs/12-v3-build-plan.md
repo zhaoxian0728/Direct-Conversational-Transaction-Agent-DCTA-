@@ -92,21 +92,12 @@ blocks) stays in memory only.
   and never change it. It is never logged, printed or sent to the page. A key under 32 characters stops the app at start-up.
 - Start with a freshly seeded database, so that no old row holds a full account number.
 
-**Phase U**
-- The session view has `confirmation` rows, in live mode with `account_number`: the full number of an unsaved bank account. The page does not draw it yet.
-- While a card is open, typed or spoken text is refused with "Please finish or cancel this card first." (409). The page keeps the words in the
-  input box, and Cancel leaves them there. Do not lose this when the live questions are drawn.
-- The mic: while live questions are open the page sends `{"type": "start", "session_id": ...}` without a `clarification_id`. It does not do so yet,
-  so a recording would start a new request.
-- **Taps with a spoken reply** (owner, 2026-12-24). Today only the words are sent, so an answer already tapped in that round is lost and the
-  words count for every open question. This needs a change in `dcta/speech.py` as well as the page, and Phase U may edit `speech.py` for it: the
-  start message carries the taps, and the server checks them with the same rules as `/reply`. Test: tap one answer, speak the other, and both
-  are kept.
-- The confirmation screen shows the full typed account number for every unsaved bank account, with or without a name (owner, 2026-12-24). Saved
-  payees stay masked.
-- `card.saved_payees` ("Choose a saved payee") and `card.skip` (the skip button's text) are on the live number and save-payee cards only.
-- `removed_message` in the session view is the shield's message for this turn. The removed words are in `ignored`. The ignored card still shows
-  the old fixed line.
+**Phase U** (done, 2026-12-24)
+- Built: the live screens in `docs/06-frontend.md`, and the taps in the mic's start message (`replies`, checked with the rules of `/reply`).
+  Decisions are in `docs/10-decisions.md`.
+- The session view got `typo_fixes`, `parser_message` and `kept_text`. The page reads the full account number from the canonical payload, not from
+  `confirmation[].account_number`.
+- Checked in headless Edge with fake agents and a fake microphone. Still to do by hand: a real microphone, a screen reader and real agent texts.
 
 **Phase E**
 - **A payment that takes its amount from one they took back** (owner, 2026-12-24): "50 to Ben, no, not Ben. The same to Mum". Expected result: S$50 to Mum

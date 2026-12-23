@@ -326,3 +326,12 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Number card) A message with more than a number in it ("make it 60") is not replaced and still counts for the blind check.
 - (Found, not changed) Offline, a dashed account number in the first request itself ("send jayden 50 at harbour bank 123-456-7890") still freezes. It
   fails closed.
+- (Phase U, owner, 2026-12-24) "Choose a saved payee" has People, Bills and Cards. No Accounts group: the customer's own accounts are not in it.
+- (Phase U, owner, 2026-12-24) If every open question is tapped and the customer also types or speaks, nothing is sent. The words stay in the box with
+  "You've answered every question. To answer in words, tap a selected answer again to clear it."
+- (Phase U, owner, 2026-12-24) With one question a tap sends only the tap; words in the box stay there. With several, Send works once one is tapped, and
+  the others count as not answered.
+- (Phase U) Taps can't be changed while the mic is listening, because they went with the start message.
+- (Phase U) The typo note and the parser's message are in the chat under the draft, never in the confirmation modal (no agent text there).
+- (Phase U) The offline label is in the top bar, where showing it moves nothing.
+- (Phase U) GUESS, open: after a stop, words the customer typed in the meantime are not overwritten by the restored ones.

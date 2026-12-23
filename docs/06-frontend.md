@@ -92,6 +92,25 @@ Composer: one rounded input with the mic button inside; Enter sends; placeholder
 5. **Ignored (12):** amber card "Part of your request was ignored", why, the quoted dropped text, and
    inside it the drafts and "Review and confirm" (or the question / message that follows).
 
+## Live mode screens (pipeline v3, Phase U)
+Only a live session has these. Offline screens are as described above, plus the Send button and the grey label "Offline mode: simple requests
+only" in the top bar.
+- **Send button (both modes):** inside the input box, right of the mic, 36 x 36, radius 10. "Send", or "Send answer" while a question is
+  open. Off when there is nothing to send, while listening and while a request is on its way. Enter does the same.
+- **Questions:** one white message per round with every question and its buttons. A tap stays selected and can be changed, or cleared by tapping it
+  again. One question: a tap sends at once. Several: they wait for Send. Taps, typed and spoken words go to `/reply` together. An option that
+  can't be used is greyed out (`aria-disabled`) with the reason under it. A shield question has a small "Safety check" tag.
+  Every question tapped plus words: nothing is sent, the words stay in the box and the last line of the message says how to clear a tap.
+- **Removed text:** the "Part of your request was ignored" card with the shield's own message and the removed words, once.
+- **A stop:** the reason, and the customer's remaining words back in the input box, not sent. No "Try again" button.
+- **New-person and save-payee cards:** "Choose a saved payee" (People, Bills, Cards, with a search box) and the skip button with the backend's text.
+  While a card is open, typed or spoken words stay in the box.
+- **Drafts:** under the rows, `Read "sned" as "send"` and the parser's message about what was left out.
+- **Confirmation:** the full number of a bank account that is not saved, read from the canonical payload. "Matches what you said" leaves removed words
+  out. No text written by an agent is in the modal, so the typo note stays in the chat.
+- **Presenter drawer:** what the shield, the parser and the blind check answered, and the result of compare, from the audit events of the request.
+  "Simulate parser error" is off ("offline mode only").
+
 ## Draft, confirmation, biometric, step-up
 - **Draft ready (06, UI P3 mock-up 04):** "Here are N payments. Nothing is sent until you confirm." One row per
   payment: grey icon (bolt, card, phone, arrows, initials), destination, amount; under it a green

@@ -8,7 +8,7 @@ Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ
 |---|---|---|---|
 | `GET /api/customer` | none | name, greeting name, masked accounts, masked saved payees, recent transactions | exists |
 | `POST /api/customer/switch` | `{customer_id}` | switches demo customer (presenter) | new |
-| `WS /api/voice` | `{type:start, session_id?, clarification_id?}`, binary webm/opus chunks, `{type:stop}` | `ready`, `caption {text, final}`, `stopping {reason}`, `final {transcript, session}`, `empty`, `error {message, partial}` | M5 |
+| `WS /api/voice` | `{type:start, session_id?, clarification_id?}` (live mode with questions open: `session_id` and `replies`, the taps in the form of `/reply`, no `clarification_id`), binary webm/opus chunks, `{type:stop}` | `ready`, `caption {text, final}`, `stopping {reason}`, `final {transcript, session}`, `empty`, `error {message, partial}` | M5 |
 | `WS /api/voice` (field mode, F3) | `{type:start, mode:"field", field:"number"\|"name"\|"amount"\|"note", session_id?}` (no `clarification_id`), audio, `{type:stop}` | as above, but the result is `field {field, words, value}`. Starts no session, answers no question, **saves no audio**; audit `field_dictated {field, words}` (NRIC masked) | F3 |
 | `POST /api/number/check` | `{value, name?}` | `{type, ok, problem, display, registered, registered_name, looks_like, banks}`. Read-only, masked; drives the number card's Continue and the edit form's warning | F3 |
 | `POST /api/sessions` | `{text, wait?}` | `session_id` + snapshot. `wait: false` returns at once in state `checking` and runs in the background | exists; `wait` M4 |
