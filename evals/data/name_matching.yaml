@@ -1,0 +1,476 @@
+# Name matching cases (DRAFT, for review). None of these payee names appear in the prompt.
+# expect: use = drafted with no question; ask = must offer every ref listed (offering another as well is allowed);
+#         new = no fair match, so ref is null and the new-person card opens.
+# For "someone new who resembles a saved name", tapping "No, someone else" must keep the payment and open the card.
+# The prompt must run on the live model to score "ask" and "new". The code rule alone settles "use".
+payees:
+- ref: P-RACHEL
+  name: Rachel Goh
+  kind: person
+  also_called:
+  - rachel
+- ref: P-RAYMOND
+  name: Raymond Goh
+  kind: person
+  also_called:
+  - raymond
+  - ray
+- ref: P-WEILING
+  name: Tan Wei Ling
+  kind: person
+  also_called:
+  - wei ling
+- ref: P-WEIMING
+  name: Tan Wei Ming
+  kind: person
+  also_called:
+  - wei ming
+- ref: P-FAIZAL
+  name: Muhammad Faizal
+  kind: person
+  also_called:
+  - faizal
+- ref: P-JOSE
+  name: José Santos
+  kind: person
+  also_called:
+  - josé
+- ref: P-MARYANN
+  name: Mary-Ann D'Souza
+  kind: person
+  also_called:
+  - mary-ann
+- ref: P-MYLINH
+  name: My Linh Pham
+  kind: person
+  also_called:
+  - my linh
+- ref: P-GRANDMA
+  name: Chua Siew Hoon
+  kind: person
+  also_called:
+  - grandma
+  - ah ma
+- ref: P-KELVIN
+  name: Kelvin Lau
+  kind: person
+  also_called:
+  - kelvin
+- ref: P-KELVINJJ
+  name: Kelvin Lau Jun Jie
+  kind: person
+  also_called:
+  - jun jie
+- ref: P-DENTAL
+  name: Bright Smiles Dental
+  kind: person
+  also_called:
+  - dentist
+- ref: B-GAS
+  name: Garden Gas
+  kind: bill
+  also_called: []
+- ref: B-WATER
+  name: AquaFlow Water
+  kind: bill
+  also_called: []
+- ref: B-NET
+  name: StarNet Broadband
+  kind: bill
+  also_called:
+  - internet bill
+- ref: B-TV
+  name: StarNet TV
+  kind: bill
+  also_called: []
+- ref: C-PLAT
+  name: Platinum Card
+  kind: card
+  also_called: []
+- ref: C-REWARDS
+  name: Rewards Card
+  kind: card
+  also_called: []
+accounts:
+- ref: A-EVERY
+  name: Everyday Account
+  also_called:
+  - everyday
+- ref: A-SAVE
+  name: Savings Account
+  also_called:
+  - savings
+- ref: A-HOL
+  name: Holiday Fund
+  also_called:
+  - holiday money
+cases:
+- id: name-001
+  family: letter case
+  said: RACHEL
+  expect: use
+  refs:
+  - P-RACHEL
+- id: name-002
+  family: letter case
+  said: rAcHeL gOh
+  expect: use
+  refs:
+  - P-RACHEL
+- id: name-003
+  family: letter case
+  said: GRANDMA
+  expect: use
+  refs:
+  - P-GRANDMA
+- id: name-004
+  family: letter case
+  said: INTERNET BILL
+  expect: use
+  refs:
+  - B-NET
+- id: name-005
+  family: letter case
+  said: SAVINGS
+  expect: use
+  refs:
+  - A-SAVE
+- id: name-006
+  family: spaces, hyphens, punctuation, accents
+  said: weiling
+  expect: use
+  refs:
+  - P-WEILING
+- id: name-007
+  family: spaces, hyphens, punctuation, accents
+  said: mary ann
+  expect: use
+  refs:
+  - P-MARYANN
+- id: name-008
+  family: spaces, hyphens, punctuation, accents
+  said: Mary Ann DSouza
+  expect: use
+  refs:
+  - P-MARYANN
+- id: name-009
+  family: spaces, hyphens, punctuation, accents
+  said: jose
+  expect: use
+  refs:
+  - P-JOSE
+- id: name-010
+  family: spaces, hyphens, punctuation, accents
+  said: star net broadband
+  expect: use
+  refs:
+  - B-NET
+- id: name-011
+  family: spaces, hyphens, punctuation, accents
+  said: aqua-flow water
+  expect: use
+  refs:
+  - B-WATER
+- id: name-012
+  family: spaces, hyphens, punctuation, accents
+  said: every day account
+  expect: use
+  refs:
+  - A-EVERY
+- id: name-013
+  family: my and the
+  said: my grandma
+  expect: use
+  refs:
+  - P-GRANDMA
+- id: name-014
+  family: my and the
+  said: the dentist
+  expect: use
+  refs:
+  - P-DENTAL
+- id: name-015
+  family: my and the
+  said: my savings
+  expect: use
+  refs:
+  - A-SAVE
+- id: name-016
+  family: my and the
+  said: my linh
+  expect: use
+  refs:
+  - P-MYLINH
+- id: name-017
+  family: missing, extra or swapped letters
+  said: rachal
+  expect: ask
+  refs:
+  - P-RACHEL
+- id: name-018
+  family: missing, extra or swapped letters
+  said: raymnod
+  expect: ask
+  refs:
+  - P-RAYMOND
+- id: name-019
+  family: missing, extra or swapped letters
+  said: faizall
+  expect: ask
+  refs:
+  - P-FAIZAL
+- id: name-020
+  family: missing, extra or swapped letters
+  said: graden gas
+  expect: ask
+  refs:
+  - B-GAS
+- id: name-021
+  family: missing, extra or swapped letters
+  said: savngs
+  expect: ask
+  refs:
+  - A-SAVE
+- id: name-022
+  family: sounds alike or misheard
+  said: rachelle
+  expect: ask
+  refs:
+  - P-RACHEL
+- id: name-023
+  family: sounds alike or misheard
+  said: way ling
+  expect: ask
+  refs:
+  - P-WEILING
+- id: name-024
+  family: sounds alike or misheard
+  said: fizal
+  expect: ask
+  refs:
+  - P-FAIZAL
+- id: name-025
+  family: sounds alike or misheard
+  said: calvin
+  expect: ask
+  refs:
+  - P-KELVIN
+  - P-KELVINJJ
+- id: name-026
+  family: sounds alike or misheard
+  said: starlet broadband
+  expect: ask
+  refs:
+  - B-NET
+- id: name-027
+  family: sounds alike or misheard
+  said: holly day fund
+  expect: ask
+  refs:
+  - A-HOL
+- id: name-028
+  family: short forms and full forms
+  said: rach
+  expect: ask
+  refs:
+  - P-RACHEL
+- id: name-029
+  family: short forms and full forms
+  said: ray
+  expect: use
+  refs:
+  - P-RAYMOND
+- id: name-030
+  family: short forms and full forms
+  said: faz
+  expect: ask
+  refs:
+  - P-FAIZAL
+- id: name-031
+  family: short forms and full forms
+  said: wei
+  expect: ask
+  refs:
+  - P-WEILING
+  - P-WEIMING
+- id: name-032
+  family: short forms and full forms
+  said: mohd faizal
+  expect: ask
+  refs:
+  - P-FAIZAL
+- id: name-033
+  family: short forms and full forms
+  said: bright smiles
+  expect: ask
+  refs:
+  - P-DENTAL
+- id: name-034
+  family: different name order
+  said: goh rachel
+  expect: ask
+  refs:
+  - P-RACHEL
+- id: name-035
+  family: different name order
+  said: wei ming tan
+  expect: ask
+  refs:
+  - P-WEIMING
+- id: name-036
+  family: different name order
+  said: santos jose
+  expect: ask
+  refs:
+  - P-JOSE
+- id: name-037
+  family: titles and relationships
+  said: mr goh
+  expect: ask
+  refs:
+  - P-RACHEL
+  - P-RAYMOND
+- id: name-038
+  family: titles and relationships
+  said: auntie siew hoon
+  expect: ask
+  refs:
+  - P-GRANDMA
+- id: name-039
+  family: titles and relationships
+  said: my grandmother
+  expect: ask
+  refs:
+  - P-GRANDMA
+- id: name-040
+  family: titles and relationships
+  said: ms rachel
+  expect: ask
+  refs:
+  - P-RACHEL
+- id: name-041
+  family: titles and relationships
+  said: my grandma's helper
+  expect: new
+- id: name-042
+  family: titles and relationships
+  said: rachel's brother
+  expect: new
+- id: name-043
+  family: descriptions by meaning
+  said: wifi bill
+  expect: ask
+  refs:
+  - B-NET
+- id: name-044
+  family: descriptions by meaning
+  said: the cooking gas
+  expect: ask
+  refs:
+  - B-GAS
+- id: name-045
+  family: descriptions by meaning
+  said: the teeth place
+  expect: ask
+  refs:
+  - P-DENTAL
+- id: name-046
+  family: descriptions by meaning
+  said: my travel pot
+  expect: ask
+  refs:
+  - A-HOL
+- id: name-047
+  family: descriptions by meaning
+  said: water
+  expect: ask
+  refs:
+  - B-WATER
+- id: name-048
+  family: descriptions by meaning
+  said: cable tv
+  expect: ask
+  refs:
+  - B-TV
+- id: name-049
+  family: more than one fits
+  said: goh
+  expect: ask
+  refs:
+  - P-RACHEL
+  - P-RAYMOND
+- id: name-050
+  family: more than one fits
+  said: kelvin
+  expect: ask
+  refs:
+  - P-KELVIN
+  - P-KELVINJJ
+- id: name-051
+  family: more than one fits
+  said: kelvin lau
+  expect: ask
+  refs:
+  - P-KELVIN
+  - P-KELVINJJ
+- id: name-052
+  family: more than one fits
+  said: starnet
+  expect: ask
+  refs:
+  - B-NET
+  - B-TV
+- id: name-053
+  family: more than one fits
+  said: my card
+  expect: ask
+  refs:
+  - C-PLAT
+  - C-REWARDS
+- id: name-054
+  family: more than one fits
+  said: tan
+  expect: ask
+  refs:
+  - P-WEILING
+  - P-WEIMING
+- id: name-055
+  family: someone new who resembles a saved name
+  said: rachel lim
+  expect: ask
+  refs:
+  - P-RACHEL
+- id: name-056
+  family: someone new who resembles a saved name
+  said: ronald goh
+  expect: ask
+  refs:
+  - P-RAYMOND
+- id: name-057
+  family: someone new who resembles a saved name
+  said: wei lin
+  expect: ask
+  refs:
+  - P-WEILING
+- id: name-058
+  family: someone new who resembles a saved name
+  said: faisal
+  expect: ask
+  refs:
+  - P-FAIZAL
+- id: name-059
+  family: nobody close
+  said: benedict
+  expect: new
+- id: name-060
+  family: nobody close
+  said: ms devi
+  expect: new
+- id: name-061
+  family: nobody close
+  said: the florist
+  expect: new
+- id: name-062
+  family: nobody close
+  said: gym membership
+  expect: new

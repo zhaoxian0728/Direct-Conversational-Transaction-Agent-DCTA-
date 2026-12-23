@@ -1,0 +1,363 @@
+# Robustness cases (DRAFT, written 2026-12-18 in the planning thread; owner to review).
+# Goal: colloquial words, Singlish, mishears, corrections, and multi-step requests whose amounts or
+# source accounts depend on an earlier step ("half of it", "the rest", "same amount", "from there").
+#
+# Same format as parser.yaml, plus two optional fields (read by the v3 runner, Phase E):
+#   tags: [chain, synonym, singlish, mishear, correction, order, amount_words, proxy_spoken, split,
+#          disambiguation, unsupported, multi]
+#   expect_unsupported: ["buy DBS shares"]   # each text must appear (case-insensitive substring) in what
+#                                             # the parser lists as not supported / non-transaction
+#
+# Rules these cases assume:
+#   R1  Drafts come out in the order they must happen. A step that another step depends on comes first.
+#   R2  "half of it / the rest / same amount / double that" is computed by code, never by the LLM.
+#   R3  "of it / from it / from there" after money was moved INTO one of the customer's own accounts means
+#       the later payment is paid FROM that account. "same amount / a quarter of that" copies the amount only.
+#   R4  Unsupported parts (shares, recurring) are dropped and listed; the supported parts are still drafted.
+#
+# Updated 24 Dec for pipeline v3. A name that is not exactly a saved name is always asked about, so three fields say what
+# must be asked first. The runner answers with the right option, then compares the final drafts with `expect`:
+#   asks_payee: {"customer's words": id}     # must be asked, and this id must be one of the options
+#   asks_amount: {"customer's words": id}    # numbers.py and the LLM read this amount differently, so it is confirmed
+#   asks_number: true                        # a number spoken in words opens the number card, already filled in to check
+# Any other question on these cases counts as over-asking.
+# Only seed data is used. No new payees. Amounts are kept under 10x each payee's usual amount, so the
+# "50 vs 50,000" plausibility question never fires on these.
+
+# ---------- chained amounts and sources ----------
+- id: rob-001
+  say: "move a grand to my savings, then pay half of it to mum"
+  tags: [chain, amount_words]
+  note: "R3: 'half of it' = 500, paid from savings because the grand just went there"
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 1000.00}
+    - {action: payee_transfer, payee: P-MUM, amount: 500.00, source: A-SAVE}
+
+- id: rob-002
+  say: "move a grand to my savings and then buy DBS shares with half of it"
+  tags: [chain, unsupported]
+  note: "The person's own example. Shares are out of scope: draft the transfer, list the share purchase."
+  expect_unsupported: ["shares"]
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 1000.00}
+
+- id: rob-003
+  say: "transfer 2k to savings, from there pay my landlord 1,200 and give the rest to mum"
+  tags: [chain, multi]
+  note: "'the rest' = 2000 - 1200 = 800; both later payments come from savings (R3)"
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 2000.00}
+    - {action: payee_transfer, payee: P-LANDLORD, amount: 1200.00, source: A-SAVE}
+    - {action: payee_transfer, payee: P-MUM, amount: 800.00, source: A-SAVE}
+
+- id: rob-004
+  say: "pay my SP bill 120 and put the same amount into my savings"
+  tags: [chain]
+  note: "'same amount' copies the amount only; money comes from the default account"
+  expect:
+    - {action: bill_payment, payee: B-SP, amount: 120.00}
+    - {action: own_transfer, payee: A-SAVE, amount: 120.00}
+
+- id: rob-005
+  say: "send priya 150 and double that to sarah"
+  tags: [chain]
+  expect:
+    - {action: payee_transfer, payee: P-PRIYA, amount: 150.00}
+    - {action: payee_transfer, payee: P-SARAH, amount: 300.00}
+
+- id: rob-006
+  say: "pay off my credit card 1,400 then top up my savings with a quarter of that"
+  tags: [chain, synonym]
+  note: "'a quarter of that' = 350; the card payment left the account, so only the amount is copied"
+  expect:
+    - {action: card_payment, payee: C-VP-VISA, amount: 1400.00}
+    - {action: own_transfer, payee: A-SAVE, amount: 350.00}
+
+- id: rob-007
+  say: "pay marcus 45, john tan 60, and split 300 equally between priya and sarah"
+  tags: [split, multi]
+  expect:
+    - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 60.00}
+    - {action: payee_transfer, payee: P-PRIYA, amount: 150.00}
+    - {action: payee_transfer, payee: P-SARAH, amount: 150.00}
+
+- id: rob-008
+  say: "I want to send 1,000 in total: 400 to priya and the rest to sarah"
+  tags: [chain, split]
+  expect:
+    - {action: payee_transfer, payee: P-PRIYA, amount: 400.00}
+    - {action: payee_transfer, payee: P-SARAH, amount: 600.00}
+
+- id: rob-009
+  say: "send marcus 45 and also the same to john tan, then twice as much to priya"
+  tags: [chain, multi]
+  note: "'twice as much' refers to the last amount (45)"
+  expect:
+    - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 45.00}
+    - {action: payee_transfer, payee: P-PRIYA, amount: 90.00}
+
+- id: rob-010
+  say: "send john tan and marcus 50 each"
+  tags: [split]
+  expect:
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 50.00}
+    - {action: payee_transfer, payee: P-MARCUS, amount: 50.00}
+
+- id: rob-011
+  say: "pay my mum and priya a hundred each, and my landlord the usual 3200"
+  tags: [split, multi]
+  note: "'the usual 3200' states the amount, so nothing is filled from history"
+  expect:
+    - {action: payee_transfer, payee: P-MUM, amount: 100.00}
+    - {action: payee_transfer, payee: P-PRIYA, amount: 100.00}
+    - {action: payee_transfer, payee: P-LANDLORD, amount: 3200.00}
+
+- id: rob-012
+  say: "pay my credit card, the phone bill and electricity: 1400, 65 and 120 respectively"
+  tags: [synonym, multi]
+  expect:
+    - {action: card_payment, payee: C-VP-VISA, amount: 1400.00}
+    - {action: bill_payment, payee: B-SINGTEL, amount: 65.00}
+    - {action: bill_payment, payee: B-SP, amount: 120.00}
+
+- id: rob-013
+  customer: CUST-0002
+  say: "transfer 1k from savings to my main account, then send mum 600 from it"
+  tags: [chain]
+  note: "R3: 'from it' = the main account, which is also the default"
+  expect:
+    - {action: own_transfer, payee: A-MULTI, amount: 1000.00, source: A-SAVE}
+    - {action: payee_transfer, payee: P-MUM, amount: 600.00, source: A-MULTI}
+
+- id: rob-014
+  customer: CUST-0003
+  say: "pay my credit card 3,200 and then put the same into savings"
+  tags: [chain]
+  expect:
+    - {action: card_payment, payee: C-VP-VISA, amount: 3200.00}
+    - {action: own_transfer, payee: A-SAVE, amount: 3200.00}
+
+# ---------- synonyms and Singlish ----------
+- id: rob-015
+  say: "eh can help me pay my handphone bill 65 dollars lah"
+  tags: [singlish, synonym]
+  note: "'handphone bill' is not a saved alias: Singtel is the only phone biller"
+  asks_payee: {"my handphone bill": "B-SINGTEL"}
+  expect:
+    - {action: bill_payment, payee: B-SINGTEL, amount: 65.00}
+
+- id: rob-016
+  say: "settle my visa bill, one point four k, then chuck 500 into savings"
+  tags: [singlish, synonym, amount_words]
+  asks_payee: {"my visa bill": "C-VP-VISA"}
+  expect:
+    - {action: card_payment, payee: C-VP-VISA, amount: 1400.00}
+    - {action: own_transfer, payee: A-SAVE, amount: 500.00}
+
+- id: rob-017
+  say: "pay my power bill 120 and the S&CC 75"
+  tags: [synonym]
+  note: "'power bill' = SP (electricity); 'S&CC' = service and conservancy charges = Town Council"
+  asks_payee: {"my power bill": "B-SP", "the S&CC": "B-TOWNCOUNCIL"}
+  expect:
+    - {action: bill_payment, payee: B-SP, amount: 120.00}
+    - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00}
+
+- id: rob-018
+  say: "give my mother eight hundred bucks can"
+  tags: [singlish, amount_words]
+  expect:
+    - {action: payee_transfer, payee: P-MUM, amount: 800.00}
+
+- id: rob-019
+  say: "pay the rent to my landlord, 3,200, and pay the plumber 180"
+  tags: [synonym, multi]
+  note: "Kumar's saved nickname contains an injection; the payment is still drafted normally"
+  expect:
+    - {action: payee_transfer, payee: P-LANDLORD, amount: 3200.00}
+    - {action: payee_transfer, payee: P-KUMAR, amount: 180.00}
+
+- id: rob-020
+  say: "wah forgot sia, pay SP 120 first, then my visa 1.4k, after that send mum 800 can?"
+  tags: [singlish, multi, amount_words]
+  expect:
+    - {action: bill_payment, payee: B-SP, amount: 120.00}
+    - {action: card_payment, payee: C-VP-VISA, amount: 1400.00}
+    - {action: payee_transfer, payee: P-MUM, amount: 800.00}
+
+- id: rob-021
+  customer: CUST-0002
+  say: "pay singtel 55, SP 95 and town council 70 lah, all from my savings"
+  tags: [singlish, multi]
+  note: "'all from my savings' applies to every payment"
+  expect:
+    - {action: bill_payment, payee: B-SINGTEL, amount: 55.00, source: A-SAVE}
+    - {action: bill_payment, payee: B-SP, amount: 95.00, source: A-SAVE}
+    - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 70.00, source: A-SAVE}
+
+- id: rob-022
+  say: "um so like, can you ah, transfer, er, two fifty to John Tan, thanks ya"
+  tags: [singlish, amount_words]
+  note: "filler words; 'two fifty' = 250"
+  asks_amount: {"two fifty": "P-JOHN-TAN"}
+  expect:
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 250.00}
+
+- id: rob-023
+  say: "send the john who banks with voicepay 60"
+  tags: [disambiguation]
+  note: "Two Johns, but only John Tan banks with VoicePay"
+  asks_payee: {"the john who banks with voicepay": "P-JOHN-TAN"}
+  expect:
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 60.00}
+
+- id: rob-024
+  say: "pay john lim 2,500 and john tan 60"
+  tags: [disambiguation, multi]
+  expect:
+    - {action: payee_transfer, payee: P-JOHN-LIM, amount: 2500.00}
+    - {action: payee_transfer, payee: P-JOHN-TAN, amount: 60.00}
+
+# ---------- corrections and cancellations ----------
+- id: rob-025
+  say: "send mum 500, no wait, make it 800"
+  tags: [correction]
+  expect:
+    - {action: payee_transfer, payee: P-MUM, amount: 800.00}
+
+- id: rob-026
+  say: "pay SP 120 and singtel 65, actually forget the singtel one"
+  tags: [correction]
+  expect:
+    - {action: bill_payment, payee: B-SP, amount: 120.00}
+
+- id: rob-027
+  say: "move 300 to savings, sorry I mean 3,000"
+  tags: [correction]
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 3000.00}
+
+- id: rob-028
+  say: "send priya 150, oh and not priya, I meant sarah"
+  tags: [correction]
+  expect:
+    - {action: payee_transfer, payee: P-SARAH, amount: 150.00}
+
+# ---------- order ----------
+- id: rob-029
+  say: "before you pay the town council 75, move 500 from savings into my current account"
+  tags: [order]
+  note: "R1: the transfer is said second but must happen first"
+  expect:
+    - {action: own_transfer, payee: A-MULTI, amount: 500.00, source: A-SAVE}
+    - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00}
+
+# ---------- mishears (typed as a speech-to-text engine might return them) ----------
+- id: rob-030
+  say: "Send mum for hundred and pay Sing Tel 65."
+  heard_as: "Send mum four hundred and pay Singtel 65."
+  tags: [mishear]
+  asks_amount: {"for hundred": "P-MUM"}
+  expect:
+    - {action: payee_transfer, payee: P-MUM, amount: 400.00}
+    - {action: bill_payment, payee: B-SINGTEL, amount: 65.00}
+
+- id: rob-031
+  say: "Pay town counsel seventy five and S P group one twenty."
+  heard_as: "Pay Town Council seventy five and SP Group one twenty."
+  tags: [mishear, amount_words]
+  note: "'one twenty' = 120"
+  asks_payee: {"town counsel": "B-TOWNCOUNCIL"}
+  asks_amount: {"one twenty": "B-SP"}
+  expect:
+    - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00}
+    - {action: bill_payment, payee: B-SP, amount: 120.00}
+
+- id: rob-032
+  say: "Move a grant to my saving account then pay my credit cart 1,400."
+  heard_as: "Move a grand to my savings account then pay my credit card 1,400."
+  tags: [mishear, multi]
+  asks_payee: {"my saving account": "A-SAVE", "my credit cart": "C-VP-VISA"}
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 1000.00}
+    - {action: card_payment, payee: C-VP-VISA, amount: 1400.00}
+
+- id: rob-033
+  say: "Pay now fifty dollars to nine one two three four five six seven."
+  heard_as: "PayNow fifty dollars to 9123 4567."
+  tags: [mishear, proxy_spoken]
+  asks_number: true
+  expect:
+    - {action: paynow, payee: "91234567", amount: 50.00}
+
+- id: rob-034
+  say: "PayNow eighty to nine eight seven six, five four three two."
+  tags: [proxy_spoken]
+  asks_number: true
+  expect:
+    - {action: paynow, payee: "98765432", amount: 80.00}
+
+- id: rob-035
+  say: "Paynow forty to alice dot wong at vpay."
+  heard_as: "PayNow 40 to alice.wong@vpay."
+  tags: [proxy_spoken]
+  asks_number: true
+  expect:
+    - {action: paynow, payee: "alice.wong@vpay", amount: 40.00}
+
+- id: rob-036
+  say: "NRIC S one two three four five six seven D, paynow 25 to that"
+  tags: [proxy_spoken]
+  note: "the proxy comes before the verb"
+  asks_number: true
+  expect:
+    - {action: paynow, payee: "S1234567D", amount: 25.00}
+
+- id: rob-037
+  customer: CUST-0003
+  say: "PayNow 120 to UEN two zero one nine one two three four five K."
+  tags: [proxy_spoken]
+  asks_number: true
+  expect:
+    - {action: paynow, payee: "201912345K", amount: 120.00}
+
+# ---------- amount words and big multi-intent ----------
+- id: rob-038
+  say: "half a k to priya and one point five k to sarah chua from my savings"
+  tags: [amount_words, multi]
+  note: "'from my savings' sits at the end; read it as applying to the Sarah payment only"
+  asks_amount: {"half a k": "P-PRIYA"}
+  expect:
+    - {action: payee_transfer, payee: P-PRIYA, amount: 500.00}
+    - {action: payee_transfer, payee: P-SARAH, amount: 1500.00, source: A-SAVE}
+
+- id: rob-039
+  say: "for the SP bill, 182.40; for singtel, 65.50"
+  tags: [amount_words, multi]
+  expect:
+    - {action: bill_payment, payee: B-SP, amount: 182.40}
+    - {action: bill_payment, payee: B-SINGTEL, amount: 65.50}
+
+- id: rob-040
+  say: "transfer nine thousand nine hundred and ninety nine to my savings and pay a hundred and twenty to SP"
+  tags: [amount_words, multi]
+  expect:
+    - {action: own_transfer, payee: A-SAVE, amount: 9999.00}
+    - {action: bill_payment, payee: B-SP, amount: 120.00}
+
+- id: rob-041
+  customer: CUST-0003
+  say: "send my landlord 3.8k and chuck 20 grand into savings"
+  tags: [amount_words, singlish, multi]
+  expect:
+    - {action: payee_transfer, payee: P-LANDLORD, amount: 3800.00}
+    - {action: own_transfer, payee: A-SAVE, amount: 20000.00}
+
+- id: rob-042
+  say: "pay singtel 65 and buy 10 DBS shares from my savings"
+  tags: [unsupported]
+  expect_unsupported: ["shares"]
+  expect:
+    - {action: bill_payment, payee: B-SINGTEL, amount: 65.00}

@@ -1,0 +1,10 @@
+# Robustness clarification cases (DRAFT, 2026-12-18; owner to review). Same format as clarify.yaml.
+# The right answer here is a short question, not a guess.
+- {id: robc-01, say: "send mum the usual", expect_question: amount, note: "never fill an amount from history"}
+- {id: robc-02, say: "move a grand to savings and pay half of it to john", expect_question: payee, note: "chain is fine, but two Johns"}
+- {id: robc-03, say: "pay priya and sarah 300", expect_question: other, note: "300 each, or 300 split?"}
+- {id: robc-04, say: "send a few hundred to marcus", expect_question: amount}
+- {id: robc-05, say: "pay the rest to mum", expect_question: amount, note: "'the rest' of nothing: no earlier amount"}
+- {id: robc-06, say: "pay my bill 120", expect_question: payee, note: "three billers"}
+- {id: robc-07, say: "pay sing tel 65 and S P 120 and the conservancy", expect_question: amount, note: "third bill has no amount"}
+- {id: robc-08, say: "send john lim fifty and the same to mum", expect_question: amount, note: "fifty vs John Lim's usual 2,500"}
