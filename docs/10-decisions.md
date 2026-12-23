@@ -256,3 +256,19 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
   look-alike count as the same character; if no request and no reply to a shield question is left, the request ends (`nothing_to_do`); a whole
   reply from an earlier turn that a later run removes closes its old question and the parser starts again.
 - (Phase S, owner) The wording of the 9 scam warnings and the removed-text warning in `dcta/risk.py` is checked and settled.
+- (Phase P, owner) An account number with no name is shown as "Harbour Bank ****7890" where the name would be. The bank is asked if none was
+  named, "Save for next time?" is not asked, and the S$500 cap applies.
+- (Phase P, owner) The confirmation screen shows the full typed number for every unsaved bank account, with or without a name, so the customer can spot a
+  typo: a bank account has no registered name to check. Saved payees stay masked. Built in Phases V and U.
+- (Phase P, owner) Bank account numbers must be masked in saved sessions, audit logs and ids before deployment, with the cap per account still
+  working. Built in Phase V.
+- (Phase P, owner) If the shield asks its own question while a parser question is open, the parser gets that question and its reply right after the
+  tool result, in the same message.
+- (Phase P, owner) A tap on the button that shows a spoken number as digits counts as checking it. A spoken number that was not tapped opens the number card.
+- (Phase P) `checked=True` is on `CheckedIntent`, a subclass of `ParsedIntent`, so the old Claude parser's form can't set it.
+- (Phase P) Assumptions, accepted by the owner: a quote must be whole words; an answer about one payment also counts for a later one with the same words;
+  account tries are counted per request; an exact saved name without a ref and without a question is a failed check; the number button names a
+  bank only if the customer named exactly one; "50 or 50,000" compares the final amount with the usual one.
+- (Phase P) GUESSES, open: words typed in the same or a later round than a tap may change what was tapped; for a bill or card, an account-shaped number that
+  the customer did not tap is taken as the bill's own number and filled in on the save-payee card; an account of their own that is not in
+  their list but comes with a number is paid like any unsaved number.

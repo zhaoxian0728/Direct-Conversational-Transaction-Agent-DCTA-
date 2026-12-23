@@ -1,7 +1,6 @@
 """Pipeline v3: the live-mode flow (docs/11 section 1). Plain functions over one state object. No database access.
 
-The orchestrator calls run(), saves the returned state and writes the audit event. Phase 0 is the frame only: the steps are
-filled in by phases S, P and V, and `CONNECTED` stays False until the Merge step, so live mode still uses the old classes.
+The orchestrator calls run(), saves the returned state and writes the audit event. The steps are filled in by phases S, P and V, and `CONNECTED` stays False until the Merge step, so live mode still uses the old classes.
 """
 from __future__ import annotations
 
@@ -9,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from . import config, shield_agent
+from . import config, parser_agent, shield_agent
 from .agent_models import FlowResult, FlowState
 from .bank import BankView
 from .conversation import Conversation, Said, Unanswered
@@ -124,7 +123,8 @@ def _removed_replies(state: FlowState, new: list[Said]) -> FlowResult | None:
 
 
 def parser(state: FlowState, bank: BankView, clients: Clients) -> FlowResult | None:
-    raise NotImplementedError("Phase P")
+    clients.parser = clients.parser or parser_agent.make_client()
+    return parser_agent.step(state, bank, clients.parser)
 
 
 def blind(state: FlowState, bank: BankView, clients: Clients) -> FlowResult | None:

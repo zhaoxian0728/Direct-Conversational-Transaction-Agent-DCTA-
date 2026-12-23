@@ -41,6 +41,19 @@ class ParsedIntent(BaseModel):
     new_payee_account: Optional[str] = Field(default=None, description="add_payee only: the account number the customer said for the new payee (digits and dashes); else null. Never invent one.")
 
 
+class CheckedIntent(ParsedIntent):
+    """Pipeline v3: a payment the parser check has passed (made only by parser_check.to_intents). resolve() asks no question the
+    parser has already settled. A class of its own, not a field of ParsedIntent: that is the form the old Claude parser fills in,
+    and a model must never be able to mark its own answer as checked."""
+    checked: Literal[True] = True
+    n: int                                           # the parser's payment number
+    kind: Literal["person", "bill", "card", "own_account"]
+    number_said: Optional[str] = None                # as said; None when it is a masked card number
+    number_prefill: Optional[str] = None             # shown in the number card for the customer to check
+    number_problem: Optional[str] = None             # why that number can't be used as it is
+    depends_on: list[int] = Field(default_factory=list)   # payments this amount was worked out from
+
+
 class ParseResult(BaseModel):
     intents: list[ParsedIntent] = Field(description="Every payment or transfer the customer asked for, in order")
     non_transaction_requests: list[str] = Field(

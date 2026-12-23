@@ -86,6 +86,7 @@ SHIELD_PROMPT = _env_str("SHIELD_PROMPT", "shield_v1")
 AGENT_PARSER_PROMPT = _env_str("AGENT_PARSER_PROMPT", "parser_v4")
 AGENT_PARSER_MAX_CALLS = _env_int("AGENT_PARSER_MAX_CALLS", 10)         # model calls per request
 AGENT_PARSER_MAX_ASK_ROUNDS = _env_int("AGENT_PARSER_MAX_ASK_ROUNDS", 3)
+AGENT_PARSER_ACCOUNT_TRIES = _env_int("AGENT_PARSER_ACCOUNT_TRIES", 2)      # question rounds about an account they do not have
 VALIDATION_ASK_ROUNDS = _env_int("VALIDATION_ASK_ROUNDS", 1)            # reserved for a parser / blind check difference
 AGENT_PARSER_DEADLINE_S = _env_int("AGENT_PARSER_DEADLINE_S", 60)       # model time, without the customer's reply time
 AGENT_BLIND_PROMPT = _env_str("AGENT_BLIND_PROMPT", "blind_v5")

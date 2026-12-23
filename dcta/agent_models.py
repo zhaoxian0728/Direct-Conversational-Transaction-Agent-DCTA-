@@ -165,6 +165,12 @@ StopReason = Literal["shield_failed", "shield_gave_up", "parser_failed", "blind_
                      "not_enough_money"]
 
 
+class PendingAsk(BaseModel):
+    """An ask_customer call that waits for the customer."""
+    tool_use_id: str
+    question_ids: list[int]              # conversation ids, in the order of the call
+
+
 class FlowState(BaseModel):
     """Everything about a live request that must outlive one run. Stored on the session (masked when saved). The parser's raw
     message list is not here: it stays in memory only. Removed parts are in `conversation.removed`."""
@@ -180,8 +186,21 @@ class FlowState(BaseModel):
     restart_parser: bool = False         # shield removed words the parser had read; only the parser step clears it
     parser_answer: ParserAnswer | None = None
     blind_answer: BlindAnswer | None = None
+    parser_message: str | None = None    # parser: what the customer reads about parts left out, checked by code
+    proofs: dict[int, list[FieldProof]] = Field(default_factory=dict)  # payment n -> why each field may be trusted
     settled: list[tuple[int, str]] = Field(default_factory=list)      # (payment n, field) the customer tapped
     dropped: list[int] = Field(default_factory=list)                  # payments left out (no such account)
+    # The parser loop. The message list (with its thinking blocks) is only ever appended to and stays in memory.
+    parser_messages: list[Any] = Field(default_factory=list, exclude=True)
+    parser_seconds: float = 0.0          # model time, without the customer's reply time
+    parser_from: int = 0                 # questions up to this id were asked before the parser started (again)
+    listed: list[str] = Field(default_factory=list)                   # list tools called since then
+    pending_ask: PendingAsk | None = None
+    shield_drawn: int = 0                # the last shield question the parser has been given
+    account_tries: int = 0               # question rounds that offered accounts. GUESS: counted per request
+    failed_checks: int = 0               # in a row; a question that is shown starts the count again
+    told: list[str] = Field(default_factory=list)                     # what the parser was told to ask since the last question
+    message_told: bool = False           # told once to write the message about a missing account
     # From a step that lets the run go on, for the orchestrator to write. Never saved with the session.
     calls: list[dict[str, Any]] = Field(default_factory=list, exclude=True)      # llm_client usage
     log: list[dict[str, Any]] = Field(default_factory=list, exclude=True)        # audit events: {"event", "data"}

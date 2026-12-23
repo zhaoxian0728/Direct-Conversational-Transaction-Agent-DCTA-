@@ -58,16 +58,17 @@ def events(orc, sid):
 
 # ---------- the frame ----------
 
-def test_the_frame_has_no_parser_yet_and_leaves_the_state_alone(tmp_path, monkeypatch):
-    monkeypatch.setattr(agent_flow, "shield", lambda state, bank, clients: None)
+def test_the_frame_has_no_blind_check_yet_and_leaves_the_state_alone(tmp_path, monkeypatch):
+    for step in ("shield", "parser"):
+        monkeypatch.setattr(agent_flow, step, lambda state, bank, clients: state.settled.append((1, "payee")))
     state = FlowState()
     state.conversation.add_request("pay mum 50")
     before = state.model_dump()
-    with pytest.raises(NotImplementedError, match="Phase P"):
+    with pytest.raises(NotImplementedError, match="Phase V"):
         agent_flow.run(state, None, agent_flow.Clients())
     assert state.model_dump() == before
-    for step, phase in ((agent_flow.parser, "Phase P"), (agent_flow.blind, "Phase V"), (agent_flow.compare, "Phase V")):
-        with pytest.raises(NotImplementedError, match=phase):
+    for step in (agent_flow.blind, agent_flow.compare):
+        with pytest.raises(NotImplementedError, match="Phase V"):
             step(state, None, agent_flow.Clients())
 
 

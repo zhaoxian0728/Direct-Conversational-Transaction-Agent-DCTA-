@@ -79,11 +79,28 @@ blocks) stays in memory only.
   `Orchestrator.reply()` for them.
 
 **Phase V**
+- **Required before deployment (owner, 2026-12-24): mask bank account numbers in saved sessions, audit logs and ids, with a test.** Today only
+  NRIC/FIN and card numbers are masked. A one-time account number is saved in full in `recipient.account`, in the id `AC-HB-1234567890`
+  (session, audit log, ledger) and in the customer's words. The S$500 cap in `risk.py` counts by that id, so a masked id must still be
+  different for every account (for example a keyed hash plus the last 4 digits), and the cap must keep working. `parser_agent` already masks
+  its own audit entries.
+- **A card number with an amount right beside it is not masked** ("4111 1111 1111 1111 50", "50 4111 1111 1111 1111"): `paynow.mask_card()` reads
+  the digits as one number that fails the card checksum. It then reaches all three agents, the session and the log. `parser_questions`
+  refuses it as a payee's number, but the masking itself is older shared code and still has to be fixed.
+- `Orchestrator` must call `parser_check.to_intents(state, bank)` and `resolve()` after compare, and show the cards. The answers use today's ids:
+  `c<i>-payee` = the text of a saved payee, `c<i>-other` = "Drop this payment" for "Skip this payment".
+- `parser_agent._finish()` ends the request when every payment was dropped. Compare needs those payments first (`state.dropped`), so that end
+  moves behind it. The message for the customer is `state.parser_message`.
+- A difference found by compare goes back as a `<check_result>` user message at the end of `state.parser_messages`; clear `parser_answer` first.
+- The confirmation data must carry the full typed number for every unsaved bank account (`recipient.account`), see Phase U.
 - NRIC/FIN numbers are masked in the saved conversation. After a restart, the proof for a payment to an NRIC/FIN may no longer match the draft, so
   editing that payment may be refused. That fails closed; decide whether it is acceptable and test it.
 - Use `Orchestrator._assess()` for risk: it passes the shield's findings and adds the warnings with the tick.
 
 **Phase U**
+- The confirmation screen shows the full typed account number for every unsaved bank account, with or without a name (owner, 2026-12-24). Saved
+  payees stay masked.
+- `card.saved_payees` ("Choose a saved payee") and `card.skip` (the skip button's text) are on the live number and save-payee cards only.
 - `removed_message` in the session view is the shield's message for this turn. The removed words are in `ignored`. The ignored card still shows
   the old fixed line.
 
