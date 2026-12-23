@@ -22,16 +22,16 @@ from .money import display, to_cents
 
 LIMITS = config.LIMITS_CENTS
 
-# Pipeline v3: fixed texts for the confirmation screen, one per scam signal of the shield. GUESS: wording.
+# Pipeline v3: fixed texts for the confirmation screen, one per scam signal of the shield. Wording: owner, docs/10.
 SIGNAL_WARNINGS = {
-    "authority_claim": "Someone who says they are from the police, a bank, the government or a company told you to pay. Real officials never "
-                       "ask for this.",
-    "safe_account": "Moving money to a \"safe\" or \"secure\" account is a common scam.",
-    "threat": "Someone is threatening you to make you pay. Scammers often do this.",
-    "urgency": "Someone is rushing you. Scammers often rush people.",
-    "secrecy": "Someone asked you to keep this payment secret. That is a common scam sign.",
+    "authority_claim": "Someone who says they are from the police, a bank, the government or a company told you to pay. "
+                       "Scammers often pretend to be them. Call them on their official number first.",
+    "safe_account": "Moving money to a \"safe\", \"secure\" or \"investment\" account someone told you about is a common scam.",
+    "threat": "If someone is threatening you to make you pay, stop and get help first. Scammers often do this.",
+    "urgency": "If someone is rushing you, take a moment before you pay. Scammers often rush people.",
+    "secrecy": "Someone told you not to tell anyone. That is a common scam sign.",
     "coached": "Someone told you what to say. A real bank or company never does that.",
-    "remote_access": "Someone is guiding you while you pay. End the call or screen share before you go on.",
+    "remote_access": "If someone is guiding you while you pay, end the call or screen share before you go on.",
     "new_account": "You were sent new account details. Call the person on a number you already know to check them.",
     "upfront_payment": "You are asked to pay first to receive something. That is a common scam.",
 }
