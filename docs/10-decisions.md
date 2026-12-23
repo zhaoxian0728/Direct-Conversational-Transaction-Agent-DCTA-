@@ -275,6 +275,13 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Owner, 2026-12-24) `paynow.mask_card()` masks a card number also when an amount or other digits stand right beside it, in both modes, and the
   amount stays readable. Beside other digits it goes by the card's shape: one unbroken group of 15 to 19 digits, or the usual 4-4-4-4,
   4-6-5, 4-6-4 or 4-4-4-4-3 groups with one kind of separator, a known network's first digits and length, and the checksum. Everything masked before
-  still is. Open, waiting for the owner: when two readings overlap ("4111 1111 1111 1111 110"), all of it is masked, so the amount is lost;
-  odd groupings, 13 and 14 digit cards in one piece, and an amount glued to the card stay unmasked beside other digits, as before. Also as before,
-  about 1 in 10 bank account numbers of 10 digits followed by a 4 digit amount pass the checksum together and are masked ("123-456-7890 1005").
+  still is.
+- (Owner, 2026-12-24) Settled: what `mask_card()` does when a text can't be told apart. Pinned in `tests/test_card_mask.py`.
+  - All masked, so the amount is lost and has to be asked again: `4111 1111 1111 1111 110` (a card and 110, or a 19 digit card) and
+    `5104 4111 1111 1111 1111` (5104 and a card, or a card and 1111).
+  - Masked as a card: `50 4083 2222 8255 3512` (50 and a card, or 50, a 12 digit account and 3512).
+  - Not masked: `30569309025904 50` and `4222222222222 50` (a 14 or 13 digit card, or an account of that length), `41111111 11111111 50` (an oddly
+    spaced card, or two accounts) and `411111111111111150` (a card with 50 stuck to it, or another long number).
+- (Owner, 2026-12-24) Known limit, left as it is: about 1 in 10 bank account numbers of 10 digits followed by a 4 digit amount pass the card checksum
+  together and are masked ("123-456-7890 1005" becomes "****1005"). Nothing is exposed; the customer gives both numbers again. Asking for the card
+  shape there too would leave an oddly spaced card number on its own readable.
