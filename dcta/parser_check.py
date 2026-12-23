@@ -364,7 +364,7 @@ def check(answer: ParserAnswer, state: FlowState, bank: BankView) -> Checked:
 
 # ---------- handover ----------
 
-def _depends(answer: ParserAnswer) -> dict[int, set[int]]:
+def depends_on(answer: ParserAnswer) -> dict[int, set[int]]:
     """Every earlier payment an amount was worked out from, also through another one."""
     out: dict[int, set[int]] = {}
     for p in answer.payments:
@@ -376,7 +376,7 @@ def _depends(answer: ParserAnswer) -> dict[int, set[int]]:
 def to_intents(state: FlowState, bank: BankView) -> list[CheckedIntent]:
     """The checked answer as what resolve() reads. The amounts are final, and worked out before the dropped payments leave."""
     answer = state.parser_answer
-    cents, depends = final_cents([p.model_dump() for p in answer.payments]), _depends(answer)
+    cents, depends = final_cents([p.model_dump() for p in answer.payments]), depends_on(answer)
     check_ = _Check(answer, state, bank)
     out = []
     for p in answer.payments:

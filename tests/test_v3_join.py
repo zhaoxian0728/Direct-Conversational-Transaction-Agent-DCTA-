@@ -1,7 +1,8 @@
-"""Join step: shield, then parser, then the blind check, through the orchestrator; live mode refuses until Phase V.
-The Anthropic clients are fakes and the blind step is a stub."""
+"""Join step: shield, then parser, then the blind check, through the orchestrator, and when live mode is used.
+The Anthropic clients are fakes and the blind step is a stub (tests/test_v3_live.py plays all three)."""
 import hashlib
 import json
+from types import SimpleNamespace
 
 import pytest
 from sqlmodel import select
@@ -10,20 +11,22 @@ from dcta import agent_flow, blind_check, config, parser, speech
 from dcta.agent_models import FlowResult
 from dcta.blind_check import ClaudeBlindChecker, OfflineBlindChecker
 from dcta.conversation import ReplyItem
-from dcta.db import AuditEventRow, LlmCallRow, read_session
+from dcta.db import LlmCallRow, read_session
 from dcta.models import SessionState
 from dcta.orchestrator import RESTARTED, STOP_TEXT, Orchestrator
 from dcta.parser import ClaudeParser, RuleParser
 from tests.test_m5_speech import AUDIO, FakeStt, env, factory, record, settled  # noqa: F401 - env is a fixture
+from tests.v3_live_helpers import blind, heard
 from tests.v3_parser_helpers import PAYEES, FakeParser, asks, final, message, pay, q, tools
 
 SAID = "pay john 50"
 JOHNS = (("payee", "P-JOHN-TAN"), ("payee", "P-JOHN-LIM"))
+MUM = (tools(PAYEES), final(pay(1, "pay mum 50", "mum", "P-MUM", "50")))
+HEARD = blind(heard(1, "pay mum 50", "mum", "50"))
 DONE = final(pay(1, SAID, "john", "P-JOHN-TAN", "50"))
 WARNING = "I can't do that. I'll carry on with the rest."
 UNCLEAR = "john no limit"
 SHIELD_Q = "Is \"no limit\" part of the name, or an instruction to me?"
-REFUSED = "Live mode is being rebuilt. Nothing was sent."
 
 
 @pytest.fixture(autouse=True)
@@ -61,13 +64,14 @@ class Joined:
     def __init__(self, tmp_path, monkeypatch):
         self.order, self.ends = [], {"compare": {"kind": "nothing_to_do"}}
         self.shield, self.parser = Agent("shield", self.order), Agent("parser", self.order)
+        monkeypatch.setattr(agent_flow, "BlindRun", lambda state, clients: SimpleNamespace(drop=lambda state: None))
         for name in ("blind", "compare"):
             monkeypatch.setattr(agent_flow, name, self._stub(name))
         self.orc = Orchestrator(db_path=tmp_path / "j.db", parser=RuleParser(), flow=agent_flow.run,
                                 clients=agent_flow.Clients(shield=self.shield, parser=self.parser))
 
     def _stub(self, name):
-        def step(state, bank, clients):
+        def step(state, *rest):
             self.order.append(name)
             return FlowResult(state=state, **self.ends[name]) if name in self.ends else None
         return step
@@ -166,13 +170,13 @@ def test_a_stop_at_each_step_leaves_nothing_to_sign(joined, at, reason, order):
 
 def test_without_the_blind_check_nothing_is_drafted(joined, monkeypatch):
     def missing(*a):
-        raise NotImplementedError("Phase V")
+        raise NotImplementedError("no blind check")
     monkeypatch.setattr(agent_flow, "blind", missing)
     s = joined.start("pay mum 50", verdict("pay mum 50"), [tools(PAYEES), final(pay(1, "pay mum 50", "mum", "P-MUM", "50"))])
     assert s.state == SessionState.FROZEN and s.failed_checks == ["internal_error"]
 
 
-# ---------- live mode refuses until Phase V ----------
+# ---------- when live mode is used ----------
 
 @pytest.fixture
 def key(monkeypatch):
@@ -188,19 +192,21 @@ def no_old_classes(monkeypatch):
 
 
 @pytest.mark.parametrize("choice", ["auto", "claude"])
-def test_live_mode_refuses(tmp_path, monkeypatch, key, no_old_classes, choice):
+def test_live_mode_runs_the_three_agents(tmp_path, monkeypatch, key, no_old_classes, choice):
     monkeypatch.setenv("DCTA_PARSER", choice)
-    shield, parser_ = FakeParser(), FakeParser()             # no turns: a call would fail
-    orc = Orchestrator(db_path=tmp_path / "r.db", clients=agent_flow.Clients(shield=shield, parser=parser_))
+    orc = Orchestrator(db_path=tmp_path / "r.db", clients=agent_flow.Clients(shield=FakeParser(verdict("pay mum 50")), parser=FakeParser(*MUM), blind=FakeParser(HEARD)))
     s = orc.start("pay mum 50")
-    assert (s.state, s.message, s.error) == (SessionState.CANCELLED, REFUSED, False) and not s.drafts and s.payload_canonical is None
-    assert shield.bodies == parser_.bodies == [] and (orc.parser, orc.blind) == (None, None)
+    assert (s.state, s.drafts[0].payee_id) == (SessionState.AWAITING_CONFIRMATION, "P-MUM") and (orc.parser, orc.blind) == (None, None)
     with read_session(orc.db_path) as db:
-        assert db.exec(select(LlmCallRow)).all() == []
-        last = [e for e in db.exec(select(AuditEventRow)).all() if e.session_id == s.session_id][-1]
-    assert (last.type, last.data["cause"]) == ("cancelled", "live_mode_not_connected")
-    with pytest.raises(ValueError):
-        orc.reply(s.session_id, [], "yes")
+        assert sorted(c.purpose for c in db.exec(select(LlmCallRow)).all()) == ["blind", "parser", "parser", "shield"]
+
+
+def test_a_live_request_that_fails_never_goes_offline(tmp_path, monkeypatch, key, no_old_classes):
+    monkeypatch.setenv("DCTA_PARSER", "auto")
+    bad = verdict("something else")
+    orc = Orchestrator(db_path=tmp_path / "r.db", clients=agent_flow.Clients(shield=FakeParser(bad, bad), parser=FakeParser(), blind=FakeParser()))
+    s = orc.start("pay mum 50")
+    assert (s.state, s.stop_reason) == (SessionState.CANCELLED, "shield_failed") and not s.drafts and s.payload_canonical is None
 
 
 def test_auto_without_a_key_stays_offline(tmp_path, monkeypatch):
@@ -232,18 +238,20 @@ def test_an_offline_request_does_not_go_on_in_live_mode(tmp_path, monkeypatch, k
         again.answer_text(s.session_id, "c0-payee", "John Tan")
 
 
-def test_live_mode_refuses_over_http(env, monkeypatch, key):  # noqa: F811
+def test_live_mode_over_http(env, monkeypatch, key):  # noqa: F811
     import importlib
     client, app_module, _ = env
     monkeypatch.setenv("DCTA_PARSER", "claude")
     importlib.reload(app_module)
     client = type(client)(app_module.app)
+    app_module.orc.flow_clients = agent_flow.Clients(shield=FakeParser(verdict("pay mum 50"), verdict("Pay mum 50.")), parser=FakeParser(*MUM, *MUM),
+                                                     blind=FakeParser(HEARD, HEARD))
     assert client.get("/api/info").json()["parser"] == client.get("/api/stats").json()["parser"] == "claude"
     r = client.post("/api/sessions", json={"text": "pay mum 50"}).json()
-    assert (r["state"], r["message"], r["drafts"]) == ("cancelled", REFUSED, [])
+    assert (r["state"], r["drafts"][0]["payee_id"]) == ("awaiting_confirmation", "P-MUM")
     app_module.app.state.stt_factory = factory(FakeStt(finals=["Pay mum 50."]))
     spoken = record(client)[-1]
-    assert spoken["type"] == "final" and settled(app_module.orc, spoken["session"]["session_id"]).message == REFUSED
+    assert spoken["type"] == "final" and settled(app_module.orc, spoken["session"]["session_id"]).state == SessionState.AWAITING_CONFIRMATION
 
 
 # ---------- the mic ----------

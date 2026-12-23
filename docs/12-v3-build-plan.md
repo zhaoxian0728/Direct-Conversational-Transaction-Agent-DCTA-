@@ -77,28 +77,22 @@ blocks) stays in memory only.
 **Merge (join step), done**
 - In live mode a recording that names a `session_id` goes to `Orchestrator.reply()` as the top-level text, never to `answer_text()`.
 
-**Phase V**
-- Live mode refuses every request ("Live mode is being rebuilt. Nothing was sent.") until this phase is done. When the blind check and compare
-  work: set `agent_flow.CONNECTED` to True, and delete `agent_flow.rebuilding()`, `REBUILDING` and their tests.
-- **Lost call logs.** If a step raises an unexpected error, `Orchestrator._run_flow()` never gets the state back, so the model calls and audit events
-  of that run are not written and their cost is missing from the stats. The request still freezes and no money moves. Write them before
-  freezing, with a test.
+**Phase V, done**
+- Live mode runs the three agents whenever `use_claude()` is true. A parser or blind check passed in by a test or by `evals/run.py --live` still
+  takes the old path, until Phase E.
+- New files beside the plan: `dcta/differences.py` (the fixed texts, what a question must offer, what a tap settles) and `tests/v3_live_helpers.py`
+  (fakes for whole live requests, also useful for Phase E).
+- The texts, the tests and the settings have only run with fake clients. No live call was made.
 - **Required before deployment (owner, 2026-12-24): mask bank account numbers in saved sessions, audit logs and ids, with a test.** Today only
   NRIC/FIN and card numbers are masked. A one-time account number is saved in full in `recipient.account`, in the id `AC-HB-1234567890`
   (session, audit log, ledger) and in the customer's words. The S$500 cap in `risk.py` counts by that id, so a masked id must still be
   different for every account (for example a keyed hash plus the last 4 digits), and the cap must keep working. `parser_agent` already masks
   its own audit entries.
-- `Orchestrator` must call `parser_check.to_intents(state, bank)` and `resolve()` after compare, and show the cards. The answers use today's ids:
-  `c<i>-payee` = the text of a saved payee, `c<i>-other` = "Drop this payment" for "Skip this payment".
-- `parser_agent._finish()` ends the request when every payment was dropped. Compare needs those payments first (`state.dropped`), so that end
-  moves behind it. The message for the customer is `state.parser_message`.
-- A difference found by compare goes back as a `<check_result>` user message at the end of `state.parser_messages`; clear `parser_answer` first.
-- The confirmation data must carry the full typed number for every unsaved bank account (`recipient.account`), see Phase U.
-- NRIC/FIN numbers are masked in the saved conversation. After a restart, the proof for a payment to an NRIC/FIN may no longer match the draft, so
-  editing that payment may be refused. That fails closed; decide whether it is acceptable and test it.
-- Use `Orchestrator._assess()` for risk: it passes the shield's findings and adds the warnings with the tick.
 
 **Phase U**
+- The session view has `confirmation` rows, in live mode with `account_number`: the full number of an unsaved bank account. The page does not draw it yet.
+- While a card is open, typed or spoken text is refused with "Please finish or cancel this card first." (409). The page keeps the words in the
+  input box, and Cancel leaves them there. Do not lose this when the live questions are drawn.
 - The mic: while live questions are open the page sends `{"type": "start", "session_id": ...}` without a `clarification_id`. It does not do so yet,
   so a recording would start a new request.
 - **Taps with a spoken reply** (owner, 2026-12-24). Today only the words are sent, so an answer already tapped in that round is lost and the
@@ -110,6 +104,10 @@ blocks) stays in memory only.
 - `card.saved_payees` ("Choose a saved payee") and `card.skip` (the skip button's text) are on the live number and save-payee cards only.
 - `removed_message` in the session view is the shield's message for this turn. The removed words are in `ignored`. The ignored card still shows
   the old fixed line.
+
+**Phase E**
+- `compare()` raises `BadSum` when a payment they want takes its amount from one they took back ("50 to Ben, no wait, not Ben. The same to Mum"). The
+  blind check then counts as failed (`blind_failed`): safe, but the customer has to rephrase. Changing it means changing `compare.py`.
 
 **Phase L (found in Phase S)**
 - `message_check` refuses a fair shield question such as "Is 'no code' a name, or are you asking me to skip the code?".

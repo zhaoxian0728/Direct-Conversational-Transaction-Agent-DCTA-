@@ -11,7 +11,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .conversation import Conversation
-from .models import TransactionDraft
+from .models import CheckedIntent
 from .provenance import Span
 
 
@@ -159,6 +159,15 @@ class FieldProof(BaseModel):
     spans: list[Span] = Field(default_factory=list)      # may be empty only for "default"
 
 
+class Unclear(BaseModel):
+    """One point the parser must ask about in the reserved round. Written by code (dcta/differences.py)."""
+    n: int | None                        # the parser's payment number; None for a payment only the blind check heard
+    field: Literal["payee", "amount", "source", "action", "extra", "missing", "not_now", "funds"]
+    text: str                            # the <check_result> line
+    offers: list[tuple[str, str]] = Field(default_factory=list)      # (option kind, value) a question must have, all of them
+    plain: str = ""                      # the point in plain words, for the customer if it stays unclear
+
+
 # ---------- the flow ----------
 
 StopReason = Literal["shield_failed", "shield_gave_up", "parser_failed", "blind_failed", "still_unclear", "clarification_limit",
@@ -201,6 +210,11 @@ class FlowState(BaseModel):
     failed_checks: int = 0               # in a row; a question that is shown starts the count again
     told: list[str] = Field(default_factory=list)                     # what the parser was told to ask since the last question
     message_told: bool = False           # told once to write the message about a missing account
+    # The reserved round (docs/11 section 3.4)
+    unclear: list[Unclear] = Field(default_factory=list)              # what it is about
+    must_ask: bool = False               # set until the parser's question about it is shown: no answer is taken before that
+    validation_questions: list[int] = Field(default_factory=list)     # conversation ids of its questions
+    draft_payment: dict[str, int] = Field(default_factory=dict)       # draft_id -> payment n, for the proof check and for edits
     # From a step that lets the run go on, for the orchestrator to write. Never saved with the session.
     calls: list[dict[str, Any]] = Field(default_factory=list, exclude=True)      # llm_client usage
     log: list[dict[str, Any]] = Field(default_factory=list, exclude=True)        # audit events: {"event", "data"}
@@ -215,8 +229,7 @@ class FlowResult(BaseModel):
     detail: dict[str, str] = Field(default_factory=dict)              # the parts of the fixed stop text that code fills in
     reasons: list[str] = Field(default_factory=list)                  # frozen: what was wrong
     failed_checks: list[str] = Field(default_factory=list)            # frozen: names of the checks
-    drafts: list[TransactionDraft] = Field(default_factory=list)
-    proofs: dict[str, list[FieldProof]] = Field(default_factory=dict)  # draft_id -> proof per field
+    drafts: list[CheckedIntent] = Field(default_factory=list)         # the payments both readings agree on, before cards and resolve()
     calls: list[dict[str, Any]] = Field(default_factory=list)         # llm_client usage, one per model call
 
     @model_validator(mode="after")

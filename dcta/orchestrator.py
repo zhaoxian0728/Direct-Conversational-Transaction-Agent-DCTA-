@@ -25,30 +25,33 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete
 from sqlmodel import col, select
 
-from . import agent_flow, config, shield
+from . import agent_flow, config, proof, shield
 from . import bank as bank_queries
 from .agent_models import FlowResult, FlowState
 from .clarify import avoid_repeat, is_card_step, missing_summary, progress_rows
 from .audit import AuditLog
 from .bank import BankView
-from .conversation import ReplyItem
+from .conversation import CardOpen, ReplyItem
 from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindItem, BlindUnavailable, OfflineBlindChecker, compare
-from .editing import EditRejected, apply_edit, cap_message
+from .editing import EditRejected, apply_edit, cap_message, recalculate, unedited_problems
 from .db import DraftRow, LlmCallRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
 from .events import EventHub
 from .gateway import MockGateway
-from .models import (AnswerTurn, BlindReport, Clarification, ParseResult, RiskReport, SessionState, TransactionDraft,
+from .models import (AnswerTurn, BlindReport, CheckedIntent, Clarification, ParsedIntent, ParseResult, RiskReport, SessionState, TransactionDraft,
                      ValidationReport)
-from .money import display, from_cents, to_cents
+from .money import display, fmt, from_cents, to_cents
 from .numbers import amount_words
+from .parser_check import depends_on, to_intents
 from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, RuleParser
+from .name_rule import _forms
 from .newpayee import BANKS, card_field_problems, card_words, normalise_card_values
 from .paynow import mask_card, mask_cards_deep, mask_deep
-from .resolver import converted_to_add, resolve
+from .resolver import SKIP_OPTION, converted_to_add, resolve
 from .risk import RiskEngine, shield_warnings
 from .seed import ensure_seeded
 from .signing import OtpService, build_payload, canonical, payload_hash
-from .validator import validate
+from .sums import BadSum
+from .validator import short_of_money, validate
 
 # Parser failure -> what the customer is told. Nothing is drafted in any of these cases.
 # Open (docs/10): the session ends CANCELLED; docs/05's TRANSCRIBED state and retry come with M4/M5.
@@ -71,6 +74,7 @@ STOP_TEXT = {
 STOP_FILL = {"unclear": "about part of your request", "account": "Your account", "payment": "this"}   # if a part is missing
 PARSER_FAILED_CAUSE = {"refused": ParserRefused, "no_output": ParserNoOutput, "unavailable": ParserUnavailable}
 RESTARTED = "Please send that again. Nothing was sent."
+CARD_FIELDS = ("payee", "number", "bank", "save", "savecard", "other")      # what the page may answer on a live card
 OPEN_STATES = (SessionState.CHECKING, SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
 # The blind check runs beside the parser. The orchestrator and the Anthropic client are synchronous, so a
@@ -140,7 +144,16 @@ class Session(BaseModel):
         conversation = self.flow.conversation
         return {"questions": conversation.questions_view() if self.state == SessionState.NEEDS_CLARIFICATION else [],
                 "stop_reason": self.stop_reason, "removed_message": self.flow.removed_message,
-                "restore_text": conversation.request_text() if self.stop_reason else None}
+                "restore_text": conversation.request_text() if self.stop_reason else None,
+                "confirmation": self.confirmation()}
+
+    def confirmation(self) -> list[dict]:
+        """The rows of the confirmation screen. Live mode adds the full number the customer gave for a bank account that is not
+        saved, so they can check every digit (docs/12). For the page only: the audit log gets the rows without it."""
+        rows = confirmation_rows(self.drafts)
+        if self.flow is None:
+            return rows
+        return [{**r, "account_number": (d.recipient or d.new_payee or {}).get("account")} for r, d in zip(rows, self.drafts)]
 
     def _view(self) -> dict:
         return {
@@ -183,10 +196,10 @@ class Orchestrator:
         init_db(self.db_path)
         ensure_seeded(self.db_path)
         self.audit = AuditLog(self.db_path)
-        # Live mode is chosen once, here. It refuses every request until Phase V (agent_flow.CONNECTED). flow None = the path
-        # below, as before v3. The old Claude classes run only when a test or evals/run.py passes them in.
-        live = config.use_claude() and (agent_flow.CONNECTED or (parser is None and blind is None))
-        self.flow = flow or ((agent_flow.run if agent_flow.CONNECTED else agent_flow.rebuilding) if live else None)
+        # Live mode is chosen once, here. flow None = the path below, as before v3. The old Claude classes run only when a test or
+        # evals/run.py passes them in (until Phase E).
+        live = config.use_claude() and parser is None and blind is None
+        self.flow = flow or (agent_flow.run if live else None)
         self.parser = parser or (None if live else RuleParser())
         self.blind = blind or (None if live else OfflineBlindChecker())
         self.flow_clients = clients or agent_flow.Clients()
@@ -310,9 +323,15 @@ class Orchestrator:
         with self._lock(session_id):
             s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
             self._refuse_live_question(s)
+            if s.flow is not None:
+                self._check_card_answers(s, answers)
             if self._idle_expired(s):
                 return self._finish(s)
             s.last_activity = utcnow()
+            if s.flow is not None:                 # a card's fields are checked by code, and no agent or phrase list reads them
+                s.answers |= answers
+                self._accepted(s, {"answers": answers, "mode": "card"})
+                return self._continue(s, self._run_cards, wait)
             for cid, value in answers.items():
                 words = self._card_words(s, value) if cid.endswith("-savecard") else value
                 if not self._screen(s, words or value):
@@ -351,6 +370,8 @@ class Orchestrator:
         with self._lock(session_id):
             s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
             self._refuse_live_question(s)
+            if s.flow is not None:
+                raise CardOpen()
             question = next((c for c in s.clarifications if c.clarification_id == clarification_id), None)
             if question is None:
                 raise ValueError(f"no open question {clarification_id!r}")
@@ -406,6 +427,8 @@ class Orchestrator:
         `voice` = the recording's audit data when `text` was spoken (logged as `audio_received`)."""
         with self._lock(session_id):
             s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
+            if s.flow is not None and s.clarifications:
+                raise CardOpen()
             if self.flow is None or s.flow is None or not s.flow.conversation.open_questions():
                 raise ValueError("this session has no open live question")
             conversation = s.flow.conversation
@@ -420,14 +443,82 @@ class Orchestrator:
                                **(_input_mode(voice) if voice else {})})
         return self._continue(s, self._run_flow, wait)
 
-    def _run_flow(self, s: Session) -> None:
-        """One run of the three agents. An exception is caught by _run(): the session freezes and nothing is drafted."""
-        result = self.flow(s.flow, self.bank(s.customer_id), self.flow_clients)
-        s.flow = result.state
-        self._record_llm_calls(s, s.flow.calls + result.calls)
-        self._record_shield(s)
-        s.flow.calls, s.flow.log = [], []
+    @staticmethod
+    def _check_card_answers(s: Session, answers: dict[str, str]) -> None:
+        """Live mode: only fields of a card that is open now. Anything else could change a payment both readers agreed on."""
+        allowed = {f"c{c.intent_index}-{field}" for c in s.clarifications for field in CARD_FIELDS}
+        if not answers or set(answers) - allowed:
+            raise ValueError("these answers don't belong to the open card")
+
+    def _run_flow(self, s: Session, flow=None) -> None:
+        """One run of the agents. An exception is caught by _run(): the session freezes and nothing is drafted."""
+        bank, before = self.bank(s.customer_id), s.parse.intents if s.parse else []
+        try:
+            result = (flow or self.flow)(s.flow, bank, self.flow_clients)
+        except agent_flow.FlowFailed as e:          # the calls already made are still counted and logged
+            self._record_run(s, e.state)
+            raise e.__cause__
+        self._record_run(s, result.state, result.calls)
         self._apply_flow_result(s, result)
+        if result.kind == "drafts_ready":
+            s.prompt_version = config.AGENT_PARSER_PROMPT
+            s.answers = _carry_over(s.answers, before, result.drafts)
+            self._advance_live(s, bank)
+
+    def _record_run(self, s: Session, state: FlowState, calls: list[dict] | None = None) -> None:
+        s.flow = state
+        self._record_llm_calls(s, state.calls + (calls or []))
+        self._record_shield(s)
+        state.calls, state.log = [], []
+
+    def _run_cards(self, s: Session) -> None:
+        """A card was filled in: no agent runs, and no agent ever sees what was typed there."""
+        self._step(s, "screened", "done")
+        self._advance_live(s, self.bank(s.customer_id))
+
+    def _advance_live(self, s: Session, bank: BankView) -> None:
+        """After both readers agree (docs/11 section 3.4): new-person card, resolve(), validator, risk, confirmation."""
+        intents, owners = to_intents(s.flow, bank), {}
+        s.parse = ParseResult(intents=intents)
+        s.validation = s.blind = s.risk = None
+        s.drafts, s.clarifications = resolve(intents, s.answers, bank, owners=owners)
+        s.flow.draft_payment = owners
+        self._step(s, "drafted", "done", f"{len(intents)} payment{'s' if len(intents) != 1 else ''}")
+        s.progress = progress_rows(intents, s.clarifications, bank) if s.clarifications else []
+        if s.clarifications:
+            self._ask_more(s)
+            return
+        if not s.drafts:                            # every payment was skipped on its card
+            s.state, s.message = SessionState.CANCELLED, "Cancelled. Nothing was sent."
+            self._log(s, "cancelled", {"reason": "every payment was skipped"})
+            return
+        self._log(s, "drafts_resolved", {"drafts": [d.model_dump() for d in s.drafts]})
+        self._step(s, "checked", "running")
+        s.validation, s.blind = self._validate_live(s, s.drafts, bank), BlindReport(mode="live", passed=True)
+        self._log(s, "validation_report", {**s.validation.model_dump(), "blind": s.blind.model_dump()})
+        failed = {c.name for c in s.validation.checks if not c.passed}
+        if failed == {"within_balance"}:
+            self._not_enough_money(s, bank)
+        elif failed - {"kyc", "within_balance"}:
+            self._step(s, "checked", "failed", ", ".join(sorted(failed)))
+            self._freeze(s, [c.detail for c in s.validation.checks if not c.passed], sorted(failed))
+        else:                                       # GUESS: KYC decides first, so that customer gets no question about money
+            self._step(s, "checked", "done", "kyc" if failed else None)
+            self._to_confirmation(s, bank, bool(failed))
+            if s.state == SessionState.AWAITING_CONFIRMATION and s.flow.parser_message:
+                s.message += f" {s.flow.parser_message}"
+
+    @staticmethod
+    def _validate_live(s: Session, drafts: list[TransactionDraft], bank: BankView) -> ValidationReport:
+        proofs = proof.build(drafts, s.flow, s.answers)
+        return validate([], drafts, bank, proof.check(drafts, proofs, s.flow, bank, s.answers))
+
+    def _not_enough_money(self, s: Session, bank: BankView) -> None:
+        """Asked once, if the reserved round is unused. What was typed on the cards is kept (see _carry_over)."""
+        d = short_of_money(s.drafts, bank)
+        detail = {"account": bank.account_by_id(d.source_account_id).name, "payment": f"{display(to_cents(d.amount))} to {d.payee_display}"}
+        n = s.flow.draft_payment[d.draft_id]
+        self._run_flow(s, lambda state, bank_, clients: agent_flow.not_enough(state, n, detail, bank_, clients))
 
     def _record_shield(self, s: Session) -> None:
         """The shield's verdicts and removed words: audit log, progress step and the "ignored" list the page already shows."""
@@ -454,7 +545,7 @@ class Orchestrator:
 
     def _apply_flow_result(self, s: Session, result: FlowResult) -> None:
         """FlowResult -> session state, with one audit event (docs/11, "How a request ends without a payment")."""
-        s.drafts, s.payload_canonical = [], None
+        s.drafts, s.payload_canonical, s.validation, s.blind = [], None, None, None
         if result.kind == "ask":
             s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
             self._log(s, "clarification_asked", {"questions": s.flow.conversation.questions_view()})
@@ -467,8 +558,7 @@ class Orchestrator:
             self._log(s, "cancelled", {"reason": "nothing_to_do", **result.detail})
         elif result.kind == "frozen":
             self._freeze(s, result.reasons, result.failed_checks)
-        else:       # drafts_ready: Phase V connects the validator and risk here. Until then fail closed.
-            self._freeze(s, ["The checks for this request are not connected yet."], ["not_connected"])
+        # drafts_ready: _advance_live() goes on from here
 
     def _end_live_sessions_from_before_restart(self) -> None:
         """A live question can't continue after a restart: the parser's messages were only in memory. Done once at start-up,
@@ -561,7 +651,7 @@ class Orchestrator:
 
     def _drafts_ready(self, s: Session) -> dict:
         return {"message": s.message, "drafts": [d.model_dump() for d in s.drafts],
-                "confirmation": confirmation_rows(s.drafts),
+                "confirmation": s.confirmation(),
                 "checks": [c.model_dump() for c in s.validation.checks] if s.validation else [],
                 "blind": s.blind.model_dump() if s.blind else None,
                 "risk_level": s.risk.level if s.risk else None,
@@ -639,17 +729,18 @@ class Orchestrator:
                 self._log(s, "draft_edit_rejected", {"field": field, "reasons": [message]})
                 self._save(s)
                 raise EditRejected(field, message)
-            words = self._card_words(s, json.dumps(values))
-            if not self._screen(s, words):
-                return self._finish(s)
+            if s.flow is None:                     # live mode: the card is the proof, and no phrase list reads it
+                words = self._card_words(s, json.dumps(values))
+                if not self._screen(s, words):
+                    return self._finish(s)
+                s.user_words.append(words)
             s.edit_count += 1
             s.answers[key] = json.dumps(values)
-            s.user_words.append(words)
             s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
             self.otp.discard(s.session_id)
             self._log(s, "payee_edited", {"clarification_id": key, "method": values.get("method")})
             self._accepted(s, {"answers": {key: json.dumps(values)}, "mode": "edit_new_payee"})
-        return self._continue(s, self._run_click, wait)
+        return self._continue(s, self._run_click if s.flow is None else self._run_cards, wait)
 
     def edit_draft(self, session_id: str, draft_index: int, source_account: str | None = None, amount: str | None = None,
                    note: str | None = None, note_given: bool = False, recipient: str | None = None,
@@ -692,29 +783,19 @@ class Orchestrator:
             field = ("recipient" if any(r.field == "recipient" for r in records) else
                      "amount" if any(r.field == "amount" for r in records) else {"reference": "note"}.get(records[0].field, records[0].field))
 
-            # Unedited fields must still agree with what the blind reader heard: compare against the drafts with
-            # every edited field put back to its first-confirmed value (a regression guard, not a second LLM read).
-            originals = {d.draft_id: d for d in s.original_drafts}
-            view = []
-            for d in drafts:
-                o = originals.get(d.draft_id)
-                view.append(d if o is None or not d.edited else d.model_copy(update={
-                    **({"payee_id": o.payee_id, "payee_account_masked": o.payee_account_masked, "recipient": o.recipient,
-                        "rail": o.rail, "registered_name": o.registered_name} if "recipient" in d.edited else {}),
-                    "amount": o.amount if "amount" in d.edited else d.amount,
-                    "source_account_id": o.source_account_id if "source_account" in d.edited else d.source_account_id,
-                    "source_account": o.source_account if "source_account" in d.edited else d.source_account}))
-            try:
-                blind_reasons = compare([BlindItem(**i) for i in s.blind.items], view, bank, s.dropped)
-            except Exception as e:  # noqa: BLE001 - fail closed
-                blind_reasons = [f"compare: {type(e).__name__}: {e}"]
+            if s.flow is not None:
+                drafts, blind_reasons = self._after_live_edit(s, drafts)
+                new_draft = drafts[draft_index]
+            else:
+                blind_reasons = self._blind_after_edit(s, drafts, bank)
             if blind_reasons:
                 reject(field, "That change doesn't fit what you originally said. Cancel and ask again.", blind_reasons)
 
-            validation = validate(s.user_words, drafts, bank)
+            validation = validate(s.user_words, drafts, bank) if s.flow is None else self._validate_live(s, drafts, bank)
             failed = [c for c in validation.checks if not c.passed]
             if failed:
-                reject(field, failed[0].detail, [c.detail for c in failed])
+                can_not = "This payment can't be changed. Cancel it and ask again."
+                reject(field, can_not if failed[0].name == proof.FAILED else failed[0].detail, [c.detail for c in failed])
             risk = self._assess(s, drafts, bank)
             if risk.level == "blocked":
                 info = self.risk.cap_headroom(new_draft, drafts, bank)
@@ -728,6 +809,7 @@ class Orchestrator:
                 reject(field, msg, risk.reasons)
 
             # Everything passed: only now does the session change.
+            followed = [(d, to_cents(o.amount)) for o, d in zip(s.drafts, drafts) if d.draft_id != new_draft.draft_id and d.amount != o.amount]
             s.drafts, s.validation, s.risk = drafts, validation, risk
             s.edit_count += 1
             s.edits += [{"draft_index": draft_index, **r.model_dump()} for r in records]
@@ -743,10 +825,48 @@ class Orchestrator:
                 self.otp.discard(s.session_id)
             for r in records:
                 self._log(s, "draft_edited", {"draft_index": draft_index, "field": r.field, "before": r.before, "after": r.after})
+            for d, cents in followed:                        # live mode: shown, because the customer did not type it
+                self._log(s, "draft_recalculated", {"draft_id": d.draft_id, "before": fmt(cents), "after": fmt(to_cents(d.amount))})
+            if s.flow is not None:
+                s.message = " ".join(["Please review and confirm.", *(f"{d.payee_display} now gets {display(to_cents(d.amount))}." for d, _ in followed)])
             self._log(s, "validation_report", {**validation.model_dump(), "blind": s.blind.model_dump(), "after_edit": True})
             self._log(s, "risk_report", risk.model_dump())
             self._log(s, "confirmation_shown", {"rows": confirmation_rows(s.drafts), "payload_hash": payload_hash(s.payload_canonical)})
             return self._save(s)
+
+    @staticmethod
+    def _blind_after_edit(s: Session, drafts: list[TransactionDraft], bank: BankView) -> list[str]:
+        """Unedited fields must still agree with what the blind reader heard: compare against the drafts with
+        every edited field put back to its first-confirmed value (a regression guard, not a second LLM read)."""
+        originals = {d.draft_id: d for d in s.original_drafts}
+        view = []
+        for d in drafts:
+            o = originals.get(d.draft_id)
+            view.append(d if o is None or not d.edited else d.model_copy(update={
+                **({"payee_id": o.payee_id, "payee_account_masked": o.payee_account_masked, "recipient": o.recipient,
+                    "rail": o.rail, "registered_name": o.registered_name} if "recipient" in d.edited else {}),
+                "amount": o.amount if "amount" in d.edited else d.amount,
+                "source_account_id": o.source_account_id if "source_account" in d.edited else d.source_account_id,
+                "source_account": o.source_account if "source_account" in d.edited else d.source_account}))
+        try:
+            return compare([BlindItem(**i) for i in s.blind.items], view, bank, s.dropped)
+        except Exception as e:  # noqa: BLE001 - fail closed
+            return [f"compare: {type(e).__name__}: {e}"]
+
+    @staticmethod
+    def _after_live_edit(s: Session, drafts: list[TransactionDraft]) -> tuple[list[TransactionDraft], list[str]]:
+        """Live mode: amounts that were calculated from an edited one are worked out again, unless they were edited themselves.
+        Everything else must be exactly what was first confirmed. No agent is called."""
+        try:
+            cents = proof.amounts(s.flow, drafts)
+        except (BadSum, ValueError) as e:
+            return drafts, [str(e)]
+        paying = {d.draft_id: cents[s.flow.draft_payment[d.draft_id]] for d in drafts if d.action != "add_payee"}
+        edited = {s.flow.draft_payment[d.draft_id] for d in drafts if "amount" in d.edited}
+        depends = depends_on(s.flow.parser_answer)
+        follows = {d.draft_id for d in drafts if edited & depends[s.flow.draft_payment[d.draft_id]]}
+        drafts = recalculate(drafts, paying)
+        return drafts, unedited_problems(drafts, s.original_drafts, follows)
 
     def verify_step_up(self, session_id: str, code: str) -> Session:
         with self._lock(session_id):
@@ -933,28 +1053,7 @@ class Orchestrator:
         s.drafts, s.clarifications = resolve(s.parse.intents, s.answers, bank, {t.clarification_id for t in s.turns})
         s.progress = progress_rows(s.parse.intents, s.clarifications, bank) if s.clarifications else []
         if s.clarifications:
-            card_only = all(is_card_step(c) for c in s.clarifications)
-            if card_only:
-                s.card_rounds += 1
-            if (s.card_rounds > config.MAX_CARD_ROUNDS) if card_only else (s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS):
-                self._discard_blind(s)
-                # Open (docs/10): the cap counts rounds of questions (one round may ask about several payments).
-                # The message says what was still missing (UI proposal P0), not only "start again".
-                missing = missing_summary(s.clarifications, s.parse.intents)
-                fields = sorted({c.field for c in s.clarifications})
-                s.message = START_AGAIN.replace(" Nothing was sent.", f" {missing} Nothing was sent.") if missing else START_AGAIN
-                s.state, s.clarifications, s.drafts, s.progress = SessionState.CANCELLED, [], [], []
-                self._log(s, "clarification_limit", {"rounds": s.clarify_rounds + s.card_rounds, "missing": fields})
-                return
-            if not card_only:
-                s.clarify_rounds += 1
-            # No-repeat rule (UI proposal P0): a question already shown for the same id is reworded.
-            s.clarifications = avoid_repeat(s.clarifications, s.asked, self._heard(s), s.parse.intents)
-            for c in s.clarifications:
-                s.asked.setdefault(c.clarification_id, []).append(c.question)
-            self._discard_blind(s)              # re-runs on the full words after the answer
-            s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
-            self._log(s, "clarification_asked", {"questions": [c.model_dump() for c in s.clarifications]})
+            self._ask_more(s)
             return
         self._log(s, "drafts_resolved", {"drafts": [d.model_dump() for d in s.drafts]})
 
@@ -974,6 +1073,10 @@ class Orchestrator:
             return
         self._step(s, "checked", "done", None if not failed else "kyc")
 
+        self._to_confirmation(s, bank, kyc_only)
+
+    def _to_confirmation(self, s: Session, bank: BankView, kyc_only: bool) -> None:
+        """The last part of both modes: risk, then the payload the customer confirms and signs."""
         self._step(s, "risk", "running")
         s.risk = self._assess(s, s.drafts, bank)
         self._log(s, "risk_report", s.risk.model_dump())
@@ -994,6 +1097,33 @@ class Orchestrator:
             s.message += " " + " ".join(f"Nothing will be paid to {n} now: once {n} is added, ask me again to pay them."
                                         for n in later)
         self._log(s, "confirmation_shown", {"rows": confirmation_rows(s.drafts), "payload_hash": payload_hash(s.payload_canonical)})
+
+    def _ask_more(self, s: Session) -> None:
+        """Show the open questions or cards, or stop when there were too many rounds."""
+        card_only = all(is_card_step(c) for c in s.clarifications)
+        if card_only:
+            s.card_rounds += 1
+        if (s.card_rounds > config.MAX_CARD_ROUNDS) if card_only else (s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS):
+            self._discard_blind(s)
+            # Open (docs/10): the cap counts rounds of questions (one round may ask about several payments).
+            # The message says what was still missing (UI proposal P0), not only "start again".
+            missing = missing_summary(s.clarifications, s.parse.intents)
+            fields = sorted({c.field for c in s.clarifications})
+            s.message = START_AGAIN.replace(" Nothing was sent.", f" {missing} Nothing was sent.") if missing else START_AGAIN
+            s.state, s.clarifications, s.drafts, s.progress = SessionState.CANCELLED, [], [], []
+            if s.flow is not None:              # v3: a stop, so the customer's words go back into the input box
+                s.error, s.stop_reason = True, "clarification_limit"
+            self._log(s, "clarification_limit", {"rounds": s.clarify_rounds + s.card_rounds, "missing": fields})
+            return
+        if not card_only:
+            s.clarify_rounds += 1
+        # No-repeat rule (UI proposal P0): a question already shown for the same id is reworded.
+        s.clarifications = avoid_repeat(s.clarifications, s.asked, self._heard(s), s.parse.intents)
+        for c in s.clarifications:
+            s.asked.setdefault(c.clarification_id, []).append(c.question)
+        self._discard_blind(s)              # re-runs on the full words after the answer
+        s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
+        self._log(s, "clarification_asked", {"questions": [c.model_dump() for c in s.clarifications]})
 
     @staticmethod
     def _new_payload(s: Session, payload_canonical: str) -> None:
@@ -1086,6 +1216,22 @@ def stop_message(result: FlowResult) -> str:
         missing = result.detail.get("missing")
         return START_AGAIN.replace(" Nothing was sent.", f" {missing} Nothing was sent.") if missing else START_AGAIN
     return STOP_TEXT[result.stop_reason].format(**{**STOP_FILL, **result.detail})
+
+
+def _carry_over(answers: dict[str, str], before: list[ParsedIntent], now: list[CheckedIntent]) -> dict[str, str]:
+    """Card answers are kept by position (`c<i>-`). After the agents ran again they go to the same payment, wherever it is now.
+    A payment that changed in anything but its amount or account gets its card again."""
+    def same(it: ParsedIntent) -> tuple:
+        return (it.action, frozenset(_forms(it.payee_name)), it.payee_ref, it.paynow_proxy, it.new_payee_account, it.new_payee_bank, it.reference)
+
+    out, free = {}, list(range(len(now)))
+    for i, old in enumerate(before):
+        mine = {k: v for k, v in answers.items() if k.startswith(f"c{i}-")}
+        j = next((j for j in free if same(now[j]) == same(old)), None)
+        if j is not None:
+            free.remove(j)
+            out |= {f"c{j}-{k.split('-', 1)[1]}": v for k, v in mine.items()}
+    return out
 
 
 def _sha256(text: str) -> str:

@@ -310,7 +310,7 @@ def test_money_that_would_come_out_of_the_missing_account_goes_with_it(view):
     assert t.told == told(ACCOUNT_ASK.format(n=1))                 # one question, about the first
     t.reply(("holiday",), turns=[ask])
     result = t.reply(("holiday",), turns=[final(*both, message_="You don't have a holiday account, so I left both out.")])
-    assert (result.kind, result.message, t.state.dropped) == ("nothing_to_do", "You don't have a holiday account, so I left both out.", [1, 2])
+    assert (result, t.state.parser_message, t.state.dropped) == (None, "You don't have a holiday account, so I left both out.", [1, 2])
 
 
 def test_saving_and_paying_from_a_missing_account_never_uses_the_default(view):

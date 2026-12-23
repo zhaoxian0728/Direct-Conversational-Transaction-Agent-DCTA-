@@ -11,6 +11,7 @@ settled: {(n, field)}: points the customer TAPPED in the confirm round; the call
          draft holds exactly the tapped value.
 dropped: payment numbers that code leaves out because the customer named an account they don't have. They still count
          in the sums and in the pairing, but nothing about them is a difference: they will not be paid.
+pairs:   filled in for the caller: parser payment n -> the blind check's n it was compared with. It changes no result.
 """
 from __future__ import annotations
 
@@ -73,7 +74,8 @@ def _source(b: dict, by_n: dict, everyone: dict, accounts: dict, options: dict, 
 
 
 def compare(parser: dict, blind: dict, entries: dict, accounts: dict, options: dict, default: str,
-            settled: set[tuple[int, str]] = frozenset(), dropped: set[int] = frozenset()) -> list[tuple[int | None, str]]:
+            settled: set[tuple[int, str]] = frozenset(), dropped: set[int] = frozenset(),
+            pairs: dict[int, int] | None = None) -> list[tuple[int | None, str]]:
     """[(parser payment n, field or 'not_now' or 'extra'), (None, 'missing: words')]"""
     everyone = {**entries, **accounts}
     ps, bs = parser["payments"], blind["payments"]
@@ -119,6 +121,8 @@ def compare(parser: dict, blind: dict, entries: dict, accounts: dict, options: d
                 out.append((p["n"], "extra"))
             continue
         used.add(b["n"])
+        if pairs is not None:
+            pairs[p["n"]] = b["n"]
         if p["n"] in dropped:
             continue
         if b["status"] != "go":

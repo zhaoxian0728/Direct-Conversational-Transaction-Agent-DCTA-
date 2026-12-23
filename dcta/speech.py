@@ -38,6 +38,7 @@ from urllib.parse import quote, urlencode, urlsplit
 
 from . import config
 from .bank import BankView
+from .conversation import CardOpen
 from .newpayee import clean_name
 from .numbers import extract_amounts, words_to_digits
 
@@ -404,10 +405,10 @@ async def _hand_over(ws, orc, start: dict, text: str, audio: bytes, duration_s: 
                                         info.audit_data())
         else:
             s = await asyncio.to_thread(orc.start, text, False, info.audit_data())
-    except Exception:                                  # question gone, session superseded, anything else
+    except Exception as e:                             # question gone, session superseded, anything else
         if info.created:
             info.path.unlink(missing_ok=True)
-        await _send(ws, {"type": "error", "message": NOT_TAKEN, "partial": text})
+        await _send(ws, {"type": "error", "message": str(e) if isinstance(e, CardOpen) else NOT_TAKEN, "partial": text})
         return
     await _send(ws, {"type": "final", "transcript": text, "session": s.view()})
 

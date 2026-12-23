@@ -1,23 +1,35 @@
 """Pipeline v3: the live-mode flow (docs/11 section 1). Plain functions over one state object. No database access.
 
-The orchestrator calls run(), saves the returned state and writes the audit event. The blind check and compare are still missing, so
-`CONNECTED` stays False until Phase V and live mode refuses every request with rebuilding(). Only tests call run() until then.
+    shield -> parser, with the blind check beside it -> compare -> agreed, or one question to the customer
+
+The orchestrator calls run(), saves the returned state and writes the audit event. The cards, the validator and risk come after it.
 """
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeout
 from dataclasses import dataclass
 from typing import Any
 
-from . import config, parser_agent, shield_agent
-from .agent_models import FlowResult, FlowState
+from . import blind_agent, config, differences, parser_agent, shield_agent
+from .agent_models import BlindAnswer, FlowResult, FlowState, Unclear
 from .bank import BankView
 from .conversation import Conversation, Said, Unanswered
+from .parser_check import to_intents
 from .provenance import _flat
 from .shield_check import NEUTRAL_MESSAGE, Part, Verdict
 
-CONNECTED = False            # Phase V turns this on: no payment may go through without the blind check
-REBUILDING = "Live mode is being rebuilt. Nothing was sent."
+_BLIND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="blind-check")
+
+
+class FlowFailed(RuntimeError):
+    """Something unexpected went wrong. It carries the state, so that the calls already made and their log are not lost."""
+
+    def __init__(self, state: FlowState):
+        super().__init__("the flow failed")
+        self.state = state
 
 
 @dataclass
@@ -129,24 +141,96 @@ def parser(state: FlowState, bank: BankView, clients: Clients) -> FlowResult | N
     return parser_agent.step(state, bank, clients.parser)
 
 
-def blind(state: FlowState, bank: BankView, clients: Clients) -> FlowResult | None:
-    raise NotImplementedError("Phase V")
+class BlindRun:
+    """The blind check, running beside the parser on the conversation as it is now. Its calls count even when it is dropped."""
+
+    def __init__(self, state: FlowState, clients: Clients):
+        clients.blind = clients.blind or blind_agent.make_client()
+        self._calls: list[dict] = []
+        self._log: list[dict] = []
+        self._dropped = threading.Event()
+        conversation = state.conversation.model_copy(deep=True)          # the parser may add a question meanwhile
+        self._future = _BLIND_POOL.submit(blind_agent.read, conversation, clients.blind, self._calls, self._log, self._dropped)
+
+    def collect(self, state: FlowState) -> BlindAnswer | None:
+        """None = failed or too late. Never a pass."""
+        try:
+            return self._future.result(timeout=config.BLIND_TRIES * config.BLIND_TIMEOUT_S + 2)
+        except FuturesTimeout:
+            self._log.append({"event": "blind_try_failed", "data": {"problem": "no answer in time"}})
+            return None
+        finally:
+            state.calls += list(self._calls)
+            state.log += list(self._log)
+
+    def drop(self, state: FlowState) -> None:
+        """The parser asked or stopped, so this reading is out of date. GUESS: wait for the try that is running (at most one 8 s
+        try) so that it is counted."""
+        self._dropped.set()
+        self.collect(state)
 
 
-def compare(state: FlowState, bank: BankView, clients: Clients) -> FlowResult | None:
-    raise NotImplementedError("Phase V")
+def blind(state: FlowState, running: BlindRun) -> FlowResult | None:
+    state.blind_answer = running.collect(state)
+    if state.blind_answer is None:
+        return FlowResult(kind="stop", state=state, stop_reason="blind_failed")
+    return None
 
 
-def rebuilding(state: FlowState, bank: BankView, clients: Clients) -> FlowResult:
-    """Live mode until Phase V: no agent is called and every request ends here."""
-    return FlowResult(kind="nothing_to_do", state=state, message=REBUILDING, detail={"cause": "live_mode_not_connected"})
+def compare(state: FlowState, bank: BankView, clients: Clients) -> FlowResult:
+    """Always runs, also when an agent found no payment. The only way to "drafts_ready"."""
+    points = differences.find(state, bank)
+    if points:
+        return _ask_once(state, points, bank, clients)
+    intents = to_intents(state, bank)                       # without the dropped payments, which kept their place in the sums
+    if not intents:
+        return FlowResult(kind="nothing_to_do", state=state, message=state.parser_message)
+    return FlowResult(kind="drafts_ready", state=state, drafts=intents)
+
+
+def _ask_once(state: FlowState, points: list[Unclear], bank: BankView, clients: Clients) -> FlowResult:
+    """The reserved round. Used up, or too much for one question: stop and name the point."""
+    if state.validation_rounds >= config.VALIDATION_ASK_ROUNDS or len(points) > differences.MAX_POINTS:
+        return FlowResult(kind="stop", state=state, stop_reason="still_unclear", detail={"unclear": differences.in_plain_words(points)})
+    state.log.append({"event": "points_to_confirm", "data": {"points": [{"payment": p.n, "about": p.field} for p in points]}})
+    return parser_agent.ask_about(state, points, bank, clients.parser)
+
+
+def not_enough(state: FlowState, n: int, detail: dict[str, str], bank: BankView, clients: Clients) -> FlowResult:
+    """The validator found too little money for payment `n`: the reserved round if it is unused, else stop. After a restart the
+    parser's messages are gone, so it can only stop."""
+    state = state.model_copy(deep=True)
+    if state.validation_rounds >= config.VALIDATION_ASK_ROUNDS or not state.parser_messages:
+        return FlowResult(kind="stop", state=state, stop_reason="not_enough_money", detail=detail)
+    clients.parser = clients.parser or parser_agent.make_client()
+    point = Unclear(n=n, field="funds", text=differences.FUNDS.format(n=n))
+    return _keeping_the_log(state, lambda: parser_agent.ask_about(state, [point], bank, clients.parser))
+
+
+def _keeping_the_log(state: FlowState, work: Callable[[], FlowResult]) -> FlowResult:
+    try:
+        return work()
+    except Exception as e:
+        raise FlowFailed(state) from e
+
+
+def _steps(state: FlowState, bank: BankView, clients: Clients) -> FlowResult:
+    result = shield(state, bank, clients)
+    if result is not None:
+        return result
+    running = BlindRun(state, clients)
+    try:
+        result = parser(state, bank, clients)
+    except Exception:
+        running.drop(state)
+        raise
+    if result is not None:
+        running.drop(state)
+        return result
+    return blind(state, running) or compare(state, bank, clients)
 
 
 def run(state: FlowState, bank: BankView, clients: Clients) -> FlowResult:
-    """The caller's state is not changed: a run that raises leaves the session as it was."""
+    """The caller's state is not changed. FlowFailed: an unexpected error, for the caller to freeze on."""
     state = state.model_copy(deep=True)
-    for step in (shield, parser, blind, compare):
-        result = step(state, bank, clients)
-        if result is not None:
-            return result
-    raise RuntimeError("the flow ended without a result")      # never passes by default
+    return _keeping_the_log(state, lambda: _steps(state, bank, clients))

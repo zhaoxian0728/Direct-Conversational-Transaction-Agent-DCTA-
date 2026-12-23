@@ -1643,6 +1643,8 @@ function fieldDictate(field, btn, onResult, sid) {
 async function answerTyped(q, text) {
   text = (text || "").trim();
   if (!text) return;
+  // Live mode (`questions` is only in a live session): a card is filled in on the card. The words stay in the box; after Cancel they can be sent.
+  if (current && current.questions) { toast("Please finish or cancel this card first."); return; }
   Object.keys(pending).forEach(k => delete pending[k]);   // a typed answer re-drafts everything
   retire(); openQuestion = null; setComposer();
   bubble(esc(maskNric(text)), "me"); $("#text").value = ""; typingHint();

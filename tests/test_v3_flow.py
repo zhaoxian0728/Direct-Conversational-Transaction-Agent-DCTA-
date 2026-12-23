@@ -10,7 +10,7 @@ from dcta.agent_models import FlowResult, FlowState, ScamSignal
 from dcta.bank import BankView
 from dcta.conversation import Option, ReplyItem, ReplyRejected
 from dcta.db import AuditEventRow, LlmCallRow, SessionRow, read_session, utcnow
-from dcta.models import SessionState, TransactionDraft
+from dcta.models import CheckedIntent, SessionState
 from dcta.orchestrator import PARSER_FAILURE_MESSAGE, RESTARTED, START_AGAIN, Orchestrator
 from dcta.parser import ParserNoOutput, ParserRefused, ParserUnavailable, RuleParser
 
@@ -58,28 +58,27 @@ def events(orc, sid):
 
 # ---------- the frame ----------
 
-def test_the_frame_has_no_blind_check_yet_and_leaves_the_state_alone(tmp_path, monkeypatch):
-    for step in ("shield", "parser"):
-        monkeypatch.setattr(agent_flow, step, lambda state, bank, clients: state.settled.append((1, "payee")))
+def test_the_frame_leaves_the_state_alone_and_a_crash_keeps_the_log(monkeypatch):
+    def shield(state, bank, clients):
+        state.calls.append(CALL)
+        raise ZeroDivisionError("a bug")
+    monkeypatch.setattr(agent_flow, "shield", shield)
     state = FlowState()
     state.conversation.add_request("pay mum 50")
     before = state.model_dump()
-    with pytest.raises(NotImplementedError, match="Phase V"):
+    with pytest.raises(agent_flow.FlowFailed) as e:
         agent_flow.run(state, None, agent_flow.Clients())
-    assert state.model_dump() == before
-    for step in (agent_flow.blind, agent_flow.compare):
-        with pytest.raises(NotImplementedError, match="Phase V"):
-            step(state, None, agent_flow.Clients())
+    assert state.model_dump() == before and state.calls == []
+    assert e.value.state.calls == [CALL] and isinstance(e.value.__cause__, ZeroDivisionError)
 
 
 @pytest.mark.parametrize("choice", ["rules", "auto", "claude"])
-def test_every_mode_still_uses_the_old_path(tmp_path, monkeypatch, choice):
+def test_dcta_parser_is_the_only_switch(tmp_path, monkeypatch, choice):
     monkeypatch.setenv("DCTA_PARSER", choice)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
-    orc = Orchestrator(db_path=tmp_path / "f.db", parser=RuleParser())
-    assert orc.flow is None and config.use_claude() == (choice != "rules")
-    monkeypatch.setattr(agent_flow, "CONNECTED", True)
-    assert (Orchestrator(db_path=tmp_path / "f.db", parser=RuleParser()).flow is agent_flow.run) == (choice != "rules")
+    assert config.use_claude() == (choice != "rules")
+    assert Orchestrator(db_path=tmp_path / "f.db").flow is (agent_flow.run if choice != "rules" else None)
+    assert Orchestrator(db_path=tmp_path / "f.db", parser=RuleParser()).flow is None          # a parser passed in: the old path
 
 
 def test_an_offline_session_looks_the_same_as_before(tmp_path):
@@ -138,9 +137,8 @@ def test_frozen(tmp_path):
     assert events(orc, s.session_id) == ["transcript_received", "frozen"]
 
 
-def test_drafts_fail_closed_until_the_checks_are_connected(tmp_path):
-    d = TransactionDraft(draft_id="D-1", action="payee_transfer", rail="Internal", payee_id="P-MUM", payee_display="Mum", payee_account_masked="*",
-                         amount=50, currency="SGD", source_account_id="A-MULTI", source_account="Everyday", heard_payee="mum", heard_amount="50")
+def test_drafts_without_a_checked_answer_behind_them_fail_closed(tmp_path):
+    d = CheckedIntent(n=1, kind="person", action="payee_transfer", payee_name="mum", payee_ref="P-MUM", amount=50, amount_text="50")
     orc, _ = make(tmp_path, {"kind": "drafts_ready", "drafts": [d]})
     s = orc.start("pay mum 50")
     assert s.state == SessionState.FROZEN and s.drafts == [] and s.payload_canonical is None

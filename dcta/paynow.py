@@ -178,6 +178,19 @@ def mask_card(text: str) -> str:
     return "".join(out) + _mask_whole(text[at:])
 
 
+_LONG_NUMBER = re.compile(r"(?<![\w.])\d(?:[ -]?\d){6,}(?!\w|\.\d)")
+
+
+def mask_long_numbers(obj: Any) -> Any:
+    """Every account and phone number (7 digits or more) in any string keeps its last 4 digits. For the v3 agents' audit entries
+    (docs/10, 2026-12-24)."""
+    if isinstance(obj, str):
+        return _LONG_NUMBER.sub(lambda m: "****" + re.sub(r"\D", "", m.group(0))[-4:], obj)
+    if isinstance(obj, dict):
+        return {k: mask_long_numbers(v) for k, v in obj.items()}
+    return [mask_long_numbers(v) for v in obj] if isinstance(obj, (list, tuple)) else obj
+
+
 def mask_cards_deep(obj: Any) -> Any:
     """Card numbers only (a `card_number` value, or a Luhn-valid digit run in any string). Used before a session is persisted."""
     if isinstance(obj, str):

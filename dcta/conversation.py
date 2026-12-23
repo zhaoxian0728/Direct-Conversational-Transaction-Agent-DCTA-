@@ -25,6 +25,13 @@ class NotScreened(RuntimeError):
     """Customer text would reach the parser or the blind check before the shield has read it."""
 
 
+class CardOpen(ValueError):
+    """The customer typed or spoke while a card is open (HTTP 409). Nothing was changed: the page keeps their words in the box."""
+
+    def __init__(self):
+        super().__init__("Please finish or cancel this card first.")
+
+
 class ReplyRejected(ValueError):
     """The reply does not fit the open questions (HTTP 422). Nothing was changed."""
 

@@ -1,6 +1,7 @@
 """Phase S: the shield agent, its code check and its step in the flow. The Anthropic client is always a fake."""
 import json
 import re
+from types import SimpleNamespace
 
 import anthropic
 import httpx
@@ -449,6 +450,7 @@ def live(tmp_path, monkeypatch):
             return agent_flow.FlowResult(kind="ask", state=state)
         return agent_flow.FlowResult(kind="nothing_to_do", state=state)
     monkeypatch.setattr(agent_flow, "parser", parser)
+    monkeypatch.setattr(agent_flow, "BlindRun", lambda state, clients: SimpleNamespace(drop=lambda state: None))      # these runs end before it is read
 
     def make(*answers):
         clients = agent_flow.Clients(shield=FakeClient(*answers))

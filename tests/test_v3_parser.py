@@ -327,7 +327,7 @@ def test_the_prompts_examples_pass_the_code(number, text):
     assert [s for s in seen if isinstance(s, str)][1:] == [f"<check_result>{x}</check_result>" for x in told]
     last = turns[-1][-1]
     if number == 20:                                        # nothing is left once that payment is gone
-        assert (t.result.kind, t.result.message, t.state.dropped) == ("nothing_to_do", last["message"], [1])
+        assert (t.result, t.state.parser_message, t.state.dropped) == (None, last["message"], [1]) and intents(t) == []
     else:
         assert t.result is None and t.state.parser_answer.model_dump() == last and t.state.parser_message == last["message"]
         assert set(t.state.proofs) == {p["n"] for p in last["payments"]}
@@ -350,7 +350,11 @@ def shielded(quote):
 def test_shield_then_parser_through_the_orchestrator(tmp_path):
     said, reply = "john 50 to 9123 4567", "the number please"
     shield, parser = FakeParser(shielded(said)), FakeParser(tools(PAYEES), asks(q(1, "Where should it go?", *JOHNS, ("number", "9123 4567"))))
-    orc = Orchestrator(db_path=tmp_path / "o.db", parser=RuleParser(), flow=agent_flow.run, clients=agent_flow.Clients(shield=shield, parser=parser))
+    heard = {"n": 1, "words": [said], "status": "go", "action": "pay", "payee": {"said": "john", "chosen": None}, "number_said": "9123 4567", "bank_said": None,
+             "amount": {"said": "50", "value": "50.00", "of_payment": None, "times": "1", "minus": []}, "source": {"said": None, "chosen": None, "from_payment": None}}
+    blind = FakeParser({"payments": [heard]}, {"payments": [heard]})
+    clients = agent_flow.Clients(shield=shield, parser=parser, blind=blind)
+    orc = Orchestrator(db_path=tmp_path / "o.db", parser=RuleParser(), flow=agent_flow.run, clients=clients)
     s = orc.start(said)
     assert s.state == SessionState.NEEDS_CLARIFICATION and len(s.view()["questions"][0]["options"]) == 4
     with read_session(orc.db_path) as db:
@@ -362,5 +366,5 @@ def test_shield_then_parser_through_the_orchestrator(tmp_path):
     parser.turns = [final(pay(1, said, "john", None, "50", number="9123 4567"))]
     s = orc.reply(s.session_id, [ReplyItem(question_id=1, text=reply)])
     assert json.loads(parser.last()[0]["content"])["replies"] == [{"question": 1, "tapped": None, "typed": reply}]
-    assert s.state == SessionState.FROZEN and not s.drafts          # Phase V is not built: it fails closed
-    assert not shield.turns and not parser.turns
+    assert s.state == SessionState.AWAITING_CONFIRMATION and s.drafts[0].payee_id == "PN-91234567"
+    assert not shield.turns and not parser.turns and not blind.turns

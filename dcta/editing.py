@@ -87,6 +87,8 @@ def edit_recipient(draft: TransactionDraft, bank: BankView, number: str, bank_na
         raise EditRejected("recipient", "Choose one of the banks in the list.")
     update = {"payee_id": account_payee_id(new_bank, value), "payee_account_masked": masked_account(new_bank, value),
               "rail": "Internal" if new_bank == "VoicePay" else "FAST", "recipient": {"bank": new_bank, "account": value}}
+    if draft.payee_display == draft.payee_account_masked:        # v3: no name was given, so the masked account is what is shown
+        update["payee_display"] = update["payee_account_masked"]
     return update, draft.payee_account_masked, masked_account(new_bank, value)
 
 
@@ -136,6 +138,31 @@ def apply_edit(draft: TransactionDraft, bank: BankView, source_account: str | No
         raise EditRejected("draft", "Nothing was changed.")
     edited = list(dict.fromkeys(draft.edited + [r.field for r in records]))
     return draft.model_copy(update={**update, "edited": edited}), records
+
+
+# Which draft fields an entry in `edited` covers.
+_COVERS = {"source_account": ("source_account_id", "source_account"), "amount": ("amount",), "reference": ("reference",),
+           "recipient": ("payee_id", "payee_display", "payee_account_masked", "recipient", "rail", "registered_name")}
+
+
+def recalculate(drafts: list[TransactionDraft], cents: dict[str, int]) -> list[TransactionDraft]:
+    """Pipeline v3: the drafts with the amounts code worked out again (`cents`: draft_id -> cents)."""
+    return [d if cents.get(d.draft_id, to_cents(d.amount)) == to_cents(d.amount)
+            else d.model_copy(update={"amount": float(fmt(cents[d.draft_id]))}) for d in drafts]
+
+
+def unedited_problems(drafts: list[TransactionDraft], originals: list[TransactionDraft], recalculated: set[str]) -> list[str]:
+    """Pipeline v3: fields that differ from the first confirmed drafts although the customer did not edit them. `recalculated`: the
+    drafts whose amount follows from an edited one."""
+    first = {o.draft_id: o for o in originals}
+    if [d.draft_id for d in drafts] != [o.draft_id for o in originals]:
+        return ["the payments are not the ones first confirmed"]
+    out = []
+    for d in drafts:
+        free = {"edited"}.union(*(_COVERS[e] for e in d.edited)) | ({"amount"} if d.draft_id in recalculated else set())
+        now, then = d.model_dump(exclude=free), first[d.draft_id].model_dump(exclude=free)
+        out += [f"{d.draft_id}: {k} changed" for k in now if now[k] != then[k]]
+    return out
 
 
 def cap_message(payee: str, cap_cents: int, left_cents: int, hours: int, until: str) -> str:

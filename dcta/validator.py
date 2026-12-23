@@ -23,6 +23,10 @@ EXPECTED_RAIL = {"own_transfer": {"Internal"}, "payee_transfer": {"Internal", "F
                  "add_payee": {"Payee setup"}, "account_transfer": {"Internal", "FAST"}}
 
 
+# Checks that look for a value in the customer's words. In live mode dcta/proof.py takes their place.
+WORD_CHECKS = {"amount_grounded", "payee_grounded", "source_grounded", "bank_grounded", "one_time_name_grounded", "new_payee_name_grounded",
+               "new_payee_account_grounded", "new_payee_biller_grounded", "new_payee_bank_grounded"}
+
 # Clause boundaries for `pairing`: commas/periods not inside a number, semicolons, and joining words.
 _CLAUSE_BREAK = re.compile(r",(?!\d)|;|\.(?!\d)|\band\b|\bthen\b|\balso\b")
 
@@ -161,6 +165,16 @@ def _check_balances(drafts: list[TransactionDraft], bank: BankView, add) -> None
         add("within_balance", True, f"{bank.account_by_id(acc_id).name}: total {display(total)} vs balance {display(have)}")
 
 
+def short_of_money(drafts: list[TransactionDraft], bank: BankView) -> TransactionDraft | None:
+    """The first payment its account can't cover, counted as `within_balance` counts."""
+    for i, d in enumerate(drafts, 1):
+        fits: list[bool] = []
+        _check_balances(drafts[:i], bank, lambda name, ok, detail: fits.append(ok))
+        if not all(fits):
+            return d
+    return None
+
+
 def _pair_payments(user_words: list[str], drafts: list[TransactionDraft], bank: BankView) -> list[tuple[bool, str]]:
     """Each amount must sit closer to its own payee than to another draft's payee.
 
@@ -209,8 +223,13 @@ def _pair_payments(user_words: list[str], drafts: list[TransactionDraft], bank: 
     return results
 
 
-def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankView) -> ValidationReport:
-    """`bank` is the customer's read-only data; its balances are what `within_balance` checks against."""
+def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankView,
+             proof_checks: list[Check] | None = None) -> ValidationReport:
+    """`bank` is the customer's read-only data; its balances are what `within_balance` checks against.
+    `proof_checks` (live mode, from proof.check): they replace the word checks, no_extra_drafts and pairing, which need `user_words`.
+    KYC, action, rail, currency, format and balance are checked the same way in both modes."""
+    if proof_checks is not None:
+        user_words = []
     real_bank, bank = bank, bank.with_new_payees(drafts)         # F4: a payment may be to a payee this payload saves
     text = "\n".join(user_words)
     low = " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", text.lower())) + " "
@@ -218,6 +237,8 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
     proxies = set(extract_proxies(text))
     checks: list[Check] = []
     def add(name, ok, detail, source="words"):
+        if proof_checks is not None and name in WORD_CHECKS:
+            return
         checks.append(Check(name=name, passed=bool(ok), detail=detail, source=source))
 
     kyc = bank.customer["kyc_status"]
@@ -317,5 +338,6 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
 
     for ok, detail in _pairing(user_words, drafts, bank):
         add("pairing", ok, detail)
+    checks += proof_checks or []
 
     return ValidationReport(passed=all(c.passed for c in checks), checks=checks)

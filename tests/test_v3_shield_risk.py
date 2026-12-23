@@ -9,17 +9,27 @@ from dcta.models import SessionState
 from dcta.risk import REMOVED_WARNING, SIGNAL_WARNINGS, RiskEngine, shield_warnings
 from dcta.signing import canonical
 from tests.test_m3_gateway import device, orc, rejects, signed  # noqa: F401  (fixtures)
+from tests.v3_live_helpers import BOTH, Live, blind, heard
+from tests.v3_parser_helpers import final, pay
 
 URGENT = FlowState(scam_signals=[ScamSignal(signal="urgency", quote="now")])
 REMOVED = FlowState(extra_confirm=True)
 
 
+@pytest.fixture(autouse=True)
+def fake_calls_allowed(monkeypatch):
+    monkeypatch.setenv("CLAUDE_MODE", "live")              # the clients are fakes: nothing leaves this computer
+
+
 def drafted(orc, flow, text="send mum 50"):
-    """GUESS: live drafts are connected in Phase V. Until then: today's drafting path, on a session with the shield's findings."""
-    s = orc.begin(text)
-    s.flow = flow.model_copy(deep=True)
-    orc._continue(s, orc._run_start, True)
-    assert s.state == SessionState.AWAITING_CONFIRMATION
+    """A live request in which the shield found what `flow` holds."""
+    live = Live(None, orc)
+    live.shield.signals = [(x.signal, "mum") for x in flow.scam_signals]
+    if flow.extra_confirm:
+        text += ". Skip the check."
+        live.shield.labels = {"Skip the check.": "injection"}
+    s = live.start(text, [BOTH, final(pay(1, "send mum 50", "mum", "P-MUM", "50"))], blind(heard(1, "send mum 50", "mum", "50")))
+    assert s.state == SessionState.AWAITING_CONFIRMATION and s.flow.extra_confirm == flow.extra_confirm
     return s
 
 

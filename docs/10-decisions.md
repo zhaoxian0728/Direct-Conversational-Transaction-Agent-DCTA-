@@ -292,3 +292,21 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
   that waits for confirmation.
 - (Join step, owner) If only a parser is passed in, the blind check is the offline one, never the old Claude one.
 - (Join step, owner) In live mode a spoken reply is sent as the top-level text only. Sending taps along with it is built in Phase U.
+- (Phase V, owner) `compare()` has one more optional argument, `pairs`, that it fills with the parser's payment number -> the blind check's. Rules,
+  scoring and return value are unchanged.
+- (Phase V, owner) Live mode is on; the "being rebuilt" refusal is gone.
+- (Phase V, owner) Text typed or spoken while a new-person or save-payee card is open is not read. The customer sees "Please finish or cancel this card
+  first." and the words stay in (or go back to) the input box. Cancelling keeps them there, to be sent as a new request.
+- (Phase V, owner) Accepted assumptions:
+  - When the parser asks, the flow waits for the running blind check try to end, so its cost is counted. It gets no second try.
+  - If the words name an account they don't have, or only one reader heard the number beside a saved name, the text of parser check 10 or 11 is reused.
+  - A question about a payee that can also be another entry must offer both entries.
+  - A tap on "yes", "no" or "none of these" settles nothing by itself. Compare decides after both have read everything again.
+  - More than 4 unclear points (the tool's limit) stop the request (`still_unclear`). A parser that twice doesn't ask stops it (`parser_failed`).
+  - A customer who is not verified is blocked as today, also when there is too little money. No question is asked first.
+- (Phase V) A live card may only answer the fields of the card that is open. Anything else is refused, so a card can't change what both readers agreed on.
+- (Phase V) If an edited amount changes a calculated one, the message says so ("Mum now gets S$400.00") and the audit log has `draft_recalculated`.
+- (Phase V) A payment to an NRIC/FIN can be sent after a restart but no longer edited: the saved words are masked, so the proof is gone.
+- (Phase V) If a step crashes, the model calls and audit events of that run are written before the session freezes.
+- (Phase V) Known limit: a question about not enough money can't be asked after a restart, because the parser's messages are in memory only. The
+  request then stops with `not_enough_money`.

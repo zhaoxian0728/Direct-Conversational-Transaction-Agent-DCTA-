@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from collections.abc import Callable
 from functools import lru_cache
 from typing import Any
 
@@ -18,14 +19,16 @@ import anthropic
 from pydantic import ValidationError
 
 from . import config
-from .agent_models import AskCustomer, FlowResult, FlowState, ParserAnswer, PendingAsk
+from .agent_models import AskCustomer, FlowResult, FlowState, ParserAnswer, PendingAsk, Unclear
 from .bank import BankView
 from .conversation import NONE_DRAWN
+from .differences import not_asked
 from .llm_client import LlmRequest, call
 from .models import Account, Payee
 from .parser import echo_content, tool_calls
 from .parser_check import ACCOUNT_STOP, KIND_OF_PAYEE, Checked, check, may_ask_account, rounds_left
 from .parser_questions import QuestionRefused, show
+from .paynow import mask_long_numbers
 from .provenance import escape
 
 TRIES = 2                                # per model call: one retry, ours, so the SDK's own are off
@@ -35,7 +38,6 @@ NONE_TAPPED = NONE_DRAWN.replace(" ", "_")          # "none_of_these"
 LIST_AGAIN = "You have already called this tool in this request. Use the list you have."
 LOOK_FIRST = "Not shown to the customer. Look things up first, then ask everything in one ask_customer call."
 ONE_ASK = "Not shown to the customer. Put every question in one ask_customer call."
-_LONG_NUMBER = re.compile(r"(?<![\w.])\d(?:[ -]?\d){6,}(?!\w|\.\d)")
 
 
 class _Stop(Exception):
@@ -233,20 +235,27 @@ def _ask(state: FlowState, block: Any, bank: BankView) -> FlowResult | None:
         except ValidationError as e:
             raise QuestionRefused(f"The input does not fit the tool ({e.error_count()} problems).") from e
         about_accounts = [q for q in ask.questions if any(o.kind == "account" for o in q.options)]
-        if about_accounts and not may_ask_account(state) and (rounds_left(state) or len(about_accounts) == len(ask.questions)):
+        if state.must_ask:                                  # the reserved round: the parser's own 3 do not count here
+            if missed := not_asked(ask, state.unclear):
+                raise QuestionRefused(f"Ask about every point, offering all it names. Still to do: {missed}")
+        elif about_accounts and not may_ask_account(state) and (rounds_left(state) or len(about_accounts) == len(ask.questions)):
             raise QuestionRefused(ACCOUNT_STOP.format(n=about_accounts[0].payment))
-        if not rounds_left(state):
+        elif not rounds_left(state):
             raise _Stop("clarification_limit")
         ids = show(ask, state, bank)
     except QuestionRefused as e:
         _failed(state, [str(e)])
         _user(state, [_result(block, escape(str(e)), True)])
         return None
-    state.ask_rounds += 1
-    state.account_tries += bool(about_accounts)
+    if state.must_ask:
+        state.must_ask, state.validation_questions = False, state.validation_questions + ids
+        state.validation_rounds += 1
+    else:
+        state.ask_rounds += 1
+        state.account_tries += bool(about_accounts)
     state.failed_checks, state.told = 0, []
     state.pending_ask = PendingAsk(tool_use_id=block.id, question_ids=ids)
-    _log(state, "parser_asked", {"round": state.ask_rounds, "questions": [q.question for q in ask.questions]})
+    _log(state, "parser_asked", {"round": state.ask_rounds + state.validation_rounds, "questions": [q.question for q in ask.questions]})
     return FlowResult(kind="ask", state=state)
 
 
@@ -263,15 +272,12 @@ def _send_back(state: FlowState, texts: list[str]) -> None:
     _user(state, f"<check_result>{escape(chr(10).join(texts))}</check_result>")
 
 
-def _finish(state: FlowState, answer: ParserAnswer, checked: Checked) -> FlowResult | None:
-    """The check passed. GUESS until Phase V: the payments without an account are dropped here; compare will need them first."""
+def _finish(state: FlowState, answer: ParserAnswer, checked: Checked) -> None:
+    """The check passed. The payments without an account stay in the answer: compare needs them, and takes them out."""
     state.parser_answer, state.parser_message = answer, checked.message
     state.settled, state.dropped, state.proofs = checked.settled, checked.dropped, checked.proofs
     state.failed_checks = 0
     _log(state, "parser_answer", {"answer": answer.model_dump(), "dropped": checked.dropped, "message": checked.message})
-    if answer.payments and len(checked.dropped) == len(answer.payments):
-        return FlowResult(kind="nothing_to_do", state=state, message=checked.message)
-    return None
 
 
 def _check(state: FlowState, answer: ParserAnswer, bank: BankView) -> Checked | None:
@@ -298,23 +304,27 @@ def _check(state: FlowState, answer: ParserAnswer, bank: BankView) -> Checked | 
 
 
 def _log(state: FlowState, event: str, data: dict) -> None:
-    state.log.append({"event": event, "data": _mask(data)})
-
-
-def _mask(obj: Any) -> Any:
-    """Account and phone numbers in this module's audit entries keep their last 4 digits (docs/10, 2026-12-24)."""
-    if isinstance(obj, str):
-        return _LONG_NUMBER.sub(lambda m: "****" + re.sub(r"\D", "", m.group(0))[-4:], obj)
-    if isinstance(obj, dict):
-        return {k: _mask(v) for k, v in obj.items()}
-    return [_mask(v) for v in obj] if isinstance(obj, (list, tuple)) else obj
+    state.log.append({"event": event, "data": mask_long_numbers(data)})
 
 
 # ---------- the step ----------
 
 def step(state: FlowState, bank: BankView, client: Any) -> FlowResult | None:
+    return _until_stopped(state, lambda: _loop(state, bank, client))
+
+
+def ask_about(state: FlowState, points: list[Unclear], bank: BankView, client: Any) -> FlowResult:
+    """The one reserved round (docs/11 section 3.4): the parser must ask the customer about these points. Until its question is
+    shown no answer is taken, so it can't switch silently. GUESS: refusing to ask twice stops with parser_failed."""
+    state.unclear, state.must_ask = points, True
+    _forget_answer(state)
+    _send_back(state, [p.text for p in points])
+    return _until_stopped(state, lambda: _turns(state, bank, client))
+
+
+def _until_stopped(state: FlowState, work: Callable[[], FlowResult | None]) -> FlowResult | None:
     try:
-        return _loop(state, bank, client)
+        return work()
     except _Stop as e:
         _forget_answer(state)
         return FlowResult(kind="stop", state=state, stop_reason=e.reason, detail=e.detail)
@@ -327,6 +337,10 @@ def _loop(state: FlowState, bank: BankView, client: Any) -> FlowResult | None:
         _resume(state)
     elif state.parser_answer is not None:                   # nothing new for the parser in this run
         return None
+    return _turns(state, bank, client)
+
+
+def _turns(state: FlowState, bank: BankView, client: Any) -> FlowResult | None:
     while True:
         response, calls, answer = _ask_model(state, client)
         state.parser_messages.append({"role": "assistant", "content": echo_content(response.content)})
@@ -335,6 +349,12 @@ def _loop(state: FlowState, bank: BankView, client: Any) -> FlowResult | None:
             if result is not None:
                 return result
             continue
+        if state.must_ask:
+            texts = [p.text for p in state.unclear]
+            _failed(state, texts)
+            _send_back(state, texts)
+            continue
         checked = _check(state, answer, bank)
         if checked is not None:
-            return _finish(state, answer, checked)
+            _finish(state, answer, checked)
+            return None

@@ -95,10 +95,11 @@ def _new_draft(**kw) -> TransactionDraft:
 
 
 def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView,
-            typed_answers: Collection[str] = ()) -> tuple[list[TransactionDraft], list[Clarification]]:
+            typed_answers: Collection[str] = (), owners: dict[str, int] | None = None) -> tuple[list[TransactionDraft], list[Clarification]]:
     """`answers`: click answers by clarification_id. `typed_answers`: ids the customer answered by typing
     (those answers are already in the re-parsed intents). A typed reply to the amount question counts as
-    the customer's confirmation, so the 50 vs 50,000 question is not asked again for that intent."""
+    the customer's confirmation, so the 50 vs 50,000 question is not asked again for that intent.
+    `owners` (pipeline v3) is filled in for the caller: draft_id -> the payment number it belongs to."""
     accounts, payees, paynow = bank.accounts, bank.payees, bank.paynow
     drafts: list[TransactionDraft] = []
     questions: list[Clarification] = []
@@ -114,7 +115,10 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
             continue
 
         if isinstance(intent, CheckedIntent):          # pipeline v3: the parser check has settled names and amounts
-            drafts += _checked_payment(i, intents, answers, bank, ask)
+            made = _checked_payment(i, intents, answers, bank, ask)
+            drafts += made
+            if owners is not None:
+                owners.update({d.draft_id: intent.n for d in made})
             continue
 
         # ---------- destination ----------
