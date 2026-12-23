@@ -74,11 +74,15 @@ blocks) stays in memory only.
 - A masked card number (`****1111`) in the customer's words is never used as a payee's number. The save-payee card opens with that field empty,
   so the customer types it.
 
-**Merge (join step)**
-- The mic still sends answers to the old `/answer` path (`answer_text()` in `dcta/speech.py`), which refuses open live questions. It must use
-  `Orchestrator.reply()` for them.
+**Merge (join step), done**
+- In live mode a recording that names a `session_id` goes to `Orchestrator.reply()` as the top-level text, never to `answer_text()`.
 
 **Phase V**
+- Live mode refuses every request ("Live mode is being rebuilt. Nothing was sent.") until this phase is done. When the blind check and compare
+  work: set `agent_flow.CONNECTED` to True, and delete `agent_flow.rebuilding()`, `REBUILDING` and their tests.
+- **Lost call logs.** If a step raises an unexpected error, `Orchestrator._run_flow()` never gets the state back, so the model calls and audit events
+  of that run are not written and their cost is missing from the stats. The request still freezes and no money moves. Write them before
+  freezing, with a test.
 - **Required before deployment (owner, 2026-12-24): mask bank account numbers in saved sessions, audit logs and ids, with a test.** Today only
   NRIC/FIN and card numbers are masked. A one-time account number is saved in full in `recipient.account`, in the id `AC-HB-1234567890`
   (session, audit log, ledger) and in the customer's words. The S$500 cap in `risk.py` counts by that id, so a masked id must still be
@@ -95,6 +99,12 @@ blocks) stays in memory only.
 - Use `Orchestrator._assess()` for risk: it passes the shield's findings and adds the warnings with the tick.
 
 **Phase U**
+- The mic: while live questions are open the page sends `{"type": "start", "session_id": ...}` without a `clarification_id`. It does not do so yet,
+  so a recording would start a new request.
+- **Taps with a spoken reply** (owner, 2026-12-24). Today only the words are sent, so an answer already tapped in that round is lost and the
+  words count for every open question. This needs a change in `dcta/speech.py` as well as the page, and Phase U may edit `speech.py` for it: the
+  start message carries the taps, and the server checks them with the same rules as `/reply`. Test: tap one answer, speak the other, and both
+  are kept.
 - The confirmation screen shows the full typed account number for every unsaved bank account, with or without a name (owner, 2026-12-24). Saved
   payees stay masked.
 - `card.saved_payees` ("Choose a saved payee") and `card.skip` (the skip button's text) are on the live number and save-payee cards only.

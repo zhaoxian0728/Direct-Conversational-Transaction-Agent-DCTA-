@@ -1,7 +1,7 @@
 """Speech relay (M5): browser mic -> WS /api/voice -> this module -> Deepgram Nova-3 -> captions back.
 
 The final transcript goes into exactly the same pipeline as typed text (`Orchestrator.start`, or
-`answer_text` when a clarifying question is open). This module drafts nothing and writes no DB table:
+`answer_text` when a clarifying question is open; `Orchestrator.reply` in live mode). This module drafts nothing and writes no DB table:
 it reads bank data for keyterms, saves the recording as `data/audio/<sha256>.webm` and hands the audio's
 hash to the orchestrator, which logs `audio_received` through the audit log.
 
@@ -13,6 +13,9 @@ WS protocol (JSON text frames plus binary audio):
   browser -> server: {"type":"start", "session_id"?, "clarification_id"?}, audio chunks, {"type":"stop"}
   server -> browser: ready | caption {text, final} | stopping {reason} | final {transcript, session}
                      | empty {message} | error {message, partial}
+
+Live mode (pipeline v3): while questions are open the start frame has only the `session_id`. The words are then the reply to every
+open question, and go through the shield like typed ones.
 
 Field dictation (F3): {"type":"start", "mode":"field", "field":"number"|"name"|"amount"|"note", "session_id"?}.
 The words go back to the page as `field {field, words, value}` and are **not** handed to the orchestrator as a request
@@ -259,7 +262,7 @@ def field_value(field: str, words: str) -> str:
     return " ".join(words.split())
 
 
-def _parse_start(msg: dict) -> dict | None:
+def _parse_start(msg: dict, live: bool) -> dict | None:
     if msg.get("text") is None:
         return None                                    # audio before "start"
     try:
@@ -276,7 +279,8 @@ def _parse_start(msg: dict) -> dict | None:
         return {"session_id": sid, "clarification_id": None, "mode": "field", "field": field}
     if start.get("mode") not in (None, "request"):
         return None
-    if (sid is None) != (cid is None) or not all(isinstance(v, str) for v in (sid, cid) if v is not None):
+    alone = live and cid is None                       # live questions have no clarification_id: all are answered together
+    if ((sid is None) != (cid is None) and not alone) or not all(isinstance(v, str) for v in (sid, cid) if v is not None):
         return None
     return {"session_id": sid, "clarification_id": cid, "mode": "request", "field": None}
 
@@ -288,7 +292,7 @@ async def relay(ws, orc, open_stt: SttFactory) -> None:
         return
     await ws.accept()
     try:
-        start = _parse_start(await _receive(ws, START_TIMEOUT_S))
+        start = _parse_start(await _receive(ws, START_TIMEOUT_S), live=orc.flow is not None)
         if start is None:
             await ws.close(code=1008)
             return
@@ -393,7 +397,9 @@ async def _hand_over(ws, orc, start: dict, text: str, audio: bytes, duration_s: 
         return
     info = await asyncio.to_thread(save_audio, audio, duration_s)
     try:
-        if start["clarification_id"]:
+        if start["session_id"] and orc.flow is not None:   # live mode: never answer_text(), which skips the shield agent
+            s = await asyncio.to_thread(orc.reply, start["session_id"], [], text, False, info.audit_data())
+        elif start["clarification_id"]:
             s = await asyncio.to_thread(orc.answer_text, start["session_id"], start["clarification_id"], text, False,
                                         info.audit_data())
         else:

@@ -155,7 +155,7 @@ def index():
 
 @app.get("/api/info")
 def info():
-    return {"parser": orc.parser.name, "blind_mode": getattr(orc.blind, "mode", "live"),
+    return {"parser": orc.parser_name, "blind_mode": orc.blind_mode,
             "simulate_parser_error": orc.simulate_parser_error,
             "voice": "deepgram" if config.voice_enabled() else "off"}
 
@@ -163,7 +163,7 @@ def info():
 @app.get("/api/stats")
 def api_stats():
     """Presenter: today's request latency and Claude usage/cost (read-only)."""
-    return {**stats.today(orc.db_path), "parser": orc.parser.name, "blind_mode": getattr(orc.blind, "mode", "live")}
+    return {**stats.today(orc.db_path), "parser": orc.parser_name, "blind_mode": orc.blind_mode}
 
 
 @app.get("/health")

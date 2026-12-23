@@ -285,3 +285,10 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Owner, 2026-12-24) Known limit, left as it is: about 1 in 10 bank account numbers of 10 digits followed by a 4 digit amount pass the card checksum
   together and are masked ("123-456-7890 1005" becomes "****1005"). Nothing is exposed; the customer gives both numbers again. Asking for the card
   shape there too would leave an oddly spaced card number on its own readable.
+- (Join step, owner) Until Phase V is done, live mode (`claude`, or `auto` with a key) refuses every request with "Live mode is being rebuilt. Nothing
+  was sent." and calls no model. The old Claude classes run only when a test or `evals/run.py` passes them in, until Phase E removes them.
+- (Join step, owner) That refusal ends the request as a normal `CANCELLED`, without the error state, so the page shows no "Try again" button.
+- (Join step, owner) When the app starts in live mode, requests left open by offline mode end ("Please send that again. Nothing was sent."), also one
+  that waits for confirmation.
+- (Join step, owner) If only a parser is passed in, the blind check is the offline one, never the old Claude one.
+- (Join step, owner) In live mode a spoken reply is sent as the top-level text only. Sending taps along with it is built in Phase U.

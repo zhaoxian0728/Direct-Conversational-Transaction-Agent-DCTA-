@@ -1,6 +1,7 @@
 """Pipeline v3: the live-mode flow (docs/11 section 1). Plain functions over one state object. No database access.
 
-The orchestrator calls run(), saves the returned state and writes the audit event. The steps are filled in by phases S, P and V, and `CONNECTED` stays False until the Merge step, so live mode still uses the old classes.
+The orchestrator calls run(), saves the returned state and writes the audit event. The blind check and compare are still missing, so
+`CONNECTED` stays False until Phase V and live mode refuses every request with rebuilding(). Only tests call run() until then.
 """
 from __future__ import annotations
 
@@ -15,7 +16,8 @@ from .conversation import Conversation, Said, Unanswered
 from .provenance import _flat
 from .shield_check import NEUTRAL_MESSAGE, Part, Verdict
 
-CONNECTED = False            # the Merge step turns this on
+CONNECTED = False            # Phase V turns this on: no payment may go through without the blind check
+REBUILDING = "Live mode is being rebuilt. Nothing was sent."
 
 
 @dataclass
@@ -133,6 +135,11 @@ def blind(state: FlowState, bank: BankView, clients: Clients) -> FlowResult | No
 
 def compare(state: FlowState, bank: BankView, clients: Clients) -> FlowResult | None:
     raise NotImplementedError("Phase V")
+
+
+def rebuilding(state: FlowState, bank: BankView, clients: Clients) -> FlowResult:
+    """Live mode until Phase V: no agent is called and every request ends here."""
+    return FlowResult(kind="nothing_to_do", state=state, message=REBUILDING, detail={"cause": "live_mode_not_connected"})
 
 
 def run(state: FlowState, bank: BankView, clients: Clients) -> FlowResult:
