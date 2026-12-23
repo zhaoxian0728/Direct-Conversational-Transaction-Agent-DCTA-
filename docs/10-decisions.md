@@ -320,6 +320,9 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Account masking) GUESSES, open: in free text, 8 or more digits count as an account number unless they are a mobile number on its own, an amount with
   cents, a date or a biller reference. An amount or mobile number right beside other digits is masked with them. A number written in words
   ("one two three...") is not masked in the transcript.
-- (Found in Phase V, not changed) Offline mode, also before v3: if a customer first types a wrong number on the number card ("12") and then the right
-  one, the offline blind check reads the wrong one as the amount and freezes the request. It fails closed. An account number typed with
-  dashes ("123-456-7890") on that card also freezes the request there; plain digits and spaces work.
+- (Owner, 2026-12-24) Offline number card, fixed. An account number may be typed with dashes and spaces: it is kept as plain digits for the checks. A new
+  number replaces the one given before for that payment, on the card or as a message, so an old "12" is no longer read as the amount. The
+  audit log keeps every answer. The live card already did both. No other offline behaviour changed.
+- (Number card) A message with more than a number in it ("make it 60") is not replaced and still counts for the blind check.
+- (Found, not changed) Offline, a dashed account number in the first request itself ("send jayden 50 at harbour bank 123-456-7890") still freezes. It
+  fails closed.

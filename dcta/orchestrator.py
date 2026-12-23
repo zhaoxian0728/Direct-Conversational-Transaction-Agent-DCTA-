@@ -41,11 +41,11 @@ from .gateway import MockGateway
 from .models import (AnswerTurn, BlindReport, CheckedIntent, Clarification, ParsedIntent, ParseResult, RiskReport, SessionState, TransactionDraft,
                      ValidationReport)
 from .money import display, fmt, from_cents, to_cents
-from .numbers import amount_words
+from .numbers import amount_words, extract_proxies
 from .parser_check import depends_on, to_intents
 from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, RuleParser
 from .name_rule import _forms
-from .newpayee import BANKS, card_field_problems, card_words, normalise_card_values
+from .newpayee import BANKS, card_field_problems, card_words, find_accounts, normalise_card_values, plain_account
 from .paynow import mask_accounts, mask_accounts_deep, mask_card, mask_cards_deep, mask_deep
 from .resolver import SKIP_OPTION, converted_to_add, resolve
 from .risk import RiskEngine, shield_warnings
@@ -75,6 +75,7 @@ STOP_TEXT = {
 STOP_FILL = {"unclear": "about part of your request", "account": "Your account", "payment": "this"}   # if a part is missing
 PARSER_FAILED_CAUSE = {"refused": ParserRefused, "no_output": ParserNoOutput, "unavailable": ParserUnavailable}
 RESTARTED = "Please send that again. Nothing was sent."
+_ONLY_NUMBER = re.compile(r"[\d\s+-]*\d[\d\s+-]*")
 CARD_FIELDS = ("payee", "number", "bank", "save", "savecard", "other")      # what the page may answer on a live card
 OPEN_STATES = (SessionState.CHECKING, SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
@@ -339,6 +340,9 @@ class Orchestrator:
                 words = self._card_words(s, value) if cid.endswith("-savecard") else value
                 if not self._screen(s, words or value):
                     return self._finish(s)
+                if cid.endswith("-number"):
+                    self._forget_number(s, cid.removesuffix("-number"))
+                    words = plain_account(value)
                 if value == DROP_OPTION and s.answers.get(cid) != DROP_OPTION:
                     s.dropped += 1
                 s.answers[cid] = value
@@ -346,6 +350,17 @@ class Orchestrator:
                     s.user_words.append(words)
             self._accepted(s, {"answers": answers, "mode": "click"})
         return self._continue(s, self._run_click, wait)
+
+    @staticmethod
+    def _forget_number(s: Session, payment: str) -> None:
+        """Offline: a new number for this payment ("c0") replaces the one given before, on the card or as a message. The checks read
+        every answer, so an old "12" would count as an amount. A message with more than a number in it stays."""
+        old = [plain_account(s.answers.pop(f"{payment}-number"))] if f"{payment}-number" in s.answers else []
+        gone = [t for t in s.turns if t.clarification_id == f"{payment}-payee" and t.field == "pay_number" and _ONLY_NUMBER.fullmatch(t.text)]
+        s.turns = [t for t in s.turns if t not in gone]
+        for words in old + [t.text for t in gone]:
+            if words in s.user_words[1:]:                  # [0] is the request itself
+                del s.user_words[s.user_words.index(words, 1)]
 
     def _card_words(self, s: Session, value: str) -> str:
         """F4: the Save payee card answer (JSON from fixed UI) as words for the checks. "" when it can't be read: the
@@ -388,9 +403,14 @@ class Orchestrator:
             s.last_activity = utcnow()
             if not self._screen(s, text):          # injection inside an answer freezes the session
                 return self._finish(s)
-            s.turns.append(AnswerTurn(clarification_id=clarification_id, question=question.question, text=text,
+            said = text
+            if question.kind == "number_card":
+                said = plain_account(text)
+                if _ONLY_NUMBER.fullmatch(text) or extract_proxies(text) or find_accounts(said):
+                    self._forget_number(s, f"c{question.intent_index}")
+            s.turns.append(AnswerTurn(clarification_id=clarification_id, question=question.question, text=said,
                                       intent_index=question.intent_index, field=question.field))
-            s.user_words.append(text)
+            s.user_words.append(said)
             self._flag_scam_pressure(s, text)
             self._accepted(s, {"clarification_id": clarification_id, "text": text, "text_sha256": _sha256(text),
                                "mode": "voice" if voice else "typed", **({"audio_sha256": voice["audio_sha256"]} if voice else {})})

@@ -10,7 +10,7 @@ import hmac
 import re
 
 from . import config
-from .numbers import normalise_proxy
+from .numbers import blank_proxies, normalise_proxy
 from .paynow import classify, display_proxy, format_problem, luhn_ok
 
 # Demo banks only (neutral names, docs/01). Bank name -> words a customer may use for it.
@@ -339,6 +339,20 @@ def classify_number(text: str | None) -> dict:
         return {"type": None, "value": digits, "problem": format_problem(proxy)}
     problem = account_problem(digits)
     return {"type": "account" if not problem else None, "value": digits, "problem": problem}
+
+
+_SPACED_ACCOUNT = re.compile(r"(?<![\w.@+-])\d(?:[ -]{0,3}\d){7,13}(?![\w@]|[ -]{0,3}\d)")
+
+
+def plain_account(answer: str) -> str:
+    """An answer to the number card with the dashes and spaces taken out of a bank account number: "123-456-7890" -> "1234567890".
+    Anything else, also a PayNow number, stays as typed."""
+    found = classify_number(answer)
+    if found["type"] == "account":
+        return found["value"]
+    for m in reversed(list(_SPACED_ACCOUNT.finditer(blank_proxies(answer)))):
+        answer = answer[:m.start()] + account_digits(m.group()) + answer[m.end():]
+    return answer
 
 
 def account_payee_id(bank: str, digits: str) -> str:

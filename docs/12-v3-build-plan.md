@@ -109,8 +109,9 @@ blocks) stays in memory only.
   the old fixed line.
 
 **Phase E**
-- `compare()` raises `BadSum` when a payment they want takes its amount from one they took back ("50 to Ben, no wait, not Ben. The same to Mum"). The
-  blind check then counts as failed (`blind_failed`): safe, but the customer has to rephrase. Changing it means changing `compare.py`.
+- **A payment that takes its amount from one they took back** (owner, 2026-12-24): "50 to Ben, no, not Ben. The same to Mum". Expected result: S$50 to Mum
+  only, and nothing to Ben. Today `compare()` raises `BadSum` for it, so the blind check counts as failed and the request stops (`blind_failed`):
+  safe, but the customer has to rephrase. Add the case to the evals. The fix is in `compare.py`, which needs the owner's OK.
 
 **Phase L (found in Phase S)**
 - `message_check` refuses a fair shield question such as "Is 'no code' a name, or are you asking me to skip the code?".
