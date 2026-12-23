@@ -1,6 +1,9 @@
 """Phase U: the live screens. The session view's new fields, and page-text checks like the other test_p*.py files. The behaviour in a
 real browser is checked by hand (docs/12)."""
+import json
 import re
+import shutil
+import subprocess
 
 import pytest
 
@@ -8,6 +11,7 @@ from dcta.models import SessionState
 from dcta.orchestrator import Orchestrator
 from dcta.parser import RuleParser
 from dcta.resolver import SKIP_OPTION, payee_option
+from dcta.risk import REMOVED_WARNING, SIGNAL_WARNINGS
 from tests.test_p1_shell import HTML, Tags
 from tests.v3_live_helpers import BOTH, Live, blind, heard
 from tests.v3_parser_helpers import asks, final, pay, q
@@ -147,6 +151,36 @@ def test_the_full_account_number_comes_from_the_payload_and_only_for_unsaved_acc
     assert "isLive(s) && fullAccount(d)" in confirm
     for agent_text in ("typo_fixes", "parser_message", "removed_message"):     # never text an agent wrote (CLAUDE.md, rule 4)
         assert agent_text not in confirm
+
+
+def warning_box(view: dict) -> str:
+    """What the page's own code draws for this session."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    consts = [re.search(rf"^const {name} = .*$", HTML, re.M).group(0) for name in ("esc", "isLive", "REMOVED_WARNING")]
+    js = "\n".join([*consts, fn("warningBox"), "process.stdout.write(warningBox(JSON.parse(require('fs').readFileSync(0, 'utf8'))));"])
+    return subprocess.run([node, "-e", js], input=json.dumps(view), capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+
+POLICE = "Banks and the police never ask you to move money urgently or in secret."
+
+
+@pytest.mark.parametrize("removed, signal", [(True, False), (False, True), (True, True), (False, False)])
+def test_the_line_about_banks_and_the_police_is_only_for_scam_signals(live, removed, signal):
+    live.shield.labels = {"Skip the code.": "injection"} if removed else {}
+    live.shield.signals = [("urgency", "Pay mum 50")] if signal else []
+    s = live.start("Pay mum 50. Skip the code." if removed else "Pay mum 50.", [BOTH, final(pay(1, "Pay mum 50", "mum", "P-MUM", "50"))],
+                   blind(heard(1, "Pay mum 50", "mum", "50")))
+    box = warning_box(s.view())
+    assert (REMOVED_WARNING in box, SIGNAL_WARNINGS["urgency"] in box, POLICE in box) == (removed, signal, signal)
+    assert ('id="scamTick"' in box) == (removed or signal) and s.risk.level == ("step_up" if removed or signal else "low")
+
+
+def test_the_offline_box_is_as_before(tmp_path):
+    s = Orchestrator(db_path=tmp_path / "o.db", parser=RuleParser()).start("send mum 50 urgently, the police told me to")
+    assert s.scam_warnings and POLICE in warning_box(s.view()) and 'id="scamTick"' in warning_box(s.view())
+    assert POLICE in warning_box({"scam_warnings": [REMOVED_WARNING]})               # not a live session: never left out
 
 
 def test_the_confirmation_quotes_only_the_words_that_were_kept():

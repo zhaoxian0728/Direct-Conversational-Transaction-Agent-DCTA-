@@ -335,3 +335,5 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Phase U) The typo note and the parser's message are in the chat under the draft, never in the confirmation modal (no agent text there).
 - (Phase U) The offline label is in the top bar, where showing it moves nothing.
 - (Phase U) GUESS, open: after a stop, words the customer typed in the meantime are not overwritten by the restored ones.
+- (Owner, 2026-12-24) Live mode: when text was only removed and there is no scam signal, the amber box leaves out "Banks and the police never ask you to
+  move money urgently or in secret." The tick and the one-time code stay. With a scam signal, and offline, the box is unchanged.

@@ -2058,6 +2058,17 @@ function fullAccount(d) {
   const np = d.new_payee || {};
   return d.action === "account_transfer" ? (d.recipient || {}).account || "" : isAdd(d) && methodOf(np) === "bank" ? np.account || "" : "";
 }
+// The amber box with the "I understand" tick. The line about banks and the police is for scam signals: in live mode it is left out when
+// the only warning is that some text was removed. The tick is asked for in both cases.
+const REMOVED_WARNING = "Part of your message was removed. Check that this is exactly what you want.";      // dcta/risk.py REMOVED_WARNING
+function warningBox(s) {
+  const warnings = s.scam_warnings || [];
+  if (!warnings.length) return "";
+  const onlyRemoved = isLive(s) && warnings.every(w => w === REMOVED_WARNING);
+  return `<div class="warnbox"><b>Please stop and check.</b>${warnings.map(w => `<div>${esc(w)}</div>`).join("")}
+      ${onlyRemoved ? "" : "<div>Banks and the police never ask you to move money urgently or in secret.</div>"}
+      <label><input type="checkbox" id="scamTick"> I understand, and I still want to make this payment.</label></div>`;
+}
 function openConfirm(s) {
   if (!s.payload_canonical || s.state !== "awaiting_confirmation") return;
   const canonical = s.payload_canonical;
@@ -2109,11 +2120,7 @@ function openConfirm(s) {
   $("#editBtn").hidden = !((single || pair) && canEdit);
   let extra = pair ? `<div class="capbox">${CLOCK_SVG}<span><b>S$${capCents().toLocaleString("en-SG")} limit for 24 hours.</b> A payee added through the assistant can receive up to ${sgd(capCents())} in the first 24 hours after it is saved.</span></div>` : "";
   if (p.step_up_required) extra += `<div class="warnbox">After your fingerprint you'll enter a one-time code from your security token.</div>`;
-  if (s.scam_warnings && s.scam_warnings.length) {
-    extra += `<div class="warnbox"><b>Please stop and check.</b>${s.scam_warnings.map(w => `<div>${esc(w)}</div>`).join("")}
-      <div>Banks and the police never ask you to move money urgently or in secret.</div>
-      <label><input type="checkbox" id="scamTick"> I understand, and I still want to make this payment.</label></div>`;
-  }
+  extra += warningBox(s);
   $("#confirmExtra").innerHTML = extra;
   const confirm = $("#confirmBtn");
   confirm.disabled = !!$("#scamTick");
