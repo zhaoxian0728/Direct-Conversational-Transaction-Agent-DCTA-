@@ -272,3 +272,9 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Phase P) GUESSES, open: words typed in the same or a later round than a tap may change what was tapped; for a bill or card, an account-shaped number that
   the customer did not tap is taken as the bill's own number and filled in on the save-payee card; an account of their own that is not in
   their list but comes with a number is paid like any unsaved number.
+- (Owner, 2026-12-24) `paynow.mask_card()` masks a card number also when an amount or other digits stand right beside it, in both modes, and the
+  amount stays readable. Beside other digits it goes by the card's shape: one unbroken group of 15 to 19 digits, or the usual 4-4-4-4,
+  4-6-5, 4-6-4 or 4-4-4-4-3 groups with one kind of separator, a known network's first digits and length, and the checksum. Everything masked before
+  still is. Open, waiting for the owner: when two readings overlap ("4111 1111 1111 1111 110"), all of it is masked, so the amount is lost;
+  odd groupings, 13 and 14 digit cards in one piece, and an amount glued to the card stay unmasked beside other digits, as before. Also as before,
+  about 1 in 10 bank account numbers of 10 digits followed by a 4 digit amount pass the checksum together and are masked ("123-456-7890 1005").

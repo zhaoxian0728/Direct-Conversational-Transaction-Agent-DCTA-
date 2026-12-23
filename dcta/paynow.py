@@ -120,12 +120,62 @@ def luhn_ok(number: str) -> bool:
     return (sum(d[0::2]) + sum(sum(divmod(x * 2, 10)) for x in d[1::2])) % 10 == 0
 
 
-def mask_card(text: str) -> str:
-    """F4: a card number in free text (13 to 19 digits that pass the Luhn check) becomes ****1111."""
+# How a card number is written: digits per group, and the first digits and length of each network's cards. Needed only when other
+# digits touch the number, because then the checksum alone would also hit account numbers, phone numbers and amounts.
+_CARD_GROUPS = ((4, 4, 4, 4), (4, 6, 5), (4, 6, 4), (4, 4, 4, 4, 3))
+_CARD_NETWORK = re.compile(
+    r"4\d{15}(?:\d{3})?"                                                            # Visa
+    r"|5[1-5]\d{14}|2(?:22[1-9]|2[3-9]\d|[3-6]\d\d|7[01]\d|720)\d{12}"             # Mastercard
+    r"|3[47]\d{13}|3(?:0[0-5]|[689]\d)\d{11}"                                       # American Express, Diners
+    r"|(?:6011|65\d\d|64[4-9]\d|35(?:2[89]|[3-8]\d)|62\d\d)\d{12}(?:\d{3})?")      # Discover, JCB, UnionPay
+_BARE_CARD_MIN = 15                      # one unbroken group: bank accounts here have at most 14 digits
+_DIGIT_RUN = re.compile(r"(?<![\w-])\d(?:[ -]?\d)*(?![\w-])")
+_CENTS = re.compile(r"\.\d\d?(?!\d)")
+
+
+def _mask_whole(text: str) -> str:
+    """A run of 13 to 19 digits that passes the checksum as a whole."""
     def sub(m: re.Match) -> str:
         digits = re.sub(r"\D", "", m.group(0))
         return f"****{digits[-4:]}" if luhn_ok(digits) else m.group(0)
     return _CARD_IN_TEXT.sub(sub, text)
+
+
+def _cards_in_run(run: str, ends_in_cents: bool) -> list[tuple[int, int]]:
+    """Where the card numbers are in a run of digit groups. A card has one kind of separator, and its last group is not the start of an
+    amount such as 8185.54. Two readings that overlap ("4111 1111 1111 1111 110" is a card of 16 digits and an amount, or one of 19)
+    can't be told apart: they become one place, so no digit of a card is left."""
+    groups = list(re.finditer(r"\d+", run))
+    out: list[tuple[int, int]] = []
+    for i, g in enumerate(groups):
+        ends = [g.end()] if _BARE_CARD_MIN <= len(g.group()) <= 19 and luhn_ok(g.group()) else []
+        for shape in _CARD_GROUPS:
+            part = groups[i:i + len(shape)]
+            digits = "".join(x.group() for x in part)
+            separators = {run[x.end()] for x in part[:-1]}
+            if len(separators) > 1 or ends_in_cents and part[-1] is groups[-1]:
+                continue
+            if tuple(len(x.group()) for x in part) == shape and _CARD_NETWORK.fullmatch(digits) and luhn_ok(digits):
+                ends.append(part[-1].end())
+        if not ends:
+            continue
+        if out and g.start() < out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], *ends))
+        else:
+            out.append((g.start(), max(ends)))
+    return out
+
+
+def mask_card(text: str) -> str:
+    """F4: a card number in free text becomes ****1111, also with an amount or other digits right beside it. Digits that belong to
+    no card found by its shape are then checked as a whole (13 to 19 digits that pass the Luhn check)."""
+    out, at = [], 0
+    for m in _DIGIT_RUN.finditer(text):
+        for start, end in _cards_in_run(m.group(), bool(_CENTS.match(text, m.end()))):
+            last4 = re.sub(r"\D", "", m.group()[start:end])[-4:]
+            out += [_mask_whole(text[at:m.start() + start]), f"****{last4}"]
+            at = m.start() + end
+    return "".join(out) + _mask_whole(text[at:])
 
 
 def mask_cards_deep(obj: Any) -> Any:

@@ -84,9 +84,6 @@ blocks) stays in memory only.
   (session, audit log, ledger) and in the customer's words. The S$500 cap in `risk.py` counts by that id, so a masked id must still be
   different for every account (for example a keyed hash plus the last 4 digits), and the cap must keep working. `parser_agent` already masks
   its own audit entries.
-- **A card number with an amount right beside it is not masked** ("4111 1111 1111 1111 50", "50 4111 1111 1111 1111"): `paynow.mask_card()` reads
-  the digits as one number that fails the card checksum. It then reaches all three agents, the session and the log. `parser_questions`
-  refuses it as a payee's number, but the masking itself is older shared code and still has to be fixed.
 - `Orchestrator` must call `parser_check.to_intents(state, bank)` and `resolve()` after compare, and show the cards. The answers use today's ids:
   `c<i>-payee` = the text of a saved payee, `c<i>-other` = "Drop this payment" for "Skip this payment".
 - `parser_agent._finish()` ends the request when every payment was dropped. Compare needs those payments first (`state.dropped`), so that end

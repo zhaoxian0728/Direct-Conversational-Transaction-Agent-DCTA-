@@ -437,9 +437,9 @@ def test_saving_a_payee_never_gets_the_number_question(view):
 
 
 def test_a_masked_card_number_is_never_handed_over(view):
-    # The second text is not masked today: an amount right after the number hides it from mask_card() (docs/12, Phase V).
-    for text, number in (("50 to my new card 4111 1111 1111 1111", "****1111"), ("to my new card 4111 1111 1111 1111 50", "4111 1111 1111 1111")):
-        t = Talk(text, view, BOTH, final(pay(1, "to my new card", "my new card", None, "50", kind="card", number=number)))
+    for text in ("50 to my new card 4111 1111 1111 1111", "to my new card 4111 1111 1111 1111 50"):
+        t = Talk(text, view, BOTH, final(pay(1, "to my new card", "my new card", None, "50", kind="card", number="****1111")))
+        assert "4111" not in json.dumps(t.client.bodies[0]["messages"])
         (it,) = intents(t)
         assert t.result is None and (it.number_said, it.number_prefill, it.paynow_proxy, it.new_payee_account) == (None, None, None, None)
 
