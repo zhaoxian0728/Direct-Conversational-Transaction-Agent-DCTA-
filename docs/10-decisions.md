@@ -310,3 +310,16 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Phase V) If a step crashes, the model calls and audit events of that run are written before the session freezes.
 - (Phase V) Known limit: a question about not enough money can't be asked after a restart, because the parser's messages are in memory only. The
   request then stops with `not_enough_money`.
+- (Owner, 2026-12-24) Bank account numbers are masked in both modes in everything that is stored: audit events, saved sessions, answers, drafts and
+  transcripts. The id of an unsaved account is `AC-<bank code>-<keyed hash>-<last 4>`, so the S$500 cap still counts per account. The page and the signed
+  payload keep every digit. The key is `DCTA_ID_KEY`, else a random one in `data/id_key`.
+- (Owner, 2026-12-24) After a restart an open request with a bank account number in it ends ("Please send that again. Nothing was sent."), in
+  both modes. The number was saved masked, so its payload can't be signed any more.
+- (Account masking) The customer's own account numbers stay in saved sessions, because they are part of every payload and of the buttons that name an
+  account. The audit log masks them too.
+- (Account masking) GUESSES, open: in free text, 8 or more digits count as an account number unless they are a mobile number on its own, an amount with
+  cents, a date or a biller reference. An amount or mobile number right beside other digits is masked with them. A number written in words
+  ("one two three...") is not masked in the transcript.
+- (Found in Phase V, not changed) Offline mode, also before v3: if a customer first types a wrong number on the number card ("12") and then the right
+  one, the offline blind check reads the wrong one as the amount and freezes the request. It fails closed. An account number typed with
+  dashes ("123-456-7890") on that card also freezes the request there; plain digits and spaces work.

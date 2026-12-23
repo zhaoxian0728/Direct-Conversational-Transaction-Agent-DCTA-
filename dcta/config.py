@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import os
+import secrets
 from datetime import timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,6 +15,30 @@ SEED_DIR = ROOT / "seed"
 def db_path() -> Path:
     """SQLite file. `DCTA_DB_PATH` overrides (tests point it at a tmp file)."""
     return Path(os.environ.get("DCTA_DB_PATH") or DATA_DIR / "dcta.db")
+
+
+ID_KEY_MIN = 32         # characters
+
+
+def id_key() -> bytes:
+    """The secret behind the ids of unsaved bank accounts (newpayee.account_payee_id). `DCTA_ID_KEY`, else a random one kept in the
+    gitignored data folder. Another key gives other ids, and the S$500 cap per account starts at 0. Never log, print or show it."""
+    key = (os.environ.get("DCTA_ID_KEY") or "").strip() or _id_key_from_file(DATA_DIR / "id_key")
+    if len(key) < ID_KEY_MIN:
+        raise ValueError(f"The id key (DCTA_ID_KEY or data/id_key) must have at least {ID_KEY_MIN} characters")
+    return key.encode("utf-8")
+
+
+@lru_cache
+def _id_key_from_file(path: Path) -> str:
+    """Made once. A damaged file is an error (id_key), never a reason for a new key."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "w", encoding="utf-8") as f:
+            f.write(secrets.token_hex(32))
+    except FileExistsError:
+        pass
+    return path.read_text(encoding="utf-8").strip()
 
 
 DEFAULT_CUSTOMER = "CUST-0001"

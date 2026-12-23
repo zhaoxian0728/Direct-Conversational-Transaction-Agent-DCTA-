@@ -1,7 +1,7 @@
 """Append-only, hash-chained audit trail in SQLite (`audit_events`). Insert only.
 
 Each event's hash covers its seq, time, session, type, data and the previous event's hash, so
-editing any row breaks the chain. NRIC/FIN numbers are masked (S****567D) in every event. `audit_head` keeps the event count and last hash, so deleting the
+editing any row breaks the chain. NRIC/FIN, card and bank account numbers are masked in every event. `audit_head` keeps the event count and last hash, so deleting the
 newest event is caught too. `verify()` recomputes everything and reports the first broken seq.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 from sqlmodel import col, select
 
 from .db import AuditEventRow, AuditHeadRow, init_db, read_session, utcnow, write_session
-from .paynow import mask_deep
+from .paynow import mask_accounts_deep, mask_deep
 
 GENESIS = "GENESIS"
 
@@ -34,8 +34,9 @@ class AuditLog:
         init_db(db_path)
 
     def write(self, session_id: str, event: str, data: dict) -> dict:
-        # NRIC/FIN is masked before hashing: the audit trail never holds one in clear. Store exactly what is hashed.
-        data = mask_deep(json.loads(_canon(data)))
+        # NRIC/FIN, card and bank account numbers are masked before hashing: the audit trail never holds one in clear. Store exactly
+        # what is hashed.
+        data = mask_accounts_deep(mask_deep(json.loads(_canon(data))))
         with write_session("audit", self.db_path) as s:   # BEGIN IMMEDIATE: one writer at a time
             head = s.get(AuditHeadRow, 1)
             if head is None:

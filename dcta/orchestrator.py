@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import threading
 import time
 import uuid
@@ -45,7 +46,7 @@ from .parser_check import depends_on, to_intents
 from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, RuleParser
 from .name_rule import _forms
 from .newpayee import BANKS, card_field_problems, card_words, normalise_card_values
-from .paynow import mask_card, mask_cards_deep, mask_deep
+from .paynow import mask_accounts, mask_accounts_deep, mask_card, mask_cards_deep, mask_deep
 from .resolver import SKIP_OPTION, converted_to_add, resolve
 from .risk import RiskEngine, shield_warnings
 from .seed import ensure_seeded
@@ -215,8 +216,10 @@ class Orchestrator:
         self.events = EventHub()
         self._locks: dict[str, threading.RLock] = {}      # per-session lock (docs/05)
         self._locks_guard = threading.Lock()
+        self._own: dict[str, frozenset[str]] = {}
         self._superseded: set[str] = set()                 # replaced while a run was in progress
-        self._end_live_sessions_from_before_restart()
+        config.id_key()                                    # a missing or damaged key fails here, not in the middle of a payment
+        self._end_sessions_that_cannot_go_on()
 
     @property
     def parser_name(self) -> str:
@@ -560,17 +563,19 @@ class Orchestrator:
             self._freeze(s, result.reasons, result.failed_checks)
         # drafts_ready: _advance_live() goes on from here
 
-    def _end_live_sessions_from_before_restart(self) -> None:
-        """A live question can't continue after a restart: the parser's messages were only in memory. Done once at start-up,
+    def _end_sessions_that_cannot_go_on(self) -> None:
+        """A live question can't continue after a restart: the parser's messages were only in memory. In both modes, nor can a request
+        with a bank account number in it, because that is saved masked (_without_accounts). Done once at start-up,
         not in get_session(), because the gateway calls that inside its own transaction and a write there would lock.
         GUESS: a live request that was still being checked ends the same way. An offline session is left as it is when the app
         starts offline again. In live mode it ends too, also while it waits for confirmation: the offline path can't go on there."""
         q = select(SessionRow).where(col(SessionRow.state).in_([st.value for st in OPEN_STATES]))
         with read_session(self.db_path) as db:
-            snapshots = [r.snapshot for r in db.exec(q).all() if self.flow is not None or (r.snapshot or {}).get("flow")]
+            snapshots = [r.snapshot for r in db.exec(q).all() if self.flow is not None or (r.snapshot or {}).get("flow")
+                         or (r.snapshot or {}).get("account_masked")]
         for snapshot in snapshots:
             s = Session.model_validate(snapshot)
-            if s.flow is None or s.state == SessionState.CHECKING or (
+            if s.flow is None or s.state == SessionState.CHECKING or snapshot.get("account_masked") or (
                     s.state == SessionState.NEEDS_CLARIFICATION and s.flow.conversation.open_questions()):
                 s.state, s.message, s.clarifications = SessionState.CANCELLED, RESTARTED, []
                 s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
@@ -906,10 +911,8 @@ class Orchestrator:
         q = (select(SessionRow).where(SessionRow.customer_id == self.customer_id)
              .order_by(col(SessionRow.updated_at).desc()).limit(50))
         with read_session(self.db_path) as db:
-            for row in db.exec(q).all():
-                if row.snapshot.get("payload_canonical"):
-                    return row.snapshot["payload_canonical"]
-        return None
+            ids = [row.id for row in db.exec(q).all()]
+        return next((s.payload_canonical for s in map(self.get_session, ids) if s and s.payload_canonical), None)
 
     # ---------- internals ----------
 
@@ -1183,29 +1186,49 @@ class Orchestrator:
             raise ValueError(f"session is {s.state.value}, expected {expected.value}")
         return s
 
+    def _own_numbers(self, customer_id: str) -> frozenset[str]:
+        """The customer's own account numbers, digits only. Read once: nothing in the app adds or changes an account."""
+        if customer_id not in self._own:
+            self._own[customer_id] = frozenset(re.sub(r"\D", "", a.masked) for a in self.bank(customer_id).accounts)
+        return self._own[customer_id]
+
     def _save(self, s: Session) -> Session:
         """Persist the session row and its current drafts (one transaction)."""
         now = utcnow()
         snapshot = mask_cards_deep(s.model_dump(mode="json"))      # F4: a card number is never persisted
         if s.flow is not None:
             snapshot["flow"] = mask_deep(snapshot["flow"])         # v3: the saved conversation holds no NRIC/FIN either
+        own = self._own_numbers(s.customer_id)
+        snapshot = _without_accounts(snapshot, own)
         with write_session("orchestrator", self.db_path) as db:
             row = db.get(SessionRow, s.session_id)
             if row is None:
                 row = SessionRow(id=s.session_id, customer_id=s.customer_id, state=s.state.value, created_at=s.created_at,
                                  updated_at=now)
                 db.add(row)
-            row.state, row.transcript, row.updated_at = s.state.value, mask_card(s.transcript), now
-            row.answers, row.ignored, row.snapshot = mask_cards_deep(dict(s.answers)), list(s.ignored), snapshot
+            row.state, row.transcript, row.updated_at = s.state.value, mask_accounts(mask_card(s.transcript), own), now
+            row.answers, row.ignored, row.snapshot = snapshot["answers"], snapshot["ignored"], snapshot
             db.execute(delete(DraftRow).where(DraftRow.session_id == s.session_id))
-            parse = {**s.parse.model_dump(), "prompt_version": s.prompt_version} if s.parse else None
+            parse = {**snapshot["parse"], "prompt_version": s.prompt_version} if s.parse else None
             for i, d in enumerate(s.drafts):
-                db.add(DraftRow(id=f"{s.session_id}:{d.draft_id}", session_id=s.session_id, seq=i + 1, draft=mask_cards_deep(d.model_dump()),
+                db.add(DraftRow(id=f"{s.session_id}:{d.draft_id}", session_id=s.session_id, seq=i + 1, draft=snapshot["drafts"][i],
                                 parser_output=parse, validation=snapshot["validation"], risk=snapshot["risk"]))
         return s
 
     def _log(self, s: Session, event: str, data: dict):
         self.audit.write(s.session_id, event, data)
+
+
+def _without_accounts(snapshot: dict, own: frozenset[str]) -> dict:
+    """A saved session with bank account numbers masked, except the customer's `own` ones: they are part of every payload and of the
+    buttons that name an account, and the bank's own table holds them anyway. `account_masked` says that a
+    number was taken out: such a request can't go on after a restart and has to be asked for again (_end_sessions_that_cannot_go_on).
+    Its signed bytes can't be masked and still fit, so they are not saved."""
+    payload = snapshot.get("payload_canonical")
+    full = {**snapshot, "payload_canonical": json.loads(payload) if payload else None}
+    masked = mask_accounts_deep(full, own)
+    fits = masked["payload_canonical"] == full["payload_canonical"]
+    return {**masked, "payload_canonical": payload if fits else None, "account_masked": masked != full}
 
 
 def stop_message(result: FlowResult) -> str:

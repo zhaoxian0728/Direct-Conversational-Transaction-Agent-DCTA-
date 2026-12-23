@@ -42,6 +42,7 @@ Then edit `.env`:
 | `DEEPGRAM_API_KEY` | the mic (speech to text, Deepgram Nova-3) | Free credit on sign-up. Without it, typing still works. |
 | `ANTHROPIC_API_KEY` | optional: the three live Claude agents (shield, parser, blind check) | A Console API key. This is not included with a Claude Pro plan. |
 | `DCTA_PARSER` | which parser runs | `rules` (default, offline, no key), `auto` (Claude if a key is found, else rules), `claude` (always Claude). |
+| `DCTA_ID_KEY` | the ids of unsaved bank accounts | Leave empty on your own computer: a random key is kept in `data/id_key`. Required before a deployment, see [docs/12](docs/12-v3-build-plan.md). |
 
 Keys stay on the server, in `.env` (gitignored). They are never sent to the browser. Real environment variables
 override `.env`. With no Anthropic key, the parser and the blind check both run offline, and the page labels them "offline".

@@ -191,6 +191,38 @@ def mask_long_numbers(obj: Any) -> Any:
     return [mask_long_numbers(v) for v in obj] if isinstance(obj, (list, tuple)) else obj
 
 
+# Text our own code writes that holds long numbers which are no bank account: a biller reference ("Acct 604411872") and a date.
+_NOT_AN_ACCOUNT = r"\bAcct [\w-]+|(?<![\w.-])(?:19|20)\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])(?= \d\d:|(?!\s?-?\d))"
+_ACCOUNT_IN_TEXT = re.compile(_NOT_AN_ACCOUNT + r"|(?<![\w.-])(?P<number>\d(?:[\s-]{0,3}\d)*+)(?!\w|\.\d|-\w)")
+_ACCOUNT_FIELD = re.compile(r'("account"\s*:\s*")([\d\s-]+)(?=")')      # a card's answer is JSON in one string
+_ACCOUNT_KEYS = ("account", "new_payee_account", "account_number")
+_ACCOUNT_MIN = 8
+
+
+def _last4(text: str) -> str:
+    return "****" + re.sub(r"\D", "", text)[-4:]
+
+
+def mask_accounts(text: str, keep: frozenset[str] = frozenset()) -> str:
+    """A bank account number (8 digits or more) in free text keeps its last 4 digits. A mobile number alone, an amount with cents, a
+    date and an id stay. An amount or a mobile number right beside other digits can't be told apart, so all of it is masked. `keep`: numbers (digits only) that stay."""
+    def sub(m: re.Match) -> str:
+        digits = re.sub(r"\D", "", m["number"] or "")
+        return m.group(0) if len(digits) < _ACCOUNT_MIN or digits in keep or re.fullmatch(r"(?:65)?[89]\d{7}", digits) else _last4(digits)
+    return _ACCOUNT_IN_TEXT.sub(sub, _ACCOUNT_FIELD.sub(lambda m: m[1] + _last4(m[2]), text))
+
+
+def mask_accounts_deep(obj: Any, keep: frozenset[str] = frozenset()) -> Any:
+    """Bank account numbers in any string, and whole account fields, for everything that is stored: audit events and saved sessions.
+    The page and the signed payload keep them. `ref` is a biller's reference."""
+    if isinstance(obj, str):
+        return mask_accounts(obj, keep)
+    if isinstance(obj, dict):
+        return {k: v if k == "ref" else _last4(v) if k in _ACCOUNT_KEYS and isinstance(v, str) and v else mask_accounts_deep(v, keep)
+                for k, v in obj.items()}
+    return [mask_accounts_deep(v, keep) for v in obj] if isinstance(obj, (list, tuple)) else obj
+
+
 def mask_cards_deep(obj: Any) -> Any:
     """Card numbers only (a `card_number` value, or a Luhn-valid digit run in any string). Used before a session is persisted."""
     if isinstance(obj, str):

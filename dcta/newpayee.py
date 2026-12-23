@@ -5,8 +5,11 @@ all agree on what a well-formed new payee is. The gateway re-checks everything h
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import re
 
+from . import config
 from .numbers import normalise_proxy
 from .paynow import classify, display_proxy, format_problem, luhn_ok
 
@@ -339,8 +342,12 @@ def classify_number(text: str | None) -> dict:
 
 
 def account_payee_id(bank: str, digits: str) -> str:
-    """Id of a one-time bank-account recipient: AC-<bank code>-<digits>. The cap counts payments per id."""
-    return f"AC-{BANK_CODES.get(bank, 'XX')}-{account_digits(digits)}"
+    """Id of a one-time bank-account recipient: AC-<bank code>-<keyed hash>-<last 4>. The same account always has the same id, because
+    the cap counts payments per id, and the full number can't be read from it (config.id_key)."""
+    number = account_digits(digits)
+    code = BANK_CODES.get(bank, "XX")
+    tag = hmac.new(config.id_key(), f"{code}|{number}".encode(), hashlib.sha256).hexdigest()[:16]
+    return f"AC-{code}-{tag}-{number[-4:]}"
 
 
 def looks_like(name: str, masked_name: str) -> bool:

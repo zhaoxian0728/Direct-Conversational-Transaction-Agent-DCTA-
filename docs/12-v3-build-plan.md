@@ -83,11 +83,14 @@ blocks) stays in memory only.
 - New files beside the plan: `dcta/differences.py` (the fixed texts, what a question must offer, what a tap settles) and `tests/v3_live_helpers.py`
   (fakes for whole live requests, also useful for Phase E).
 - The texts, the tests and the settings have only run with fake clients. No live call was made.
-- **Required before deployment (owner, 2026-12-24): mask bank account numbers in saved sessions, audit logs and ids, with a test.** Today only
-  NRIC/FIN and card numbers are masked. A one-time account number is saved in full in `recipient.account`, in the id `AC-HB-1234567890`
-  (session, audit log, ledger) and in the customer's words. The S$500 cap in `risk.py` counts by that id, so a masked id must still be
-  different for every account (for example a keyed hash plus the last 4 digits), and the cap must keep working. `parser_agent` already masks
-  its own audit entries.
+- Bank account numbers are masked in ids, saved sessions and the audit log (`tests/test_account_mask.py`). Rows a local database already
+  has keep their full numbers, and their old ids don't count for the cap, until `python -m dcta.seed` rebuilds it.
+
+**Required before deployment**
+- **Set `DCTA_ID_KEY`** as a secret of the host (owner, 2026-12-24). Without it the app keeps a random key in `data/id_key`. A restart or redeploy can lose
+  that file; the ids of unsaved bank accounts then change and the S$500 cap per account starts at 0. Use the same key for every instance
+  and never change it. It is never logged, printed or sent to the page. A key under 32 characters stops the app at start-up.
+- Start with a freshly seeded database, so that no old row holds a full account number.
 
 **Phase U**
 - The session view has `confirmation` rows, in live mode with `account_number`: the full number of an unsaved bank account. The page does not draw it yet.

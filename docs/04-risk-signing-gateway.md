@@ -58,7 +58,7 @@ refused by the gateway as `NOT_VALIDATED`, any step-up approval token for it is 
 | 8 | Risk engine: not blocked | `BLOCKED` |
 | 9 | Step-up approval token present and bound to this payload, if needed | `STEP_UP_REQUIRED` |
 | 10 | New payee well formed, new id `P-N-...`, name not already saved, shown details match | `BAD_PAYEE` (M8) |
-| 10b | One-time recipient (`one_time`): PayNow `recipient.proxy` is registered and matches `PN-<proxy>`; or a demo bank + 8-14 digit account whose id `AC-<bank code>-<digits>`, masked text and rail follow from it. No `payees` row is written | `BAD_RECIPIENT` (F3) |
+| 10b | One-time recipient (`one_time`): PayNow `recipient.proxy` is registered and matches `PN-<proxy>`; or a demo bank + 8-14 digit account whose id `AC-<bank code>-<keyed hash>-<last 4>`, masked text and rail follow from it. No `payees` row is written | `BAD_RECIPIENT` (F3) |
 | 11 | Balance still sufficient at execution | `INSUFFICIENT_FUNDS` (new) |
 An add_payee draft carries amount `"0.00"` (any other draft must be above zero, else `MALFORMED`); on success the
 gateway inserts the payee (`added_by = assistant`) in the same transaction and returns a `PAYEE_ADDED` receipt.

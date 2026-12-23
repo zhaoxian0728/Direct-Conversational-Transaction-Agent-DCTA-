@@ -4,6 +4,7 @@ the edit form's number field, the lookup warning, field dictation and the page's
 import importlib
 import json
 import os
+import re
 import sqlite3
 from datetime import timedelta
 from pathlib import Path
@@ -171,7 +172,7 @@ def test_no_pays_once_to_a_bank_account_on_the_fast_rail(orc):
     assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons
     (d,) = s.drafts
     assert (d.action, d.rail, d.one_time) == ("account_transfer", "FAST", True)
-    assert d.payee_id == account_payee_id("Harbour Bank", "1234567890") == "AC-HB-1234567890"
+    assert d.payee_id == account_payee_id("Harbour Bank", "1234567890") and re.fullmatch("AC-HB-[0-9a-f]{16}-7890", d.payee_id)
     assert d.payee_account_masked == "Harbour Bank ****7890" and d.payee_display == "Jayden"
     assert d.recipient == {"bank": "Harbour Bank", "account": "1234567890"} and d.registered_name is None
     assert "1234567890" not in json.dumps(s.view()["confirmation"])
@@ -238,7 +239,7 @@ def test_a_payment_older_than_24_hours_does_not_count(orc, device, tmp_path):
     sign(orc, device, account(orc, "300"))
     old = (utcnow() - timedelta(hours=25)).replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S.%f")
     con = sqlite3.connect(tmp_path / "t.db")
-    con.execute("UPDATE transactions SET created_at = ? WHERE payee_id = 'AC-HB-1234567890'", (old,))
+    con.execute("UPDATE transactions SET created_at = ? WHERE payee_id = ?", (old, account_payee_id("Harbour Bank", "1234567890")))
     con.commit()
     con.close()
     assert account(orc, "500").state == SessionState.AWAITING_CONFIRMATION
@@ -255,8 +256,8 @@ def test_the_gateway_enforces_the_cap_too(orc, device, tmp_path):
     con = sqlite3.connect(tmp_path / "t.db")     # another payment to the same account lands after this draft was made
     con.execute("INSERT INTO transactions (id, customer_id, source_account_id, payee_id, payee_display, payee_account_masked,"
                 " amount_cents, currency, rail, reference, session_id, created_at) VALUES ('TXN-X', 'CUST-0001', 'A-MULTI',"
-                " 'AC-HB-1234567890', 'Jayden', 'Harbour Bank ****7890', 30000, 'SGD', 'FAST', NULL, 'S-OTHER', ?)",
-                (utcnow().replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S.%f"),))
+                " ?, 'Jayden', 'Harbour Bank ****7890', 30000, 'SGD', 'FAST', NULL, 'S-OTHER', ?)",
+                (account_payee_id("Harbour Bank", "1234567890"), utcnow().replace(tzinfo=None).strftime("%Y-%m-%d %H:%M:%S.%f")))
     con.commit()
     con.close()
     with pytest.raises(GatewayRejected) as e:
@@ -287,7 +288,7 @@ def test_a_one_time_name_the_customer_never_said_freezes(orc, bank):
 
 def test_a_wrong_account_id_fails_validation(orc, bank):
     s = account(orc)
-    d = s.drafts[0].model_copy(update={"payee_id": "AC-HB-9999999999"})
+    d = s.drafts[0].model_copy(update={"payee_id": account_payee_id("Harbour Bank", "9999999999")})
     assert "account_id_matches" in {c.name for c in validate(s.user_words, [d], bank).checks if not c.passed}
 
 
@@ -380,7 +381,7 @@ def test_editing_an_account_number_or_bank_changes_the_id_rail_and_cap_key(orc):
     s = account(orc)
     s = orc.edit_draft(s.session_id, 0, recipient="1234567899", recipient_bank="VoicePay")
     d = s.drafts[0]
-    assert (d.payee_id, d.rail, d.payee_account_masked) == ("AC-VP-1234567899", "Internal", "VoicePay ****7899")
+    assert (d.payee_id, d.rail, d.payee_account_masked) == (account_payee_id("VoicePay", "1234567899"), "Internal", "VoicePay ****7899")
     assert s.validation.passed
 
 
