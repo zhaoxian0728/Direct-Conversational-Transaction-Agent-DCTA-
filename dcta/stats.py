@@ -15,7 +15,7 @@ from sqlmodel import col, select
 from . import config
 from .db import LlmCallRow, SessionRow, read_session, utcnow
 
-PURPOSES = ("parser", "blind")
+PURPOSES = ("shield", "parser", "blind")
 
 
 def sg_day_start(now: datetime | None = None) -> datetime:

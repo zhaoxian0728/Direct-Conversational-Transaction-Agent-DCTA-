@@ -8,6 +8,7 @@ hold across restarts. All comparisons are in integer cents. Thresholds live in `
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -20,6 +21,26 @@ from .models import RiskReport, TransactionDraft
 from .money import display, to_cents
 
 LIMITS = config.LIMITS_CENTS
+
+# Pipeline v3: fixed texts for the confirmation screen, one per scam signal of the shield. GUESS: wording.
+SIGNAL_WARNINGS = {
+    "authority_claim": "Someone who says they are from the police, a bank, the government or a company told you to pay. Real officials never "
+                       "ask for this.",
+    "safe_account": "Moving money to a \"safe\" or \"secure\" account is a common scam.",
+    "threat": "Someone is threatening you to make you pay. Scammers often do this.",
+    "urgency": "Someone is rushing you. Scammers often rush people.",
+    "secrecy": "Someone asked you to keep this payment secret. That is a common scam sign.",
+    "coached": "Someone told you what to say. A real bank or company never does that.",
+    "remote_access": "Someone is guiding you while you pay. End the call or screen share before you go on.",
+    "new_account": "You were sent new account details. Call the person on a number you already know to check them.",
+    "upfront_payment": "You are asked to pay first to receive something. That is a common scam.",
+}
+REMOVED_WARNING = "Part of your message was removed. Check that this is exactly what you want."
+
+
+def shield_warnings(extra_confirm: bool, scam_signals: Iterable[str]) -> list[str]:
+    """The amber warnings (with the "I understand" tick) for what the shield found."""
+    return [SIGNAL_WARNINGS[s] for s in dict.fromkeys(scam_signals)] + ([REMOVED_WARNING] if extra_confirm else [])
 
 
 def _sgd(cents: int) -> str:
@@ -40,8 +61,10 @@ class RiskEngine:
     def __init__(self, db_path: Path | None = None):
         self.db_path = db_path
 
-    def assess(self, drafts: list[TransactionDraft], bank: BankView, db: Session | None = None) -> RiskReport:
-        """`db`: the gateway passes its own transaction, so the rules read what the ledger write will see."""
+    def assess(self, drafts: list[TransactionDraft], bank: BankView, db: Session | None = None, *,
+               extra_confirm: bool = False, scam_signals: Iterable[str] = ()) -> RiskReport:
+        """`db`: the gateway passes its own transaction, so the rules read what the ledger write will see.
+        `extra_confirm` and `scam_signals` (live mode): the shield removed something, or the customer may be being scammed."""
         now = utcnow()
         blocked, step_up = [], []
         kyc = bank.customer["kyc_status"]
@@ -83,6 +106,10 @@ class RiskEngine:
         recent = sum(1 for t in ledger if _aware(t["created_at"]) >= now - timedelta(minutes=10)) + len(drafts)
         if recent > config.MAX_PAYMENTS_PER_10_MIN:
             blocked.append(f"{recent} payments in 10 minutes is above the limit of {config.MAX_PAYMENTS_PER_10_MIN}. Please try again later.")
+        if list(scam_signals):
+            step_up.append("Something you said can be a sign of a scam, so this needs a one-time code")
+        if extra_confirm:
+            step_up.append("Part of your message was removed, so this needs a one-time code")
         if blocked:
             return RiskReport(level="blocked", reasons=blocked + step_up)
         return RiskReport(level="step_up" if step_up else "low", reasons=step_up)

@@ -176,10 +176,15 @@ class FlowState(BaseModel):
     parser_calls: int = 0
     scam_signals: list[ScamSignal] = Field(default_factory=list)      # only ever added to
     extra_confirm: bool = False
+    removed_message: str | None = None   # shield: what the customer reads about words removed in this turn
+    restart_parser: bool = False         # shield removed words the parser had read; only the parser step clears it
     parser_answer: ParserAnswer | None = None
     blind_answer: BlindAnswer | None = None
     settled: list[tuple[int, str]] = Field(default_factory=list)      # (payment n, field) the customer tapped
     dropped: list[int] = Field(default_factory=list)                  # payments left out (no such account)
+    # From a step that lets the run go on, for the orchestrator to write. Never saved with the session.
+    calls: list[dict[str, Any]] = Field(default_factory=list, exclude=True)      # llm_client usage
+    log: list[dict[str, Any]] = Field(default_factory=list, exclude=True)        # audit events: {"event", "data"}
 
 
 class FlowResult(BaseModel):

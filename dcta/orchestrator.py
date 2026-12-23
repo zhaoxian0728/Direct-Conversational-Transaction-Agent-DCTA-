@@ -45,7 +45,7 @@ from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailabl
 from .newpayee import BANKS, card_field_problems, card_words, normalise_card_values
 from .paynow import mask_card, mask_cards_deep, mask_deep
 from .resolver import converted_to_add, resolve
-from .risk import RiskEngine
+from .risk import RiskEngine, shield_warnings
 from .seed import ensure_seeded
 from .signing import OtpService, build_payload, canonical, payload_hash
 from .validator import validate
@@ -139,7 +139,7 @@ class Session(BaseModel):
             return {}
         conversation = self.flow.conversation
         return {"questions": conversation.questions_view() if self.state == SessionState.NEEDS_CLARIFICATION else [],
-                "stop_reason": self.stop_reason,
+                "stop_reason": self.stop_reason, "removed_message": self.flow.removed_message,
                 "restore_text": conversation.request_text() if self.stop_reason else None}
 
     def _view(self) -> dict:
@@ -409,8 +409,33 @@ class Orchestrator:
         """One run of the three agents. An exception is caught by _run(): the session freezes and nothing is drafted."""
         result = self.flow(s.flow, self.bank(s.customer_id), self.flow_clients)
         s.flow = result.state
-        self._record_llm_calls(s, result.calls)
+        self._record_llm_calls(s, s.flow.calls + result.calls)
+        self._record_shield(s)
+        s.flow.calls, s.flow.log = [], []
         self._apply_flow_result(s, result)
+
+    def _record_shield(self, s: Session) -> None:
+        """The shield's verdicts and removed words: audit log, progress step and the "ignored" list the page already shows."""
+        for entry in s.flow.log:
+            self._log(s, entry["event"], entry["data"])
+        new = s.flow.conversation.removed[len(s.ignored):]
+        s.ignored += [{"text": r.text, "reasons": ["removed by the shield"]} for r in new]
+        if s.flow.log:
+            failed = s.flow.log[-1]["event"] == "shield_try_failed"
+            self._step(s, "screened", "failed" if failed else "done", f"{len(new)} part(s) ignored" if new else None)
+        if new:
+            self._emit(s, "ignored", {"dropped": [r.text for r in new], "reason": s.flow.removed_message})
+
+    def _assess(self, s: Session, drafts: list[TransactionDraft], bank: BankView) -> RiskReport:
+        """Risk for a first draft and for an edit. What the shield found counts both times, so an edit can't clear it."""
+        if s.flow is None:
+            return self.risk.assess(drafts, bank)
+        flags = {"extra_confirm": s.flow.extra_confirm, "scam_signals": [x.signal for x in s.flow.scam_signals]}
+        new = [w for w in shield_warnings(**flags) if w not in s.scam_warnings]
+        if new:
+            s.scam_warnings += new
+            self._log(s, "scam_pressure_flagged", {"warnings": new})
+        return self.risk.assess(drafts, bank, **flags)
 
     def _apply_flow_result(self, s: Session, result: FlowResult) -> None:
         """FlowResult -> session state, with one audit event (docs/11, "How a request ends without a payment")."""
@@ -672,7 +697,7 @@ class Orchestrator:
             failed = [c for c in validation.checks if not c.passed]
             if failed:
                 reject(field, failed[0].detail, [c.detail for c in failed])
-            risk = self.risk.assess(drafts, bank)
+            risk = self._assess(s, drafts, bank)
             if risk.level == "blocked":
                 info = self.risk.cap_headroom(new_draft, drafts, bank)
                 cents = to_cents(new_draft.amount)
@@ -932,7 +957,7 @@ class Orchestrator:
         self._step(s, "checked", "done", None if not failed else "kyc")
 
         self._step(s, "risk", "running")
-        s.risk = self.risk.assess(s.drafts, bank)
+        s.risk = self._assess(s, s.drafts, bank)
         self._log(s, "risk_report", s.risk.model_dump())
         if s.risk.level == "blocked" or kyc_only:
             self._step(s, "risk", "failed")

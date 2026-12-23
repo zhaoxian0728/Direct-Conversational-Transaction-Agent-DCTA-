@@ -67,10 +67,10 @@ blocks) stays in memory only.
 
 ## Notes for later phases (found in Phase 0)
 
-**Phase S**
-- `/api/stats` counts the shield's cost in the total but has no separate shield line: add `shield` to `PURPOSES` in `dcta/stats.py`.
-
 **Phase P**
+- `FlowState.restart_parser` is true when the shield removed words the parser had already read. The parser step starts again on the remaining
+  words, forgets its old answer and settled points, and clears the flag. Replies to the parser's own questions are not in `for_parser()`.
+- Add model calls to `state.calls` and audit events to `state.log` when the run goes on to the next step; the orchestrator writes both.
 - A masked card number (`****1111`) in the customer's words is never used as a payee's number. The save-payee card opens with that field empty,
   so the customer types it.
 
@@ -81,6 +81,16 @@ blocks) stays in memory only.
 **Phase V**
 - NRIC/FIN numbers are masked in the saved conversation. After a restart, the proof for a payment to an NRIC/FIN may no longer match the draft, so
   editing that payment may be refused. That fails closed; decide whether it is acceptable and test it.
+- Use `Orchestrator._assess()` for risk: it passes the shield's findings and adds the warnings with the tick.
+
+**Phase U**
+- `removed_message` in the session view is the shield's message for this turn. The removed words are in `ignored`. The ignored card still shows
+  the old fixed line.
+
+**Phase L (found in Phase S)**
+- `message_check` refuses a fair shield question such as "Is 'no code' a name, or are you asking me to skip the code?".
+- Haiku 5.5 thinks by default, and that counts towards `SHIELD_MAX_TOKENS` (1,500). A long message could be cut off, which stops the request.
+- With `CLAUDE_MODE=record-missing` a retry replays the same saved bad answer. Use `record` to try again.
 
 ## Done when
 

@@ -11,6 +11,8 @@ Checks, in order (docs/04):
   7. payload is exactly a draft set that passed validation -> else NOT_VALIDATED
   8. risk re-assessed here: blocked -> BLOCKED
   9. step-up needs a valid approval token for this payload -> STEP_UP_REQUIRED
+     (when the risk worked out here says so, or the validated payload's own step_up_required flag: the shield's
+     findings are visible only through that flag)
  10. a new payee (add_payee) is well formed, unused and not a saved name -> BAD_PAYEE
      F4: a payment to a payee that isn't saved yet must follow that payee's add_payee draft in this same payload
      11. balances still cover the payments -> INSUFFICIENT_FUNDS
@@ -137,7 +139,7 @@ class MockGateway:
             risk = self.risk.assess(drafts, view, db=s)
             if risk.level == "blocked":
                 raise GatewayRejected("BLOCKED", "; ".join(risk.reasons))
-            if risk.level == "step_up":
+            if risk.level == "step_up" or payload.get("step_up_required"):
                 self._use_approval(s, pc, request.get("step_up_token"))
             self._check_new_payees(s, customer_id, drafts, view)
             self._check_one_time(drafts, view)

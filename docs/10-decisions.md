@@ -249,3 +249,10 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
   `text` goes to the questions with neither a tap nor their own text, and is refused if there are none; the words put back in the input box are the
   kept customer messages without replies (the original message if the shield never finished); the cassette key is in the `llm_call` audit event, not in
   an `llm_calls` column; a live session that was being checked when the app restarted ends the same way as one with an open question.
+- (Phase S, owner) When the shield removes a whole reply to its own question, that question is closed and the request goes on. Only the parser's
+  questions stay open. The removal still counts towards the limit of 3.
+- (Phase S) The gateway asks for the step-up token when its own risk says so, or when the validated payload has `step_up_required`.
+- (Phase S) GUESSES, open: a part may end right after a sentence mark or comma without a space, unless a digit follows; `<` and its stored
+  look-alike count as the same character; if no request and no reply to a shield question is left, the request ends (`nothing_to_do`); a whole
+  reply from an earlier turn that a later run removes closes its old question and the parser starts again; the wording of the 9 scam warnings
+  and the removed-text warning in `dcta/risk.py`.
