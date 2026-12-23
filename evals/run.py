@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -73,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--failures", type=int, default=15, help="failing cases listed per suite (default 15)")
     args = ap.parse_args(argv)
     only = set(args.suite) if args.suite else None
+    if not args.live:
+        os.environ["CLAUDE_MODE"] = "replay"      # an offline run never calls the API, whatever the shell has set
 
     if args.live:
         print(f"Live run: {config.PARSER_MODEL} parser + {config.BLIND_MODEL} blind check. "

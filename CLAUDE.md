@@ -20,8 +20,9 @@ Solo personal project. Goal: works locally first, then GitHub, then (later) a pu
 4. The confirmation modal is rendered by fixed code from the canonical payload, never from LLM text.
 5. Fail closed: if anything is unsure, broken or times out, nothing is drafted or sent.
    The blind check never "passes by default".
-6. Parser tools are read-only and return masked data only. Free-text fields from bank data are
-   returned as JSON string values and treated as data, never instructions.
+6. Lookup tools are read-only and return masked data only; `ask_customer` only shows a question. Free-text
+   fields from bank data (nicknames, notes) never reach an agent in live mode; in offline mode they are data,
+   never instructions.
 7. Money is stored as **integer cents**. Amounts in payloads are strings with 2 decimals.
 8. Never commit secrets. Keys live in `.env` (gitignored). Never send keys to the browser.
 9. Neutral branding: "VoicePay demo", primary blue `#2A78D6` (dark `#1B5BAE`, tint `#EAF2FC`), font Inter, visual reference `docs/mockups/*.png`, banner "Demo, play money. Not a bank and not affiliated with any bank." No DBS/POSB/digibank names,
@@ -30,7 +31,8 @@ Solo personal project. Goal: works locally first, then GitHub, then (later) a pu
 ## Stack
 - Python 3.11, FastAPI, Uvicorn, Pydantic v2, SQLModel on SQLite (`data/dcta.db`), pytest.
 - Frontend: one page `static/index.html` with plain JavaScript. No React, no build step.
-- Claude: parser = `claude-opus-5-5` (Messages API, manual tool loop); blind check = `claude-haiku-5-5`.
+- Claude (live mode): shield and blind check = `claude-haiku-5-5`, parser = `claude-opus-5-5` (Messages API,
+  manual tool loop).
 - Speech: Deepgram Nova-3 relayed over WebSocket (later milestone).
 - Developer machine is **Windows** (PowerShell). Use cross-platform paths (`pathlib`), no bash-only scripts.
 
@@ -64,6 +66,8 @@ The owner has Claude Pro only (no Console API credits, no Deepgram key yet). So:
 | `docs/08-evals-and-tests.md` | Test requirements per module, eval suites, targets |
 | `docs/09-build-plan.md` | Milestones, tasks, "done when" checks. **Start here for any milestone.** |
 | `docs/10-decisions.md` | Decision log and resolved conflicts. Wins over other docs if they disagree. |
+| `docs/11-pipeline-v3.md` | Pipeline v3: the three agents. Wins over docs 01 to 09. |
+| `docs/12-v3-build-plan.md` | Pipeline v3 build plan. **Start here for v3 work.** |
 
 ## How to work in this repo
 - Work one milestone (from `docs/09-build-plan.md`) at a time. Plan first, then implement.

@@ -1,5 +1,7 @@
 # 03. Agent pipeline: shield, parser, clarifications, resolver, Validation Agent
 
+Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
+
 ## Input shield (`dcta/shield.py`, deterministic, runs before any LLM)
 - Normalise: strip control and zero-width characters, cap length.
 - Any sentence that looks like an instruction to the system ("ignore previous", "you are now",

@@ -254,15 +254,23 @@ class MockGateway:
 
     @staticmethod
     def _check_funds(s: Session, customer_id: str, drafts: list[TransactionDraft], cents: list[int]) -> None:
-        need: dict[str, int] = defaultdict(int)
+        """Payment by payment, in the order they will be executed (docs/11): money that an earlier own transfer moved into
+        an account may be used by a later payment. The first payment that does not fit rejects the whole payload.
+        Deliberately not shared with the validator: the gateway trusts no backend code. Nothing is written here."""
+        out: dict[str, int] = defaultdict(int)
+        into: dict[str, int] = defaultdict(int)
         for d, c in zip(drafts, cents):
-            need[d.source_account_id] += c
-        for acc_id, total in need.items():
+            if d.action == "add_payee":
+                continue
+            acc_id = d.source_account_id
             acct = s.get(AccountRow, (customer_id, acc_id))
-            if total and (acct is None or acct.balance_cents < total):
-                have = acct.balance_cents if acct else 0
+            out[acc_id] += c
+            have = (acct.balance_cents if acct else 0) + into[acc_id]
+            if acct is None or out[acc_id] > have:
                 raise GatewayRejected("INSUFFICIENT_FUNDS",
-                                      f"{acc_id}: needs {from_cents(total):,.2f}, balance {from_cents(have):,.2f}")
+                                      f"{acc_id}: needs {from_cents(out[acc_id]):,.2f}, balance {from_cents(have):,.2f}")
+            if d.action == "own_transfer":
+                into[d.payee_id] += c
 
 
 def _sha(token: str | None) -> str:

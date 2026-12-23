@@ -1,5 +1,7 @@
 # 01. Product and scope
 
+Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
+
 ## One-line summary
 The LLM only ever writes a JSON draft; money moves only when a deterministic gateway receives a
 payload signed on the user's device after a (mock) biometric check on exactly what was shown.

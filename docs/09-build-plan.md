@@ -1,5 +1,7 @@
 # 09. Build plan (milestones)
 
+Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
+
 The repo starts from the working prototype (Python/FastAPI, 29 offline tests). Each milestone below
 is one Claude Code session: plan, implement, test, commit. Do them in order. Each lists the docs to read.
 Never drop signing or gateway checks to save time. If short on time, drop in this order:

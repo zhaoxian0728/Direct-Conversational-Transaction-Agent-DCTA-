@@ -36,6 +36,28 @@ def use_claude() -> bool:
     choice = parser_choice()
     return choice == "claude" or (choice == "auto" and has_anthropic_credentials())
 
+
+def _env_str(name: str, default: str) -> str:
+    return (os.environ.get(name) or "").strip() or default
+
+
+def _env_int(name: str, default: int) -> int:
+    """A whole number above zero. Anything else raises at start-up (fail closed)."""
+    raw = _env_str(name, str(default))
+    if not raw.isdecimal() or int(raw) < 1:
+        raise ValueError(f"{name} must be a whole number above 0, not {raw!r}")
+    return int(raw)
+
+
+def claude_mode() -> str:
+    """CLAUDE_MODE: live (default) | record | record-missing | replay (docs/11 section 2). An unknown value raises.
+    Read at call time. pytest and evals set `replay`, which never calls the API."""
+    mode = _env_str("CLAUDE_MODE", "live").lower()
+    if mode not in ("live", "record", "record-missing", "replay"):
+        raise ValueError(f"CLAUDE_MODE must be live, record, record-missing or replay, not {mode!r}")
+    return mode
+
+
 # Claude (used only when DCTA_PARSER selects it; tests mock the client)
 PARSER_MODEL = "claude-opus-5-5"
 BLIND_MODEL = "claude-haiku-5-5"
@@ -51,6 +73,25 @@ BLIND_TIMEOUT_S = 8           # whole blind check, from the moment it starts (ru
 BLIND_EFFORT = "low"
 BLIND_MAX_TOKENS = 2048
 BLIND_PROMPT_VERSION = "blind_v4"     # v4 (F4): "Payee details - " answers, save + pay; v3 (F3): payments carry account_words, "Yes, save"; v2 (M8): add_payee items, PayNow proxies
+
+# Pipeline v3 agents (docs/11 section 3). The parser and the blind check reuse the model, effort, token and timeout settings
+# above. PARSER_PROMPT_VERSION and BLIND_PROMPT_VERSION belong to the old Claude classes until Phase E.
+SHIELD_MODEL = _env_str("SHIELD_MODEL", "claude-haiku-5-5")
+SHIELD_EFFORT = _env_str("SHIELD_EFFORT", "low")
+SHIELD_MAX_TOKENS = _env_int("SHIELD_MAX_TOKENS", 1500)
+SHIELD_TIMEOUT_S = _env_int("SHIELD_TIMEOUT_S", 5)                      # per try
+SHIELD_MAX_QUESTIONS = _env_int("SHIELD_MAX_QUESTIONS", 3)              # per request
+SHIELD_MAX_REMOVED_REPLIES = _env_int("SHIELD_MAX_REMOVED_REPLIES", 3)  # the third reply removed whole stops the request
+SHIELD_PROMPT = _env_str("SHIELD_PROMPT", "shield_v1")
+AGENT_PARSER_PROMPT = _env_str("AGENT_PARSER_PROMPT", "parser_v4")
+AGENT_PARSER_MAX_CALLS = _env_int("AGENT_PARSER_MAX_CALLS", 10)         # model calls per request
+AGENT_PARSER_MAX_ASK_ROUNDS = _env_int("AGENT_PARSER_MAX_ASK_ROUNDS", 3)
+VALIDATION_ASK_ROUNDS = _env_int("VALIDATION_ASK_ROUNDS", 1)            # reserved for a parser / blind check difference
+AGENT_PARSER_DEADLINE_S = _env_int("AGENT_PARSER_DEADLINE_S", 60)       # model time, without the customer's reply time
+AGENT_BLIND_PROMPT = _env_str("AGENT_BLIND_PROMPT", "blind_v5")
+BLIND_TRIES = _env_int("BLIND_TRIES", 2)
+REPLY_MAX_CHARS = 500                                                   # each text sent to /reply (docs/10, 2026-12-24)
+CASSETTE_DIR = ROOT / "evals" / "cassettes"
 
 # US$ per million tokens, for /api/stats "cost today" (docs/05). Cache reads for Haiku and cache writes
 # (1.25x input, 5-minute cache) are open (docs/10); docs/05 gives only Opus in/out/cache-read and Haiku in/out.

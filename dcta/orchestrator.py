@@ -25,11 +25,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete
 from sqlmodel import col, select
 
+from . import agent_flow, config, shield
 from . import bank as bank_queries
-from . import config, shield
+from .agent_models import FlowResult, FlowState
 from .clarify import avoid_repeat, is_card_step, missing_summary, progress_rows
 from .audit import AuditLog
 from .bank import BankView
+from .conversation import ReplyItem
 from .blind_check import DROP_OPTION, FAIL_MESSAGE, BlindItem, BlindUnavailable, compare, get_blind_checker
 from .editing import EditRejected, apply_edit, cap_message
 from .db import DraftRow, LlmCallRow, SessionRow, init_db, read_session, sg_time_str, utcnow, write_session
@@ -58,6 +60,17 @@ PARSER_FAILURE_MESSAGE = {
 START_AGAIN = "Let's start again. Nothing was sent."
 SUPERSEDED = "Replaced by a newer request. Nothing was sent."
 BIO_CANCELLED = "We couldn't verify it's you after 3 tries, so we cancelled this payment. Nothing was sent."
+# Pipeline v3 (docs/11, "How a request ends without a payment"): what the customer reads. Code fills in the braces.
+STOP_TEXT = {
+    "shield_failed": "I couldn't check that safely. Nothing was sent. Please try again.",
+    "shield_gave_up": "I can't do this safely. Please rephrase, or choose a payee from the list.",
+    "blind_failed": "I couldn't double-check this. Nothing was sent. Please try again.",
+    "still_unclear": "I'm still not sure {unclear}. Nothing was sent. You can change your message and send it again.",
+    "not_enough_money": "{account} doesn't have enough for {payment}. Nothing was sent.",
+}
+STOP_FILL = {"unclear": "about part of your request", "account": "Your account", "payment": "this"}   # if a part is missing
+PARSER_FAILED_CAUSE = {"refused": ParserRefused, "no_output": ParserNoOutput, "unavailable": ParserUnavailable}
+RESTARTED = "Please send that again. Nothing was sent."
 OPEN_STATES = (SessionState.CHECKING, SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
 # The blind check runs beside the parser. The orchestrator and the Anthropic client are synchronous, so a
@@ -106,6 +119,8 @@ class Session(BaseModel):
     edit_count: int = 0                                           # F2: successful edits (capped per session)
     receipts: list[dict] = Field(default_factory=list)
     run_ms: list[int] = Field(default_factory=list)               # each pipeline run's duration (for /api/stats)
+    flow: FlowState | None = None                                 # pipeline v3: set only for a live-mode request
+    stop_reason: str | None = None                                # pipeline v3: why a live request stopped
     message: str = ""
     created_at: datetime = Field(default_factory=utcnow)
     last_activity: datetime = Field(default_factory=utcnow)
@@ -114,9 +129,18 @@ class Session(BaseModel):
         """For the page and the API. NRIC/FIN is masked everywhere except `payload_canonical`, which must stay
         byte-exact because the browser signs it (the modal shows only its masked display fields)."""
         payload = self.payload_canonical
-        out = mask_deep(self._view())
+        out = mask_deep({**self._view(), **self.live_view()})
         out["payload_canonical"] = payload
         return out
+
+    def live_view(self) -> dict:
+        """Pipeline v3 fields. Empty for an offline session, so its view is the same as before v3."""
+        if self.flow is None:
+            return {}
+        conversation = self.flow.conversation
+        return {"questions": conversation.questions_view() if self.state == SessionState.NEEDS_CLARIFICATION else [],
+                "stop_reason": self.stop_reason,
+                "restore_text": conversation.request_text() if self.stop_reason else None}
 
     def _view(self) -> dict:
         return {
@@ -153,13 +177,18 @@ def confirmation_rows(drafts: list[TransactionDraft]) -> list[dict]:
 
 
 class Orchestrator:
-    def __init__(self, db_path: str | Path | None = None, parser=None, blind=None):
+    def __init__(self, db_path: str | Path | None = None, parser=None, blind=None, flow=None,
+                 clients: agent_flow.Clients | None = None):
         self.db_path = Path(db_path) if db_path else config.db_path()
         init_db(self.db_path)
         ensure_seeded(self.db_path)
         self.audit = AuditLog(self.db_path)
         self.parser = parser or get_parser()
         self.blind = blind or get_blind_checker()
+        # Live mode is chosen once, here. Until the Merge step (agent_flow.CONNECTED) only tests pass a flow, so live mode
+        # still uses the old Claude classes. None = the path below, as before v3.
+        self.flow = flow or (agent_flow.run if config.use_claude() and agent_flow.CONNECTED else None)
+        self.flow_clients = clients or agent_flow.Clients()
         self._blind_runs: dict[str, tuple[Future, float]] = {}   # session_id -> (running check, deadline); memory only
         # Presenter toggle "simulate parser error 50 -> 500". Open (docs/10): in memory, stays on until turned off.
         self.simulate_parser_error = False
@@ -173,6 +202,7 @@ class Orchestrator:
         self._locks: dict[str, threading.RLock] = {}      # per-session lock (docs/05)
         self._locks_guard = threading.Lock()
         self._superseded: set[str] = set()                 # replaced while a run was in progress
+        self._end_live_sessions_from_before_restart()
 
     # ---------- demo customer ----------
 
@@ -222,12 +252,15 @@ class Orchestrator:
         `voice` (from dcta.speech) = the recording's audit data; a spoken request then logs `audio_received` first.
         """
         s = self.begin(text, voice)
-        return self._continue(s, self._run_start, wait)
+        return self._continue(s, self._run_start if s.flow is None else self._run_flow, wait)
 
     def begin(self, text: str, voice: dict | None = None) -> Session:
         self._supersede_open_sessions(self.customer_id)
         s = Session(session_id=f"S-{uuid.uuid4().hex[:10]}", customer_id=self.customer_id, transcript=text,
                     state=SessionState.CHECKING)
+        if self.flow:
+            s.flow = FlowState()
+            s.flow.conversation.add_request(text)
         self._cache[s.session_id] = s
         self.events.open(s.session_id)
         if voice:
@@ -266,6 +299,7 @@ class Orchestrator:
         """Click answers: the option goes straight to the resolver (no LLM call)."""
         with self._lock(session_id):
             s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
+            self._refuse_live_question(s)
             if self._idle_expired(s):
                 return self._finish(s)
             s.last_activity = utcnow()
@@ -306,6 +340,7 @@ class Orchestrator:
         `voice` = the recording's audit data when the answer was spoken (logged as `audio_received`)."""
         with self._lock(session_id):
             s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
+            self._refuse_live_question(s)
             question = next((c for c in s.clarifications if c.clarification_id == clarification_id), None)
             if question is None:
                 raise ValueError(f"no open question {clarification_id!r}")
@@ -346,6 +381,68 @@ class Orchestrator:
             self._log(s, "cancelled", {"reason": "no intents after answer"})
             return
         self._advance(s, bank)
+
+    # ---------- pipeline v3 (live mode) ----------
+
+    @staticmethod
+    def _refuse_live_question(s: Session) -> None:
+        """An open live question is answered through /reply only: /answer would skip the shield agent."""
+        if s.flow is not None and s.flow.conversation.open_questions():
+            raise ValueError("this question is answered with /reply")
+
+    def reply(self, session_id: str, replies: list[ReplyItem], text: str | None = None, wait: bool = True) -> Session:
+        """All answers of one round of live questions (docs/11, "Answering questions"). ReplyRejected = nothing changed."""
+        with self._lock(session_id):
+            s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
+            if self.flow is None or s.flow is None or not s.flow.conversation.open_questions():
+                raise ValueError("this session has no open live question")
+            conversation = s.flow.conversation
+            conversation.check_round(replies, text)
+            if self._idle_expired(s):
+                return self._finish(s)
+            s.last_activity = utcnow()
+            conversation.record_round(replies, text)
+            self._accepted(s, {"replies": [r.model_dump() for r in replies], "text": text, "mode": "live"})
+        return self._continue(s, self._run_flow, wait)
+
+    def _run_flow(self, s: Session) -> None:
+        """One run of the three agents. An exception is caught by _run(): the session freezes and nothing is drafted."""
+        result = self.flow(s.flow, self.bank(s.customer_id), self.flow_clients)
+        s.flow = result.state
+        self._record_llm_calls(s, result.calls)
+        self._apply_flow_result(s, result)
+
+    def _apply_flow_result(self, s: Session, result: FlowResult) -> None:
+        """FlowResult -> session state, with one audit event (docs/11, "How a request ends without a payment")."""
+        s.drafts, s.payload_canonical = [], None
+        if result.kind == "ask":
+            s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
+            self._log(s, "clarification_asked", {"questions": s.flow.conversation.questions_view()})
+        elif result.kind == "stop":
+            s.state, s.error, s.stop_reason = SessionState.CANCELLED, True, result.stop_reason
+            s.message = stop_message(result)
+            self._log(s, "request_stopped", {"stop_reason": result.stop_reason, "detail": result.detail})
+        elif result.kind == "nothing_to_do":
+            s.state, s.message = SessionState.CANCELLED, result.message or "I didn't hear a payment in that. Nothing was sent."
+            self._log(s, "cancelled", {"reason": "nothing_to_do"})
+        elif result.kind == "frozen":
+            self._freeze(s, result.reasons, result.failed_checks)
+        else:       # drafts_ready: Phase V connects the validator and risk here. Until then fail closed.
+            self._freeze(s, ["The checks for this request are not connected yet."], ["not_connected"])
+
+    def _end_live_sessions_from_before_restart(self) -> None:
+        """A live question can't continue after a restart: the parser's messages were only in memory. Done once at start-up,
+        not in get_session(), because the gateway calls that inside its own transaction and a write there would lock.
+        GUESS: a live request that was still being checked ends the same way. Offline sessions are left as they are."""
+        q = select(SessionRow).where(col(SessionRow.state).in_([SessionState.NEEDS_CLARIFICATION.value, SessionState.CHECKING.value]))
+        with read_session(self.db_path) as db:
+            snapshots = [r.snapshot for r in db.exec(q).all() if (r.snapshot or {}).get("flow")]
+        for snapshot in snapshots:
+            s = Session.model_validate(snapshot)
+            if s.state == SessionState.CHECKING or s.flow.conversation.open_questions():
+                s.state, s.message = SessionState.CANCELLED, RESTARTED
+                self._log(s, "cancelled", {"reason": "app_restarted"})
+                self._save(s)
 
     def cancel(self, session_id: str) -> Session:
         s = self.get_session(session_id)
@@ -403,7 +500,8 @@ class Orchestrator:
         self._save(s)
         st = s.state
         if st == SessionState.NEEDS_CLARIFICATION:
-            self._emit(s, "question", {"message": s.message, "clarifications": [c.model_dump() for c in s.clarifications]})
+            self._emit(s, "question", {"message": s.message, "clarifications": [c.model_dump() for c in s.clarifications],
+                                        **({"questions": s.live_view()["questions"]} if s.flow else {})})
         elif st == SessionState.AWAITING_CONFIRMATION:
             self._emit(s, "drafts_ready", self._drafts_ready(s))
         elif st == SessionState.FROZEN:
@@ -411,7 +509,8 @@ class Orchestrator:
         elif st == SessionState.BLOCKED:
             self._emit(s, "blocked", {"reasons": s.freeze_reasons, "message": s.message})
         elif s.error:
-            self._emit(s, "error", {"message": s.message})
+            live = s.live_view()
+            self._emit(s, "error", {"message": s.message, **{k: live[k] for k in ("stop_reason", "restore_text") if k in live}})
         else:
             self._emit(s, "done", {"state": st.value, "message": s.message})
         self.events.close(s.session_id)
@@ -915,6 +1014,8 @@ class Orchestrator:
         """Persist the session row and its current drafts (one transaction)."""
         now = utcnow()
         snapshot = mask_cards_deep(s.model_dump(mode="json"))      # F4: a card number is never persisted
+        if s.flow is not None:
+            snapshot["flow"] = mask_deep(snapshot["flow"])         # v3: the saved conversation holds no NRIC/FIN either
         with write_session("orchestrator", self.db_path) as db:
             row = db.get(SessionRow, s.session_id)
             if row is None:
@@ -932,6 +1033,16 @@ class Orchestrator:
 
     def _log(self, s: Session, event: str, data: dict):
         self.audit.write(s.session_id, event, data)
+
+
+def stop_message(result: FlowResult) -> str:
+    """The fixed text for a stop. Only the parts in braces come from the run, and code wrote those too."""
+    if result.stop_reason == "parser_failed":
+        return PARSER_FAILURE_MESSAGE[PARSER_FAILED_CAUSE.get(result.detail.get("cause", ""), ParserUnavailable)]
+    if result.stop_reason == "clarification_limit":
+        missing = result.detail.get("missing")
+        return START_AGAIN.replace(" Nothing was sent.", f" {missing} Nothing was sent.") if missing else START_AGAIN
+    return STOP_TEXT[result.stop_reason].format(**{**STOP_FILL, **result.detail})
 
 
 def _sha256(text: str) -> str:

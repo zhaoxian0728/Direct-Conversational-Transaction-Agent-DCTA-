@@ -120,6 +120,8 @@ for the live Claude parser will come from `--live`, which has not been run yet. 
 
 ## Architecture
 
+Live mode is described in [docs/11-pipeline-v3.md](docs/11-pipeline-v3.md), which wins where they differ. What this file says about the pipeline is offline mode.
+
 ```
  browser (device)                 agent backend (/api)                                bank (/gateway)
  text or mic --(WS, Deepgram)--> transcript -> injection shield -> parser (Claude or rules -> JSON drafts)

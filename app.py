@@ -10,6 +10,7 @@ import asyncio
 import json
 import time
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 
@@ -20,11 +21,12 @@ load_dotenv(HERE / ".env", override=False)
 from fastapi import FastAPI, Header, HTTPException, Request, WebSocket
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from sqlalchemy import text
 
 from dcta import bank, config, speech, stats
+from dcta.conversation import ReplyItem, ReplyRejected
 from dcta.db import read_session
 from dcta.editing import EditRejected
 from dcta.events import PAUSE_EVENTS
@@ -61,6 +63,22 @@ class AnswerReq(BaseModel):
         if typed and not (self.clarification_id and self.text and self.text.strip()):
             raise ValueError("a typed answer needs clarification_id and non-empty text")
         return self
+
+
+class ReplyItemReq(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question_id: StrictInt
+    option: StrictInt | Literal["none"] | None = None
+    text: str | None = Field(default=None, max_length=config.REPLY_MAX_CHARS)
+
+
+class ReplyReq(BaseModel):
+    """Live mode (docs/11): all answers of a round together. The outer `text` is the main input box or the mic: it answers
+    every question of the round that was not tapped."""
+    model_config = ConfigDict(extra="forbid")
+    replies: list[ReplyItemReq] = Field(default_factory=list, max_length=20)
+    text: str | None = Field(default=None, max_length=config.REPLY_MAX_CHARS)
+    wait: bool = True
 
 
 class BiometricReq(BaseModel):
@@ -254,6 +272,19 @@ def answer(sid: str, req: AnswerReq):
     if req.answers is not None:
         return _wrap(orc.answer, sid, req.answers, req.wait)
     return _wrap(orc.answer_text, sid, req.clarification_id, req.text, req.wait)
+
+
+@app.post("/api/sessions/{sid}/reply")
+def reply(sid: str, req: ReplyReq):
+    """Live mode: answer the open questions. 422 = the answers don't fit the questions, and nothing changed."""
+    try:
+        return orc.reply(sid, [ReplyItem(**r.model_dump()) for r in req.replies], req.text, req.wait).view()
+    except ReplyRejected as e:                # before ValueError: it is one
+        raise HTTPException(422, str(e))
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
 
 
 @app.post("/api/sessions/{sid}/biometric")

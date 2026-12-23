@@ -65,6 +65,23 @@ FlowResult.kind = ask | drafts_ready | stop | frozen | nothing_to_do
 parser's and the blind check's last answers, settled points and the open questions. The parser's raw message list (with its thinking
 blocks) stays in memory only.
 
+## Notes for later phases (found in Phase 0)
+
+**Phase S**
+- `/api/stats` counts the shield's cost in the total but has no separate shield line: add `shield` to `PURPOSES` in `dcta/stats.py`.
+
+**Phase P**
+- A masked card number (`****1111`) in the customer's words is never used as a payee's number. The save-payee card opens with that field empty,
+  so the customer types it.
+
+**Merge (join step)**
+- The mic still sends answers to the old `/answer` path (`answer_text()` in `dcta/speech.py`), which refuses open live questions. It must use
+  `Orchestrator.reply()` for them.
+
+**Phase V**
+- NRIC/FIN numbers are masked in the saved conversation. After a restart, the proof for a payment to an NRIC/FIN may no longer match the draft, so
+  editing that payment may be refused. That fails closed; decide whether it is acceptable and test it.
+
 ## Done when
 
 | Phase | Done when |

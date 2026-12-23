@@ -139,6 +139,28 @@ def _check_one_time(d: TransactionDraft, tag: str, text: str, low: str, add) -> 
         else f"Bank in draft ({rec.get('bank')}) wasn't named by you.")
 
 
+def _check_balances(drafts: list[TransactionDraft], bank: BankView, add) -> None:
+    """`within_balance`: payment by payment, in order (docs/11). Each payment leaves its source account, and a transfer
+    between own accounts reaches the other one, so a later payment may use money an earlier one moved in. Stops at the
+    first payment that does not fit. "Balance" in the text = starting balance plus what earlier payments moved in."""
+    out, into = defaultdict(int), defaultdict(int)
+    for d in drafts:
+        if d.action == "add_payee":
+            continue
+        src, cents = d.source_account_id, to_cents(d.amount)
+        out[src] += cents
+        have = bank.balances_cents.get(src, 0) + into[src]
+        if out[src] > have:
+            add("within_balance", False, f"Total from {bank.account_by_id(src).name} ({display(out[src])}) is more than its "
+                                         f"balance ({display(have)}).")
+            return
+        if d.action == "own_transfer":
+            into[d.payee_id] += cents
+    for acc_id, total in out.items():
+        have = bank.balances_cents.get(acc_id, 0) + into[acc_id]
+        add("within_balance", True, f"{bank.account_by_id(acc_id).name}: total {display(total)} vs balance {display(have)}")
+
+
 def _pair_payments(user_words: list[str], drafts: list[TransactionDraft], bank: BankView) -> list[tuple[bool, str]]:
     """Each amount must sit closer to its own payee than to another draft's payee.
 
@@ -202,7 +224,7 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
     add("kyc", kyc == "Verified", f"Customer KYC status is {kyc}")
     add("has_drafts", drafts, f"{len(drafts)} draft(s) to audit" if drafts else "There is no payment draft to check.")
 
-    used, by_source = Counter(), defaultdict(int)
+    used = Counter()
     for d in drafts:
         if d.action == "add_payee":
             _check_new_payee(d, text, low, real_bank, add)
@@ -226,7 +248,6 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
             add("amount_grounded", n, f"{tag}: amount appears in the customer's words" if n
                 else f"Amount in draft ({amt}) doesn't appear in what you said.")
             used[round(d.amount, 2)] += 1
-        by_source[d.source_account_id] += to_cents(d.amount)
 
         if d.action == "paynow":
             proxy = d.payee_id.removeprefix("PN-")
@@ -292,12 +313,7 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
         add("no_extra_drafts", ok, f"{display(to_cents(amount))} used by {n} draft(s), stated {stated[amount]} time(s)" if ok
             else f"Amount {show_amount(amount)} is used by {n} drafts but you said it {stated[amount]} time{'s' if stated[amount] != 1 else ''}.")
 
-    for acc_id, total in by_source.items():
-        a = bank.account_by_id(acc_id)
-        bal = bank.balances_cents.get(acc_id, 0)
-        ok = total <= bal
-        add("within_balance", ok, f"{a.name}: total {display(total)} vs balance {display(bal)}" if ok
-            else f"Total from {a.name} ({display(total)}) is more than its balance ({display(bal)}).")
+    _check_balances(drafts, bank, add)
 
     for ok, detail in _pairing(user_words, drafts, bank):
         add("pairing", ok, detail)

@@ -1,5 +1,7 @@
 # 05. Backend API, events, data schema, code layout, failures, logging
 
+Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
+
 ## Routes
 `/api` = agent backend (drafts only). `/gateway` = mock bank (only route that moves money).
 | Method and path | Body | Returns | Status |

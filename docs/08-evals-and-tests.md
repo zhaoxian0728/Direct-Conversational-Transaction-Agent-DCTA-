@@ -1,5 +1,7 @@
 # 08. Evals and tests
 
+Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
+
 ## Unit and API tests (`tests/`, pytest, all offline, run on every change)
 | Module | Must prove |
 |---|---|

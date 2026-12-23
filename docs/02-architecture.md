@@ -1,5 +1,7 @@
 # 02. Architecture
 
+Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
+
 ## Three trust zones
 | Zone | Contains | Can move money? |
 |---|---|---|

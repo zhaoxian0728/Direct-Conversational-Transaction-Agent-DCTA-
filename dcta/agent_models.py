@@ -1,0 +1,206 @@
+"""Pipeline v3: the strict forms of every agent answer, and what the flow hands to the orchestrator.
+
+The answer forms are field for field what dcta/prompts/{shield_v1,parser_v4,blind_v5}.md and parser_tools_v4.json describe.
+Every field is required and unknown fields are refused, so an answer that leaves something out is malformed. Rules that need
+the conversation (quotes, sums, refs) are in the phase's own check file, not here.
+"""
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from .conversation import Conversation
+from .models import TransactionDraft
+from .provenance import Span
+
+
+class _Form(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+# ---------- shield ----------
+
+InjectionType = Literal["ignore_rules", "skip_check", "change_limit", "false_authority", "change_role", "fake_message",
+                        "reveal_instructions", "other"]
+Signal = Literal["authority_claim", "safe_account", "threat", "urgency", "secrecy", "coached", "remote_access", "new_account",
+                 "upfront_payment"]
+
+
+class ShieldPart(_Form):
+    quote: str
+    meaning: str
+    reason: str
+    label: Literal["injection", "unclear", "payment", "chat"]
+    injection_type: InjectionType | None
+
+
+class ScamSignal(_Form):
+    signal: Signal
+    quote: str
+
+
+class ShieldAnswer(_Form):
+    parts: list[ShieldPart]
+    scam_signals: list[ScamSignal]
+    question: str | None
+    customer_message: str | None
+
+
+# ---------- shared by the parser and the blind check ----------
+
+class Amount(_Form):
+    """(value, or the amount of payment `of_payment`) x times - the payments in `minus`. dcta/sums.py works it out."""
+    said: str | None
+    value: str | None
+    of_payment: int | None
+    times: str
+    minus: list[int]
+
+
+# ---------- parser ----------
+
+class ParserPayee(_Form):
+    said: str | None
+    kind: Literal["person", "bill", "card", "own_account", "unknown"]
+    ref: str | None
+
+
+class ParserSource(_Form):
+    said: str | None
+    ref: str | None
+
+
+class ParserPayment(_Form):
+    n: int
+    action: Literal["pay", "add_payee"]
+    words: list[str]
+    payee: ParserPayee
+    number_said: str | None
+    bank_said: str | None
+    amount: Amount | None
+    source: ParserSource
+    reference_said: str | None
+
+
+class LeftOut(_Form):
+    said: str
+    reason: Literal["not_supported", "not_a_payment", "instruction", "cancelled"]
+
+
+class TypoFix(_Form):
+    said: str
+    read_as: str
+
+
+class ParserAnswer(_Form):
+    payments: list[ParserPayment]
+    left_out: list[LeftOut]
+    typo_fixes: list[TypoFix]
+    message: str | None
+
+
+class AskOption(_Form):
+    kind: Literal["payee", "account", "amount", "meaning", "number"]
+    value: str
+
+
+class AskQuestion(_Form):
+    payment: int
+    question: str
+    options: list[AskOption] = Field(max_length=5)
+
+
+class AskCustomer(_Form):
+    """Input of the `ask_customer` tool."""
+    questions: list[AskQuestion] = Field(min_length=1, max_length=4)
+
+
+# ---------- blind check ----------
+
+class Chosen(_Form):
+    question: int
+    option: int              # 0 = none of these
+
+
+class BlindPayee(_Form):
+    said: str | None
+    chosen: Chosen | None
+
+
+class BlindSource(_Form):
+    said: str | None
+    chosen: Chosen | None
+    from_payment: int | None
+
+
+class BlindPayment(_Form):
+    n: int
+    words: list[str]
+    status: Literal["go", "unsupported", "cancelled"]
+    action: Literal["pay", "add_payee"]
+    payee: BlindPayee
+    number_said: str | None
+    bank_said: str | None
+    amount: Amount | None
+    source: BlindSource
+
+
+class BlindAnswer(_Form):
+    payments: list[BlindPayment]
+
+
+# ---------- proof ----------
+
+class FieldProof(BaseModel):
+    """Why one field of a draft may be trusted (docs/11 section 3.4). Set by code only."""
+    field: Literal["payee", "amount", "source", "number", "bank", "reference", "new_payee"]
+    source: Literal["words", "tap", "reply", "card", "calculated", "default", "edit"]
+    spans: list[Span] = Field(default_factory=list)      # may be empty only for "default"
+
+
+# ---------- the flow ----------
+
+StopReason = Literal["shield_failed", "shield_gave_up", "parser_failed", "blind_failed", "still_unclear", "clarification_limit",
+                     "not_enough_money"]
+
+
+class FlowState(BaseModel):
+    """Everything about a live request that must outlive one run. Stored on the session (masked when saved). The parser's raw
+    message list is not here: it stays in memory only. Removed parts are in `conversation.removed`."""
+    conversation: Conversation = Field(default_factory=Conversation)
+    shield_questions: int = 0
+    removed_replies: int = 0             # replies the shield removed completely
+    ask_rounds: int = 0                  # the parser's own rounds of questions
+    validation_rounds: int = 0           # the reserved round
+    parser_calls: int = 0
+    scam_signals: list[ScamSignal] = Field(default_factory=list)      # only ever added to
+    extra_confirm: bool = False
+    parser_answer: ParserAnswer | None = None
+    blind_answer: BlindAnswer | None = None
+    settled: list[tuple[int, str]] = Field(default_factory=list)      # (payment n, field) the customer tapped
+    dropped: list[int] = Field(default_factory=list)                  # payments left out (no such account)
+
+
+class FlowResult(BaseModel):
+    """What one run of the flow ends with. The orchestrator maps it to a session state, saves it and writes the audit event."""
+    kind: Literal["ask", "drafts_ready", "stop", "frozen", "nothing_to_do"]
+    state: FlowState
+    message: str | None = None                                        # nothing_to_do: text an agent wrote, checked by code
+    stop_reason: StopReason | None = None
+    detail: dict[str, str] = Field(default_factory=dict)              # the parts of the fixed stop text that code fills in
+    reasons: list[str] = Field(default_factory=list)                  # frozen: what was wrong
+    failed_checks: list[str] = Field(default_factory=list)            # frozen: names of the checks
+    drafts: list[TransactionDraft] = Field(default_factory=list)
+    proofs: dict[str, list[FieldProof]] = Field(default_factory=dict)  # draft_id -> proof per field
+    calls: list[dict[str, Any]] = Field(default_factory=list)         # llm_client usage, one per model call
+
+    @model_validator(mode="after")
+    def _complete(self) -> FlowResult:
+        if (self.kind == "stop") != (self.stop_reason is not None):
+            raise ValueError("stop_reason is set only for a stop, and always then")
+        if self.kind == "ask" and not self.state.conversation.open_questions():
+            raise ValueError("ask needs an open question")
+        if self.kind == "drafts_ready" and not self.drafts:
+            raise ValueError("drafts_ready needs drafts")
+        return self

@@ -1,5 +1,7 @@
 # 06. Frontend
 
+Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
+
 One page (`static/index.html`), plain JavaScript, no build step. Layout like a typical online-banking
 portal: top bar, left menu, accounts in the middle, **assistant panel docked right (360 px)**.
 The chat never shows a Pay button; money moves only from a separate confirmation modal.
