@@ -52,10 +52,10 @@ def test_the_request():
     (body,) = client.bodies
     assert set(body) == {"model", "max_tokens", "system", "messages", "output_config", "timeout"}                # no tools
     assert (body["model"], body["max_tokens"], body["timeout"]) == ("claude-haiku-5-5", 2048, 8) and body["output_config"]["effort"] == "low"
-    assert body["system"][0]["text"] == (config.PROMPTS_DIR / "blind_v5.md").read_text(encoding="utf-8")
+    assert body["system"][0]["text"] == (config.PROMPTS_DIR / "blind_v6.md").read_text(encoding="utf-8")
     assert body["messages"] == [{"role": "user", "content": c.for_blind()}] and "(page)" not in c.for_blind()
     assert body["output_config"]["format"]["schema"]["properties"].keys() == BlindAnswer.model_fields.keys()
-    assert [(x["purpose"], x["prompt_version"]) for x in calls] == [("blind", "blind_v5")] and [x["event"] for x in log] == ["blind_answer"]
+    assert [(x["purpose"], x["prompt_version"]) for x in calls] == [("blind", "blind_v6")] and [x["event"] for x in log] == ["blind_answer"]
     assert answer.payments[0].payee.chosen.option == 1 and blind_agent.make_client().max_retries == 0
 
 

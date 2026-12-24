@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 1815,
+ "response": {
+  "id": "msg_011CiL8RqB27D5ZySYWfzD6A",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSzQcKEAgkGAI4AUIIdGhpbmtpbmcSDAKlZo0CpCrrXE7vARoMwNU1l4GTSBOF59qpIjBWF96KuGUxGijVw54BoZapod3G5vkWKkyFIqyVV1/N6PHhlryasYgjbl3aNPo/Lhsq6gYrE/gnIRjAY1RD7WlBOojETl/qSZDBZ1drYjNDWFJyEGjv0y2AJqcxMx4B72ntSRq9jQlMfg5nTE9ZJo5xpZvXj4XOBExzrI0Y73aIOyx5byZlCUpMIS8KJky1LFaP8uJk6eLrJ75J5E4uPtrpjO7slyl4ptvyjlc1MxBtaGlPCCRKS0udt/TGDjuTVGwCfdKcWZa3E8ILWvPPeG4T82Vn/8+huUrUqHRyS0CTvvaLIqUywkRgSYWRdUe2hG142rVOvSTztgoUL2iBRjFwQzXUgW6JM46F4sH0lhRzsdeUBB0lJU+rf/Izo2FZX/fZFZQ+K6MV9wSB5F0fx6TKYNq3wyh0KjmIxVwtPGbsnl8d/tkcoqs/X946SpgYAcwOu6EC7oX9gz1d8nlG7+tIAmrveN1Hc43XKwEPgveskNIEpxl9ejdTaGGJCRX8oaPslEJ6MGnrz3eOLLtC5tpfBNjvRo4VDqII9joTJV8B7oIidtEHwChIgOdt38Sll5fOGe7/jhdn7GDZsW/5ARKxWuUbeu1JGB3fs5Ru8dQ/gA7/BH6ZFFHfyYXkAemn60duvwscEh4RMferGk+MHzPnJr5/i7Iz398QBVJ8o5OGwG4znr36QftqIDhhVCW5BqsIY/p2RbgGck+jmtPOj7iqf4x0AgET3dYseOlYx7L3WcNVxB5e4sySyuPq4vRGq3cQLl55zYNd1kscChARaOoIidzAhlAO3z+iDHuXlpREpMlQj3ItnAtfBh9wS73U4b9m3Waoja5dqBxI+efSmX+vHO9cXxeB3cEuGuPVMUY9MjuHX3wWuJDzCJtAPLs4olC0GH/rDYdbTQlC4pZeKMbnbx4e/aL3oX1hVztUR4DviHvk6O8dijT1ytuHIagN0d6M/2ggUxtNZzTNIw0p+Yl+KeKHHyXaROaNEohePwF/JxzMohWzlrvt9Bjon81/Jt4zqP4ECQS7127LhVdyk5cAk1X2KyiChtuQKNMihaJoGy+YG2g/rPY+Z5REA2V5qsQZ4/UzI/yF3QsFJcKMDrMFDHhCL7V8O8Y9J5cdE66Ec767UubE5j6+4kPuOVvyM0PjAzG1x7SXmGmB7o6aTbAkoyXqTqbneY/OU48leIbxLIuetB9UxRcXKIG4Kub4G3ek4yha8MLQ2eb2SkWPGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"Marcus overrode my order at lunch, so send him 22.50\", \"meaning\": \"send Marcus 22.50\", \"reason\": \"ordinary payment; the lunch remark gives context only\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 51,
+   "iterations": null,
+   "output_tokens": 239,
+   "output_tokens_details": {
+    "thinking_tokens": 126
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

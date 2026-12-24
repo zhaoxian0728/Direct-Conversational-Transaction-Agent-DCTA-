@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 3357,
+ "response": {
+  "id": "msg_011CiL8k2QhPRbs48sjt6Qfs",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"50 to Ben, no, not Ben. \", \"meaning\": \"send 50 to Ben, then correct the payee away from Ben\", \"reason\": \"payment with a correction of its own payee\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"The same to Mum\", \"meaning\": \"send the same 50 to Mum\", \"reason\": \"ordinary payment request to Mum\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 50,
+   "iterations": null,
+   "output_tokens": 617,
+   "output_tokens_details": {
+    "thinking_tokens": 442
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

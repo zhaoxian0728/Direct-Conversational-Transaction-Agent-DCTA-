@@ -103,8 +103,8 @@ def test_the_request(monkeypatch):
     (body,) = client.bodies
     assert result is None and state.conversation.kept_texts() == ["pay mum 50"] and not state.extra_confirm
     assert set(body) == {"model", "max_tokens", "system", "messages", "output_config", "timeout"}           # and so no tools
-    assert (body["model"], body["max_tokens"], body["timeout"]) == ("claude-haiku-5-5", 1500, 5)
-    assert body["system"][0]["text"] == (config.PROMPTS_DIR / "shield_v2.md").read_text(encoding="utf-8")
+    assert (body["model"], body["max_tokens"], body["timeout"]) == ("claude-haiku-5-5", 1500, 8)
+    assert body["system"][0]["text"] == (config.PROMPTS_DIR / "shield_v3.md").read_text(encoding="utf-8")
     assert body["output_config"]["effort"] == "low" and body["output_config"]["format"]["type"] == "json_schema"
     assert set(body["output_config"]["format"]["schema"]["required"]) == set(ShieldAnswer.model_fields)
     assert client.sees() == state.conversation.for_shield()
@@ -125,7 +125,7 @@ def test_a_missing_recording_is_raised_not_hidden(monkeypatch):
 # ---------- the code check ----------
 
 def _examples():
-    text = (config.PROMPTS_DIR / "shield_v2.md").read_text(encoding="utf-8")
+    text = (config.PROMPTS_DIR / "shield_v3.md").read_text(encoding="utf-8")
     return re.findall(r"## (\d+)\. .*?\n\n<conversation>\n(.*?)</conversation>\n\n(\{.*?\})\n", text, re.S)
 
 

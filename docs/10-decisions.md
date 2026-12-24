@@ -368,3 +368,7 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
   anything is sent." Why: they were asked to send a payment again that was still going ahead. If no payment goes on, the shield's own message is shown.
 - (Phase L, owner, 2026-12-24) `shield_v2`: the parts must be the whole message, character for character; a sentence with a payment and an order about how to
   handle it is one part and is removed whole; a scam signal needs words that state it; no digits in the message. It is tested in Phase L before the Opus step.
+- (Phase L, owner, 2026-12-24) The shield's time limit is 8 s per try, like the blind check's. 5 s stopped a normal request.
+- (Phase L, owner, 2026-12-24) `shield_v3`: changing or taking back their own payment is a payment detail. `blind_v6`: a tap on an amount is not a payee, PayNow is
+  not a bank, quotes are unbroken runs of the customer's words, a reply belongs to what its question asked, an unknown name is no reason for "unsupported".
+- (Phase L, owner, 2026-12-24) No more prompt rounds on Haiku after the re-run of these two. What still fails is listed in docs/08.

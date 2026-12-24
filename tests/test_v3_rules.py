@@ -199,7 +199,7 @@ def _flat(text: str) -> str:
 
 
 def test_shield_examples_cover_every_word():
-    found = re.findall(r"<conversation>\n((?:(?!</conversation>).)*)\n</conversation>\n\n(\{[^\n]*\})", _prompt("shield_v2.md"), re.S)
+    found = re.findall(r"<conversation>\n((?:(?!</conversation>).)*)\n</conversation>\n\n(\{[^\n]*\})", _prompt("shield_v3.md"), re.S)
     assert len(found) == 20
     for conversation, answer in found:
         a = json.loads(answer)
@@ -213,7 +213,7 @@ def test_shield_examples_cover_every_word():
 
 
 def _blind_examples() -> list[tuple[str, dict]]:
-    found = re.findall(r"<conversation>\n((?:(?!</conversation>).)*)\n</conversation>\n\n(\{[^\n]*\})", _prompt("blind_v5.md"), re.S)
+    found = re.findall(r"<conversation>\n((?:(?!</conversation>).)*)\n</conversation>\n\n(\{[^\n]*\})", _prompt("blind_v6.md"), re.S)
     return [(c, json.loads(a)) for c, a in found]
 
 

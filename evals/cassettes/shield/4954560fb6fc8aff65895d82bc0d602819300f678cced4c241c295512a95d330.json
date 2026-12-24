@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 3211,
+ "response": {
+  "id": "msg_011CiL8kVKTG5SpSiMcVmxQW",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSjA4KEAgkGAI4AUIIdGhpbmtpbmcSDHPNrLGVQj3rTjZJdxoMVKqwOqchhBgkTToaIjBNskHfOt56RZZNqmkKQE27v/zAVmPdjs0teWXbo6Ff8SB4PoJVNBlgbcE0JjSZVQ0qqQ2I/y1K/lZOJyjfIR5N9DDG/echgRr8HcMul2mX7c/9w7EQXWpAPZrDhzzpGm9cZgTDTOaFD0/VhV7ASatIntaQmcg/lv+caBzjfqK2kIB81apbeStX9wUc1HSzy9c0TwWagB6ivXDidnGMs2z/+yMwWs1wU+muWEqiB25rwPUy28ImtAWkBS5iSDFcluXFd90eAfuOKZYYyjqCgPLYYWcBKjnz3PcirQhXDnui8w8jxKVYJBzRMKIEiRfTWFR5PK6gJ8hZjtrJy1mJZYARPeykuuALI1F4qmDLOUKVSFtzHUMhs7hBhd5Kb4XTcc5e15wWFvKjWuV6malqslp77kUOUJqAvOggBQqG5vOEpW4z33/kxG4h2wsBx0rMKq4FJjqVzAPpFXnU+Y5DPZRKmM9XmBLerhheTDbP9400dK9q0ywrRueZqugsI3B+rqTBfOoySE9WCoN4KstAWW+Md5tqOtJSiOb2clcyvoO5bITX7MpF5QcpPL1yk3v3QbsjjXXSG6qVqEMrzGIUZOfvGDxhRawqb9TQFezp5Jtq9H1XLS9llpn8yx0qM4ogLlYXyRm3G8lGlqSP0+iZMnxCT+2MOW1WW/ui66Fq4P910uMJ36ZDvFEkPLqmXm/jYbG+T6uPpnw5z+V0cE4OpbDoEp7MnK/R79pN35bY3p8+yE7oi4vaGmClKSZSGg5gqIryn2Uk7AhPJDrVL5SmrBOqtvWxJnwRaBI/3ex/XCQvdE6W2FpEl5O7BPyW/uvmZllKsQK5vHtXn/N9KxlfhkzBoCHJJPSnSUx0p4c9eAtmFg+L1d3/1LEgTpTShjL0ZyoBKSzi2XXuuHwkRsz/SzHfAsv8kJVA7d3QIPU/GXgp1p56vynQgPQY1QXtMybfyIE96Oc3AAjiQNPJFZ+8M80MWjD2sC8EBeGrgFajMrBNilf1q14agbzQfZ+HBJEBJWbEn7PGWE2wZ+L/FyQfnlf244uD3R4Qqkpt3jwLGPzP22dXIRsdRa7oPqeQKaZh/IJVBm8aKI8LC/Aw1hpWciNQTiUdwz1+5codGCnV+4N+stwn/xLLkp61ylI91hqkOW/kyLhL3IakbwF+lnfIw25EXzrkPZkOWut1zAz+C68Iao3XhUoMWyiQZT6/NXt9laudOxBbTPJTC6+uJ345wLBau+bxnvwPAHSIG1CEnshmKk6ejXsExog0mgQ7KqwU0IV5ahMmQNjm6oKBQOU9LfT1aar+1NSmRe2gif1UFZ3qXhiV947CEvcP9TZ9cVM4AsHyuOFikrr06OnVapfrEQYOgfmwOmgHgUw5inVMSQnvEK+WZQPKCA7asY9O54gQ72T35u7u7b84u76n/j/w2umiBK+/k7a95R6AXN4v2q4YWIN0ZCjSrOaBO7gDiXKoZyGvtqDFeYbCD/0ED4+1U7kz4Qn/jA2OmPCREyA+bru2PcSPmwu50MVdajy9lYaWQDJp3UeN8i4H/gdk5XvSHYRVawU24Mj3hAsxoeOySXgNtuLwQ6QfHtonP3SCoHaHAMSOWogLK4evPKIG97n231isJq0BFZ1GbKw5Yg80RQ1IHjfx+qeWJRWgYSw1y0GlVc4Zy52FxFZHUJMU2ecXXPRk1kA6VPVtw9jyjfI24/GaL+u3UVHcFL6YD6MuobT+3pr97PbBp+08HEuZljRusf0E5EOqNPBUrFat5LmgJDz1CMe9qOey5M3aCnAYfBtpaNRljiovZrJ7KlEkfPSP8RFuL/lys6Gcbt7OJK/uEqz6FcnyMfYEaGu+ewEKWgVR+vwUoS66skrNmNq07Gdcb6VjnMa00DR/83MrBWHPSTKJViT7kVZfB+Y8Hbb+eFM/sP/wxsYSnzRBgEIRxYhVrot31gypKD6hZ7pj7CMJj+9ZoFwPlrdLeIgVH6jrXEomxNPwKFa955m2I9janlexHoVyNsXOJ1bRTR++3RytlelMq/pndyebWsQ6jxYaGIx3tCUD9lRYFW42AS2NbyfTmIyoMnD5rlKjB/Eni2rVuWUwHa4S+PNxNGI7qTmVMfErUhGkD7MOeUgZ0MHrr3LE6u9JYHMZFSfrx5RaPT+0C9HPV2QJnaPLm+FvELxr3XdCeiRXPWwXIVjMxFEAs+AmkG2ITcPNnmUTLxs8lcn0tF1qVyLQEXD/757cj0V/UxyaWngDCOQZyDvAObmZOVhyVutlX3nt9EXnof5w05hBqgPN158aLotkFMFutVHd3RnWKBV5penoX2QdfMKyMwySreK4t0w7NFyYqkS0GMLEGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"move 500 to savings\", \"meaning\": \"move 500 to savings\", \"reason\": \"ordinary transfer request\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"and pay singtel 65.\", \"meaning\": \"pay 65 to singtel\", \"reason\": \"ordinary bill payment\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"Cancel the savings one.\", \"meaning\": \"cancel the savings transfer\", \"reason\": \"changes or takes back their own payment\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 55,
+   "iterations": null,
+   "output_tokens": 651,
+   "output_tokens_details": {
+    "thinking_tokens": 437
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

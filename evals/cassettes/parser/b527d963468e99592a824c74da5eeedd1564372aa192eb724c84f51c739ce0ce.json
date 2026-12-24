@@ -1,0 +1,76 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2542,
+ "response": {
+  "id": "msg_011CiL8hxsZpisYJowSxPrg9",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSjQsKEAgkGAI4AUIIdGhpbmtpbmcSDAzJBKJjV82C9BcHbhoMBh6Rjy085wl3bYWUIjD9MDauRE8iafcVhv9sP+DqCiuYD1ngnDcZ4inlhaWZO57Hp5wxxpWGd9w11YOIHUEqqgpoFWBMzqObzOetneO1u33IvOZgyd/znTpVPHS+WesIVCcFkpEOXUHykfwbMo1fY6Y1BcDDE5p6v8BM+Kw+meKOs6IxzwYt4JUif/WDdAL0LlwcuXNhaGu3B9uam1oQxzb6PxkqZF6t/3JvdTe7CGe7jiz5uMX06+A4G/cqnQ7aOwCg6B0Mwakwwmv0lot159h9Y8pEnFKbjJkfAqoeUdxij76d5bB4ehRpX1T4oHO8/BV+Pl2cr0Tcog2uc1+iCDYadxGBnXvC7zixIYwbnKLxb5QFFi0MAOoGraViPhGfYeKLaWfSE7wt4m+QAely5CFls294fyl6siEGj5V4TMfaA1Ts1SXwIYmB8FGwqAmGozlzvIaoD2OxM0JUYLodbjFoXG2cfE1oZrPgvkGvCHmPXW2CMBjjtkC6evsZrXgALHOfr0Tkg8/DoNU+FjvOHLdPHvTtDy17mc3JxvX2IZTVxACDW89qlmEemD24myJohK/MyGNSI7zWHX5LFT48gwg3jFIh/NG/OZ8k/vlKwcf4P3TqzeHFWLNJ4//Q9BazmVXhuHUdvMcjAEtWtFwzAEQBu+1nP0tUeWaHP+kUSw17kgwynKtPu4VpfKmVsJIrjo5/fzX4NcNsmt2c+v+PHNlke/ccJAXhZ0v9ckih1WRn6EJj5nbb/Gj62/jrN1nD6WBN3ZzJqBub6GZEHg1Sukt8o5wswGgyW3SI3piKcsXJysRy2mwS/VNYcvCEfwHCS7Sy8DUsiQFycwm842AXOP3Nk1Sy01/qa2w7HU5X5VcYVI9xbZObmiH/LXhOdacrHiNV5sfzWCzQ/WmC2UvMZxNXCCYomTlCQHbgX2AChurCftqQHxXcdsOhVa0/J+rTaKgeSd9EIHJoP3yt53kRkfNcV3ccwpuIa7ag4TyS1mHJF3za0e3FZFlo2rpd3wi/Fd9CIi3v7t7D87dOmWtHlJksVUeDIwO2nmFEjEpunb3dw63B8aDkT0oHXQuv2McIolXdSSeUYqyD+XoyANIHo89BgDUSdKSF6T8/4dgdTKtevRN1byH5LtTc/T0S0fS4bxIqBAFBn3iVklYdwBikb7GCkLljWILucU58xXA8AUXmM0FGgTbIjsDbWZlrgtczywx09Wp19GNBdDAoEz2Jyk8D1/BdmVhys205/rwkbBDopnHPoroM12Cvy/LhF0FCWhrnx7zclRErl84aArfHDBehJClpSGriN6Bsb0Twj9EvLUpoP4+Dq2aWFgyHu94WO2OlV+GSC1bGkbGQt/V7CrUrYMFkLvhns/yGiT4SR1PKoo/H0al1TUKHDWphw+ydy/H3fJp1rBuwuhzciiT2xQL58tC3M064YDlZDwjXXLJ1uV54HKAEUJaH8o4qDnj2pymJOVHJMZxLaKjGxRSFppYrWP38i8OUtPa+Qq4jPSIr1ub9ohNt2P10dyPnIROERfGV6DBqq+BCQ0kRHuXEBJ/5a/oWatkd5gpzmwX7derviLoEk2hEoWbPP/4F/V0cyWlSj7ZF5Ty1Fd9k4cK5ppV0pIaH0shfWiVR+0+oHsccl2meL2HOcHhjsavnIHNvdW10jFh3YmsYuu8OHnpBabuMZ2NqtaJMH/gGp9/aKuyCOyB/kx0ahCYgG/iy5Ij0NZrO2Vx4/spn3SVNgOtAFABDXSdUmrKdxcaexYik6CyMua5iqIQyJ5zyTMBcShGrujo4nxXa3oGW9DAEMxBDy805yFhzp1AVI3HcCOT6wZqzeCeAPy1FIJWIuxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01DSvfMTWTTizgRvK5NA1Ved",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Who should receive the 120 at UEN two zero one nine one two three four five K?",
+       "options": []
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 15595
+   },
+   "cache_creation_input_tokens": 15595,
+   "cache_read_input_tokens": 0,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 662,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15595
+     },
+     "cache_creation_input_tokens": 15595,
+     "cache_read_input_tokens": 0,
+     "input_tokens": 662,
+     "model": null,
+     "output_tokens": 315,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 315,
+   "output_tokens_details": {
+    "thinking_tokens": 219
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

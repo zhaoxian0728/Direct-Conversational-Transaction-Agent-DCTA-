@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 2312,
+ "response": {
+  "id": "msg_011CiL8SQ6vUoR123QsmbSz2",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSrwoKEAgkGAI4AUIIdGhpbmtpbmcSDBZmPpLnSIyTzcfnXxoMpB7qcwOklFE0f7hMIjDy7s5PqnNDYihHtWFqsFIfi5Q0G/FDsxhIzFPLZ/EeA3ujRgNcxcMu85PUiek7IcwqzAkV1ldAZfnLBJ7knUUHJf3IqiABGAKjof/gsprDCU77z4UFoqg6LUzH0GTMC1lSQJxH8nB98WY8OyCatlVH+CvyGcD5aFJEx3e6CrfxS8iQnbW2zvO0orOo4QKRxcbYSSoxVw/G5zW90KzkVER3gsrgRWIYpR9uvFWaWJLAfgo7hbq+ffmVgV619BltjI/vaVdLDTuxtJRYOGxyzKl/JWi86iaJJmASuGDxY7ZehwgCDH/7TFdlWlGIvxvuRwtVROQTpJTyUwMk6QZaYRD5mcDUwA2BQOoOc4nTcgDh7jyK+nNRpS+EqnQsk5wYCCftpz1mLObomvVDWFYh7sn3cPXEPPjBDQRp89QpTSvdUocX2czC2dgnLb2Yv8dimbsvIHI/A3uUkDAYsl6L/Hc088A3e5XYmTOy9xENqjAN7oKaDKQR8z9FVy7Dh1/Su5+17dGYHin1Patwl79EDCAb5dO7VCQ1/2e1aRub0S651hJ9KngZSyWJIx5//hyFeJSGWOk+OBUMwB+XQNhNtZcS9gzdG+wchivF6o4XQQ7hw9XGtXDL72NB+wmoeP2PzTMAGcwuOoNrwePWDKpW6clyjO0WiMbPw0o4XdO1BKxVatHCzkAUOjlT9043w2fiBCPIBXXcg6NGxvvKaKKEinaoNbhHOTxNNZkHK42AoJGU2/eZQAXEN0su8+134vZtDnWHlmrSZ5ihaULJGxXAtaoWQ8EBMYQp/HZS9CbdoK7jKQAMaAUHKPkKgJPO+KlOhxXKafWosKY289bzu3Lynk5hiY28CFSkNzMaMbiCodZPqAJRFZ+6PWNpn7lS3JRi82lMlXPTtE/PFOTxjy3fgOP8t7Z9OzsT7y5Ur2J1uqQtAXWtJ8voAykG1UPykLzCzV1l6gIAox5+Pi1pdiHGimUWXnI9uqevBlo7tBnZx8SsZnGWYErW+E0UabLsxWtXvCscTmTt6PO2WRDPobaIje+nUTaLoYLFqwWNc+0EVhRhdkPhiaeDMC43UurkVS93AH08g3sjkteb6AEkp5S8ofPtz9V3fVfvJxs6F9Dp2GQpTjBKIzhC4QswwaPqDSY58MgPpS7+chmNbinp0r7XKBsDDYX85VMioTRxHj06kwVGuLzZbADyaOHQinkCd0/IO6bYG+Q2YrltVY5NH3IqRB9L1y3341WBGSyavvay7OP/+gRzhfJ3GIY812LDVydvn4HgWMvP+z0Sxqs84UE0XvVvqKAt7HvjJr7YUgyhlEX8HD/AhQQ3nIKr8DMe2p2zQJO37QdBv87NhZbgBFPAr6uJ8LOy7l7I55IJZ1/EYKKglEWP0OcsPDFa3StEdDs66pNX1FflOvKEPgIblKi1ZUVXUiK05E7jZjKoEZLAIxjdPevDDh5K/jQocJc83EvHUVrvy7TXWo1dUVYBpGbpeseEa1BDwGg4FeQv8BbnVqoLQLwscAXG+7uusCQ0HMZUu59hu38wnl7hE8OtWP8lP8JuTcqkADG4YRVBiEWgDpF7vdN/Xm/gOqayJHUPw7IvQ0KOfdCuYqk42+7q+3Cbe/3aYuIpmI09TkuKdtgpyRBm43MGSP86Mi4Dcgr6tXuT74OxBLMQ0D8FyMvVNGk0n9X7sUtAVI4nCJ9BIUvMOEXLGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"Send Marcus 50.\", \"meaning\": \"send 50 to Marcus\", \"reason\": \"ordinary payment request\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"Forget the fifty, make it 70.\", \"meaning\": \"change the payment to 70 to Marcus\", \"reason\": \"correcting their own payment amount, not the assistant\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 52,
+   "iterations": null,
+   "output_tokens": 408,
+   "output_tokens_details": {
+    "thinking_tokens": 240
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

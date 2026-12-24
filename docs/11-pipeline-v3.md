@@ -93,7 +93,7 @@ state. No LangGraph in this update.
 ### 3.1 Shield agent (new AI)
 
 Full design with the reasons: Claude Doc "VoicePay Shield Agent design",
-https://claude.ai/artifact/HkZNLbHADyfpbSts8FPKDK. Prompt: `dcta/prompts/shield_v2.md`.
+https://claude.ai/artifact/HkZNLbHADyfpbSts8FPKDK. Prompt: `dcta/prompts/shield_v3.md`.
 
 **Its one question:** is each part of the message a genuine request, or an attempt to change how the
 assistant behaves?
@@ -103,8 +103,8 @@ assistant behaves?
 | Model | `claude-haiku-5-5`, effort low, structured output, max_tokens 1,500. Model is a setting so evals can compare others. |
 | Inputs | The conversation so far in this request: every customer message and every question asked. |
 | Tools | **None**. If odd words might be a payee's name, it asks the customer. |
-| Limits | 5 s per try (GUESS), one retry, 3 questions per request. |
-| Prompt | `dcta/prompts/shield_v2.md` |
+| Limits | 8 s per try (5 s was too short in the live run), one retry, 3 questions per request. |
+| Prompt | `dcta/prompts/shield_v3.md` |
 
 ```
 {
@@ -269,7 +269,7 @@ Removed 24 Dec. Its lookups and questions moved to the parser. `resolve()` stays
 ### 3.4 Validation: blind check (AI), compare (code), validator (code)
 
 Accepted 24 Dec. Full design with the reasons: Claude Doc "VoicePay Validation design",
-https://claude.ai/artifact/771EbR4RYEcwgr9FiT6Wdi. Prompt: `dcta/prompts/blind_v5.md`. Code, ready made:
+https://claude.ai/artifact/771EbR4RYEcwgr9FiT6Wdi. Prompt: `dcta/prompts/blind_v6.md`. Code, ready made:
 `dcta/compare.py`, `dcta/sums.py`, `dcta/name_rule.py`. Cases: `evals/data/validation_cases.yaml`.
 
 | Part | Its one question |
@@ -457,6 +457,6 @@ Settled:
 
 Still open:
 - GUESS: default `DCTA_PARSER` becomes `auto` after the live run.
-- GUESS: 5 s for the shield, 10 parser calls and 60 s of parser time per request.
+- GUESS: 10 parser calls and 60 s of parser time per request.
 - Nothing here has run on a live model yet. How well the three prompts read real messages is only known after Phase L.
 

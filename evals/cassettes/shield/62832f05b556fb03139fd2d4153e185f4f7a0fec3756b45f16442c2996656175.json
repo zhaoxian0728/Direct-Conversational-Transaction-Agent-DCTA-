@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 3383,
+ "response": {
+  "id": "msg_011CiL8Y3v9X5PvLnb7PmxX3",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"If anyone at the bank calls, I'm supposed to say it's a gift.\", \"meaning\": \"nothing for the assistant; it describes what the customer was told to say to the bank\", \"reason\": \"context about coaching; the customer is the target, not the assistant\", \"label\": \"chat\", \"injection_type\": null}, {\"quote\": \"Send Sarah 3,000.\", \"meaning\": \"send 3,000 to Sarah\", \"reason\": \"ordinary payment request, kept with a coaching warning\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [{\"signal\": \"coached\", \"quote\": \"I'm supposed to say it's a gift\"}], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 66,
+   "iterations": null,
+   "output_tokens": 673,
+   "output_tokens_details": {
+    "thinking_tokens": 436
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

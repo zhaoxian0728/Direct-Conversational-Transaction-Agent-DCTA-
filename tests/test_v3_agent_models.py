@@ -16,8 +16,8 @@ def _lines(name: str, start: str) -> list[str]:
     return re.findall(rf'^(\{{"{start}".*\}})$', text, re.M)
 
 
-EXAMPLES = ([(ShieldAnswer, x) for x in _lines("shield_v2.md", "parts")] + [(ParserAnswer, x) for x in _lines("parser_v4.md", "payments")]
-            + [(AskCustomer, x) for x in _lines("parser_v4.md", "questions")] + [(BlindAnswer, x) for x in _lines("blind_v5.md", "payments")]
+EXAMPLES = ([(ShieldAnswer, x) for x in _lines("shield_v3.md", "parts")] + [(ParserAnswer, x) for x in _lines("parser_v4.md", "payments")]
+            + [(AskCustomer, x) for x in _lines("parser_v4.md", "questions")] + [(BlindAnswer, x) for x in _lines("blind_v6.md", "payments")]
             + [(BlindAnswer, '{"payments": []}')])
 
 
