@@ -1,2 +1,6 @@
 {"run": "2026-12-24_140520-81d4", "suite": "shield", "model": "claude-haiku-5-5", "usd": 0.00112617, "known": true}
 {"run": "2026-12-24_140620-53f8", "suite": "blind", "model": "claude-haiku-5-5", "usd": 0.00100715, "known": true}
+{"run": "2026-12-24_140826-77e7", "suite": "names", "model": "claude-haiku-5-5", "usd": 0.00013825, "known": true}
+{"run": "2026-12-24_140826-77e7", "suite": "names", "model": "claude-haiku-5-5", "usd": 0.0001555, "known": true}
+{"run": "2026-12-24_140826-77e7", "suite": "names", "model": "claude-haiku-5-5", "usd": 0.00201728, "known": true}
+{"run": "2026-12-24_140826-77e7", "suite": "names", "model": "claude-haiku-5-5", "usd": 0.00043115, "known": true}
