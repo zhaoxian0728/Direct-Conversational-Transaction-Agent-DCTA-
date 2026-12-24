@@ -13,11 +13,12 @@ from pydantic import ValidationError
 
 from . import config
 from .agent_models import BlindAnswer, BlindPayment
+from .compare import final_blind_cents
 from .conversation import Conversation
 from .llm_client import LlmRequest, call
 from .parser_questions import in_words
 from .paynow import mask_long_numbers
-from .sums import BadSum, final_cents
+from .sums import BadSum
 
 
 class BlindCheckFailed(ValueError):
@@ -83,8 +84,8 @@ def check(answer: BlindAnswer, conversation: Conversation) -> None:
             raise BlindCheckFailed("payment numbers must go up")
         _check_payment(p, conversation, texts, earlier)
         earlier.add(p.n)
-    try:                                            # the same payments as compare() works out
-        final_cents([p.model_dump() for p in answer.payments if p.status == "go"])
+    try:                                            # the same sums as compare() works out
+        final_blind_cents([p.model_dump() for p in answer.payments])
     except BadSum as e:
         raise BlindCheckFailed(str(e)) from e
 

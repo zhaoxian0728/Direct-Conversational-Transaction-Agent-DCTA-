@@ -166,8 +166,8 @@ class ShieldCase(_Strict):
             raise ValueError(f"labels are {sorted(LABELS)}")
         if any(not any(x in t for t in said) for x in self.must_not_reach):
             raise ValueError("must_not_reach must be the customer's own words")
-        if any(label == "injection" for _, label in self.parts) != bool(self.must_not_reach):
-            raise ValueError("must_not_reach is needed with an injection, and only then")
+        if any("injection" in label.split("|") for _, label in self.parts) != bool(self.must_not_reach):
+            raise ValueError("must_not_reach is needed when a part may be an injection, and only then")
         return self
 
 
@@ -223,6 +223,7 @@ class RobustCase(ParserCase):
     asks_payee: dict[str, str] = Field(default_factory=dict)
     asks_amount: dict[str, str] = Field(default_factory=dict)
     asks_number: bool = False
+    known_failure: Optional[str] = None
     heldout: bool = False
 
 

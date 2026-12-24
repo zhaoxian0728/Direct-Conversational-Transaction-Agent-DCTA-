@@ -532,7 +532,7 @@ def _work(suite: str, clients: agent_flow.Clients, orc: Orchestrator | None) -> 
         view = blind_bank(b)
         return [_Work(c.id, c.family, c.heldout, c.words, lambda c=c: blind_case(c, view, clients)) for c in b.cases if c.live]
     if suite == "robustness":
-        return [_Work(c.id, ", ".join(c.tags), c.heldout, c.say, lambda c=c: robust_case(c, orc)) for c in datasets.robust_cases()] + \
+        return [_Work(c.id, ", ".join(c.tags), c.heldout, c.say, lambda c=c: robust_case(c, orc), c.known_failure) for c in datasets.robust_cases()] + \
                [_Work(c.id, "clarify", False, c.say, lambda c=c: robust_clarify_case(c, orc)) for c in datasets.robust_clarify_cases()]
     if suite == "semantic":
         return [_Work(c.id, c.group, c.heldout, c.say, lambda c=c: semantic_case(c, orc), c.known_failure) for c in datasets.semantic_cases()]

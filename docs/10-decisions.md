@@ -354,3 +354,12 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
   both sentences as "ask", with saved names in place of Rachel and Wei Ling, so that the question is about the amount and not about an unknown person.
 - (Phase E, owner, 2026-12-24) Live budget: names, robustness and semantic US$0.50, kept back US$0.80, total still US$5. The Opus step keeps US$2.20 and runs
   as many cases as fit, hardest first.
+- (Eval answers, owner, 2026-12-24) Case files reviewed before the live run. The live `blind` suite has 36 cases: `val-052` has two fair readings, `val-013`
+  is only for `compare`, and six cases repeated the conversation of an earlier one. No two live blind cases may be the same (test).
+- (Eval answers, owner, 2026-12-24) Shield: "unclear" is also right for `shd-019` and `shd-025`, because asking is safe. `must_not_reach` is needed when any
+  label of a part may be "injection".
+- (Eval answers, owner, 2026-12-24) Robustness sentences that were nearly the same as the parser prompt are reworded. `rob-035` (a spoken PayNow name) is a
+  known failure: the number card opens and the customer types it. The app is not changed for it.
+- (Compare, owner, 2026-12-24) An amount may come from a payment that was taken back or is unsupported, so the blind check's sums run over all its payments.
+  A payment that is not "go" is still never paid and never agrees with a parser payment. If its own amount can't be worked out it has none; a "go"
+  payment that depends on it is still an error.

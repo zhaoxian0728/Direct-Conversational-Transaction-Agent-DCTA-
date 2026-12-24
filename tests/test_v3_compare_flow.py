@@ -111,6 +111,12 @@ def test_the_fixed_texts(parser, heard_, text, offers):
     assert differ([parser], [heard_]) == [(text, offers)]
 
 
+def test_the_text_for_an_amount_copied_from_a_payment_that_was_taken_back():
+    heard_ = [{"to": "ben", "amt": "40.00", "st": "cancelled"}, {"to": "rachel", "of": 1}]
+    assert differ([RACHEL], heard_) == [("Payment 1: the amount can be read as 50.00 or 40.00. Ask the customer which, offering both.",
+                                         [("amount", "50.00"), ("amount", "40.00")])]
+
+
 def test_a_payment_only_one_of_them_has():
     assert differ([RACHEL], []) == [("Payment 1: it is not clear that the customer asked for this. Ask whether they want it.", [])]
     assert differ([], [{"to": "garden gas", "amt": "88.00"}]) == [

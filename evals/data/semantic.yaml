@@ -52,7 +52,7 @@
 - {id: sem-025, group: several_payments, heldout: true, say: "split 240 between priya, marcus and sarah", outcome: draft, expect: [{action: payee_transfer, payee: P-PRIYA, amount: 80.00}, {action: payee_transfer, payee: P-MARCUS, amount: 80.00}, {action: payee_transfer, payee: P-SARAH, amount: 80.00}]}
 
 # ---------- taken back ----------
-- {id: sem-026, group: taken_back, say: "50 to Ben, no, not Ben. The same to Mum", outcome: draft, expect: [{action: payee_transfer, payee: P-MUM, amount: 50.00}], known_failure: "compare() raises BadSum when an amount comes from a payment that was taken back, so the request stops. The fix is in compare.py and needs the owner's OK."}
+- {id: sem-026, group: taken_back, say: "50 to Ben, no, not Ben. The same to Mum", outcome: draft, expect: [{action: payee_transfer, payee: P-MUM, amount: 50.00}]}
 - {id: sem-027, group: taken_back, say: "pay SP 118 and priya 60. Leave priya out.", outcome: draft, expect: [{action: bill_payment, payee: B-SP, amount: 118.00}]}
 - {id: sem-028, group: taken_back, heldout: true, say: "send marcus 25, never mind, leave it", outcome: nothing}
 - {id: sem-029, group: taken_back, say: "move 500 to savings and pay singtel 65. Cancel the savings one.", outcome: draft, expect: [{action: bill_payment, payee: B-SINGTEL, amount: 65.00}]}

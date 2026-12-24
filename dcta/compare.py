@@ -19,7 +19,7 @@ import re
 from itertools import permutations
 
 from .name_rule import _words, usable_without_asking
-from .sums import final_cents
+from .sums import BadSum, final_cents
 
 FIELDS = ("action", "payee", "amount", "source")
 
@@ -73,6 +73,22 @@ def _source(b: dict, by_n: dict, everyone: dict, accounts: dict, options: dict, 
     return _default_source(_pick(b["payee"], everyone, options), accounts, default)
 
 
+def final_blind_cents(payments: list[dict]) -> dict[int, int | None]:
+    """The blind check's payments: n -> cents. Sums run over all of them, because "the same to Mum" may copy the amount of a payment
+    that was taken back or is unsupported. If the amount of a payment that is not "go" can't be worked out, it has none.
+    Raises BadSum for a "go" payment, also when it depends on such an amount."""
+    rows: list[dict] = []
+    for p in payments:
+        try:
+            final_cents([*rows, p])
+        except BadSum:
+            if p["status"] == "go":
+                raise
+            p = {**p, "amount": None}
+        rows.append(p)
+    return final_cents(rows)
+
+
 def compare(parser: dict, blind: dict, entries: dict, accounts: dict, options: dict, default: str,
             settled: set[tuple[int, str]] = frozenset(), dropped: set[int] = frozenset(),
             pairs: dict[int, int] | None = None) -> list[tuple[int | None, str]]:
@@ -80,7 +96,7 @@ def compare(parser: dict, blind: dict, entries: dict, accounts: dict, options: d
     everyone = {**entries, **accounts}
     ps, bs = parser["payments"], blind["payments"]
     pc = final_cents(ps)
-    bc = final_cents([b for b in bs if b["status"] == "go"])
+    bc = final_blind_cents(bs)
     by_n = {b["n"]: b for b in bs}
 
     def agree(p: dict, b: dict) -> dict[str, bool]:

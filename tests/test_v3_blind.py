@@ -89,6 +89,14 @@ def test_a_bad_answer_is_retried_once_then_it_failed(name):
     assert answer.payments[0].amount.value == "50.00"
 
 
+def test_a_payment_that_is_not_made_stops_the_answer_only_if_another_needs_its_amount():
+    text = "pay ben 0, no, not ben. pay mum 50. the same to dad"
+    ben, mum = heard(1, "pay ben 0", "ben", "0", status="cancelled"), heard(2, "pay mum 50", "mum", "50")
+    assert read(talk(text), blind(ben, mum, heard(3, "the same to dad", "dad", "the same", of=2)))[0] is not None
+    bad = blind(ben, mum, heard(3, "the same to dad", "dad", "the same", of=1))
+    assert read(talk(text), bad, bad)[0] is None
+
+
 @pytest.mark.parametrize("option,ok", [(0, True), (1, True), (2, True), (3, False), (-1, False)])
 def test_only_options_that_were_shown(option, ok):
     row = blind(heard(1, "pay john 50", "john", "50", pick=(1, option)))

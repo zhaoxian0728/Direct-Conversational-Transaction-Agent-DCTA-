@@ -173,10 +173,10 @@ cases:
   - B-WATER
 - id: name-012
   family: spaces, hyphens, punctuation, accents
-  said: every day account
+  said: holi day fund
   expect: use
   refs:
-  - A-EVERY
+  - A-HOL
 - id: name-013
   family: my and the
   said: my grandma
@@ -328,7 +328,6 @@ cases:
   said: mr goh
   expect: ask
   refs:
-  - P-RACHEL
   - P-RAYMOND
 - id: name-038
   family: titles and relationships

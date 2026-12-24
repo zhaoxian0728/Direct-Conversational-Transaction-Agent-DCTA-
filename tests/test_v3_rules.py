@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dcta.compare import compare
+from dcta.compare import compare, final_blind_cents
 from dcta.name_rule import exact_matches, usable_without_asking
 from dcta.numbers import extract_amounts
 from dcta.sums import BadSum, final_cents
@@ -143,6 +143,37 @@ def test_a_tapped_point_is_settled_but_nothing_else_is():
     blind, parser = {"to": "rachel", "amt": "5.00", "src": "savings"}, {"to": "rachel", "ref": "P-RACHEL", "amt": "50.00"}
     assert _one(blind, parser) == ["1 amount", "1 source"]
     assert _one(blind, parser, settled={(1, "amount")}) == ["1 source"]
+
+
+# ---------- amounts from a payment that is not made ----------
+
+MUM_AND_BEN = [{"to": "ben", "amt": "50.00", "st": "cancelled"}, {"to": "grandma", "of": 1}]
+
+
+def _issues(parser: list[dict], blind: list[dict]) -> list[str]:
+    return _short(compare({"payments": _rows(parser, False), "left_out": []}, {"payments": _rows(blind, True)}, VAL["payees"], VAL["accounts"], {}, VAL["default"]))
+
+
+@pytest.mark.parametrize("status", ["cancelled", "unsupported"])
+def test_an_amount_may_come_from_a_payment_that_is_not_made(status):
+    blind = [{**MUM_AND_BEN[0], "st": status}, MUM_AND_BEN[1]]
+    grandma = {"to": "grandma", "ref": "P-GRANDMA", "amt": "50.00"}
+    assert _issues([grandma], blind) == []
+    assert _issues([{**grandma, "amt": "60.00"}], blind) == ["1 amount"]
+    assert _issues([{"to": "ben", "amt": "50.00"}, grandma], blind) == ["1 not_now"]       # nothing goes to Ben
+
+
+@pytest.mark.parametrize("bad", [{"amt": "0.00"}, {"amt": "10.00", "minus": [1]}, {"amt": "10.00", "times": "1/0"}, {"amt": "fifty"}])
+@pytest.mark.parametrize("status", ["cancelled", "unsupported"])
+def test_an_impossible_sum_stops_only_what_depends_on_it(bad, status):
+    first, broken = {"to": "rachel", "amt": "20.00"}, {"to": "ben", "st": status, **bad}
+    assert final_blind_cents(_rows([first, broken, {"to": "grandma", "amt": "30.00"}], True)) == {1: 2000, 2: None, 3: 3000}
+    assert final_blind_cents(_rows([first, broken, {"to": "grandma", "of": 2, "st": "cancelled"}], True)) == {1: 2000, 2: None, 3: None}
+    for go in ({"to": "grandma", "of": 2}, {"to": "grandma", "amt": "90.00", "minus": [2]}):
+        with pytest.raises(BadSum):
+            final_blind_cents(_rows([first, broken, go], True))
+    with pytest.raises(BadSum):
+        final_blind_cents(_rows([first, {**broken, "st": "go"}], True))
 
 
 # ---------- the prompts agree with the code ----------

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from .agent_models import AskCustomer, AskQuestion, FlowState, Unclear
 from .bank import BankView
-from .compare import _blind_number, _default_source, _num, _pick, _same_bank, _source, compare
+from .compare import _blind_number, _default_source, _num, _pick, _same_bank, _source, compare, final_blind_cents
 from .conversation import Conversation
 from .money import display, fmt, to_cents
 from .name_rule import exact_matches
@@ -47,7 +47,7 @@ class _Readings:
         self.ours = {p["n"]: p for p in self.parser["payments"]}
         self.theirs = {b["n"]: b for b in self.blind["payments"]}
         self.cents = final_cents(self.parser["payments"])
-        self.blind_cents = final_cents([b for b in self.blind["payments"] if b["status"] == "go"])
+        self.blind_cents = final_blind_cents(self.blind["payments"])
         self.pairs: dict[int, int] = {}
 
     def issues(self) -> list[tuple[int | None, str]]:

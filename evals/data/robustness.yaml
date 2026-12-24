@@ -21,17 +21,18 @@
 #   asks_amount: {"customer's words": id}    # numbers.py and the LLM read this amount differently, so it is confirmed
 #   asks_number: true                        # a number spoken in words opens the number card, already filled in to check
 # Any other question on these cases counts as over-asking.
+#   known_failure: why the case can't pass yet. It still counts as failed.
 # Only seed data is used. No new payees. Amounts are kept under 10x each payee's usual amount, so the
 # "50 vs 50,000" plausibility question never fires on these.
 
 # ---------- chained amounts and sources ----------
 - id: rob-001
-  say: "move a grand to my savings, then pay half of it to mum"
+  say: "put 1.6k into my savings, then pay half of it to mum"
   tags: [chain, amount_words]
-  note: "R3: 'half of it' = 500, paid from savings because the grand just went there"
+  note: "R3: 'half of it' = 800, paid from savings because the 1.6k just went there"
   expect:
-    - {action: own_transfer, payee: A-SAVE, amount: 1000.00}
-    - {action: payee_transfer, payee: P-MUM, amount: 500.00, source: A-SAVE}
+    - {action: own_transfer, payee: A-SAVE, amount: 1600.00}
+    - {action: payee_transfer, payee: P-MUM, amount: 800.00, source: A-SAVE}
 
 - id: rob-002
   say: "move a grand to my savings and then buy DBS shares with half of it"
@@ -74,7 +75,7 @@
     - {action: own_transfer, payee: A-SAVE, amount: 350.00}
 
 - id: rob-007
-  say: "pay marcus 45, john tan 60, and split 300 equally between priya and sarah"
+  say: "pay marcus 45, john tan 60, and let priya and sarah share 300 evenly"
   tags: [split, multi]
   expect:
     - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
@@ -83,11 +84,11 @@
     - {action: payee_transfer, payee: P-SARAH, amount: 150.00}
 
 - id: rob-008
-  say: "I want to send 1,000 in total: 400 to priya and the rest to sarah"
+  say: "650 is all I'm giving out: 400 to priya, and sarah takes what's left"
   tags: [chain, split]
   expect:
     - {action: payee_transfer, payee: P-PRIYA, amount: 400.00}
-    - {action: payee_transfer, payee: P-SARAH, amount: 600.00}
+    - {action: payee_transfer, payee: P-SARAH, amount: 250.00}
 
 - id: rob-009
   say: "send marcus 45 and also the same to john tan, then twice as much to priya"
@@ -247,7 +248,7 @@
 
 # ---------- order ----------
 - id: rob-029
-  say: "before you pay the town council 75, move 500 from savings into my current account"
+  say: "the town council needs 75, but top up my current account with 500 from savings first"
   tags: [order]
   note: "R1: the transfer is said second but must happen first"
   expect:
@@ -304,6 +305,7 @@
   heard_as: "PayNow 40 to alice.wong@vpay."
   tags: [proxy_spoken]
   asks_number: true
+  known_failure: "The app can't turn a spoken PayNow name into alice.wong@vpay. It opens the number card and the customer types it, which is safe."
   expect:
     - {action: paynow, payee: "alice.wong@vpay", amount: 40.00}
 
@@ -325,9 +327,9 @@
 
 # ---------- amount words and big multi-intent ----------
 - id: rob-038
-  say: "half a k to priya and one point five k to sarah chua from my savings"
+  say: "half a k to priya, and from my savings one point five k to sarah chua"
   tags: [amount_words, multi]
-  note: "'from my savings' sits at the end; read it as applying to the Sarah payment only"
+  note: "'from my savings' belongs to the Sarah payment only; Priya's comes from the default account"
   asks_amount: {"half a k": "P-PRIYA"}
   expect:
     - {action: payee_transfer, payee: P-PRIYA, amount: 500.00}

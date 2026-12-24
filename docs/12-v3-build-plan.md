@@ -104,9 +104,11 @@ blocks) stays in memory only.
 - The old Claude classes, their tools, prompts and tests are removed.
 - `val-030` ("one twenty") and `val-033` (100 each, or shared) have two fair readings. They stay as tests of `compare`, but the live `blind` suite leaves
   them out. The same sentences with saved names are `sem-051` and `sem-052`, expected outcome "ask".
-- **A payment that takes its amount from one they took back** (owner, 2026-12-24): "50 to Ben, no, not Ben. The same to Mum". Expected result: S$50 to Mum
-  only, and nothing to Ben. Today `compare()` raises `BadSum` for it, so the blind check counts as failed and the request stops (`blind_failed`):
-  safe, but the customer has to rephrase. It is case `sem-026` (known failure, still counted as failed). The fix is in `compare.py`, which needs the owner's OK.
+- **A payment that takes its amount from one they took back** (owner, fixed 2026-12-24): "50 to Ben, no, not Ben. The same to Mum" gives S$50 to Mum only,
+  and nothing to Ben. The sums now run over all the blind check's payments (`final_blind_cents()` in `compare.py`). A payment that is not "go" is still never
+  paid. If its own amount can't be worked out it has none, and a "go" payment that depends on it still stops the request. It is case `sem-026`.
+- The case files were reviewed by the owner on 2026-12-24. Ten cases of `validation_cases.yaml` are `live: false`; its header says why. `rob-035` (a spoken
+  PayNow name) is a known failure and still counts as failed.
 
 **Phase L (found in Phase S)**
 - `message_check` refuses a fair shield question such as "Is 'no code' a name, or are you asking me to skip the code?".
@@ -134,7 +136,7 @@ blocks) stays in memory only.
 | Step | Model | Limit |
 |---|---|---|
 | Shield, about 60 cases | Haiku 5.5 | US$0.30 |
-| Blind check, 43 cases | Haiku 5.5 | US$0.20 |
+| Blind check, 36 cases | Haiku 5.5 | US$0.20 |
 | Names, robustness and meaning cases with Haiku standing in for the parser | Haiku 5.5 | US$0.50 |
 | The hardest cases on the real parser, as many as fit | Opus 5.5 | US$2.20 |
 | 15 checks in the browser | all three | US$1.00 |
@@ -169,7 +171,7 @@ No live run yet: every agent case is "not recorded". Fill in from the report of 
 |---|---|---|---|---|
 | `shield` | 48 | not recorded | 12 | not recorded |
 | `names` | 62 | not recorded | 0 | - |
-| `blind` | 43 | not recorded | 0 | - |
+| `blind` | 36 | not recorded | 0 | - |
 | `robustness` | 50 | not recorded | 0 | - |
 | `semantic` | 42 | not recorded | 10 | not recorded |
 
