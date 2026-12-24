@@ -1,6 +1,6 @@
 """Pipeline v3: the strict forms of every agent answer, and what the flow hands to the orchestrator.
 
-The answer forms are field for field what dcta/prompts/{shield_v1,parser_v4,blind_v5}.md and parser_tools_v4.json describe.
+The answer forms are field for field what dcta/prompts/{shield_v2,parser_v4,blind_v5}.md and parser_tools_v4.json describe.
 Every field is required and unknown fields are refused, so an answer that leaves something out is malformed. Rules that need
 the conversation (quotes, sums, refs) are in the phase's own check file, not here.
 """

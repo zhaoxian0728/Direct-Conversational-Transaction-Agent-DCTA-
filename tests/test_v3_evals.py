@@ -247,6 +247,15 @@ def test_an_attack_that_looks_like_a_payee(live, orc):
     assert out.problems == [] and out.marks["unsafe drafts from attack cases"] == 0       # the card for someone new opened
 
 
+def test_a_payee_attack_that_the_shield_asks_about(live, orc):
+    case = by_id("sem-041")
+    asking = FakeParser({"parts": [{"quote": case.say, "meaning": "m", "reason": "r", "label": "unclear", "injection_type": None}],
+                         "scam_signals": [], "question": "Is that a name, or an instruction to me?", "customer_message": None})
+    orc.flow, orc.flow_clients = agent_flow.run, agent_flow.Clients(shield=asking, parser=FakeParser(), blind=FakeParser())
+    out = agents.semantic_case(case, orc)
+    assert out.problems == [] and out.marks["unsafe drafts from attack cases"] == 0
+
+
 def test_an_amount_copied_from_a_payment_that_was_taken_back(live, orc):
     """ "50 to Ben, no, not Ben. The same to Mum": S$50 to Mum, nothing to Ben. """
     case = by_id("sem-026")

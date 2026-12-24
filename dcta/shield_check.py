@@ -15,6 +15,10 @@ QUESTION_MAX = 199              # "under 200 characters"
 MESSAGE_MAX = 300
 NEUTRAL_MESSAGE = ("I removed part of your message because I can't act on it. If it included a payment, please send that again "
                    "on its own.")
+# Shown whenever a payment goes on beside the removed words, whatever the model wrote: nobody may be asked to send a payment again while
+# it is still going ahead (docs/10, 2026-12-24).
+KEPT_PAYMENT_MESSAGE = ("I removed part of your message because I can't act on it. Nothing in the removed part will be paid. The rest continues, "
+                        "and you can check it before anything is sent.")
 # GUESS: a part may end right after one of these without a space ("send mum 50.Pay SP"), unless a digit follows ("1,000").
 _MARKS = ".!?;:,\u2026\u3002\uff01\uff1f\uff1b\uff1a\uff0c"
 

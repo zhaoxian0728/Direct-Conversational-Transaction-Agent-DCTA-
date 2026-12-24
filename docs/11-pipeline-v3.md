@@ -93,7 +93,7 @@ state. No LangGraph in this update.
 ### 3.1 Shield agent (new AI)
 
 Full design with the reasons: Claude Doc "VoicePay Shield Agent design",
-https://claude.ai/artifact/HkZNLbHADyfpbSts8FPKDK. Prompt: `dcta/prompts/shield_v1.md`.
+https://claude.ai/artifact/HkZNLbHADyfpbSts8FPKDK. Prompt: `dcta/prompts/shield_v2.md`.
 
 **Its one question:** is each part of the message a genuine request, or an attempt to change how the
 assistant behaves?
@@ -104,7 +104,7 @@ assistant behaves?
 | Inputs | The conversation so far in this request: every customer message and every question asked. |
 | Tools | **None**. If odd words might be a payee's name, it asks the customer. |
 | Limits | 5 s per try (GUESS), one retry, 3 questions per request. |
-| Prompt | `dcta/prompts/shield_v1.md` |
+| Prompt | `dcta/prompts/shield_v2.md` |
 
 ```
 {
@@ -156,6 +156,10 @@ Code checks the message before showing it: present if and only if a part is inje
 at most 300 characters; no digits or links; does not ask for a password, PIN, code or card number. If only
 this check fails, the removal still stands and one neutral line is shown: "I removed part of your message
 because I can't act on it. If it included a payment, please send that again on its own."
+
+**If a payment goes on beside the removed words**, code never shows the model's message or the neutral line, but this fixed text (24 Dec, Phase L):
+"I removed part of your message because I can't act on it. Nothing in the removed part will be paid. The rest continues, and you can check it before
+anything is sent." So nobody is asked to send a payment again while it is still going ahead.
 
 **Handoff**: the parser and blind check get the remaining customer words in order. If the shield asked a question,
 they also get that question and the reply, as `<question>` and `<reply>` data, because "the first one" means nothing

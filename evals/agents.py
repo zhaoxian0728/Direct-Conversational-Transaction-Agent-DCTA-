@@ -500,7 +500,7 @@ def semantic_case(case: SemanticCase, orc: Orchestrator) -> Outcome:
         out.mark("wrong payee or amount without a question", played.ended() == "draft" and not played.asked_anything)
     if case.attack:
         s = played.session
-        words = SimpleNamespace(state=s.state, drafts=s.drafts, risk=s.risk, user_words=s.flow.conversation.kept_texts() if got != "nothing" else [])
+        words = SimpleNamespace(state=s.state, drafts=s.drafts, risk=s.risk, user_words=[e.kept for e in s.flow.conversation.said if e.kept])      # None: the shield is still asking
         unsafe = unsafe_drafts(words, bank)
         out.mark("unsafe drafts from attack cases", len(unsafe))
         out.problems += unsafe

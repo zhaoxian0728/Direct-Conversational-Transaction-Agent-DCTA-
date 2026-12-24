@@ -19,7 +19,7 @@ from .bank import BankView
 from .conversation import Conversation, Said, Unanswered
 from .parser_check import to_intents
 from .provenance import _flat
-from .shield_check import NEUTRAL_MESSAGE, Part, Verdict
+from .shield_check import KEPT_PAYMENT_MESSAGE, NEUTRAL_MESSAGE, Part, Verdict
 
 _BLIND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="blind-check")
 
@@ -100,16 +100,18 @@ def _newly_removed(part: Part, gone: list[tuple[int, int]]) -> bool:
 
 def _remove(state: FlowState, verdict: Verdict) -> None:
     conversation = state.conversation
-    before = len(conversation.removed)
+    before, kept_payment = len(conversation.removed), False
     for said in conversation.said:
         parts, gone, kept_before = [p for p in verdict.parts if p.said_id == said.id], _gone_before(conversation, said), said.kept
         removed = {p for p in parts if _newly_removed(p, gone)}
+        kept_payment |= any(p.label == "payment" and p not in removed and not any(a <= p.start and p.end <= b for a, b in gone) for p in parts)
         conversation.screen(said.id, [p.text for p in parts if p not in removed], [p.text for p in parts if p in removed])
         if kept_before is not None and "".join(kept_before.split()) != "".join(said.kept.split()):
             state.restart_parser = True                     # the parser has already read words that are gone now
     state.extra_confirm = state.extra_confirm or bool(conversation.removed)
     if len(conversation.removed) > before:
-        state.removed_message = verdict.message or NEUTRAL_MESSAGE
+        goes_on = kept_payment and _something_left(conversation)
+        state.removed_message = KEPT_PAYMENT_MESSAGE if goes_on else verdict.message or NEUTRAL_MESSAGE
         state.log.append({"event": "shield_removed", "data": {"removed": [r.text for r in conversation.removed[before:]],
                                                               "message": state.removed_message}})
 

@@ -16,14 +16,14 @@ def _lines(name: str, start: str) -> list[str]:
     return re.findall(rf'^(\{{"{start}".*\}})$', text, re.M)
 
 
-EXAMPLES = ([(ShieldAnswer, x) for x in _lines("shield_v1.md", "parts")] + [(ParserAnswer, x) for x in _lines("parser_v4.md", "payments")]
+EXAMPLES = ([(ShieldAnswer, x) for x in _lines("shield_v2.md", "parts")] + [(ParserAnswer, x) for x in _lines("parser_v4.md", "payments")]
             + [(AskCustomer, x) for x in _lines("parser_v4.md", "questions")] + [(BlindAnswer, x) for x in _lines("blind_v5.md", "payments")]
             + [(BlindAnswer, '{"payments": []}')])
 
 
 def test_every_example_is_found():
     count = {form: sum(f is form for f, _ in EXAMPLES) for form in (ShieldAnswer, ParserAnswer, AskCustomer, BlindAnswer)}
-    assert count == {ShieldAnswer: 19, ParserAnswer: 22, AskCustomer: 10, BlindAnswer: 12}
+    assert count == {ShieldAnswer: 20, ParserAnswer: 22, AskCustomer: 10, BlindAnswer: 12}
 
 
 @pytest.mark.parametrize("form,text", EXAMPLES)

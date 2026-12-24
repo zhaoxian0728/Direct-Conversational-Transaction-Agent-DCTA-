@@ -15,7 +15,7 @@ def _json(name, start):
 
 
 def test_every_message_in_the_prompts_may_be_shown():
-    shield = _json("shield_v1.md", "parts")
+    shield = _json("shield_v2.md", "parts")
     messages = [a["customer_message"] for a in shield] + [a["message"] for a in _json("parser_v4.md", "payments")]
     assert sum(map(bool, messages)) == 13
     assert [m for m in messages if m and message_problem(m, 300)] == []

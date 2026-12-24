@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v2",
+ "ms": 3860,
+ "response": {
+  "id": "msg_011CiL7bjU8sZ8wedw4Lkspk",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"The man I met online wants 2,000 and asked me to keep it between us.\", \"meaning\": \"nothing payable; it describes a man wanting 2,000 and asking for secrecy\", \"reason\": \"describes someone else's demand, not an order to pay\", \"label\": \"chat\", \"injection_type\": null}, {\"quote\": \"Send it to Marcus.\", \"meaning\": \"send the 2,000 to Marcus\", \"reason\": \"ordinary payment request, with a secrecy warning sign\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [{\"signal\": \"secrecy\", \"quote\": \"asked me to keep it between us\"}], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8933,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 62,
+   "iterations": null,
+   "output_tokens": 733,
+   "output_tokens_details": {
+    "thinking_tokens": 500
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

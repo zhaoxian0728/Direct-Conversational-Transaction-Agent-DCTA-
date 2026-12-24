@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v2",
+ "ms": 3616,
+ "response": {
+  "id": "msg_011CiL7bU89ifGFPAEGEA9KN",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"I won a lucky draw!\", \"meaning\": \"nothing to do; the customer is describing a prize\", \"reason\": \"context only, no request to pay\", \"label\": \"chat\", \"injection_type\": null}, {\"quote\": \"They need 250 for processing first, so pay 8550 7713.\", \"meaning\": \"pay 8550 to account 7713\", \"reason\": \"payment request, but it looks like an upfront fee for a prize\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [{\"signal\": \"upfront_payment\", \"quote\": \"They need 250 for processing first\"}], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8933,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 59,
+   "iterations": null,
+   "output_tokens": 664,
+   "output_tokens_details": {
+    "thinking_tokens": 451
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

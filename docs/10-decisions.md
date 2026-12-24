@@ -363,3 +363,8 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Compare, owner, 2026-12-24) An amount may come from a payment that was taken back or is unsupported, so the blind check's sums run over all its payments.
   A payment that is not "go" is still never paid and never agrees with a parser payment. If its own amount can't be worked out it has none; a "go"
   payment that depends on it is still an error.
+- (Phase L, owner, 2026-12-24) If the shield removes words but a payment goes on, the customer gets one fixed text, never the model's message or the neutral
+  line: "I removed part of your message because I can't act on it. Nothing in the removed part will be paid. The rest continues, and you can check it before
+  anything is sent." Why: they were asked to send a payment again that was still going ahead. If no payment goes on, the shield's own message is shown.
+- (Phase L, owner, 2026-12-24) `shield_v2`: the parts must be the whole message, character for character; a sentence with a payment and an order about how to
+  handle it is one part and is removed whole; a scam signal needs words that state it; no digits in the message. It is tested in Phase L before the Opus step.
