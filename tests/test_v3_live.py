@@ -246,7 +246,7 @@ def test_the_page_keeps_the_words_in_the_box():
     page = (config.ROOT / "static" / "index.html").read_text(encoding="utf-8")
     typed = page.split("async function answerTyped")[1].split("\n}")[0]
     assert typed.index(CARD_TEXT) < typed.index('$("#text").value = ""')              # it returns before the box is emptied
-    cancel = page.split('$("#headCancel").onclick')[1].split("\n};")[0]
+    cancel = page.split("async function newRequest")[1].split("function foldCancelled")[0]
     assert '$("#text")' not in cancel
 
 

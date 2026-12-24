@@ -62,6 +62,7 @@ PARSER_FAILURE_MESSAGE = {
     ParserUnavailable: "Something went wrong on our side. Please try again.",
 }
 START_AGAIN = "Let's start again. Nothing was sent."
+CANCELLED = "Cancelled. Nothing was sent."
 SUPERSEDED = "Replaced by a newer request. Nothing was sent."
 BIO_CANCELLED = "We couldn't verify it's you after 3 tries, so we cancelled this payment. Nothing was sent."
 # Pipeline v3 (docs/11, "How a request ends without a payment"): what the customer reads. Code fills in the braces.
@@ -223,6 +224,7 @@ class Orchestrator:
         self._locks_guard = threading.Lock()
         self._own: dict[str, frozenset[str]] = {}
         self._superseded: set[str] = set()                 # replaced while a run was in progress
+        self._cancelled: set[str] = set()                  # cancelled by the customer while a run was in progress
         config.id_key()                                    # a missing or damaged key fails here, not in the middle of a payment
         self._end_sessions_that_cannot_go_on()
 
@@ -481,7 +483,7 @@ class Orchestrator:
         """One run of the agents. An exception is caught by _run(): the session freezes and nothing is drafted."""
         bank, before = self.bank(s.customer_id), s.parse.intents if s.parse else []
         try:
-            result = (flow or self.flow)(s.flow, bank, self.flow_clients)
+            result = (flow or self.flow)(s.flow, bank, self.flow_clients, lambda name, status, detail=None: self._step(s, name, status, detail))
         except agent_flow.FlowFailed as e:          # the calls already made are still counted and logged
             self._record_run(s, e.state)
             raise e.__cause__
@@ -513,10 +515,11 @@ class Orchestrator:
         self._step(s, "drafted", "done", f"{len(intents)} payment{'s' if len(intents) != 1 else ''}")
         s.progress = progress_rows(intents, s.clarifications, bank) if s.clarifications else []
         if s.clarifications:
+            self._step(s, "checked", "waiting")     # the readers agree; the rules run once the card is filled in
             self._ask_more(s)
             return
         if not s.drafts:                            # every payment was skipped on its card
-            s.state, s.message = SessionState.CANCELLED, "Cancelled. Nothing was sent."
+            s.state, s.message = SessionState.CANCELLED, CANCELLED
             self._log(s, "cancelled", {"reason": "every payment was skipped"})
             return
         self._log(s, "drafts_resolved", {"drafts": [d.model_dump() for d in s.drafts]})
@@ -545,17 +548,14 @@ class Orchestrator:
         d = short_of_money(s.drafts, bank)
         detail = {"account": bank.account_by_id(d.source_account_id).name, "payment": f"{display(to_cents(d.amount))} to {d.payee_display}"}
         n = s.flow.draft_payment[d.draft_id]
-        self._run_flow(s, lambda state, bank_, clients: agent_flow.not_enough(state, n, detail, bank_, clients))
+        self._run_flow(s, lambda state, bank_, clients, report: agent_flow.not_enough(state, n, detail, bank_, clients, report))
 
     def _record_shield(self, s: Session) -> None:
-        """The shield's verdicts and removed words: audit log, progress step and the "ignored" list the page already shows."""
+        """The shield's verdicts and removed words: audit log and the "ignored" list the page already shows."""
         for entry in s.flow.log:
             self._log(s, entry["event"], entry["data"])
         new = s.flow.conversation.removed[len(s.ignored):]
         s.ignored += [{"text": r.text, "reasons": ["removed by the shield"]} for r in new]
-        if s.flow.log:
-            failed = s.flow.log[-1]["event"] == "shield_try_failed"
-            self._step(s, "screened", "failed" if failed else "done", f"{len(new)} part(s) ignored" if new else None)
         if new:
             self._emit(s, "ignored", {"dropped": [r.text for r in new], "reason": s.flow.removed_message})
 
@@ -607,16 +607,31 @@ class Orchestrator:
                 self._save(s)
 
     def cancel(self, session_id: str) -> Session:
+        """Also while a run is in progress: that run holds the lock, so it is told to end CANCELLED (see _finish) and the customer gets
+        the answer now. The agents may still finish; what they find is thrown away."""
         s = self.get_session(session_id)
         if s is None:
             raise KeyError("unknown session")
-        with self._lock(session_id):
-            if s.state not in (SessionState.EXECUTED, SessionState.CANCELLED):
-                s.state, s.message = SessionState.CANCELLED, "Cancelled. Nothing was sent."
-                # GUESS: a cancelled session keeps no signable payload (the gateway refuses it anyway).
-                s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
-                self._log(s, "cancelled", {})
-            return self._save(s)
+        lock = self._lock(session_id)
+        # Only CHECKING is left without waiting: any other holder (an edit, the gateway's answer) is quick and decides first.
+        if not lock.acquire(blocking=s.state != SessionState.CHECKING):
+            self._cancelled.add(session_id)
+            if not lock.acquire(blocking=False):           # else the run ended in between, perhaps without seeing the mark
+                return Session(session_id=session_id, customer_id=s.customer_id, transcript=s.transcript, state=SessionState.CANCELLED,
+                               message=CANCELLED, flow=FlowState() if s.flow else None)
+        try:
+            self._cancelled.discard(session_id)
+            return self._cancel_now(s)
+        finally:
+            lock.release()
+
+    def _cancel_now(self, s: Session) -> Session:
+        if s.state not in (SessionState.EXECUTED, SessionState.CANCELLED):
+            s.state, s.message = SessionState.CANCELLED, CANCELLED
+            # GUESS: a cancelled session keeps no signable payload (the gateway refuses it anyway).
+            s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
+            self._log(s, "cancelled", {})
+        return self._save(s)
 
     # ---------- runs and progress events ----------
 
@@ -651,6 +666,8 @@ class Orchestrator:
                 self._freeze(s, [f"Internal error: {type(e).__name__}"], ["internal_error"])
             s.run_ms.append(round((time.perf_counter() - started) * 1000))
             self._finish(s)
+        if session_id in self._cancelled:                  # cancelled after _finish() looked, before the lock was free
+            self.cancel(session_id)
 
     def _finish(self, s: Session) -> Session:
         """Save the outcome of a run, then publish the event that ends this part of the stream."""
@@ -659,6 +676,12 @@ class Orchestrator:
             self._discard_blind(s)
             s.state, s.message, s.payload_canonical, s.clarifications = SessionState.CANCELLED, SUPERSEDED, None, []
             self._log(s, "superseded", {})
+        if s.session_id in self._cancelled:                # before anything is saved or published: no draft, card or payload gets out
+            self._cancelled.discard(s.session_id)
+            self._discard_blind(s)
+            s.error, s.stop_reason = False, None
+            s.drafts, s.clarifications, s.progress = [], [], []
+            self._cancel_now(s)
         self._save(s)
         st = s.state
         if st == SessionState.NEEDS_CLARIFICATION:

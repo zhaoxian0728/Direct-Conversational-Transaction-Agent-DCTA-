@@ -43,6 +43,34 @@ class Clients:
 # A step works on the state it is given. It returns a FlowResult to end the run, or None to go on.
 Step = Callable[[FlowState, BankView, Clients], FlowResult | None]
 
+# Progress for the page: (step, "running" | "done" | "waiting" | "failed", detail). It only tells; nothing here reads it back.
+Report = Callable[[str, str, str | None], None]
+
+
+def _tell(report: Report | None, step: str, status: str, detail: str | None = None) -> None:
+    """A progress report that goes wrong must never change what happens to a payment."""
+    if report is not None:
+        try:
+            report(step, status, detail)
+        except Exception:  # noqa: BLE001 - see above
+            pass
+
+
+def _ended(result: FlowResult | None) -> str:
+    """How a step ended. "waiting": it asked the customer something, so it is neither finished nor failed."""
+    return {None: "done", "ask": "waiting", "stop": "failed", "frozen": "failed"}.get(result and result.kind, "done")
+
+
+def _watched(report: Report | None, step: str, work: Callable[[], FlowResult | None], detail: Callable[[], str | None] = lambda: None) -> FlowResult | None:
+    _tell(report, step, "running")
+    try:
+        result = work()
+    except Exception:
+        _tell(report, step, "failed")
+        raise
+    _tell(report, step, _ended(result), detail())
+    return result
+
 
 def shield(state: FlowState, bank: BankView, clients: Clients) -> FlowResult | None:
     """Every new customer text is read here before any other agent sees it. The model only labels; this code decides."""
@@ -198,15 +226,16 @@ def _ask_once(state: FlowState, points: list[Unclear], bank: BankView, clients: 
     return parser_agent.ask_about(state, points, bank, clients.parser)
 
 
-def not_enough(state: FlowState, n: int, detail: dict[str, str], bank: BankView, clients: Clients) -> FlowResult:
+def not_enough(state: FlowState, n: int, detail: dict[str, str], bank: BankView, clients: Clients, report: Report | None = None) -> FlowResult:
     """The validator found too little money for payment `n`: the reserved round if it is unused, else stop. After a restart the
     parser's messages are gone, so it can only stop."""
     state = state.model_copy(deep=True)
     if state.validation_rounds >= config.VALIDATION_ASK_ROUNDS or not state.parser_messages:
+        _tell(report, "checked", "failed")
         return FlowResult(kind="stop", state=state, stop_reason="not_enough_money", detail=detail)
     clients.parser = clients.parser or parser_agent.make_client()
     point = Unclear(n=n, field="funds", text=differences.FUNDS.format(n=n))
-    return _keeping_the_log(state, lambda: parser_agent.ask_about(state, [point], bank, clients.parser))
+    return _keeping_the_log(state, lambda: _watched(report, "checked", lambda: parser_agent.ask_about(state, [point], bank, clients.parser)))
 
 
 def _keeping_the_log(state: FlowState, work: Callable[[], FlowResult]) -> FlowResult:
@@ -216,23 +245,43 @@ def _keeping_the_log(state: FlowState, work: Callable[[], FlowResult]) -> FlowRe
         raise FlowFailed(state) from e
 
 
-def _steps(state: FlowState, bank: BankView, clients: Clients) -> FlowResult:
-    result = shield(state, bank, clients)
+def _steps(state: FlowState, bank: BankView, clients: Clients, report: Report | None) -> FlowResult:
+    before = len(state.conversation.removed)
+
+    def ignored() -> str | None:
+        n = len(state.conversation.removed) - before
+        return f"{n} part(s) ignored" if n else None
+
+    result = _watched(report, "screened", lambda: shield(state, bank, clients), ignored)
     if result is not None:
         return result
     running = BlindRun(state, clients)
-    try:
-        result = parser(state, bank, clients)
-    except Exception:
-        running.drop(state)
-        raise
-    if result is not None:
-        running.drop(state)
+
+    def draft() -> FlowResult | None:
+        try:
+            result = parser(state, bank, clients)
+        except Exception:
+            running.drop(state)
+            raise
+        if result is not None:
+            running.drop(state)
         return result
-    return blind(state, running) or compare(state, bank, clients)
+
+    result = _watched(report, "drafted", draft)
+    if result is not None:
+        return result
+    _tell(report, "checked", "running")                     # the blind check began earlier; this is when the customer waits for it
+    try:
+        result = blind(state, running) or compare(state, bank, clients)
+    except Exception:
+        _tell(report, "checked", "failed")
+        raise
+    if result.kind != "drafts_ready":                       # else the rules come next, and the orchestrator ends the step
+        _tell(report, "checked", _ended(result))
+    return result
 
 
-def run(state: FlowState, bank: BankView, clients: Clients) -> FlowResult:
+def run(state: FlowState, bank: BankView, clients: Clients, report: Report | None = None) -> FlowResult:
     """The caller's state is not changed. FlowFailed: an unexpected error, for the caller to freeze on."""
     state = state.model_copy(deep=True)
-    return _keeping_the_log(state, lambda: _steps(state, bank, clients))
+    return _keeping_the_log(state, lambda: _steps(state, bank, clients, report))

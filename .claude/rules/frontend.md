@@ -29,4 +29,4 @@ paths:
   and the signature is over exactly those bytes.
 - Signing key: WebCrypto ECDSA P-256, `extractable: false`, stored in IndexedDB. Signed payloads go
   straight to `/gateway/payments`, not via `/api`.
-- Desktop only (1280 to 1440 px). See docs/06-frontend.md for every state.
+- Works from 360 px to 1440 px and at 200% zoom (docs/06, "Width, scrolling and progress"). See docs/06-frontend.md for every state.

@@ -83,8 +83,8 @@ def test_hide_balances_only_masks_overview_transactions_and_cards():
 
 
 def test_side_nav_becomes_an_icon_rail_below_1440px(tags):
-    m = re.search(r"@media \(max-width:1439px\) \{(.*?)\n  \}", HTML, re.S)
-    assert m and ".layout { grid-template-columns:72px 1fr 384px; }" in m.group(1)
+    m = re.search(r"@media \(min-width:600px\) and \(max-width:1439px\) \{(.*?)\n  \}", HTML, re.S)
+    assert m and ".layout { grid-template-columns:72px minmax(0,1fr) 384px; }" in m.group(1)
     # labels are hidden in the rail, so every nav link carries its name as a tooltip and accessible name
     t = Tags()
     t.feed(NAV)

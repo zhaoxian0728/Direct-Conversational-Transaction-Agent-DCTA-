@@ -24,7 +24,7 @@ class FakeFlow:
     def __init__(self, *steps):
         self.steps, self.seen = list(steps), []
 
-    def __call__(self, state, bank, clients):
+    def __call__(self, state, bank, clients, report=None):
         assert isinstance(bank, BankView)
         state = state.model_copy(deep=True)
         self.seen.append(state.conversation.for_shield())

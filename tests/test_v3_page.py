@@ -101,7 +101,7 @@ def test_send_button_inside_the_box_right_of_the_mic():
     assert re.search(r"\.mic \{[^}]*right:50px[^}]*width:36px; height:36px; border-radius:10px;[^}]*background:var\(--primary\)", HTML)
     assert ".mic:hover { background:var(--primary-dark); }" in HTML and ".mic.send { right:6px;" in HTML
     f = fn("syncSend")
-    assert '"Send answer" : "Send"' in f and "!!voice || sending > 0 ||" in f
+    assert '"Send answer" : "Send"' in f and "!!voice || !!running || sending > 0 ||" in f
     assert '$("#composer").requestSubmit()' in HTML                            # the same path as Enter
 
 
@@ -126,7 +126,8 @@ def test_saved_payees_and_skip_on_the_live_cards():
     assert "!isLive(s)" in f and "esc(cd.skip)" in f and f'const SKIP_ANSWER = "{SKIP_OPTION}";' in HTML
     assert '[["person", "People"], ["biller", "Bills"], ["card", "Cards"]]' in HTML and '"Accounts"' not in c
     assert 'aria-label="Search saved payees"' in c and "aria-expanded" in c and '"Escape"' in c
-    assert "if (c.alert || !isLive(s))" in fn("numberCard")
+    card = fn("numberCard")
+    assert "${c.alert ? `<div class=" in card and "bubble(" not in card and "chooser(saved" in card       # one message, inside the card
 
 
 def test_the_page_finds_the_group_of_every_saved_payee(live):

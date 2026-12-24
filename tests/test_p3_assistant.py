@@ -29,7 +29,7 @@ def test_header_title_lock_line_and_quiet_cancel():
 
 def test_header_button_only_while_a_request_is_open():
     f = _fn("drawHead")
-    assert '["needs_clarification", "awaiting_confirmation"].includes(s.state)' in f
+    assert '["checking", "needs_clarification", "awaiting_confirmation"].includes(s.state)' in f
     assert '"New request" : "Cancel"' in f
 
 

@@ -3,7 +3,7 @@
 Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
 
 One page (`static/index.html`), plain JavaScript, no build step. Layout like a typical online-banking
-portal: top bar, left menu, accounts in the middle, **assistant panel docked right (360 px)**.
+portal: top bar, left menu, accounts in the middle, **assistant panel docked right**.
 The chat never shows a Pay button; money moves only from a separate confirmation modal.
 The visual reference is `docs/mockups/*.png` (14 states, 01-idle to 14-presenter-drawer); this file describes
 them in words. Where mock-up text differs from a decision (banner wording, freeze message wording), the decision wins.
@@ -19,7 +19,7 @@ them in words. Where mock-up text differs from a decision (banner wording, freez
 | Logo | `static/logo.svg` (mark + outlined "VoicePay demo" wordmark), 32 px, in `#logoSlot`; favicons per `static/README.md`. `logo-on-dark.svg` is kept for a later dark surface |
 | Banner | Always visible thin amber strip (32 px, info icon): "Demo, play money. Not a bank and not affiliated with any bank." |
 | Layout (UI P1, P2) | Top bar 64 px; columns 224 px nav / main / 384 px assistant (below 1440 px the nav is a 72 px icon rail with tooltips); view title rows and the assistant header are both 72 px (`--top`); card radius 14, inner 12; borders, no shadows; spacing 4/8/12/16/24/32 |
-| Width | 1280-1440 px desktop, no mobile layout |
+| Width | 360 to 1440 px and up, and 200% zoom (see "Width, scrolling and progress") |
 
 ## Accessibility and states (UI P4)
 - Money everywhere (page and backend text): "S$106.43"; other currencies "USD 1,234.56"; limits "S$10,000".
@@ -165,7 +165,7 @@ Flow A, saved payee ("Send mum 200 for dinner"):
 
 Flow B, unsaved payee ("Send jayden 50"):
 - b1 (`b1.png`): "Jayden isn't one of your saved payees", card with one field (PayNow number or account; Paste + mic), near-miss chips. Built (F3): drawn by `numberCard()` from the question's `alert`, `name`, `prefill`, `problem`; Continue is enabled by `/api/number/check`; a bank select appears under the field for an account number.
-- b1b (`b1b.png`): number spoken, field filled, amber "Heard ...", detected type, "Use this number". Built (F3): pills "Heard, please check" / "You typed this" / "From what you said"; the heard box goes away when the customer edits a digit. The button reads Continue.
+- b1b (`b1b.png`): number spoken, field filled, amber "Heard ...", detected type, "Use this number". Built (F3): pills "Heard, please check" / "From what you said" ("You typed this" was removed from this card on 2026-12-24); the heard box goes away when the customer edits a digit. The button reads Continue.
 - b2 (`b2.png`): masked PayNow name found, "Save Jayden for next time?" Yes / No, S$500 / 24 h note.
 - b3 (`b3.png`): No, one-time recipient confirmation ("This time only"), all fields editable, then a4 to a8.
 - b3e (`b3e.png`): No, edit state; changing the number re-runs the name lookup and warns if it looks wrong (advisory: Save stays enabled). Built (F3): mics on number, amount and note (`EDIT_MIC = true`).
@@ -197,3 +197,19 @@ hash; Verify chain button.
 - **Payee check** (b5): modal, Name, Pay by (masked), PayNow name (PayNow only), blue cap box, Cancel / Edit / "Yes, that's <Name>".
 - **Confirm payment** (b6, b6b): "One verification saves <Name> and sends the payment.", To with a "New payee" tag, From / Amount / Note editable.
 - **Biometric** (b7): "Use your fingerprint or face to save <Name> and send this payment.", summary "Save <Name> and send S$x". **Success** (b8): "Sent, and <Name> is saved", reference, "Next time just say ..." with the remaining cap and the time it ends.
+
+## Width, scrolling and progress (2026-12-24, wins over the text above)
+- **Width.** Below 1440 px: icon menu. The account cards follow the width of the middle column (container queries): 3 across, 2 with the card full
+  width, then 1; panels stack when the cards wrap. 900 to 1199 px: assistant 360 px. **Below 900 px** the assistant is a full panel, opened by "Pay with
+  the assistant", closed with the x or Escape; "Behind the scenes" and the offline label are in the menu. **Below 600 px** the menu is behind the menu button, windows
+  stack their buttons, and the confirm window has no separate Edit button (the Edit links in the rows stay). Every window scrolls inside itself.
+- **Scrolling.** The customer's message goes to the bottom; a reply is shown from its start. Nothing moves while the customer types or has scrolled up:
+  "New message" appears above the box until the reply is in view. Automatic focus never scrolls and never leaves a box in use.
+- **Unsaved payee card.** One amber message inside the card, no question bubble. A problem shows after leaving the box; Continue is on only for a
+  checked, valid number. It ends "Please check it." for a typed number, "Please say it again." for a spoken one. Clear replaces Paste. One payment: "Cancel this payment".
+  Several: "Skip this payment" and which payments stay. "Choose a saved payee" is in the card, also offline. A cancelled card becomes
+  "Payment to X cancelled"; a skipped one "Payment to X skipped".
+- **Progress.** Spinner and present-tense words for the step that is running, a tick when it has finished. "Message checked", not "safe": a scam warning can
+  still follow. After 8 seconds "Still working on it...". No timer moves a step. However a run ends, no spinner is left. Send, Enter and the mic are off while
+  a request runs; the header Cancel works, and a cancelled run never shows a draft.
+- The "Behind the scenes" drawer has a shadow only while open.

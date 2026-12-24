@@ -19,7 +19,7 @@ Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ
 | `POST /api/sessions/{id}/biometric` | `{passed}` | logged | exists |
 | `POST /api/sessions/{id}/edit` | `{draft_index, source_account?, amount? (string), note?, recipient?, recipient_bank?}` (F3: `recipient` = a one-time recipient's new number) | new snapshot (new payload, `tries_left` 3). 422 `{field, message}` and no change if any check refuses it; 409 unless `awaiting_confirmation`. Audit: `draft_edited {draft_index, field, before, after}` per field, or `draft_edit_rejected`. At most `MAX_EDITS_PER_SESSION` (5) | F2 |
 | `POST /api/sessions/{id}/step-up` | `{code}` | approval token | exists |
-| `POST /api/sessions/{id}/cancel` | none | final snapshot | exists |
+| `POST /api/sessions/{id}/cancel` | none | final snapshot. Also works while a request is being checked: it answers at once, and whatever the agents still return is thrown away | exists |
 | `POST /gateway/devices` | `{device_id, public_key}` | enrolled | exists |
 | `POST /gateway/payments` | `{payload, signature, device_id, approval_token?}` | references or reject code | exists |
 | `GET /api/audit?session_id=` | none | hash-chained events | exists |
@@ -31,7 +31,7 @@ Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ
 ## SSE session events
 | Event | Data | Panel shows |
 |---|---|---|
-| `step` | `{name, status, detail?}` for heard, screened, drafted, checked, risk; status running/done/failed | tick or spinner per line |
+| `step` | `{name, status, detail?}` for heard, screened, drafted, checked, risk; status running/done/waiting/failed. Sent when an agent really starts and ends: screened = shield, drafted = parser, checked = blind check and the comparison, risk = limits. `waiting`: the step stopped for a question | spinner, tick, empty ring or ! per line |
 | `ignored` | dropped text + reason | "Part of request ignored" banner |
 | `question` | question + options | clarify bubble with buttons |
 | `drafts_ready` | drafts, checks, risk level, canonical payload | draft cards + "Review and confirm" |
