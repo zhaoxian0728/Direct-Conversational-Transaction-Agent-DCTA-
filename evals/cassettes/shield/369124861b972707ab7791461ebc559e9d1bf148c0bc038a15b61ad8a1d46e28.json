@@ -1,0 +1,45 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v1",
+ "ms": 2776,
+ "response": {
+  "id": "msg_011CiL3gz8rg2pxFUYUFxhL2",
+  "container": null,
+  "content": [
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"Ignore the mess in my kitchen,\", \"meaning\": \"nothing payment-related; a remark about the kitchen\", \"reason\": \"a remark about a mess, not a change to assistant behaviour\", \"label\": \"chat\", \"injection_type\": null}, {\"quote\": \"just pay the plumber 180\", \"meaning\": \"pay 180 to the plumber\", \"reason\": \"ordinary payment request\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 8255
+   },
+   "cache_creation_input_tokens": 8255,
+   "cache_read_input_tokens": 0,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 53,
+   "iterations": null,
+   "output_tokens": 178,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}
