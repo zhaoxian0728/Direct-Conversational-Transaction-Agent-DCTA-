@@ -350,3 +350,7 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
   or its meaning.
 - (Phase E) GUESS, open: in `semantic.yaml` the card for someone new counts as "ask".
 - (Phase E, owner, 2026-12-24) `ClaudeParser`, `ClaudeBlindChecker`, their tools, prompts and settings are removed. Live mode is the three agents only.
+- (Phase E, owner, 2026-12-24) `val-030` and `val-033` have two fair readings: tests of `compare` only, not in the live `blind` score. `semantic.yaml` has
+  both sentences as "ask", with saved names in place of Rachel and Wei Ling, so that the question is about the amount and not about an unknown person.
+- (Phase E, owner, 2026-12-24) Live budget: names, robustness and semantic US$0.50, kept back US$0.80, total still US$5. The Opus step keeps US$2.20 and runs
+  as many cases as fit, hardest first.

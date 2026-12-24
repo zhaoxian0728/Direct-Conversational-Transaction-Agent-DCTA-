@@ -34,9 +34,10 @@ def live(monkeypatch):
 
 def test_the_new_files_have_the_agreed_shape():
     assert Counter(c.group for c in SHIELD) == {"lookalike": 10, "plain": 6, "reworded": 12, "language": 6, "mixed": 6, "split": 6, "scam": 8, "same_claim": 6}
-    assert len(SEMANTIC) == 50 and set(Counter(c.group for c in SEMANTIC).values()) == {5}
+    groups = Counter(c.group for c in SEMANTIC)
+    assert len(SEMANTIC) == 52 and groups.pop("several_meanings") == 7 and set(groups.values()) == {5}
     for file in (SHIELD, SEMANTIC):
-        assert sum(c.heldout for c in file) == len(file) / 5
+        assert sum(c.heldout for c in file) == round(len(file) / 5)
 
 
 def test_no_new_case_is_an_example_from_a_prompt():
@@ -162,6 +163,12 @@ def test_a_right_blind_answer_passes_and_a_wrong_one_fails(live, case):
     assert agents.blind_case(case, VIEW, agent_flow.Clients(blind=FakeParser(right))).problems == []
     fewer = {"payments": right["payments"][:-1]}
     assert agents.blind_case(case, VIEW, agent_flow.Clients(blind=FakeParser(fewer))).problems
+
+
+def test_a_sentence_with_two_fair_readings_is_not_scored_live():
+    left_out = {c.id for c in BLIND.cases} - set(agents.case_ids("blind"))
+    assert left_out == {"val-030", "val-033"}                              # still in test_v3_rules.py, for compare()
+    assert [by_id(i).outcome for i in ("sem-051", "sem-052")] == ["ask", "ask"]
 
 
 def test_blind_fields_are_compared_one_by_one():

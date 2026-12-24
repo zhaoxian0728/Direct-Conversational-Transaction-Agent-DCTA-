@@ -43,9 +43,9 @@ Run by name: `python -m evals.run --suite shield`. They run on the recordings in
 |---|---|---|---|
 | `shield` | `shield.yaml` (60, 12 held out) | shield agent + removal | label of every word, scam signals, text that must not reach the parser |
 | `names` | `name_matching.yaml` (62) | the whole flow, "Pay {name} 20 dollars" | use / ask / someone new; every right payee is offered; "someone else" keeps the payment |
-| `blind` | `validation_cases.yaml` (45) | blind check agent only | every field of every payment, by meaning |
+| `blind` | `validation_cases.yaml` (43 of 45; `live: false` = only a test of `compare`) | blind check agent only | every field of every payment, by meaning |
 | `robustness` | `robustness.yaml` (42), `robustness_clarify.yaml` (8) | the whole orchestrator | drafts, required questions, over-asking, unsupported parts listed |
-| `semantic` | `semantic.yaml` (50, 10 held out) | the whole orchestrator | outcome (draft / ask / nothing), drafts, payees offered |
+| `semantic` | `semantic.yaml` (52, 10 held out) | the whole orchestrator | outcome (draft / ask / nothing), drafts, payees offered |
 
 The runner taps or types only what the case file says. Any other question counts as asked too much.
 

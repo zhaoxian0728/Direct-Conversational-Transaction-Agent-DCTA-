@@ -43,7 +43,7 @@ pip install -r requirements.txt
 python -m dcta.seed                 # rebuild demo database (after milestone 1)
 uvicorn app:app --reload            # open http://127.0.0.1:8000 (must be localhost for WebCrypto)
 python -m pytest -q                 # all tests, offline
-python -m evals.run                 # eval suites (after milestone 6); --suite NAME, --live --yes
+python -m evals.run                 # eval suites (after milestone 6); --suite NAME; live: --suite shield --live --yes --budget 0.30
 python -m evals.make_cases          # regenerate template parser cases (deterministic)
 ```
 

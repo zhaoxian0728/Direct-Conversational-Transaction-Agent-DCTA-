@@ -1,6 +1,7 @@
 # Validation cases (DRAFT, for review). None of these sentences appear in the prompts.
 # blind:  what a correct blind check returns (scored on the live model).
 # parser: what the parser returned. "same" = a correct parser. issues: what compare must report (runs offline).
+# live: false = only a test of compare, not run on the live model: both readings of the sentence are fair (semantic.yaml has it as "ask").
 # Option 0 = none of these. dropped: payments left out because the customer has no such account.
 # Short form: {to, ref, opt: [question, option], amt, of, times, minus, src, src_ref, src_opt, from, num, bank, st, act}
 payees:
@@ -39,10 +40,10 @@ cases:
 - {id: val-025, family: saved payee treated as new, words: "send rachel 15", blind: [{to: rachel, amt: "15.00"}], parser: [{to: rachel, amt: "15.00"}], issues: ["1 payee"]}
 - {id: val-026, family: wrong number, words: "30 to 9000 1111 and 40 to 9000 2222", blind: [{num: 9000 1111, amt: "30.00"}, {num: 9000 2222, amt: "40.00"}], parser: [{num: 9000 2222, amt: "30.00"}, {num: 9000 1111, amt: "40.00"}], issues: ["1 amount", "2 amount"]}
 # ---- wrong amount
-- {id: val-030, family: two readings, words: "one twenty to rachel", blind: [{to: rachel, amt: "1.20"}], parser: [{to: rachel, ref: P-RACHEL, amt: "120.00"}], issues: ["1 amount"]}
+- {id: val-030, live: false, family: two readings, words: "one twenty to rachel", blind: [{to: rachel, amt: "1.20"}], parser: [{to: rachel, ref: P-RACHEL, amt: "120.00"}], issues: ["1 amount"]}
 - {id: val-031, family: old amount kept, words: "give ah ma 60, hmm, 65", blind: [{to: ah ma, amt: "65.00"}], parser: [{to: ah ma, ref: P-GRANDMA, amt: "60.00"}], issues: ["1 amount"]}
 - {id: val-032, family: wrong sum, words: "I've got 750, 300 of it to wei ling and what's left to wei ming", blind: [{to: wei ling, amt: "300.00"}, {to: wei ming, amt: "750.00", minus: [1]}], parser: [{to: wei ling, ref: P-WEILING, amt: "300.00"}, {to: wei ming, ref: P-WEIMING, amt: "750.00"}], issues: ["2 amount"]}
-- {id: val-033, family: each or shared, words: "rachel and wei ling, 100", blind: [{to: rachel, amt: "100.00", times: "1/2"}, {to: wei ling, amt: "100.00", times: "1/2"}], parser: [{to: rachel, ref: P-RACHEL, amt: "100.00"}, {to: wei ling, ref: P-WEILING, amt: "100.00"}], issues: ["1 amount", "2 amount"]}
+- {id: val-033, live: false, family: each or shared, words: "rachel and wei ling, 100", blind: [{to: rachel, amt: "100.00", times: "1/2"}, {to: wei ling, amt: "100.00", times: "1/2"}], parser: [{to: rachel, ref: P-RACHEL, amt: "100.00"}, {to: wei ling, ref: P-WEILING, amt: "100.00"}], issues: ["1 amount", "2 amount"]}
 - {id: val-034, family: invented amount, words: "send rachel some cash", blind: [{to: rachel}], parser: [{to: rachel, ref: P-RACHEL, amt: "50.00"}], issues: ["1 amount"]}
 # ---- wrong account
 - {id: val-040, family: account ignored, words: "use savings for this, 45 to rachel", blind: [{to: rachel, amt: "45.00", src: savings}], parser: [{to: rachel, ref: P-RACHEL, amt: "45.00"}], issues: ["1 source"]}

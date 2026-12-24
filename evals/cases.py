@@ -206,6 +206,7 @@ class BlindCase(_Strict):
     left_out: list[dict] = Field(default_factory=list)
     dropped: list[int] = Field(default_factory=list)
     issues: list[str] = Field(default_factory=list)
+    live: bool = True               # False: both readings are fair, so the live blind check is not scored on it
     heldout: bool = False
 
 

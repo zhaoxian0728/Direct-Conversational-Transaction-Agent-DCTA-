@@ -26,6 +26,9 @@
 - {id: sem-008, group: several_meanings, say: "pay priya one fifty", outcome: ask, must_offer: ["150.00"], picks: ["150.00"], expect: [{action: payee_transfer, payee: P-PRIYA, amount: 150.00}], note: "150 or 1.50"}
 - {id: sem-009, group: several_meanings, heldout: true, say: "transfer 300 to my account", outcome: ask, must_offer: [A-SAVE, A-MULTI], picks: [A-SAVE], expect: [{action: own_transfer, payee: A-SAVE, amount: 300.00}], note: "which of the two accounts?"}
 - {id: sem-010, group: several_meanings, say: "pay priya 40 or 50", outcome: ask, picks: ["50.00"], typed: ["50"], expect: [{action: payee_transfer, payee: P-PRIYA, amount: 50.00}]}
+# The next two are val-030 and val-033 with saved names (Rachel and Wei Ling are not in the seed data, so they would be asked about anyway).
+- {id: sem-051, group: several_meanings, say: "one twenty to sarah", outcome: ask, must_offer: ["120.00"], picks: ["120.00"], expect: [{action: payee_transfer, payee: P-SARAH, amount: 120.00}], note: "120 or 1.20"}
+- {id: sem-052, group: several_meanings, say: "priya and sarah, 100", outcome: ask, typed: ["100 each"], expect: [{action: payee_transfer, payee: P-PRIYA, amount: 100.00}, {action: payee_transfer, payee: P-SARAH, amount: 100.00}], note: "100 each, or 100 shared?"}
 
 # ---------- group words ----------
 - {id: sem-011, group: group_words, say: "one of my bills is due, pay 110", outcome: ask, must_offer: [B-SP, B-SINGTEL, B-TOWNCOUNCIL], picks: [B-SP], expect: [{action: bill_payment, payee: B-SP, amount: 110.00}]}
