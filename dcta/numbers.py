@@ -10,6 +10,7 @@ UNITS = {
 }
 TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
 SCALES = {"hundred": 100, "thousand": 1_000, "k": 1_000, "grand": 1_000, "million": 1_000_000, "mil": 1_000_000, "m": 1_000_000}
+_DOLLARS, _CENTS = ("dollar", "dollars"), ("cent", "cents")
 NUMBER_WORDS = set(UNITS) | set(TENS) | set(SCALES) | {"and"}
 DIGIT_WORDS = {w: v for w, v in UNITS.items() if w != "a" and v < 10}   # after "point": "one point two k"
 
@@ -21,12 +22,14 @@ _NUMBER_BEFORE = re.compile(r"(?:\d|\b(?:" + "|".join(sorted((set(UNITS) - {"a"}
 _A_BEFORE = re.compile(r"\ba\s+$")
 _SLOT_AFTER = re.compile(r"\s*(?:$|[.,;:!?$]|(?:to|into|over|across|from|for)\b)")
 
-# digits, then cents either as ".40" or spoken ("182 dollars 40", "5 dollars and 5 cents"), then an optional scale
+# digits, then cents either as ".40" or spoken ("182 dollars 40", "5 dollars and 5 cents"), or only cents ("30 cents"), then an
+# optional scale. A unit may be joined on ("5.30dollars"). Never part of a number: "5.305", "5,30" and "5 hundred" do not match.
 _DIGIT_RE = re.compile(
-    r"(?:s\$|\$|sgd\s*)?(\d{1,3}(?:,\d{3})+|\d+)"
+    r"(?:s\$|\$|sgd\s*)?(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3})+|\d+)"
     r"(?:\.(\d{1,2})"
-    r"|\s+dollars?\s+(?:and\s+)?(\d{1,2})(?:\s*cents?)?(?!\d|[.,]\d|\s*(?:dollars?|bucks|k|grand|thousand|million|mil)\b))?"
-    r"\s*(k|m|grand|thousand|million|mil)?\b", re.I)
+    r"|\s*dollars?\s+(?:and\s+)?(\d{1,2})(?:\s*cents?)?(?!\d|[.,]\d|\s*(?:dollars?|bucks|k|grand|thousand|million|mil)\b)"
+    r"|(\s*cents?\b))?"
+    r"\s*(k|m|grand|thousand|million|mil)?(?:\b|(?=(?:dollars?|bucks?|sgd)\b))(?![.,]?\d)(?!\s*(?:cents?|hundred|k|m|grand|thousand|million|mil)\b)", re.I)
 
 
 def _grant_as_grand(lowered: str) -> str:
@@ -70,6 +73,29 @@ def _decimal_words(tokens: list[str]) -> float | None:
     return value * (SCALES[rest[0]] if rest else 1)
 
 
+def _cents(words: list[str]) -> float | None:
+    """'thirty' (cents) = 0.30. None for "five thirty cents" or "one point five cents": those have no single reading."""
+    joined_up = any(a in UNITS and (b in UNITS or b in TENS) for a, b in zip(words, words[1:]))
+    value = None if joined_up or "point" in words else _words_to_number(words)
+    return None if value is None else value / 100
+
+
+def _cents_after(lowered: str, tokens: list[tuple[str, int, int]], at: int) -> tuple[float, int] | None:
+    """The cents after the "dollars" at `at`: "five dollars [and] thirty cents" -> (0.30, index of "cents")."""
+    end = at + 1
+    while tokens[end][0] in UNITS or tokens[end][0] in TENS or tokens[end][0] == "and":       # the "<end>" token stops it
+        end += 1
+    words = [t[0] for t in tokens[at + 1:end]]
+    if words[:1] == ["and"]:
+        words = words[1:]
+    if not words or "and" in words or tokens[end][0] not in _CENTS:
+        return None
+    if re.search(r"[^a-z\s-]", lowered[tokens[at][1]:tokens[end][2]]):          # a comma or digits in between: not one amount
+        return None
+    cents = _cents(words)
+    return (cents, end) if cents is not None and 0 < cents < 1 else None
+
+
 def extract_amounts(text: str) -> list[tuple[float, str]]:
     """Return every amount mentioned in `text` as (value, original_text)."""
     return [(value, words) for value, words, _, _ in extract_amount_spans(text)]
@@ -90,7 +116,9 @@ def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
         if m.group(3):                      # spoken cents: "dollars 40" is 0.40, "dollars 5" is 0.05
             value += int(m.group(3)) / 100
         if m.group(4):
-            value *= SCALES[m.group(4).lower()]
+            value /= 100
+        if m.group(5):
+            value *= SCALES[m.group(5).lower()]
         words = m.group(0).strip()
         start = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
         found.append((value, words, start, start + len(words)))
@@ -98,8 +126,11 @@ def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
     tokens = [(m.group(0), m.start(), m.end()) for m in re.finditer(r"[a-z]+", lowered.replace("-", " "))]
     run: list[tuple[str, int, int]] = []
     tokens.append(("<end>", len(lowered), len(lowered)))
+    skip_to = 0
     for i, tok in enumerate(tokens):
         word = tok[0]
+        if i < skip_to:                     # already read as the cents of "five dollars thirty cents"
+            continue
         decimal_point = word == "point" and run and tokens[i + 1][0] in DIGIT_WORDS and "point" not in [t[0] for t in run]
         if decimal_point or (word in NUMBER_WORDS and not (not run and word in ("and", "k", "m"))):
             run.append(tok)
@@ -110,12 +141,19 @@ def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
         while run and run[0][0] == "and":
             run.pop(0)
         words = [t[0] for t in run]
-        # a scale word that belongs to a digit amount ("5 grand") is not a second amount
-        inside_digits = run and any(st <= run[0][1] < en for _, _, st, en in found)
-        if run and words != ["a"] and not inside_digits:
-            value = _words_to_number(words)
+        # a scale word after digits ("5 grand", "5.305 thousand") is not an amount of its own
+        after_digits = run and run[0][0] in SCALES and re.search(r"\d\s*$", lowered[:run[0][1]])
+        if run and words != ["a"] and not after_digits:
+            value, end = _words_to_number(words), run[-1][2]
+            if word in _CENTS and not lowered[end:tok[1]].strip(" -"):
+                value, end = _cents(words), tok[2]
+                words.append(word)
+            elif word in _DOLLARS and (cents := _cents_after(lowered, tokens, i)):
+                skip_to = cents[1] + 1
+                words += [t[0] for t in tokens[i:skip_to]]
+                value, end = None if value is None else round(value + cents[0], 2), tokens[cents[1]][2]
             if value is not None and value > 0:
-                found.append((value, " ".join(words), run[0][1], run[-1][2]))
+                found.append((value, " ".join(words), run[0][1], end))
         run = []
     return found
 

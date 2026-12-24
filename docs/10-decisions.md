@@ -71,6 +71,10 @@ Speech and page
 Costs and evals
 - Haiku cache-read price and cache-write price (1.25x input) for `/api/stats`. `dcta/config.py`; M6 entry.
 - `--live` eval cost estimate = cases x US$0.05 (one request per case). `evals/run.py`; M6 entry.
+- Offline only (owner, 2026-12-24: left as it is): "send mum 5 dollars and 30 cents" freezes with nothing sent. `numbers.py` reads 5.30, but the offline blind
+  check splits the sentence at "and" first. "five dollars and thirty cents" works.
+- Offline only (owner, 2026-12-24: left as it is): "send 5.30 to mum, 30 to john tan" freezes with nothing sent. The offline parser misses a second payment that
+  has no verb after a comma. With "and" instead of the comma it works.
 
 ## Add new decisions below (date, decision, why)
 - 2026-12-17: Demo script 3 must reach step-up. Raise the main account balance of the customer used in that script (e.g. S$80,000) so a S$50,000 payment passes `within_balance`. Why: with the prototype balances (28,450 / 12,300) the script froze before step-up. (M1: that customer is CUST-0003, see below.)
@@ -387,3 +391,11 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - GUESS: several cards cancelled at once read "2 payments cancelled"; a cancelled new payee reads "Adding X cancelled".
 - GUESS: the page gives up on a lost server after 4 failed reconnects (about 12 seconds).
 - GUESS: the "Payment in progress" strip wraps long account names instead of cutting them off.
+
+## Amount reader (2026-12-24)
+- (owner) `numbers.py` reads a whole amount or none, never part of a number. "5.305", "5,30" and "5.30x" give no amount, so the customer is asked. Why:
+  "5.30dollars" was read as 5, so live mode asked "S$5.30 or S$530.00?" and offline mode drafted S$5.00. Both agents had read it right.
+- (owner) A unit may be joined on ("5.30dollars", "5.30sgd", "5.30bucks"). "30 cents", "30cents" and "thirty cents" are S$0.30; "five dollars and thirty cents" is
+  one amount, S$5.30. "2k", "5 thousand", "five thirty" and "two fifty" are read as before.
+- (owner) Code does not overrule the agents on an amount. If the reader or the other agent disagrees, the customer is asked, also about typed digits.
+- GUESS: cents without one clear reading ("five thirty cents", "5.30 cents") give no amount. "5 dollars thirty cents" (digits and words mixed) is two amounts: asked.

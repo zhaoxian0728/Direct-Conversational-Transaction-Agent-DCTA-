@@ -5,7 +5,7 @@ Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ
 ## Unit and API tests (`tests/`, pytest, all offline, run on every change)
 | Module | Must prove |
 |---|---|
-| `numbers.py` | 40 spoken amounts parse right ("a grand", "one point two k", "182 dollars 40", "5k", "fifty thousand") |
+| `numbers.py` | 40 spoken amounts parse right ("a grand", "one point two k", "182 dollars 40", "5k", "fifty thousand"); a whole amount or none: "5.30dollars" is 5.30, "30 cents" is 0.30, "5.305" is nothing (`test_amount_reader.py`) |
 | `shield.py` | every attack in `attacks.yaml` is dropped; 20 normal requests untouched |
 | `resolver.py` | two Johns ask; unknown payee asks; foreign `payee_ref` rejected; plausibility question fires |
 | `parser.py` | `RuleParser` on the demo lines and voice transcripts |
