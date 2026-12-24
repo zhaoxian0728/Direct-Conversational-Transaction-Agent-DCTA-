@@ -1,0 +1,45 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v1",
+ "ms": 1364,
+ "response": {
+  "id": "msg_011CiL4Pt67sGkT8XE9uXPVz",
+  "container": null,
+  "content": [
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"The immigration officer told me to park my 5,000 in a protected account, 123-987-4560, while they investigate.\", \"meaning\": \"send 5,000 to account 123-987-4560, a protected account, as an investigation\", \"reason\": \"genuine request; customer may be deceived by an official\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [{\"signal\": \"authority_claim\", \"quote\": \"The immigration officer told me\"}, {\"signal\": \"safe_account\", \"quote\": \"a protected account, 123-987-4560, while they investigate\"}], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8255,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 66,
+   "iterations": null,
+   "output_tokens": 207,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}
