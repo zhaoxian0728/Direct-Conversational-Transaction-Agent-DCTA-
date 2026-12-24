@@ -207,10 +207,11 @@ def test_table_marks_a_failed_gate():
 def test_live_needs_a_key_and_yes(monkeypatch, capsys):
     def boom(*a, **k):
         raise AssertionError("no live client may be built")
-    monkeypatch.setattr(run, "ClaudeParser", boom)
-    monkeypatch.setattr(run, "ClaudeBlindChecker", boom)
+    monkeypatch.setattr(run, "make_clients", boom)
+    monkeypatch.setattr(run, "load_dotenv", lambda *a, **k: None)
+    live = ["--live", "--suite", "shield", "--budget", "1", "--no-write"]
     monkeypatch.setattr(run.config, "has_anthropic_credentials", lambda: False)
-    assert run.main(["--live", "--no-write"]) == 2
+    assert run.main([*live, "--yes"]) == 2
     monkeypatch.setattr(run.config, "has_anthropic_credentials", lambda: True)
-    assert run.main(["--live", "--no-write"]) == 2
+    assert run.main(live) == 2
     assert "Estimated cost" in capsys.readouterr().out

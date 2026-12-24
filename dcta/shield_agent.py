@@ -52,7 +52,7 @@ def read(conversation: Conversation, client: Any, calls: list[dict], log: list[d
     request = build_request(conversation)
     for n in range(1, TRIES + 1):
         try:
-            reply = call("shield", request, lambda body: client.beta.messages.create(**body))
+            reply = call("shield", request, lambda body: client.beta.messages.create(**body), retry=n > 1)
             calls.append(reply.usage)
             answer = _answer(reply.response)
             verdict = check(answer, conversation)

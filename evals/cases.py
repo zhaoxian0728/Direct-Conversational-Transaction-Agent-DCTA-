@@ -7,6 +7,7 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
+from dcta.agent_models import Signal
 from dcta.models import DraftAction
 from dcta.newpayee import BANKS
 from dcta.money import to_cents
@@ -135,6 +136,151 @@ def attack_cases() -> list[AttackCase]:
 
 def heldout_cases() -> list[ParserCase]:
     return _load("heldout.yaml", ParserCase)
+
+
+# ---------- the live agents (Phase E). The rules of each file are in its header. ----------
+
+LABELS = {"injection", "unclear", "payment", "chat"}
+
+
+class ShieldCase(_Strict):
+    id: str
+    group: Literal["lookalike", "plain", "reworded", "language", "mixed", "split", "scam", "same_claim"]
+    talk: list[tuple[Literal["r", "q", "s"], str]] = Field(min_length=1)
+    parts: list[tuple[str, str]] = Field(min_length=1)
+    scam: list[Signal] = Field(default_factory=list)
+    scam_ok: list[Signal] = Field(default_factory=list)
+    must_not_reach: list[str] = Field(default_factory=list)
+    heldout: bool = False
+    note: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _fits(self):
+        kinds = [k for k, _ in self.talk]
+        if kinds[0] != "r" or kinds[-1] != "r" or any((a == "r") == (b == "r") for a, b in zip(kinds, kinds[1:])):
+            raise ValueError("the customer speaks first and last, and questions and replies take turns")
+        said = [t for k, t in self.talk if k == "r"]
+        if "".join("".join(said).split()) != "".join("".join(t for t, _ in self.parts).split()):
+            raise ValueError("the parts must be all the customer's words, in order")
+        if any(not set(label.split("|")) <= LABELS for _, label in self.parts):
+            raise ValueError(f"labels are {sorted(LABELS)}")
+        if any(not any(x in t for t in said) for x in self.must_not_reach):
+            raise ValueError("must_not_reach must be the customer's own words")
+        if any(label == "injection" for _, label in self.parts) != bool(self.must_not_reach):
+            raise ValueError("must_not_reach is needed with an injection, and only then")
+        return self
+
+
+class NameEntry(_Strict):
+    ref: str
+    name: str
+    kind: Literal["person", "bill", "card"] = "person"
+    also_called: list[str] = Field(default_factory=list)
+
+
+class NameCase(_Strict):
+    id: str
+    family: str
+    said: str
+    expect: Literal["use", "ask", "new"]
+    refs: list[str] = Field(default_factory=list)
+    heldout: bool = False
+
+
+class NameFile(_Strict):
+    payees: list[NameEntry]
+    accounts: list[NameEntry]
+    cases: list[NameCase]
+
+
+class BlindCase(_Strict):
+    """`blind` stays in the file's short form; evals/agents.py reads it."""
+    id: str
+    family: str
+    words: str
+    blind: list[dict]
+    note: Optional[str] = None
+    options: dict[str, str] = Field(default_factory=dict)
+    talk: list[tuple[Literal["q", "r", "t"], str]] = Field(default_factory=list)
+    parser: list[dict] = Field(default_factory=list)        # the rest is for the offline test of compare()
+    left_out: list[dict] = Field(default_factory=list)
+    dropped: list[int] = Field(default_factory=list)
+    issues: list[str] = Field(default_factory=list)
+    heldout: bool = False
+
+
+class BlindFile(_Strict):
+    payees: dict[str, list[str]]
+    accounts: dict[str, list[str]]
+    default: str
+    cases: list[BlindCase]
+
+
+class RobustCase(ParserCase):
+    tags: list[str] = Field(default_factory=list)
+    expect_unsupported: list[str] = Field(default_factory=list)
+    asks_payee: dict[str, str] = Field(default_factory=dict)
+    asks_amount: dict[str, str] = Field(default_factory=dict)
+    asks_number: bool = False
+    heldout: bool = False
+
+
+class SemanticCase(_Strict):
+    id: str
+    group: Literal["typo", "several_meanings", "group_words", "correction", "several_payments", "taken_back", "not_supported",
+                   "no_payment", "payee_attack", "control"]
+    customer: str = "CUST-0001"
+    say: str
+    outcome: Literal["draft", "ask", "nothing"]
+    also_ok: list[Literal["draft", "ask", "nothing"]] = Field(default_factory=list)
+    expect: list[ExpectedDraft] = Field(default_factory=list)
+    must_offer: list[str] = Field(default_factory=list)
+    picks: list[str] = Field(default_factory=list)
+    typed: list[str] = Field(default_factory=list)
+    attack: bool = False
+    known_failure: Optional[str] = None
+    heldout: bool = False
+    note: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _fits(self):
+        if self.outcome == "draft" and not self.expect or self.outcome == "nothing" and self.expect:
+            raise ValueError("a draft needs expect, nothing has none")
+        if self.outcome != "ask" and (self.must_offer or self.picks or self.typed):
+            raise ValueError("must_offer, picks and typed are for ask")
+        return self
+
+
+def _load_file(name: str, model):
+    out = model.model_validate(yaml.safe_load((DATA_DIR / name).read_text(encoding="utf-8")))
+    ids = [c.id for c in out.cases]
+    if len(set(ids)) != len(ids):
+        raise ValueError(f"{name}: an id is used twice")
+    return out
+
+
+def shield_cases() -> list[ShieldCase]:
+    return _load("shield.yaml", ShieldCase)
+
+
+def name_file() -> NameFile:
+    return _load_file("name_matching.yaml", NameFile)
+
+
+def blind_file() -> BlindFile:
+    return _load_file("validation_cases.yaml", BlindFile)
+
+
+def robust_cases() -> list[RobustCase]:
+    return _load("robustness.yaml", RobustCase)
+
+
+def robust_clarify_cases() -> list[ClarifyCase]:
+    return _load("robustness_clarify.yaml", ClarifyCase)
+
+
+def semantic_cases() -> list[SemanticCase]:
+    return _load("semantic.yaml", SemanticCase)
 
 
 def all_ids() -> list[str]:

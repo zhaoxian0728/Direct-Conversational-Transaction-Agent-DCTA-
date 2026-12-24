@@ -101,7 +101,7 @@ def read(conversation: Conversation, client: Any, calls: list[dict], log: list[d
         if n > 1 and dropped is not None and dropped.is_set():
             return None
         try:
-            reply = call("blind", request, lambda body: client.beta.messages.create(**body))
+            reply = call("blind", request, lambda body: client.beta.messages.create(**body), retry=n > 1)
             calls.append(reply.usage)
             answer = _answer(reply.response)
             check(answer, conversation)

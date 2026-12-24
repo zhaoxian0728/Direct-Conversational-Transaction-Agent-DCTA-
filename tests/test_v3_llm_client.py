@@ -95,18 +95,38 @@ def test_the_key_is_stable():
     body = {"model": "m", "messages": [{"role": "user", "content": "h\u00e9"}], "output_config": {"effort": "low", "format": {"type": "json_schema"}}}
     assert request_key("shield", LlmRequest("v1", body)) == KEY
     assert request_key("shield", LlmRequest("v1", dict(reversed(body.items())))) == KEY
-    assert request_key("shield", LlmRequest("v1", {**body, "timeout": 9, "max_tokens": 5})) == KEY
+    assert request_key("shield", LlmRequest("v1", {**body, "timeout": 9})) == KEY          # the time left differs on every run
 
 
-KEY = "99ea61a333966a02bebdadb91a4ac7d783f2ac72c08790694043342e4dedb378"
+KEY = "8f23a16c359f0713f254f7baa778f07d1eb581cf29c5814b2f48e6079340177b"
 
 
 def test_everything_that_decides_the_answer_changes_the_key():
     keys = {request_key("shield", req()), request_key("blind", req()), request_key("shield", req("shield_v2")),
             request_key("shield", req(model="claude-opus-5-5")), request_key("shield", req(output_config={"effort": "high"})),
             request_key("shield", req(tools=[{"name": "x"}])), request_key("shield", req(output_format=BlindAnswer)),
-            request_key("shield", req(messages=[{"role": "user", "content": "hello!"}]))}
-    assert len(keys) == 8
+            request_key("shield", req(messages=[{"role": "user", "content": "hello!"}])), request_key("shield", req(max_tokens=99)),
+            request_key("shield", req(system="another prompt")), request_key("shield", req(fallbacks="default"))}
+    assert len(keys) == 11
+
+
+def test_a_changed_prompt_needs_a_new_recording_even_under_the_same_name(monkeypatch):
+    monkeypatch.setenv("CLAUDE_MODE", "record")
+    call("shield", req(system=[{"type": "text", "text": "Label each part."}]), Send())
+    monkeypatch.setenv("CLAUDE_MODE", "replay")
+    assert call("shield", req(system=[{"type": "text", "text": "Label each part."}]), Send()).usage["replayed"]
+    with pytest.raises(RecordingMissing):
+        call("shield", req(system=[{"type": "text", "text": "Label every part."}]), Send())
+
+
+def test_an_agents_retry_is_a_new_call_and_replaces_the_bad_answer(monkeypatch):
+    monkeypatch.setenv("CLAUDE_MODE", "record-missing")
+    bad, good = Send(message(id="bad")), Send(message(id="good"))
+    call("shield", req(), bad)
+    assert call("shield", req(), good).response.id == "bad" and not good.calls             # a first try uses what is saved
+    assert call("shield", req(), good, retry=True).response.id == "good" and len(good.calls) == 1
+    monkeypatch.setenv("CLAUDE_MODE", "replay")
+    assert call("shield", req(), bad).response.id == call("shield", req(), bad, retry=True).response.id == "good"
 
 
 def test_sdk_blocks_and_their_json_give_the_same_key():

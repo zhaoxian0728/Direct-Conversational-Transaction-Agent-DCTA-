@@ -5,6 +5,9 @@
 CLAUDE_MODE (config.claude_mode): live = call. record = call and save. record-missing = call only when nothing is saved.
 replay = never call; a missing recording raises. pytest and evals use replay.
 
+A recording is used only for exactly the same request: prompt text, model, every setting and the messages (request_key). An agent's
+own retry (`retry=True`) is a new call in record-missing mode too, as in production, and its answer replaces the saved one.
+
 A recording holds the response only: no request, no header, no key. It gives back a real SDK message, but without the SDK's
 `parsed_output`: callers read the JSON text and validate it with their own form (dcta/agent_models.py).
 Errors from `send` are passed on untouched and never recorded. This module writes no database table.
@@ -57,20 +60,21 @@ def _plain(obj: Any) -> Any:
     raise TypeError(f"can't make a recording key from {type(obj).__name__}")
 
 
+# Not part of the key. The parser's timeout is the time it has left, which is never the same twice; the others are secrets.
+_NOT_IN_KEY = {"timeout", "api_key", "extra_headers"}
+
+
 def request_key(agent: str, request: LlmRequest) -> str:
-    """SHA-256 of everything that decides the answer. The prompt's text is covered by its version."""
-    b = request.body
-    out = b.get("output_config") or {}
-    parts = {"agent": agent, "model": b.get("model"), "prompt_version": request.prompt_version, "effort": out.get("effort"),
-             "tools": b.get("tools") or [], "form": out.get("format") or b.get("output_format"), "messages": b.get("messages") or []}
+    """SHA-256 of the whole request, so a changed prompt, model, setting or message is another recording."""
+    parts = {"agent": agent, "prompt_version": request.prompt_version, "body": {k: v for k, v in request.body.items() if k not in _NOT_IN_KEY}}
     text = json.dumps(_plain(parts), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def call(agent: Agent, request: LlmRequest, send: Callable[[dict[str, Any]], Any]) -> LlmReply:
+def call(agent: Agent, request: LlmRequest, send: Callable[[dict[str, Any]], Any], retry: bool = False) -> LlmReply:
     mode, key = config.claude_mode(), request_key(agent, request)
     path = config.CASSETTE_DIR / agent / f"{key}.json"
-    if mode in ("replay", "record-missing") and path.exists():
+    if path.exists() and (mode == "replay" or mode == "record-missing" and not retry):
         saved = json.loads(path.read_text(encoding="utf-8"))
         response = BetaMessage.model_validate(saved["response"])
         return LlmReply(response, {**_usage(agent, request, response, saved["ms"], key), "replayed": True})

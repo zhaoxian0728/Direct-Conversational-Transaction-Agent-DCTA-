@@ -115,7 +115,7 @@ def _ask_model(state: FlowState, client: Any) -> tuple[Any, list[Any], ParserAns
         started = _clock()
         try:
             reply = call("parser", build_request(state.parser_messages, min(config.PARSER_TIMEOUT_S, left)),
-                         lambda body: client.beta.messages.create(**body))
+                         lambda body: client.beta.messages.create(**body), retry=n > 1)
             state.calls.append(reply.usage)
             if reply.response.stop_reason == "refusal":                     # the server-side fallback has already been tried
                 _log(state, "parser_refused", {"calls": state.parser_calls})
