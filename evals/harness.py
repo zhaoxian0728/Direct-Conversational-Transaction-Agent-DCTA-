@@ -26,6 +26,22 @@ from .cases import ExpectedDraft
 FIELDS = ("action", "payee", "amount", "source", "reference")
 
 
+def resolve_checked(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView, typed=()):
+    """resolve(), with the customer's tick under every "registered to X, not Y" warning (docs/10, 2026-12-24). The suites score what was
+    drafted; that the warning comes first is tested in tests/test_paynow_directory.py."""
+    answers = dict(answers)
+    drafts, questions = resolve(intents, answers, bank, typed)
+    warned = [q for q in questions if (q.card or {}).get("name_warning")]
+    for q in warned:
+        i = q.intent_index
+        if q.kind == "save_card":
+            values = q.card["values"]
+            answers[f"c{i}-savecard"] = json.dumps({**values, "name_ok": values["proxy"]})
+        else:
+            answers[f"c{i}-nameok"] = q.prefill
+    return resolve(intents, answers, bank, typed) if warned else (drafts, questions)
+
+
 @contextmanager
 def sandbox(parser, blind) -> Iterator[Orchestrator]:
     """An orchestrator on a fresh seeded DB in a temp folder (never touches data/dcta.db)."""
@@ -57,7 +73,7 @@ def draft(parser, say: str, bank: BankView, answers: dict[str, str] | None = Non
         return run
     try:
         parsed = parser.parse(kept, bank)
-        run.drafts, run.questions = resolve(parsed.intents, dict(answers or {}), bank)
+        run.drafts, run.questions = resolve_checked(parsed.intents, dict(answers or {}), bank)
     except Exception as e:  # a failing case, not a crashed run
         run.error = f"{type(e).__name__}: {e}"
     return run
@@ -163,7 +179,7 @@ def gold_drafts(expect: list[ExpectedDraft], bank: BankView) -> list[Transaction
             answers["c0-bank"] = add.bank
         intents = [ParsedIntent(action="payee_transfer", payee_name=add.payee, payee_ref=None, amount=float(Decimal(str(pay.amount))),
                                 amount_text="", from_account_ref=expected_source(pay, bank), reference=pay.reference)]
-        drafts, questions = resolve(intents, answers, bank, {"c0-amount"})
+        drafts, questions = resolve_checked(intents, answers, bank, {"c0-amount"})
         if questions:
             raise ValueError(f"expectation does not resolve: {[q.question for q in questions]}")
         return drafts
@@ -184,7 +200,7 @@ def gold_drafts(expect: list[ExpectedDraft], bank: BankView) -> list[Transaction
                                     payee_ref=None if paynow else e.payee, paynow_proxy=e.payee if paynow else None,
                                     from_account=None, from_account_ref=expected_source(e, bank),
                                     amount=float(Decimal(str(e.amount))), amount_text="", reference=e.reference))
-    drafts, questions = resolve(intents, answers, bank, {f"c{i}-amount" for i in range(len(intents))})
+    drafts, questions = resolve_checked(intents, answers, bank, {f"c{i}-amount" for i in range(len(intents))})
     if questions:
         raise ValueError(f"expectation does not resolve: {[q.question for q in questions]}")
     return drafts

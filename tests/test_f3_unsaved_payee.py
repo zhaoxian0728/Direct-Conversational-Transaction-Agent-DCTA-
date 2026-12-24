@@ -20,7 +20,7 @@ from dcta.db import utcnow  # noqa: E402
 from dcta.editing import EditRejected  # noqa: E402
 from dcta.gateway import GatewayRejected  # noqa: E402
 from dcta.models import SessionState  # noqa: E402
-from dcta.newpayee import BANKS, account_payee_id, classify_number, looks_like  # noqa: E402
+from dcta.newpayee import BANKS, NOT_ON_PAYNOW, account_payee_id, classify_number, name_differs  # noqa: E402
 from dcta.numbers import words_to_digits  # noqa: E402
 from dcta.orchestrator import Orchestrator  # noqa: E402
 from dcta.parser import RuleParser  # noqa: E402
@@ -31,6 +31,9 @@ from tests.test_m5_speech import AUDIO, FakeStt, factory  # noqa: E402
 
 HTML = (Path(__file__).resolve().parent.parent / "static" / "index.html").read_text(encoding="utf-8")
 NO = SAVE_NO
+
+
+FOUND = "Registered to JA**** NG. Check this is the right person before you pay."
 
 
 @pytest.fixture
@@ -94,19 +97,19 @@ def test_spoken_mobile_skips_the_card_and_asks_only_to_save(orc):
     s = orc.start("send jayden 50 to 9123 4567")
     (c,) = s.clarifications
     assert (c.kind, c.clarification_id, c.options) == ("save_choice", "c0-save", [save_yes("Jayden"), SAVE_NO])
-    assert c.info == "PayNow found this number: JA**** NG" and c.question == "Do you want to save Jayden for next time?"
+    assert c.info == FOUND and c.question == "Do you want to save Jayden for next time?"
 
 
 def test_card_number_leads_to_the_save_question(orc):
     s = orc.answer(orc.start("send jayden 50").session_id, {"c0-number": "9123 4567"})
     (c,) = s.clarifications
-    assert c.kind == "save_choice" and c.info == "PayNow found this number: JA**** NG"
+    assert c.kind == "save_choice" and c.info == FOUND
 
 
 @pytest.mark.parametrize("number, problem", [
-    ("91234568", "isn't registered with PayNow"),              # well formed, not in the directory
+    ("91234568", NOT_ON_PAYNOW),              # well formed, not in the directory
     ("S1234567A", "check letter"),                              # wrong NRIC check letter
-    ("abc", "bank account number"),
+    ("abc", "Choose the type"),
     ("1234", "8 to 14 digits"),
 ])
 def test_a_number_that_cannot_be_used_asks_the_card_again(orc, number, problem):
@@ -340,7 +343,10 @@ def test_a_signed_payload_with_a_tampered_recipient_is_not_accepted(orc, device)
 def test_editing_the_paynow_number_looks_it_up_again_and_makes_a_fresh_payload(orc, device):
     s = pay_once(orc)
     old = json.loads(s.payload_canonical)
-    s = orc.edit_draft(s.session_id, 0, recipient="9876 5432")
+    with pytest.raises(EditRejected, match="registered to SI") as e:               # another name: refused until they tick the warning
+        orc.edit_draft(s.session_id, 0, recipient="9876 5432", name_ok="9123 4567")
+    assert e.value.field == "name_ok"
+    s = orc.edit_draft(s.session_id, 0, recipient="9876 5432", name_ok="9876 5432")
     p = json.loads(s.payload_canonical)
     d = p["drafts"][0]
     assert d["payee_id"] == "PN-98765432" and d["recipient"] == {"proxy": "98765432"} and d["registered_name"] == "SI** WE* LI"
@@ -413,9 +419,9 @@ def test_words_to_digits(words, digits):
     assert words_to_digits(words) == digits
 
 
-def test_looks_like_compares_initials():
-    assert looks_like("Jayden", "TAN J** H**") and not looks_like("Jayden", "LIM S** K**")
-    assert looks_like("Wei Ming", "TAN W** M**") and not looks_like("", "TAN J**")
+def test_a_name_is_compared_on_the_letters_that_show():
+    assert not name_differs("Jayden", "TAN JA**** H**") and name_differs("Jayden", "LIM S** K**")
+    assert not name_differs("Wei Ming", "TAN W** M**") and not name_differs("", "TAN J**")
 
 
 @pytest.fixture
@@ -437,11 +443,11 @@ def check(client, value, name=None):
 def test_number_check_endpoint_looks_the_name_up_and_warns_when_it_does_not_fit(env):
     client, _, _ = env
     ok = check(client, "9123 4567", "Jayden")
-    assert ok["ok"] and ok["type"] == "mobile" and ok["registered_name"] == "JA**** NG" and ok["looks_like"] is True
+    assert ok["ok"] and ok["type"] == "mobile" and ok["registered_name"] == "JA**** NG" and ok["name_warning"] is None
     assert ok["display"] == "+65 9123 4567"
     other = check(client, "98765432", "Jayden")                   # registered to "SI** WE* LI"
-    assert other["ok"] and other["looks_like"] is False
-    assert not check(client, "91234568")["ok"] and "isn't registered" in check(client, "91234568")["problem"]
+    assert other["ok"] and "SI** WE* LI, not Jayden" in other["name_warning"]
+    assert not check(client, "91234568")["ok"] and check(client, "91234568")["problem"] == NOT_ON_PAYNOW
     acct = check(client, "1234567890")
     assert acct["ok"] and acct["type"] == "account" and acct["registered_name"] is None and acct["display"] == "Bank account ****7890"
     assert not check(client, "12")["ok"]
@@ -460,7 +466,7 @@ def test_edit_endpoint_takes_a_recipient(env):
     assert s["state"] == "awaiting_confirmation"
     r = client.post(f"/api/sessions/{s['session_id']}/edit", json={"draft_index": 0, "recipient": "91234568"})
     assert r.status_code == 422 and r.json()["detail"]["field"] == "recipient"
-    r = client.post(f"/api/sessions/{s['session_id']}/edit", json={"draft_index": 0, "recipient": "98765432"})
+    r = client.post(f"/api/sessions/{s['session_id']}/edit", json={"draft_index": 0, "recipient": "98765432", "name_ok": "98765432"})
     assert r.status_code == 200 and r.json()["drafts"][0]["payee_id"] == "PN-98765432"
 
 
@@ -553,12 +559,12 @@ def test_field_mode_with_nothing_heard_is_empty(env):
 # ---------- the page's fixed copy ----------
 
 @pytest.mark.parametrize("copy", [
-    "PayNow number or bank account", "e.g. 9123 4567", "Typing or pasting numbers is safest. If you say them, we&#39;ll show what we heard"
+    "e.g. 9123 4567", "Typing or pasting numbers is safest. If you say them, we&#39;ll show what we heard"
     if False else "Typing or pasting numbers is safest. If you say them, we'll show what we heard so you can check.",
     "Heard, please check", "You typed this", "From what you said", "Edit any digit that's wrong.", "Or did you mean",
     "How should we pay", "Use this number" if False else "Continue", "Pay by name next time", "Pay now without saving",
     "limit for 24 hours", "This time only", "Registered name:", "EDIT_MIC = true", "/api/number/check", "mode: \"field\"",
-    "This doesn't look like",
+    "Use Mobile", "Pay by bank account instead", "I've checked, this is the right person",
 ])
 def test_page_has_the_f3_copy(copy):
     assert copy in HTML

@@ -56,6 +56,13 @@ class CheckedIntent(ParsedIntent):
     depends_on: list[int] = Field(default_factory=list)   # payments this amount was worked out from
 
 
+class SpokenIntent(ParsedIntent):
+    """Offline mode: the number was said one digit at a time, so the card opens with the digits heard, for the customer to check.
+    A class of its own for the same reason as CheckedIntent."""
+    number_prefill: str
+    number_problem: Optional[str] = None
+
+
 class ParseResult(BaseModel):
     intents: list[ParsedIntent] = Field(description="Every payment or transfer the customer asked for, in order")
     non_transaction_requests: list[str] = Field(
@@ -151,6 +158,8 @@ class Clarification(BaseModel):
     problem: Optional[str] = None    # why that number can't be used
     name: Optional[str] = None       # the payee name the card is about
     # F4 (kind "save_card"): {"values": {...}, "origins": {field: said|typed}, "problems": {field: text}, "with_payment": bool}
+    # Number card: {"kind": the type it opens on, "bank": the bank already named, "heard": bool}. Both cards: "registered" (masked name)
+    # and "name_warning" when the PayNow name isn't the name the customer gave.
     card: Optional[dict] = None
 
 

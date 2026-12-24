@@ -12,7 +12,7 @@
 - {id: clar-a06, say: "send 200 to auntie rose", expect_question: pay_number}
 - {id: clar-a07, say: "pay the gas bill 40", expect_question: payee, note: no gas biller}
 - {id: clar-a08, say: "paynow 50", expect_question: payee, note: no number given}
-- {id: clar-a09, say: "paynow 30 to 9999 0000", expect_question: payee, note: number not registered}
+- {id: clar-a09, say: "paynow 30 to 9999 0000", expect_question: pay_number, note: number not registered}
 - {id: clar-a10, say: "transfer fifty to john lim", expect_question: amount, note: "usually ~2,500 (50 vs 50,000)"}
 - {id: clar-a11, say: "send thirty to john lim", expect_question: amount}
 - {id: clar-a12, say: "send twenty to the landlord", expect_question: amount, note: "usually ~3,200"}
@@ -48,9 +48,9 @@
 - {id: clar-c20, say: "pay my visa 500", expect_question: none}
 
 # ---------- M8: PayNow proxies, unknown payees, new payees, near-miss names (DRAFT: owner to review) ----------
-- {id: clar-a21, say: "paynow 20 to S1234567A", expect_question: payee, note: NRIC check letter wrong}
-- {id: clar-a22, say: "paynow 20 to nobody@vpay", expect_question: payee, note: VPA not registered}
-- {id: clar-a23, say: "paynow 20 to bob@fakebank", expect_question: payee, note: VPA bank not a demo bank}
+- {id: clar-a21, say: "paynow 20 to S1234567A", expect_question: pay_number, note: NRIC check letter wrong}
+- {id: clar-a22, say: "paynow 20 to nobody@vpay", expect_question: pay_number, note: VPA not registered}
+- {id: clar-a23, say: "paynow 20 to bob@fakebank", expect_question: pay_number, note: VPA bank not a demo bank}
 - {id: clar-a24, say: "send 300 to alice wong", expect_question: pay_number, note: "not saved: offers Add as new payee / Pay by PayNow"}
 - {id: clar-a25, say: "add alice wong as a payee", expect_question: save_card, note: no bank or account}
 - {id: clar-a26, say: "add alice wong as a payee, harbour bank 12345", expect_question: save_card, note: account too short}

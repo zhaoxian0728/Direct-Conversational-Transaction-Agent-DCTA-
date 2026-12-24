@@ -145,7 +145,7 @@ def test_a_paynow_number_with_and_without_a_name(live):
     assert s.state == SessionState.AWAITING_CONFIRMATION and s.drafts[0].payee_display == "JA**** NG (PayNow)"
     assert {c.name for c in s.validation.checks if c.name.endswith("_proof")} == {"number_proof", "amount_proof", "source_proof"}
     assert failed(s, changed(s, payee_id="PN-98765432"), orc=live.orc) == ["the number"]
-    s = one_number(live, "20 to hadi 9123 4567", "9123 4567", {"c0_save": "No, just this once"}, name="hadi")
+    s = one_number(live, "20 to hadi 8666 7777", "8666 7777", {"c0_save": "No, just this once"}, name="hadi")
     assert s.state == SessionState.AWAITING_CONFIRMATION and s.drafts[0].payee_display == "Hadi"
     assert failed(s, changed(s, payee_display="JA**** NG"), orc=live.orc) == ["who gets it"]
 
@@ -165,9 +165,9 @@ def test_the_card_answer_is_the_proof_not_the_draft(live):
 
 
 def test_a_saved_new_payee_from_words(live):
-    said = "add hadi as a payee, paynow 9123 4567"
-    s = live.start(said, [final(pay(1, said, "hadi", None, action="add_payee", number="9123 4567"))],
-                   blind(heard(1, said, "hadi", action="add_payee", number="9123 4567")))
+    said = "add hadi as a payee, paynow 8666 7777"
+    s = live.start(said, [final(pay(1, said, "hadi", None, action="add_payee", number="8666 7777"))],
+                   blind(heard(1, said, "hadi", action="add_payee", number="8666 7777")))
     assert s.state == SessionState.AWAITING_CONFIRMATION and s.drafts[0].action == "add_payee"
     np = s.drafts[0].new_payee
     for other in ({**np, "name": "Hadi B"}, {**np, "proxy": "98765432"}, {}):

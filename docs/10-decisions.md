@@ -399,3 +399,33 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
   one amount, S$5.30. "2k", "5 thousand", "five thirty" and "two fifty" are read as before.
 - (owner) Code does not overrule the agents on an amount. If the reader or the other agent disagrees, the customer is asked, also about typed digits.
 - GUESS: cents without one clear reading ("five thirty cents", "5.30 cents") give no amount. "5 dollars thirty cents" (digits and words mixed) is two amounts: asked.
+
+## Paying someone who isn't a saved payee (2026-12-24)
+Replaces the auto-detect of the F3 number card ("Looks like a ..."), the PayNow / Bank / Card / Bill tabs of the F4 card and the advisory name check of the edit form.
+- (owner) 8 digits starting with 8 or 9, with or without +65, spaces or dashes, are always a mobile number, never a bank account number. Why: the pattern that finds
+  numbers in a sentence missed "+6581234000" and "81 23 40 00", the account pattern then took them, and every other run of digits was called an account.
+- (owner) A mobile in a normal form (81234000, 8123 4000, 8123-4000, with or without +65) may be followed by a space and a separate amount ("paynow 8123 4000 50",
+  "paynow 8123 4000 1200"). An unusual grouping ("81 23 40 00") may not have another digit before or after it. Part of a longer number ("812-34000-1", "123-81234-000") is never
+  a mobile. "80 50 20 10" reads as a mobile; "80, 50, 20, 10" are amounts.
+- Consequence: an account number of 8 digits starting with 8 or 9, or of 10 digits starting with 658 or 659, can't be paid. It is refused, never misread. No seed data has one (tested).
+- (owner) The customer picks the type: Mobile (default), Bank account, NRIC/FIN, UEN. A number they gave opens its own type. The type never changes while they type; the
+  "Use Mobile" button does it. On the save-payee card a bill or a card is behind "Bill or card instead". A VPA is an extra type, only when they gave one.
+- (owner) The PayNow directory has 18 mobiles. Saved people have one too, but are still paid by bank account. Mum and Landlord have none: they differ per customer.
+- (owner) Not on PayNow: "We couldn't find this number on PayNow. Check it, or pay by bank account instead." Nothing is drafted and the number stays in the box.
+- (owner) The registered name differs from the name they gave: a warning, and a tick before they can go on. Rule: no warning without a name or with a relationship word
+  ("Mum", "my landlord"; whole words only, so "Sis" but not "Sisi"); otherwise each word must fit the visible letters of a word in the masked name. The backend asks for
+  the tick, for that one number. It is in the audit trail, not in the customer's words and not in the signed payload.
+- (owner) The offer to save someone stays before the payment.
+- (owner) The gateway refuses every PayNow payment and new PayNow payee whose number isn't in the directory (`BAD_RECIPIENT`, `BAD_PAYEE`), also a payee saved earlier.
+- "Behind the scenes" lists the test numbers (`GET /api/demo/paynow`), with who is saved for this customer, by number or by name. Full names are for this list only.
+- (owner) The warning and tick are only for someone who isn't a saved payee. A saved name with a different number has its own question, which already shows the registered name
+  (2026-12-24, pipeline v3), so the new number adds no warning. The cards, the page's check and the edit form use one function (`number_warning`). Offline mode has no such
+  question: the payment shows the registered name as the payee.
+- The eval harness ticks the warning as the customer would: the held-out case that saves "Mei Tan" with a number registered to JA**** NG stays as it was written.
+- (owner) Four offline clarification cases (`clar-a09`, `a21`, `a22`, `a23`) now expect `pay_number`, not `payee`. Why: a PayNow request without a name whose number can't be
+  used opens the number card with the number filled in, instead of a plain question. The customer is still asked, and nothing is drafted.
+- Fixed on the way: after "save and pay" the page said "Payment not sent" although the bank had sent it.
+- GUESS: "ma", "pa" and "son" count as relationship words only when they are the whole name, because they are also parts of real names.
+- GUESS: 7 digits, or 9 without dashes, starting with 8 or 9 and with no type picked, are a mistyped mobile: "Check the number", without the word account.
+- GUESS: a scam-flagged number gets no name warning. The risk rules block it anyway.
+- Known limit: an amount right before an unusual grouping, with spaces only ("50 81 23 40 00"), reads as one long number, so the customer is asked.

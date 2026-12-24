@@ -109,8 +109,8 @@ def test_the_ending_follows_how_the_number_was_given(source, request_spoken, end
 def test_the_number_box():
     f = fn("numberCard")
     assert "You typed this" not in f and "Heard, please check" in f and "From what you said" in f
-    empty = f[f.index("if (!v) {"):f.index("st.timer = setTimeout")]
-    assert all(x in empty for x in ('pill("")', '"numHeard").hidden = true', '"numKind").textContent = ""', "bankSel.hidden = true"))
+    empty = f[f.index("const refresh"):f.index("st.timer = setTimeout")]
+    assert all(x in empty for x in ('pill("")', '"numHeard").hidden = true', '"numKind").textContent = ""'))
     start = f[f.index("const refresh"):f.index("if (!v) {")]
     assert "showProblem(false)" in start and '"numGo").disabled = true' in start                  # before the check answers
     assert "showProblem(st.away)" in f and '"Skip this payment" : "Cancel this payment"' in f
@@ -125,7 +125,7 @@ def test_offline_a_skipped_payment_leaves_the_other(orc, device):  # noqa: F811
 
 
 def test_offline_one_of_two_cards_skipped(orc):  # noqa: F811
-    s = orc.start("send jayden 50 and send nadia 60")
+    s = orc.start("send jayden 50 and send siew 60")
     s = orc.answer(s.session_id, {"c0-other": SKIP_OPTION, "c1-number": "9876 5432"})
     while s.state == SessionState.NEEDS_CLARIFICATION:
         s = orc.answer(s.session_id, {c.clarification_id: NO for c in s.clarifications})

@@ -143,6 +143,7 @@ class MockGateway:
                 self._use_approval(s, pc, request.get("step_up_token"))
             self._check_new_payees(s, customer_id, drafts, view)
             self._check_one_time(drafts, view)
+            self._check_directory(drafts, view)
             self._check_funds(s, customer_id, drafts, cents)
 
             now = utcnow()
@@ -235,6 +236,18 @@ class MockGateway:
         for d in drafts:
             if d.action == "account_transfer" and not d.one_time:
                 raise GatewayRejected("BAD_RECIPIENT", "a bank-account transfer must be a one-time payment")
+
+    @staticmethod
+    def _check_directory(drafts: list[TransactionDraft], view) -> None:
+        """Every PayNow number this payload pays or saves is in the PayNow directory (docs/10, 2026-12-24)."""
+        saved = {p.payee_id: p.paynow_proxy for p in view.payees}
+        for d in drafts:
+            np = d.new_payee or {}
+            if d.action == "add_payee" and method_of(np) == "paynow" and np.get("proxy") not in view.paynow:
+                raise GatewayRejected("BAD_PAYEE", "new payee: this number isn't registered with PayNow")
+            proxy = d.payee_id.removeprefix("PN-") if d.action == "paynow" else saved.get(d.payee_id) if d.action == "payee_transfer" else None
+            if proxy is not None and proxy not in view.paynow:
+                raise GatewayRejected("BAD_RECIPIENT", "this number isn't registered with PayNow")
 
     @staticmethod
     def _insert_payee(s: Session, customer_id: str, d: TransactionDraft, now: datetime, billers: dict) -> TransactionDraft:

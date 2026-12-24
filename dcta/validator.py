@@ -39,6 +39,8 @@ def payee_names(d: TransactionDraft, bank: BankView) -> list[str]:
     """Words that name this draft's destination: PayNow number, own account or saved payee names."""
     if d.action == "paynow":
         return [d.payee_id.removeprefix("PN-")]
+    if d.one_time and d.payee_display == d.payee_account_masked:       # no name was given: the account number says who it is
+        return [account_digits((d.recipient or {}).get("account"))]
     if d.one_time:                       # F3: not a saved payee; the customer's name for them
         return [d.payee_display]
     if d.action == "own_transfer":
@@ -118,8 +120,9 @@ def _check_one_time(d: TransactionDraft, tag: str, text: str, low: str, add) -> 
     edit form (`recipient` in `d.edited`) is grounded by the edit instead."""
     rec = d.recipient or {}
     edited = "recipient" in d.edited
-    ok = bool(d.payee_display) and _said(low, [d.payee_display])
-    add("one_time_name_grounded", ok, f"{tag}: the name was said by the customer" if ok
+    nameless = d.action == "account_transfer" and d.payee_display == d.payee_account_masked      # shown as the account itself
+    ok = nameless or bool(d.payee_display) and _said(low, [d.payee_display])
+    add("one_time_name_grounded", ok, f"{tag}: no name was given" if nameless else f"{tag}: the name was said by the customer" if ok
         else f"The name in draft ({d.payee_display}) wasn't said by you.")
     if d.action == "paynow":
         return                                           # the PayNow checks below cover the number

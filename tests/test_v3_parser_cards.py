@@ -72,17 +72,17 @@ def test_a_checked_intent_skips_the_questions_the_parser_has_settled(view):
 # ---------- the number card ----------
 
 def test_someone_new_opens_the_number_card(view):
-    its = one(view, "send 35 to Farah", "Farah", "35")
+    its = one(view, "send 35 to Jaya", "Jaya", "35")
     c = card(its, {}, view)
-    assert (c.kind, c.field, c.name, c.alert) == ("number_card", "pay_number", "Farah", "Farah isn't one of your saved payees.")
+    assert (c.kind, c.field, c.name, c.alert) == ("number_card", "pay_number", "Jaya", "Jaya isn't one of your saved payees.")
     assert c.options == [] and len(c.card["saved_payees"]) == len(view.payees) and c.card["skip"] == "Skip this payment"
     (d,), _ = resolve(its, {"c0-payee": c.card["saved_payees"][2]}, view)               # "Choose a saved payee"
     assert (d.payee_id, d.amount, d.one_time) == (view.payees[2].payee_id, 35, False)
     answers = {"c0-number": NUM}
     assert card(its, answers, view).kind == "save_choice"
     (d,), _ = resolve(its, {**answers, "c0-save": SAVE_NO}, view)
-    assert (d.payee_display, d.one_time, d.recipient, d.registered_name) == ("Farah", True, {"proxy": "91234567"}, "JA**** NG")
-    c = card(its, {**answers, "c0-save": save_yes("Farah")}, view)
+    assert (d.payee_display, d.one_time, d.recipient, d.registered_name) == ("Jaya", True, {"proxy": "91234567"}, "JA**** NG")
+    c = card(its, {**answers, "c0-save": save_yes("Jaya")}, view)
     assert c.kind == "save_card" and c.card["with_payment"] and c.card["skip"] and c.card["values"]["proxy"] == "91234567"
 
 
@@ -119,7 +119,7 @@ def test_a_spoken_number_that_was_tapped_goes_on(view):
 
 
 @pytest.mark.parametrize("said", ["Farah", None])
-@pytest.mark.parametrize("number,problem", [("8123 0000", "isn't registered with PayNow"), ("9123 456", "8 to 14 digits"), ("S1234567A", "check letter")])
+@pytest.mark.parametrize("number,problem", [("8123 0000", "couldn't find this number on PayNow"), ("9123 456", "8 digits and starts with 8 or 9"), ("S1234567A", "check letter")])
 def test_a_number_that_cannot_be_used_opens_the_card_with_the_problem(view, said, number, problem):
     text = f"50 to {said or ''} {number}".replace("  ", " ")
     c = card(one(view, text, said, number=number), {}, view)
@@ -155,7 +155,7 @@ def test_an_exact_saved_name_is_never_saved_again(orc, view):
     (d,), questions = resolve(intents(t), {}, view)
     assert not questions and (d.action, d.payee_id, d.one_time, d.payee_display) == ("paynow", "PN-91234567", True, "Mum")
     risk = orc.risk.assess([d], view)
-    farah = resolve(one(view, "Farah 50 to 9123 4567", "Farah", number=NUM), {"c0-save": SAVE_NO}, view)[0]
+    farah = resolve(one(view, "Jaya 50 to 9123 4567", "Jaya", number=NUM), {"c0-save": SAVE_NO}, view)[0]
     assert risk.model_dump() == orc.risk.assess(farah, view).model_dump()             # no warning or code of its own
     t = Talk(text, view, BOTH, ask)
     t.reply("none", turns=[final(pay(1, text, "mum", None, "50"))])
@@ -191,10 +191,10 @@ def test_a_card_number_is_never_filled_in(view):
 
 
 def test_save_someone(view):
-    (d,), questions = resolve(one(view, "add Farah as a payee, 9876 5432", "Farah", None, number="9876 5432", action="add_payee"), {}, view)
-    assert not questions and (d.action, d.payee_display, d.new_payee["proxy"]) == ("add_payee", "Farah", "98765432")
-    text = "add Farah as a payee, 9876 5432, and send her 35"
-    add, d = resolve(one(view, text, "Farah", "35", number="9876 5432", action="add_payee"), {}, view)[0]
+    (d,), questions = resolve(one(view, "add Siew as a payee, 9876 5432", "Siew", None, number="9876 5432", action="add_payee"), {}, view)
+    assert not questions and (d.action, d.payee_display, d.new_payee["proxy"]) == ("add_payee", "Siew", "98765432")
+    text = "add Siew as a payee, 9876 5432, and send her 35"
+    add, d = resolve(one(view, text, "Siew", "35", number="9876 5432", action="add_payee"), {}, view)[0]
     assert (add.action, d.action, d.amount, d.payee_id) == ("add_payee", "payee_transfer", 35, add.payee_id)
 
 
@@ -204,10 +204,10 @@ def test_save_someone_with_something_missing(view):
     c = card(one(view, f"add Farah as a payee, {SPOKEN}", "Farah", None, number=SPOKEN, action="add_payee"), {}, view)
     assert c.card["values"]["proxy"] == "91234567" and c.card["problems"] == {}
     c = card(one(view, "add Farah as a payee, 8123 0000", "Farah", None, number="8123 0000", action="add_payee"), {}, view)
-    assert "isn't registered" in c.card["problems"]["proxy"]
+    assert "couldn't find this number" in c.card["problems"]["proxy"]
 
 
 def test_offline_cards_have_nothing_new(orc):
     s = orc.start("send 35 to farah")
     (c,) = s.clarifications
-    assert c.kind == "number_card" and c.card is None
+    assert c.kind == "number_card" and c.card == {"kind": "mobile", "bank": "", "heard": False}

@@ -63,7 +63,7 @@ def test_no_question_is_asked_twice_in_a_row(orc, first):
 
 def test_third_identical_answer_gets_one_more_try(orc):
     s, questions = answer_until_done(orc, orc.start("send jayden 50"), "jayden", 2)
-    assert questions[1].startswith("That number can't be used. Type or paste Jayden's PayNow number")
+    assert questions[1].startswith("Choose the type, then type or paste Jayden's number")
     assert questions[2] == ONE_MORE_TRY + questions[1]
 
 

@@ -14,7 +14,7 @@ from .bank import BankView
 from .conversation import NONE, Option, Question
 from .message_check import message_problem
 from .money import display, to_cents
-from .newpayee import BANKS, _low, classify_number
+from .newpayee import BANKS, NOT_ON_PAYNOW, _low, classify_number, classify_said
 from .numbers import words_to_digits
 from .paynow import display_proxy, mask_card, mask_nric
 from .provenance import _flat, escape
@@ -65,11 +65,11 @@ def is_card_number(raw: str) -> bool:
     return "*" in raw or mask_card(raw) != raw
 
 
-def read_number(raw: str) -> NumberRead:
-    """What a number as said is. Shape only; the PayNow lookup is separate."""
+def read_number(raw: str, account_meant: bool = False) -> NumberRead:
+    """What a number as said is. Shape only; the PayNow lookup is separate. `account_meant`: see classify_said."""
     if is_card_number(raw):
         return NumberRead(None, "", CARD_NUMBER_PROBLEM)
-    got = classify_number(raw)
+    got = classify_said(raw, account_meant)
     if got["type"] and not got["problem"]:
         return NumberRead(got["type"], got["value"], None, prefill=raw)
     heard = words_to_digits(raw)
@@ -90,11 +90,11 @@ def same_number(a: str | None, b: str | None) -> bool:
 def number_problem(read: NumberRead, bank: BankView) -> str | None:
     if read.problem or read.type == "account":
         return read.problem
-    return None if read.value in bank.paynow else f"{display_proxy(read.value)} isn't registered with PayNow."
+    return None if read.value in bank.paynow else NOT_ON_PAYNOW
 
 
 def _number_option(raw: str, texts: list[str], bank: BankView) -> Option:
-    read = read_number(raw)
+    read = read_number(raw, True)            # the button says which kind it is, and the customer decides
     problem = number_problem(read, bank)
     if read.type in PROXY_TYPES and not read.problem:
         text = f"PayNow {display_proxy(read.value)}"

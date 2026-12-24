@@ -134,6 +134,12 @@ def load(customer_id: str, path: Path | None = None, db: Session | None = None) 
     )
 
 
+def paynow_directory(path: Path | None = None) -> list[dict]:
+    """For the presenter only: the made-up full names, which BankView (what the checks and the agents read) never holds."""
+    with _reader(path, None) as s:
+        return [{"proxy": r.proxy, "name": r.name or r.masked_name, "scam_flag": r.scam_flag} for r in s.exec(select(PaynowRow).order_by(PaynowRow.proxy)).all()]
+
+
 def _recent_by_payee(rows, n: int) -> dict[str, list[int]]:
     """rows: (payee_id, amount_cents), newest first -> payee_id -> first n amounts."""
     out: dict[str, list[int]] = {}

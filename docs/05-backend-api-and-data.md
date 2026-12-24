@@ -10,20 +10,21 @@ Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ
 | `POST /api/customer/switch` | `{customer_id}` | switches demo customer (presenter) | new |
 | `WS /api/voice` | `{type:start, session_id?, clarification_id?}` (live mode with questions open: `session_id` and `replies`, the taps in the form of `/reply`, no `clarification_id`), binary webm/opus chunks, `{type:stop}` | `ready`, `caption {text, final}`, `stopping {reason}`, `final {transcript, session}`, `empty`, `error {message, partial}` | M5 |
 | `WS /api/voice` (field mode, F3) | `{type:start, mode:"field", field:"number"\|"name"\|"amount"\|"note", session_id?}` (no `clarification_id`), audio, `{type:stop}` | as above, but the result is `field {field, words, value}`. Starts no session, answers no question, **saves no audio**; audit `field_dictated {field, words}` (NRIC masked) | F3 |
-| `POST /api/number/check` | `{value, name?}` | `{type, ok, problem, display, registered, registered_name, looks_like, banks}`. Read-only, masked; drives the number card's Continue and the edit form's warning | F3 |
+| `POST /api/number/check` | `{value, name?, kind?}` (`kind` = the type picked) | `{type, ok, problem, display, registered, registered_name, name_warning, fits, banks}` (`fits` = another type this number is). Read-only, masked; drives the number card's Continue and the edit form's warning | F3 |
 | `POST /api/sessions` | `{text, wait?}` | `session_id` + snapshot. `wait: false` returns at once in state `checking` and runs in the background | exists; `wait` M4 |
 | `GET /api/sessions/{id}/events?after=N` | none (`Last-Event-ID` header honoured) | SSE stream: replays events after N, follows the run, closes on a pause event | M4 |
 | `GET /api/sessions/{id}` | none | full snapshot (state, drafts, checks, questions) | exists |
 | `POST /api/sessions/{id}/answer` | `{answers: {clarification_id: option}}` or `{clarification_id, text}`, plus `wait?` | new snapshot | exists |
 | `POST /api/sessions/{id}/reply` | `{replies: [{question_id, option? or text?}], text?, wait?}`: taps, one typed text per question, and top-level text (typed or spoken). Each text at most 500 characters | new snapshot. 422 and no change if a reply doesn't fit the open questions; 404 unknown session; 409 if it isn't waiting | live mode |
 | `POST /api/sessions/{id}/biometric` | `{passed}` | logged | exists |
-| `POST /api/sessions/{id}/edit` | `{draft_index, source_account?, amount? (string), note?, recipient?, recipient_bank?}` (F3: `recipient` = a one-time recipient's new number) | new snapshot (new payload, `tries_left` 3). 422 `{field, message}` and no change if any check refuses it; 409 unless `awaiting_confirmation`. Audit: `draft_edited {draft_index, field, before, after}` per field, or `draft_edit_rejected`. At most `MAX_EDITS_PER_SESSION` (5) | F2 |
+| `POST /api/sessions/{id}/edit` | `{draft_index, source_account?, amount? (string), note?, recipient?, recipient_bank?, name_ok?}` (F3: `recipient` = a one-time recipient's new number) | new snapshot (new payload, `tries_left` 3). 422 `{field, message}` and no change if any check refuses it; 409 unless `awaiting_confirmation`. Audit: `draft_edited {draft_index, field, before, after}` per field, or `draft_edit_rejected`. At most `MAX_EDITS_PER_SESSION` (5) | F2 |
 | `POST /api/sessions/{id}/step-up` | `{code}` | approval token | exists |
 | `POST /api/sessions/{id}/cancel` | none | final snapshot. Also works while a request is being checked: it answers at once, and whatever the agents still return is thrown away | exists |
 | `POST /gateway/devices` | `{device_id, public_key}` | enrolled | exists |
 | `POST /gateway/payments` | `{payload, signature, device_id, approval_token?}` | references or reject code | exists |
 | `GET /api/audit?session_id=` | none | hash-chained events | exists |
 | `GET /api/audit/verify` | none | chain valid, or first broken event | new |
+| `GET /api/demo/paynow` | - | `{numbers: [{number, name, scam, saved}], not_registered}` | presenter |
 | `POST /api/demo/attack` | `{kind}` | gateway reply | exists, presenter |
 | `GET /api/stats` | none | median/slowest latency, cost today | new, presenter |
 | `GET /health` | none | ok | new |
@@ -51,7 +52,7 @@ reconnects with `?after=<last id>`. Events are kept in memory only (`dcta/events
 | `customers` | `id`, `name`, `preferred_name` (greeting), `kyc_status` (Verified/Pending/Expired), `risk_rating` (Low/High) |
 | `accounts` | `id`, `customer_id`, `name`, `aliases` JSON, `number_masked`, `balance_cents`, `is_default` |
 | `payees` | `id`, `customer_id`, `kind` (person/biller/card), `display_name`, `aliases` JSON, `bank`, `account_masked`, `bill_ref`, `added_at`, `added_by` (seed/assistant), `paynow_proxy` (M8). Gateway inserts only |
-| `paynow_directory` | `proxy`, `masked_name`, `scam_flag` |
+| `paynow_directory` | `proxy`, `masked_name`, `scam_flag`, `name` (full, made up; for the presenter's list only) |
 | `transactions` | `id`, `customer_id`, `source_account_id`, `payee_id`, `amount_cents`, `currency`, `rail`, `reference`, `session_id`, `created_at` |
 | `sessions` | `id`, `customer_id`, `state`, `transcript`, `answers` JSON, `ignored` JSON, `created_at`, `updated_at` |
 | `drafts` | `id`, `session_id`, `seq`, `draft` JSON, `parser_output` JSON, `validation` JSON, `risk` JSON |
@@ -133,7 +134,7 @@ gateway in one `BEGIN IMMEDIATE` transaction.
 
 ## F4 additions
 - Table `billers` (id, name, aliases, `ref_format`, `ref_hint`, example): seeded from `seed/billers.json`, read-only for everyone else.
-- `POST /api/payee/check` `{values}` -> `{ok, problems{field: text}, display, registered_name}` (read-only; the card number is never echoed).
+- `POST /api/payee/check` `{values}` -> `{ok, problems{field: text}, display, registered_name, name_warning, fits}` (read-only; the card number is never echoed).
 - `POST /api/sessions/{sid}/edit-payee` `{values}` -> the session (422 `{field, message}` on a refusal; nothing changes).
 - `GET /api/customer` also returns `banks` and `billers` for the Save payee card.
 - Clarification `kind: "save_card"` (`field: "save_card"`, id `c<i>-savecard`) with `card {values, origins, problems, with_payment}`.

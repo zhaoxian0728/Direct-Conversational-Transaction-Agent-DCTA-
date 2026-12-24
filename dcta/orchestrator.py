@@ -46,7 +46,7 @@ from .parser_check import depends_on, to_intents
 from .parser import ParserError, ParserNoOutput, ParserRefused, ParserUnavailable, RuleParser
 from .name_rule import _forms
 from .newpayee import BANKS, card_field_problems, card_words, find_accounts, normalise_card_values, plain_account
-from .paynow import mask_accounts, mask_accounts_deep, mask_card, mask_cards_deep, mask_deep
+from .paynow import classify, display_proxy, mask_accounts, mask_accounts_deep, mask_card, mask_cards_deep, mask_deep
 from .resolver import SKIP_OPTION, converted_to_add, resolve
 from .risk import RiskEngine, shield_warnings
 from .seed import ensure_seeded
@@ -77,7 +77,9 @@ STOP_FILL = {"unclear": "about part of your request", "account": "Your account",
 PARSER_FAILED_CAUSE = {"refused": ParserRefused, "no_output": ParserNoOutput, "unavailable": ParserUnavailable}
 RESTARTED = "Please send that again. Nothing was sent."
 _ONLY_NUMBER = re.compile(r"[\d\s+-]*\d[\d\s+-]*")
-CARD_FIELDS = ("payee", "number", "bank", "save", "savecard", "other")      # what the page may answer on a live card
+CARD_FIELDS = ("payee", "number", "kind", "nameok", "bank", "save", "savecard", "other")      # what the page may answer on a live card
+NOT_WORDS = ("-kind", "-nameok")                       # a button and a tick on the number card: never added to the customer's words
+UNREGISTERED_EXAMPLE = "89990000"                       # for the presenter: a number that is not in the directory (a test checks it)
 OPEN_STATES = (SessionState.CHECKING, SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
 # The blind check runs beside the parser. The orchestrator and the Anthropic client are synchronous, so a
@@ -275,6 +277,17 @@ class Orchestrator:
                               "is_default": a.account_id == b.default_source} for a in b.accounts],
                 "transactions": txns}
 
+    def paynow_test_numbers(self) -> dict:
+        """The directory's mobile numbers for "Behind the scenes", with the made-up full names. No agent and no customer screen reads
+        this. `saved`: the active customer has a payee with this number or this name."""
+        payees = self.bank().payees
+        names = {n.casefold() for p in payees for n in (p.display_name, *p.aliases)}
+        proxies = {p.paynow_proxy for p in payees}
+        rows = [{"number": display_proxy(r["proxy"]), "name": r["name"], "scam": r["scam_flag"],
+                 "saved": r["proxy"] in proxies or r["name"].casefold() in names}
+                for r in bank_queries.paynow_directory(self.db_path) if classify(r["proxy"]) == "mobile"]
+        return {"numbers": rows, "not_registered": display_proxy(UNREGISTERED_EXAMPLE)}
+
     # ---------- drafting ----------
 
     def start(self, text: str, wait: bool = True, voice: dict | None = None) -> Session:
@@ -338,11 +351,16 @@ class Orchestrator:
             if self._idle_expired(s):
                 return self._finish(s)
             s.last_activity = utcnow()
+            for cid in [c for c in answers if c.endswith("-number")]:
+                self._forget_type(s, cid.removesuffix("-number"))
             if s.flow is not None:                 # a card's fields are checked by code, and no agent or phrase list reads them
                 s.answers |= answers
                 self._accepted(s, {"answers": answers, "mode": "card"})
                 return self._continue(s, self._run_cards, wait)
             for cid, value in answers.items():
+                if cid.endswith(NOT_WORDS):            # a button and a tick of the number card: never the customer's words
+                    s.answers[cid] = value
+                    continue
                 words = self._card_words(s, value) if cid.endswith("-savecard") else value
                 if not self._screen(s, words or value):
                     return self._finish(s)
@@ -356,6 +374,12 @@ class Orchestrator:
                     s.user_words.append(words)
             self._accepted(s, {"answers": answers, "mode": "click"})
         return self._continue(s, self._run_click, wait)
+
+    @staticmethod
+    def _forget_type(s: Session, payment: str) -> None:
+        """The type picked for a number, and the tick under its name warning, go with that number."""
+        for field in ("kind", "nameok"):
+            s.answers.pop(f"{payment}-{field}", None)
 
     @staticmethod
     def _forget_number(s: Session, payment: str) -> None:
@@ -413,6 +437,7 @@ class Orchestrator:
             if question.kind == "number_card":
                 said = plain_account(text)
                 if _ONLY_NUMBER.fullmatch(text) or extract_proxies(text) or find_accounts(said):
+                    self._forget_type(s, f"c{question.intent_index}")
                     self._forget_number(s, f"c{question.intent_index}")
             s.turns.append(AnswerTurn(clarification_id=clarification_id, question=question.question, text=said,
                                       intent_index=question.intent_index, field=question.field))
@@ -796,7 +821,7 @@ class Orchestrator:
 
     def edit_draft(self, session_id: str, draft_index: int, source_account: str | None = None, amount: str | None = None,
                    note: str | None = None, note_given: bool = False, recipient: str | None = None,
-                   recipient_bank: str | None = None) -> Session:
+                   recipient_bank: str | None = None, name_ok: str | None = None) -> Session:
         """F2: the customer changed From, Amount or Note in the fixed edit form (docs/10, 2026-12-20).
 
         All or nothing. The new drafts are built on copies and every check runs before the session is touched:
@@ -827,7 +852,8 @@ class Orchestrator:
                 reject("draft", "This payment can't be changed. Cancel it and ask again.")
             bank = self.bank(s.customer_id)
             try:
-                new_draft, records = apply_edit(s.drafts[draft_index], bank, source_account, amount, note, note_given, recipient, recipient_bank)
+                new_draft, records = apply_edit(s.drafts[draft_index], bank, source_account, amount, note, note_given,
+                                                recipient, recipient_bank, name_ok)
             except EditRejected as e:
                 reject(e.field, e.message)
             drafts = [new_draft if i == draft_index else d for i, d in enumerate(s.drafts)]

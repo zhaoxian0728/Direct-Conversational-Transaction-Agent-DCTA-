@@ -406,7 +406,7 @@ def test_the_saved_paynow_number_is_the_entrys_own():
 
 
 @pytest.mark.parametrize("number,button,why", [
-    ("8123 0000", "PayNow +65 8123 0000", "isn't registered with PayNow"), ("9123 456", "9123 456", "doesn't look right"),
+    ("8123 0000", "PayNow +65 8123 0000", "couldn't find this number on PayNow"), ("9123 456", "9123 456", "8 digits and starts with 8 or 9"),
     ("S1234567A", "S****567A", "check letter"), ("4111 1111 1111 1111", "****1111", "card number can't be used")])
 def test_a_number_that_cannot_be_used_is_greyed_out(view, number, button, why):
     said = "****1111" if number.startswith("4111") else number

@@ -76,8 +76,9 @@ def test_paynow_to_mobile(orc, device):
 
 def test_paynow_unregistered_number_asks_again(orc):
     s = orc.start("PayNow 50 to 9000 0000")
-    assert s.clarifications[0].field == "payee"
-    s = orc.answer(s.session_id, {"c0-payee": "98765432"})
+    (c,) = s.clarifications
+    assert c.kind == "number_card" and c.prefill == "90000000" and "couldn't find this number on PayNow" in c.problem and not s.drafts
+    s = orc.answer(s.session_id, {"c0-number": "98765432", "c0-kind": "mobile"})
     assert s.state == SessionState.AWAITING_CONFIRMATION
 
 

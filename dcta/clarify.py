@@ -50,8 +50,8 @@ def rephrase(c: Clarification, heard: str, intent: ParsedIntent | None) -> str:
     said = _quote(heard)
     name = _to(intent)
     if c.field == "pay_number":
-        who = f"{name}'s" if name else "their"
-        return f"That number can't be used. Type or paste {who} PayNow number or bank account number again."
+        who = f"{clean_name(intent.payee_name)}'s" if intent and clean_name(intent.payee_name) else "the"
+        return f"Choose the type, then type or paste {who} number again."
     if c.field == "save_card":
         return f"Fill in how to pay {name or 'them'}, then tap Continue."
     if c.field == "save_choice":

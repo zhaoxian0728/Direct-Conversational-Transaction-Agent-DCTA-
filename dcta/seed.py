@@ -20,7 +20,7 @@ from . import config
 from .db import (AccountRow, BillerRow, CustomerRow, PaynowRow, PayeeRow, TransactionRow, dispose, init_db, read_session,
                  utcnow, write_session)
 from .money import to_cents
-from .paynow import format_problem
+from .paynow import classify, format_problem
 
 _AMOUNT = r"^\d+\.\d{2}$"
 
@@ -68,6 +68,16 @@ class SeedPaynow(BaseModel):
     proxy: str = Field(pattern=r"^(?:[0-9A-Z]+|[a-z0-9._-]+@[a-z]+)$")
     masked_name: str
     scam_flag: bool
+    name: Optional[str] = None           # made up, for the presenter's list; every mobile number has one
+
+    @model_validator(mode="after")
+    def _name_fits_mask(self):
+        if self.name is None:
+            if classify(self.proxy) == "mobile":
+                raise ValueError(f"PayNow proxy {self.proxy} needs a name")
+        elif not re.fullmatch(re.escape(self.masked_name).replace(r"\*", "[A-Z]"), self.name.upper()):
+            raise ValueError(f"PayNow proxy {self.proxy}: {self.name!r} doesn't fit {self.masked_name!r}")
+        return self
 
     @field_validator("proxy")
     @classmethod
@@ -202,14 +212,32 @@ def rebuild(path: Path | None = None, seed_dir: Path = config.SEED_DIR) -> dict[
             "paynow": len(data.paynow), "billers": len(data.billers), "transactions": len(data.history)}
 
 
+def _add_new_directory_rows(p: Path) -> None:
+    """A DB built before the directory grew gets the missing numbers and names; its payments and payees stay."""
+    with read_session(p) as s:
+        have = {r.proxy: r.name for r in s.exec(select(PaynowRow)).all()}
+    rows = [r for r in load_seed().paynow if r.proxy not in have or r.name and not have[r.proxy]]
+    if rows:
+        with write_session("seed", p) as s:
+            for r in rows:
+                if r.proxy in have:
+                    s.get(PaynowRow, r.proxy).name = r.name
+                else:
+                    s.add(PaynowRow(**r.model_dump()))
+
+
 def ensure_seeded(path: Path | None = None) -> bool:
     """Seed only if the DB is missing or has no customers. Returns True if it seeded."""
     p = Path(path or config.db_path())
     if p.exists():
+        current = False
         init_db(p)   # adds any table created since the DB was built
         with read_session(p) as s:
             if s.get(CustomerRow, config.DEFAULT_CUSTOMER) is not None and s.exec(select(BillerRow)).first() is not None:
-                return False                  # F4: a DB built before the biller directory is rebuilt (play money only)
+                current = True                # F4: a DB built before the biller directory is rebuilt (play money only)
+        if current:
+            _add_new_directory_rows(p)
+            return False
     rebuild(p)
     return True
 

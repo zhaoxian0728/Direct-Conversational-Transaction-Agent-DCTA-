@@ -84,7 +84,7 @@ def test_a_sentence_with_the_right_number(orc):  # noqa: F811
 
 
 def test_only_that_payments_number_is_replaced(orc):  # noqa: F811
-    s = orc.start("send jayden 50 and send nadia 60")
+    s = orc.start("send jayden 50 and send siew 60")
     assert [c.kind for c in s.clarifications] == ["number_card"] * 2
     s = orc.answer(s.session_id, {"c0-number": "12", "c1-number": "9876 5432"})
     s = orc.answer(s.session_id, {"c0-number": "123-456-7890"})
@@ -122,7 +122,7 @@ def test_live_dashes_and_spaces_are_accepted(live, number):  # noqa: F811
 
 
 @pytest.mark.parametrize("wrong", WRONG)
-@pytest.mark.parametrize("right,recipient", [("123-456-7890", ACCOUNT), ("9123 4567", MOBILE)])
+@pytest.mark.parametrize("right,recipient", [("123-456-7890", ACCOUNT), ("8666 7777", {"proxy": "86667777"})])
 def test_live_a_wrong_number_and_then_the_right_one(live, wrong, right, recipient):  # noqa: F811
     s = give(live.orc, hadi(live), wrong, "card")
     assert s.state == SessionState.NEEDS_CLARIFICATION and s.clarifications[0].problem
@@ -135,7 +135,7 @@ def test_live_a_wrong_number_and_then_the_right_one(live, wrong, right, recipien
 def test_the_save_payee_card_takes_both_too(orc, live, mode):  # noqa: F811
     o = orc if mode == "offline" else live.orc
     s = o.start("send 80 to hadi") if mode == "offline" else hadi(live)
-    s = o.answer(s.session_id, {"c0-number": "9123 4567"})
+    s = o.answer(s.session_id, {"c0-number": "8666 7777"})
     s = o.answer(s.session_id, {"c0-save": next(x for x in s.clarifications[0].options if re.match("Yes", x))})
     for account in ("12", "123-456-7890"):
         s = o.answer(s.session_id, {"c0-savecard": json.dumps({"name": "Hadi", "method": "bank", "bank": "Harbour Bank", "account": account})})

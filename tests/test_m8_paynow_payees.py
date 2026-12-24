@@ -6,6 +6,7 @@ import json
 import pytest
 from sqlmodel import select
 
+from dcta.newpayee import NOT_ON_PAYNOW  # noqa: E402
 from dcta import paynow
 from dcta.blind_check import BlindItem, OfflineBlindChecker, compare
 from dcta.db import PayeeRow, read_session, write_session
@@ -142,14 +143,14 @@ def test_each_proxy_type_drafts_with_masked_registered_name(orc, text, masked, n
 
 def test_bad_checksum_asks_again_and_drafts_nothing(bank):
     _, drafts, (q,) = parse("paynow 20 to S1234567A", bank)
-    assert not drafts and q.field == "payee" and "check letter" in q.question and q.options == []
+    assert not drafts and q.kind == "number_card" and "check letter" in q.problem and q.card["kind"] == "nric" and q.options == []
 
 
 def test_unregistered_vpa_and_bad_vpa_bank_are_asked_again(bank):
     _, _, (q,) = parse("paynow 20 to nobody@vpay", bank)
-    assert "isn't registered" in q.question and "VPA nobody@vpay" in q.question
+    assert q.problem == NOT_ON_PAYNOW and q.prefill == "nobody@vpay" and q.card["kind"] == "vpa"
     _, _, (q,) = parse("paynow 20 to bob@fakebank", bank)
-    assert q.question == paynow.PROBLEM["vpa"]
+    assert q.problem == paynow.PROBLEM["vpa"]
 
 
 @pytest.mark.parametrize("text", ["paynow 20 to prize.claims@vpay", "paynow 20 to S7742019C", "paynow 20 to 202233871M"])
@@ -289,7 +290,7 @@ def test_no_near_miss_for_an_unrelated_name(bank):
 
 @pytest.mark.parametrize("text, new", [
     ("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee", {"name": "Alice Wong", "method": "bank", "bank": "Harbour Bank", "account": "1234567890"}),
-    ("add a new payee called mei tan with paynow 9123 4567", {"name": "Mei Tan", "method": "paynow", "bank": "PayNow", "proxy": "91234567"}),
+    ("add a new payee called jay ng with paynow 9123 4567", {"name": "Jay Ng", "method": "paynow", "bank": "PayNow", "proxy": "91234567"}),
     ("save kopi corner as a payee, UEN 53348812W", {"name": "Kopi Corner", "method": "paynow", "bank": "PayNow", "proxy": "53348812W"}),
     ("add rahul kumar as a payee by paynow T0312847J", {"name": "Rahul Kumar", "method": "paynow", "bank": "PayNow", "proxy": "T0312847J"}),
 ])
@@ -311,11 +312,11 @@ def test_add_payee_with_nric_is_masked_on_screen(bank):
     ("add alice wong as a payee, harbour bank 12345", "8 to 14 digits"),
     ("add mum as a new payee, lion city 12345678", "already have a saved payee"),
     ("add bob as a payee by paynow S1234567A", "check letter"),
-    ("add bob as a payee by paynow nobody@vpay", "isn't registered"),
+    ("add bob as a payee by paynow nobody@vpay", "couldn't find this number"),
 ])
 def test_add_payee_asks_for_what_is_missing_or_wrong(bank, text, words):
     _, drafts, (q,) = parse(text, bank)                      # F4: the Save payee card, with the reason above it
-    assert not drafts and q.clarification_id == "c0-savecard" and q.kind == "save_card" and words in (q.alert or "")
+    assert not drafts and q.clarification_id == "c0-savecard" and q.kind == "save_card" and words in (q.alert or q.card["problems"].get("proxy", ""))
 
 
 def test_add_and_pay_in_one_request_adds_and_pays_others_only(orc):
@@ -345,7 +346,7 @@ def test_each_new_payee_rule_fails(orc, bank, change, rule):
 
 
 def test_new_payee_by_proxy_must_be_said(orc, bank):
-    s, d = _add_draft(orc, "add a new payee called mei tan with paynow 9123 4567")
+    s, d = _add_draft(orc, "add a new payee called jay ng with paynow 9123 4567")
     r = validate(s.user_words, [d.model_copy(update={"new_payee": {**d.new_payee, "proxy": "98765432"}})], bank)
     assert any(c.name == "new_payee_account_grounded" and not c.passed for c in r.checks)
 
@@ -410,9 +411,9 @@ def test_add_payee_needs_step_up_and_inserts_the_payee(orc, device):
 
 
 def test_add_payee_by_paynow_saves_a_payee_paid_on_the_paynow_rail(orc, device):
-    s = orc.start("add a new payee called mei tan with paynow 9123 4567")
+    s = orc.start("add a new payee called jay ng with paynow 9123 4567")
     submit(orc, device, s, approve(orc, s))
-    s = orc.start("send mei tan 20")
+    s = orc.start("send jay ng 20")
     assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons
     (d,) = s.drafts
     assert (d.action, d.rail, d.payee_account_masked) == ("payee_transfer", "PayNow", "+65 9123 4567")

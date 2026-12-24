@@ -12,9 +12,10 @@ from . import config, shield
 from .bank import BankView
 from .models import EditRecord, TransactionDraft
 from .money import display, fmt, to_cents
-from .newpayee import BANKS, account_payee_id, classify_number, masked_account
+from .newpayee import BANKS, NOT_ON_PAYNOW, account_payee_id, classify_number, masked_account
+from .numbers import normalise_proxy
 from .paynow import display_proxy
-from .resolver import account_option
+from .resolver import account_option, number_warning
 
 MAX_AMOUNT_CENTS = 99_999_999_999          # 999,999,999.99 (GUESS, open: docs/10)
 # GUESS (open, docs/10): letters, digits, space and a few punctuation marks. No markup, quotes or control characters.
@@ -62,13 +63,17 @@ def clean_note(text: str) -> str | None:
     return note
 
 
-def edit_recipient(draft: TransactionDraft, bank: BankView, number: str, bank_name: str | None) -> tuple[dict, str, str]:
+def edit_recipient(draft: TransactionDraft, bank: BankView, number: str, bank_name: str | None,
+                   name_ok: str | None = None) -> tuple[dict, str, str]:
     """F3: a new PayNow number or account number for a one-time recipient. Returns (field updates, masked before,
     masked after) or raises EditRejected. A PayNow number is looked up again (it must be registered); the kind of
-    number can't change (cancel and ask again), and a saved payee's number can't be edited here."""
+    number can't change (cancel and ask again), and a saved payee's number can't be edited here. `name_ok`: the number whose name
+    warning the customer ticked."""
     if not draft.one_time:
         raise EditRejected("recipient", "Only a one-time recipient's number can be changed here.")
-    found = classify_number(number)
+    found = classify_number(number, "account" if draft.action == "account_transfer" else None)
+    if draft.action == "account_transfer" and classify_number(number)["type"] in ("mobile", "nric", "uen", "vpa"):
+        raise EditRejected("recipient", "That is a PayNow number. To pay by PayNow, cancel and ask again.")
     if found["problem"] or found["type"] is None:
         raise EditRejected("recipient", found["problem"] or "That number can't be used.")
     value = found["value"]
@@ -76,12 +81,13 @@ def edit_recipient(draft: TransactionDraft, bank: BankView, number: str, bank_na
         if found["type"] == "account":
             raise EditRejected("recipient", "That is a bank account number. To pay a bank account, cancel and ask again.")
         if value not in bank.paynow:
-            raise EditRejected("recipient", f"{display_proxy(value)} isn't registered with PayNow. Check the number.")
+            raise EditRejected("recipient", NOT_ON_PAYNOW)
+        warning = number_warning(draft.payee_display, value, bank)
+        if warning and draft.payee_id != f"PN-{value}" and normalise_proxy(name_ok or "") != value:
+            raise EditRejected("name_ok", warning)
         update = {"payee_id": f"PN-{value}", "payee_account_masked": display_proxy(value), "recipient": {"proxy": value},
                   "registered_name": bank.paynow[value][0]}
         return update, draft.payee_account_masked, display_proxy(value)
-    if found["type"] != "account":
-        raise EditRejected("recipient", "That is a PayNow number. To pay by PayNow, cancel and ask again.")
     new_bank = bank_name or (draft.recipient or {}).get("bank", "")
     if new_bank not in BANKS:
         raise EditRejected("recipient", "Choose one of the banks in the list.")
@@ -94,7 +100,7 @@ def edit_recipient(draft: TransactionDraft, bank: BankView, number: str, bank_na
 
 def apply_edit(draft: TransactionDraft, bank: BankView, source_account: str | None = None, amount: str | None = None,
                note: str | None = None, note_given: bool = False, recipient: str | None = None,
-               recipient_bank: str | None = None) -> tuple[TransactionDraft, list[EditRecord]]:
+               recipient_bank: str | None = None, name_ok: str | None = None) -> tuple[TransactionDraft, list[EditRecord]]:
     """Return the edited copy of one draft and what changed. Raises EditRejected; the original is never touched.
 
     `source_account` is an account id; it must be one of this customer's own accounts (`bank` is loaded for the
@@ -116,7 +122,7 @@ def apply_edit(draft: TransactionDraft, bank: BankView, source_account: str | No
                                   before=draft.source_account_id, after=acct.account_id))
 
     if recipient is not None and (recipient.strip() or recipient_bank):
-        changes, before, after = edit_recipient(draft, bank, recipient, recipient_bank)
+        changes, before, after = edit_recipient(draft, bank, recipient, recipient_bank, name_ok)
         if changes["payee_id"] != draft.payee_id:
             update.update(changes)
             records.append(EditRecord(draft_id=draft.draft_id, field="recipient", before=before, after=after))

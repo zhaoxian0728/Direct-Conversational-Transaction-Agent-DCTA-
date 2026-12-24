@@ -101,13 +101,40 @@ def extract_amounts(text: str) -> list[tuple[float, str]]:
     return [(value, words) for value, words, _, _ in extract_amount_spans(text)]
 
 
+# A phone or account number said one digit at a time ("nine one two three, four five six seven"): never an amount.
+_SAID_DIGIT = r"(?:zero|oh|o|one|two|three|four|five|six|seven|eight|nine|double|triple)"
+_SAID_NUMBER = re.compile(rf"\b(?:plus[\s,-]+)?{_SAID_DIGIT}(?:[\s,-]+{_SAID_DIGIT})+\b", re.I)
+SAID_NUMBER_MIN = 7                      # digits; fewer may be an amount
+
+
+def said_numbers(text: str) -> list[tuple[str, int, int]]:
+    """(digits, start, end) of every number of 7 digits or more that is said one digit at a time."""
+    found = [(words_to_digits(m.group(0)), m.start(), m.end()) for m in _SAID_NUMBER.finditer(text)]
+    return [f for f in found if len(f[0].lstrip("+")) >= SAID_NUMBER_MIN]
+
+
+def write_said_numbers(text: str) -> tuple[str, list[str]]:
+    """The text with those numbers in digits, and the numbers."""
+    found = said_numbers(text)
+    for digits, a, b in reversed(found):
+        text = text[:a] + digits + text[b:]
+    return text, [d for d, _, _ in found]
+
+
+def blank_said_numbers(text: str) -> str:
+    """Those numbers become spaces, so positions stay put."""
+    for _, a, b in said_numbers(text):
+        text = text[:a] + " " * (b - a) + text[b:]
+    return text
+
+
 def extract_amount_spans(text: str) -> list[tuple[float, str, int, int]]:
     """Every amount in `text` as (value, original_text, start, end); positions index into `text`.
 
     Digit amounts come first, then spelled-out ones (the order `extract_amounts` has always used).
     """
     found: list[tuple[float, str, int, int]] = []
-    lowered = _grant_as_grand(blank_proxies(text).lower())  # proxies are not amounts; same length as text
+    lowered = _grant_as_grand(blank_said_numbers(blank_proxies(text)).lower())  # numbers to pay are not amounts; same length as text
     # digits, optional cents, optional scale suffix ("5k", "1.2 million")
     for m in _DIGIT_RE.finditer(lowered):
         value = float(m.group(1).replace(",", ""))
@@ -177,20 +204,30 @@ def is_bare_small_word_amount(amount_text: str) -> bool:
 # Shape only: dcta.paynow checks NRIC/FIN check letters, UEN years and VPA bank codes. A malformed proxy is
 # still extracted so the resolver can ask for it again.
 
+# A mobile number has 8 digits and starts with 8 or 9, with or without +65 (docs/10, 2026-12-24). It is never part of a longer number that
+# is joined with dashes ("123-81234-000"). Written the normal way (81234000, 8123 4000, 8123-4000), a separate number may stand beside it:
+# "8123 4000 50" is a mobile and an amount. Any other grouping ("81 23 40 00") counts only when no other digits stand beside it.
+_DASHES = "\u2010-\u2015\u2212-"                      # the hyphen last: this goes inside [...]
+_GAP = rf"[ \u00a0\u202f{_DASHES}]?"                 # within one number: no line break
+_COUNTRY = rf"(?:(?:\(\+65\)|\+?65)[\s{_DASHES}]?)?"
+_MOBILE_NORMAL = rf"(?<!\w)(?<!\d[{_DASHES}]){_COUNTRY}[89]\d{{3}}[\s{_DASHES}]?\d{{4}}(?!\w)(?![{_DASHES}]\d)"
+_MOBILE_OTHER = rf"(?<![\w.,$+{_DASHES}])(?<!\d\s){_COUNTRY}[89](?:{_GAP}\d){{7}}(?!\w)(?![\s{_DASHES}]*\d)(?!\.\d)"
+
 _PROXY_RE = re.compile(
     r"\b[a-z0-9][a-z0-9._-]{2,29}@[a-z]+\b"         # VPA (synthetic demo format, see dcta.paynow)
-    r"|(?:\+?65[\s-]?)?\b[89]\d{3}[\s-]?\d{4}\b"   # SG mobile, optional +65, optional space
+    rf"|{_MOBILE_NORMAL}|{_MOBILE_OTHER}"
     r"|\b[STFGM]\d{7}[A-Z]\b"                      # NRIC / FIN
     r"|\b(?:\d{8,9}|[TSR]\d{2}[A-Z]{2}\d{4})[A-Z]\b",  # UEN
     re.I,
 )
+_COUNTRY_CODE = re.compile(r"^(?:\+65)*(?:\+?65(?=[89]\d{7}$)|(?<=\+65))")
 
 
 def normalise_proxy(p: str) -> str:
+    """No spaces, dashes or +65. A +65 that is there twice ("+65 +65 8123 4000", pasted into a box that shows it) goes too."""
     if "@" in p:                                   # VPA: lower case, no spaces (dashes are allowed in a handle)
         return re.sub(r"\s", "", p).lower()
-    p = re.sub(r"[\s-]", "", p).upper()
-    return p[3:] if p.startswith("+65") else (p[2:] if len(p) == 10 and p.startswith("65") and p[2] in "89" else p)
+    return _COUNTRY_CODE.sub("", re.sub(rf"[\s(){_DASHES}]", "", p).upper())
 
 
 def extract_proxies(text: str) -> list[str]:

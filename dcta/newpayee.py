@@ -10,7 +10,8 @@ import hmac
 import re
 
 from . import config
-from .numbers import blank_proxies, normalise_proxy
+from .name_rule import _words
+from .numbers import blank_proxies, extract_proxies, normalise_proxy
 from .paynow import classify, display_proxy, format_problem, luhn_ok
 
 # Demo banks only (neutral names, docs/01). Bank name -> words a customer may use for it.
@@ -21,13 +22,16 @@ BANKS: dict[str, list[str]] = {
 }
 PAYNOW_BANK = "PayNow"            # a new payee saved by PayNow proxy
 
-# 8 to 14 digits, dashes or spaces between groups ("123-456-7890", "1234 5678 90")
-ACCOUNT_RE = re.compile(r"(?<![\w.@-])\d(?:[ -]?\d){7,13}(?![\w@]|-\d)")
+# 8 to 14 digits, dashes or spaces between groups ("123-456-7890", "1234 5678 90"). A number that starts with + is a phone number.
+ACCOUNT_RE = re.compile(r"(?<![\w.@+-])\d(?:[ -]?\d){7,13}(?![\w@]|-\d)")
 _NAME_OK = re.compile(r"[A-Za-z][A-Za-z .'-]{0,38}[A-Za-z.]|[A-Za-z]")
 NAME_MAX_WORDS = 4
 
 NAME_PROBLEM = "What name should I save the new payee under? Letters only, up to 4 words."
 ACCOUNT_PROBLEM = "That account number doesn't look right (it should have 8 to 14 digits). Please say it again."
+MOBILE_AS_ACCOUNT = "That's a mobile number. Choose Mobile to pay by PayNow."
+# The one text for a well-formed PayNow number that is not in the directory (owner's wording, docs/10, 2026-12-24).
+NOT_ON_PAYNOW = "We couldn't find this number on PayNow. Check it, or pay by bank account instead."
 
 
 def _low(text: str) -> str:
@@ -54,7 +58,10 @@ def account_digits(account: str | None) -> str:
 
 
 def account_problem(account: str | None) -> str | None:
+    """A mobile number is never a bank account number (docs/10, 2026-12-24)."""
     d = account_digits(account)
+    if classify(normalise_proxy(account or "")) == "mobile":
+        return MOBILE_AS_ACCOUNT
     return None if 8 <= len(d) <= 14 and not re.search(r"[^\d\s-]", account or "") else ACCOUNT_PROBLEM
 
 
@@ -247,8 +254,8 @@ def card_field_problems(values: dict, billers: Billers | None = None) -> dict[st
     elif m == "bank":
         if np["bank"] not in BANKS:
             out["bank"] = "Choose a bank."
-        if not np["account"] or account_problem(np["account"]):
-            out["account"] = ACCOUNT_PROBLEM
+        if (p := account_problem(np["account"])):
+            out["account"] = p
     elif m == "card":
         if np["bank"] not in BANKS:
             out["bank"] = "Choose the card issuer."
@@ -308,37 +315,78 @@ def near_distance(heard: str, names: list[str]) -> int | None:
 # ---------- F3: what kind of number did the customer type? ----------
 
 BANK_CODES = {"VoicePay": "VP", "Harbour Bank": "HB", "Lion City Bank": "LC"}
-NUMBER_PROBLEM = "Enter a PayNow mobile number, NRIC/FIN or UEN, or a bank account number (8 to 14 digits)."
+NUMBER_PROBLEM = "I can't use that number. Choose the type, then check every digit."
+CHECK_NUMBER = "Check this number. A Singapore mobile number has 8 digits and starts with 8 or 9."
+KINDS = ("mobile", "account", "nric", "uen")          # what the cards offer; a VPA only when the customer gave one
+KIND_PROBLEM = {"mobile": MOBILE_PROBLEM, "nric": "That isn't an NRIC/FIN.", "uen": "That isn't a UEN.",
+                "vpa": "That VPA doesn't look right. It should look like name@vpay."}
 
 
-def classify_number(text: str | None) -> dict:
+def classify_number(text: str | None, want: str | None = None) -> dict:
     """What a typed, pasted or heard number is: {"type", "value", "problem"}.
 
     type: mobile | nric | uen | vpa (PayNow proxies), account (bank account), or None when it is neither.
     `value` is the normalised proxy or the account digits. `problem` is None when the shape and checks pass
     (NRIC check letter, UEN shape, VPA bank code, 8 to 14 account digits). Shape only: whether a proxy is
-    registered is the PayNow directory's job. An 8-digit number starting 8 or 9 is a mobile; any other
-    8 to 14 digits are a bank account (Open, docs/10).
+    registered is the PayNow directory's job. An 8-digit number starting 8 or 9 is always a mobile; any other
+    8 to 14 digits are a bank account, but 9 digits starting 8 or 9 without dashes
+    may be a mobile with a digit too many, so the customer is asked.
+    `want`: the type the customer picked on a card. The number must be that type, and the problem is about that type.
     """
     raw = (text or "").strip()
+    if want in (*KINDS, "vpa"):
+        return _as_kind(raw, want)
     if not raw:
         return {"type": None, "value": "", "problem": NUMBER_PROBLEM}
-    if re.search(r"[A-Za-z@]", raw):
-        proxy = normalise_proxy(raw)
-        kind = classify(proxy)
-        if kind is None:
-            return {"type": None, "value": proxy, "problem": NUMBER_PROBLEM}
-        return {"type": kind, "value": proxy, "problem": format_problem(proxy)}
-    if re.search(r"[^\d\s+-]", raw):
-        return {"type": None, "value": "", "problem": NUMBER_PROBLEM}
-    digits = re.sub(r"\D", "", raw)
     proxy = normalise_proxy(raw)
     if classify(proxy) == "mobile":
         return {"type": "mobile", "value": proxy, "problem": None}
-    if raw.lstrip().startswith("+"):
-        return {"type": None, "value": digits, "problem": format_problem(proxy)}
+    if re.search(r"[A-Za-z@]", raw):
+        kind = classify(proxy)
+        if kind is not None:
+            return {"type": kind, "value": proxy, "problem": format_problem(proxy)}
+    digits = re.sub(r"\D", "", raw)
+    if re.search(r"[^\d\s+-]", raw):                                 # "number 8123 4000.": one number and other characters
+        found = extract_proxies(raw)
+        if len(found) == 1 and not re.search(r"\d", blank_proxies(raw)) and not format_problem(found[0]):
+            return {"type": classify(found[0]), "value": found[0], "problem": None}
+        return {"type": None, "value": proxy if re.search(r"[A-Za-z@]", raw) else "", "problem": NUMBER_PROBLEM}
+    if "+" in raw or re.fullmatch(r"[89]\d{6}", digits) or re.fullmatch(r"[89]\d{8}", digits) and "-" not in raw:
+        return {"type": None, "value": digits, "problem": CHECK_NUMBER}
     problem = account_problem(digits)
     return {"type": "account" if not problem else None, "value": digits, "problem": problem}
+
+
+def classify_said(text: str | None, account_meant: bool) -> dict:
+    """classify_number for a number from the customer's words. `account_meant`: they also named a bank, or chose it as an account, so
+    digits that are no PayNow number are an account number."""
+    found = classify_number(text)
+    as_account = classify_number(text, "account") if account_meant and found["type"] is None else found
+    return found if as_account["problem"] else as_account
+
+
+def _as_kind(raw: str, want: str) -> dict:
+    if want == "account":
+        problem = account_problem(raw)
+        return {"type": None if problem else "account", "value": account_digits(raw), "problem": problem}
+    proxy = normalise_proxy(raw)
+    problem = format_problem(proxy) if classify(proxy) == want else KIND_PROBLEM[want]
+    return {"type": None if problem else want, "value": proxy, "problem": problem}
+
+
+def kind_for(text: str | None) -> str:
+    """The type a card opens on for a number the customer already gave, also when it has a digit too few or too many."""
+    raw = (text or "").strip()
+    found, proxy = classify_number(raw), normalise_proxy(raw)
+    if found["type"]:
+        return found["type"]
+    if "@" in raw:
+        return "vpa"
+    if re.fullmatch(r"[STFGM]\d+[A-Z]?", proxy):
+        return "nric"
+    if re.search(r"[A-Z]", proxy) and re.search(r"\d", proxy):
+        return "uen"
+    return "account" if "+" not in raw and not re.match(r"[89]", proxy) and len(proxy) >= 5 else "mobile"
 
 
 _SPACED_ACCOUNT = re.compile(r"(?<![\w.@+-])\d(?:[ -]{0,3}\d){7,13}(?![\w@]|[ -]{0,3}\d)")
@@ -364,10 +412,34 @@ def account_payee_id(bank: str, digits: str) -> str:
     return f"AC-{code}-{tag}-{number[-4:]}"
 
 
-def looks_like(name: str, masked_name: str) -> bool:
-    """Does a PayNow registered name (masked, "TAN J** H**") fit the name the customer used ("Jayden")?
-    True when some word of the name starts with the same letter as some word of the masked name. A loose, advisory
-    test: it only decides whether to show "This doesn't look like <Name>". Open (docs/10)."""
-    mine = {w[0] for w in re.findall(r"[a-z]+", (name or "").lower())}
-    theirs = {w[0] for w in re.findall(r"[a-z]+", (masked_name or "").lower())}
-    return bool(mine & theirs)
+# Words for someone by what they are to the customer ("Mum", "my landlord"). A bank's register never has them, so a different
+# registered name says nothing. Whole words only: "Sis", not "Sisi".
+RELATIONSHIPS = frozenset("""
+mum mummy mom mommy mama mother dad daddy papa father parents sis sister bro brother daughter wife husband hubby spouse partner
+girlfriend boyfriend gf bf fiance fiancee gran grandma granny grandpa grandmother grandfather auntie aunty aunt uncle cousin nephew niece
+boss manager colleague landlord landlady tenant neighbour neighbor roommate housemate flatmate friend buddy bestie babe baby
+teacher tutor coach trainer nanny babysitter helper maid cleaner plumber electrician handyman driver doctor dentist hairdresser barber agent
+""".split())
+_ALSO_NAMES = frozenset(("ma", "pa", "son"))          # surnames too: a relationship only when it is the whole name
+_TITLES = frozenset(("my", "the", "mr", "mrs", "ms", "miss", "mdm", "madam", "dr"))
+
+
+def name_differs(name: str | None, masked_name: str | None) -> bool:
+    """Is the PayNow registered name (masked, "AS****** TA*") clearly not the name the customer gave?
+
+    Every word they gave must fit a registered word on the letters that show, in any order. No name, or a word for what the person is
+    to them, is no mismatch. It can't tell "James" from "JA**** NG", so the registered name is always shown as well."""
+    mine = [w for w in _words(re.sub(r"['\u2019]s\b", "", name or "")) if w not in _TITLES]
+    if not mine or RELATIONSHIPS & set(mine) or len(mine) == 1 and mine[0] in _ALSO_NAMES:
+        return False
+    shown = [w for w in (re.match(r"[a-z0-9]*", t.lower()).group(0) for t in re.split(r"[^\w*]+", masked_name or "")) if w]
+    return not all(any(w.startswith(s) or s.startswith(w) for s in shown) for w in mine)
+
+
+def name_warning(name: str | None, masked_name: str) -> str | None:
+    """The warning the customer must tick before going on, or None."""
+    return f"This number is registered to {masked_name}, not {clean_name(name)}. Check with them before you pay." if name_differs(name, masked_name) else None
+
+
+def registered_line(masked_name: str) -> str:
+    return f"Registered to {masked_name}. Check this is the right person before you pay."

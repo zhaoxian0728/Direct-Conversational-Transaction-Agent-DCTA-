@@ -266,6 +266,20 @@
   .ncard .numkind b { color:var(--ink); }
   .ncard .problem { color:var(--bad); font-size:13px; font-weight:600; }
   .ncard .stays { font-size:13px; }
+  .ncard .box .pre { color:var(--muted); font-size:15px; font-variant-numeric:tabular-nums; } .ncard .bankrow select { width:100%; }
+  .ncard .otherway { align-self:flex-start; padding:4px 0; }
+  /* The type of number: radio buttons drawn as tabs. 4 across; 2 x 2 in a narrow card. */
+  .ncard { container:ncard / inline-size; }
+  .kinds { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:4px; background:#F1F3F6; border-radius:12px; padding:4px; }
+  .kinds label { position:relative; cursor:pointer; } .kinds input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .kinds span { display:grid; place-items:center; min-height:36px; border-radius:9px; font-weight:600; font-size:13px; color:#4B5563; text-align:center; white-space:nowrap; }
+  .kinds input:checked + span { background:#fff; color:var(--primary-dark); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .kinds input:focus-visible + span { outline:2px solid var(--primary-dark); outline-offset:1px; }
+  .kinds input:disabled + span { opacity:.6; }
+  @container ncard (max-width:339px) { .kinds { grid-auto-flow:row; grid-template-columns:1fr 1fr; } }
+  .namewarn { display:flex; gap:10px; align-items:flex-start; background:var(--warn-bg); border:1px solid var(--warn-line); color:#7C2D12; border-radius:10px; padding:10px 12px; font-size:14px; font-weight:600; }
+  .namewarn:empty { padding:0; border:0; margin-top:-8px; } .namewarn svg { width:20px; height:20px; flex:none; fill:none; stroke:var(--warn); stroke-width:1.8; stroke-linecap:round; } .namewarn span { overflow-wrap:anywhere; }
+  .tickrow { display:flex; gap:10px; align-items:center; min-height:36px; font-size:14px; font-weight:500; cursor:pointer; } .tickrow[hidden] { display:none; } .tickrow input { width:18px; height:18px; margin:0; flex:none; accent-color:var(--primary-dark); }
   .ncard .btn.out { border-color:#B6C2D2; } .ncard .btn.pick2 { font-weight:500; }
   .foldcard { align-self:stretch; background:#fff; border:1px solid var(--line); border-radius:var(--r-in); padding:16px; }
   .foldcard b { display:block; font-size:16px; overflow-wrap:anywhere; } .foldcard .note { margin-top:8px; }
@@ -290,9 +304,6 @@
   .saveopt:disabled { opacity:.45; } .saveopt.sel { background:var(--primary-dark); color:#fff; opacity:1; } .saveopt.sel small { color:#DCE9FA; }
   /* F4: Save payee card (b4..b4e), payee check (b5) */
   .scard .schead { display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .scard .schead b { font-size:16px; } .scard .schead span { color:var(--muted); font-size:13px; margin-left:auto; }
-  .scard .seg { display:flex; gap:4px; background:#F1F3F6; border-radius:12px; padding:4px; }
-  .scard .seg button { flex:1; border:0; background:none; border-radius:9px; height:36px; font-weight:600; font-size:14px; color:var(--muted); cursor:pointer; }
-  .scard .seg button[aria-pressed="true"] { background:#fff; color:var(--primary-dark); box-shadow:0 1px 3px rgba(0,0,0,.12); }
   .scard .req { color:#B42318; margin-left:4px; }
   .scard .box .pre { color:var(--muted); font-variant-numeric:tabular-nums; }
   .scard .ferr { color:var(--bad); font-size:13px; font-weight:600; display:flex; gap:6px; }
@@ -475,6 +486,8 @@
   .switch input:disabled { opacity:.45; cursor:default; }
   .custline { font-size:13.5px; margin-top:8px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .custline select { border:1px solid var(--line); border-radius:6px; padding:2px 6px; font-weight:600; background:#fff; }
+  .pntable { width:100%; border-collapse:collapse; font-size:13px; color:var(--ink); } .pntable th { text-align:left; color:var(--muted); font-weight:600; }
+  .pntable td, .pntable th { padding:4px 8px 4px 0; border-bottom:1px solid var(--line); vertical-align:top; } .pntable td:first-child { white-space:nowrap; font-variant-numeric:tabular-nums; }
   .demolines { display:flex; flex-direction:column; gap:6px; }
   .demolines button { text-align:left; border:1px dashed var(--line); background:#fff; border-radius:8px; padding:5px 10px; font-size:12.5px; font-weight:500; color:var(--ink); }
   .demolines button b { color:var(--primary-dark); }
@@ -1776,61 +1789,116 @@ function afterPress(run) {
   ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, done));
 }
 const savedOptions = (s, c) => isLive(s) ? (c.card || {}).saved_payees || [] : ((customer && customer.payees) || []).map(p => `${p.name} (${p.bank} ${p.masked})`);
+// The types of number a card offers. The customer picks; the page never changes the type while they type (owner, docs/10, 2026-12-24).
+const NUM_KINDS = { mobile: { tab: "Mobile", label: "Mobile number", ph: "e.g. 9123 4567" }, account: { tab: "Bank account", label: "Account number", ph: "e.g. 201-55318-7" },
+  nric: { tab: "NRIC/FIN", label: "NRIC/FIN", ph: "e.g. S1234567D" }, uen: { tab: "UEN", label: "UEN", ph: "e.g. 201912345A" },
+  vpa: { tab: "VPA", label: "VPA", ph: "e.g. name@vpay" } };                    // a VPA only when the customer gave one
+const MAIN_KINDS = ["mobile", "account", "nric", "uen"];
+// The box already shows +65, so a pasted, typed or heard one goes: "+65 8123 4000" -> "8123 4000".
+function localMobile(text) {
+  const cut = text.replace(/^(?:[\s(]*\+65[\s)\-\u2010-\u2015\u2212]*)+/, "").trimStart(), digits = cut.replace(/[\s\-\u2010-\u2015\u2212]/g, "");
+  return /^65[89]\d{7}$/.test(digits) ? cut.replace(/^65[\s\-\u2010-\u2015\u2212]*/, "") : cut;
+}
+// Real radio buttons: Tab goes to the group, the arrow keys change the type. onPick(kind, byKey): with the arrow keys the focus stays here.
+function kindPicker(id, label, kinds, chosen, onPick) {
+  const box = el("div", "kinds", kinds.map(([k, text]) => `<label><input type="radio" name="${id}" value="${k}"${k === chosen ? " checked" : ""}><span>${esc(text)}</span></label>`).join(""));
+  box.setAttribute("role", "radiogroup"); box.setAttribute("aria-label", label);
+  let byKey = false;
+  box.addEventListener("keydown", () => { byKey = true; }); box.addEventListener("pointerdown", () => { byKey = false; });
+  box.addEventListener("change", (e) => onPick(e.target.value, byKey));
+  return box;
+}
+// "Registered to X, not Y" and its tick. The alert area is on the page, empty, before the text comes, so a screen reader reads it once.
+const WARN_HTML = (id) => `<div class="namewarn" id="${id}" role="alert"></div>
+    <label class="tickrow" id="${id}Row" hidden><input type="checkbox" id="${id}Tick" aria-describedby="${id}"><span>I've checked, this is the right person</span></label>`;
+function showWarning(root, id, text, ticked) {
+  const box = root.querySelector(`#${id}`), row = root.querySelector(`#${id}Row`);
+  if (box.dataset.text !== (text || "")) { box.dataset.text = text || ""; box.innerHTML = text ? `${ALERT_SVG}<span>${esc(text)}</span>` : ""; }
+  row.hidden = !text; root.querySelector(`#${id}Tick`).checked = !!text && ticked;
+}
+const NOT_FOUND = /couldn't find this number on PayNow/;       // NOT_ON_PAYNOW in dcta/newpayee.py
+
 function numberCard(s, c) {
-  const sid = s.session_id, i = c.intent_index, name = c.name || "", key = `${sid}:${i}`;
+  const sid = s.session_id, i = c.intent_index, name = c.name || "", key = `${sid}:${i}`, cd = c.card || {};
   const card = add(el("div", "ncard", `${c.alert ? `<div class="alertline">${ALERT_SVG}<span>${esc(c.alert)}</span></div>` : ""}<h4>How should we pay ${esc(name || "them")}?</h4>
-    <div class="lab"><label for="numIn${i}">PayNow number or bank account</label><span class="pillrow" id="numPill${i}" hidden></span></div>
-    <div class="box" id="numBox${i}"><input id="numIn${i}" inputmode="text" autocomplete="off" placeholder="e.g. 9123 4567" aria-describedby="numProb${i} numHelp${i}">
+    <div id="numKinds${i}"></div>
+    <div class="bankrow" id="numBankRow${i}" hidden><div class="lab"><label for="numBank${i}">Bank</label></div><select id="numBank${i}"></select></div>
+    <div class="lab"><label for="numIn${i}" id="numLab${i}"></label><span class="pillrow" id="numPill${i}" hidden></span></div>
+    <div class="box" id="numBox${i}"><span class="pre" id="numPre${i}">+65</span><input id="numIn${i}" inputmode="text" autocomplete="off" aria-describedby="numProb${i} numHelp${i}">
       <button type="button" class="pastebtn" id="numPaste${i}">Paste</button><button type="button" class="pastebtn" id="numClear${i}" hidden>Clear</button>
       <button type="button" class="micb" id="numMic${i}" aria-label="Say the number">${EDIT_MIC_SVG}</button></div>
     <div class="heardbox" id="numHeard${i}" hidden>${ALERT_SVG.replace("<svg", '<svg width="18" height="18" style="flex:none;fill:none;stroke:var(--warn);stroke-width:1.8"')}<span></span></div>
     <div class="numkind" id="numKind${i}" aria-live="polite"></div>
-    <select id="numBank${i}" aria-label="Bank" hidden></select>
+    ${WARN_HTML(`numWarn${i}`)}
     <div class="problem" id="numProb${i}" role="alert"></div>
+    <div class="ncbtns" id="numFix${i}" hidden><button type="button" class="btn out" id="numSwap${i}"></button></div>
     <div class="help" id="numHelp${i}">Typing or pasting numbers is safest. If you say them, we'll show what we heard so you can check.</div>
     <div class="stays" id="numStays${i}" hidden></div>
     <div class="ncbtns"><button type="button" class="btn out" id="numStop${i}"></button><button type="button" class="btn main" id="numGo${i}" disabled>Continue</button></div>`));
   card.dataset.live = "1"; card.dataset.paycard = name;
   const $c = (id) => card.querySelector(`#${id}${i}`);
   // problem: what is wrong with the number in the box. It is shown once the customer has left the box, or at once when Continue was refused.
-  const st = { ok: false, type: null, display: "", source: "", timer: null, seq: 0, problem: "", away: true, refused: false };
-  const input = $c("numIn"), bankSel = $c("numBank");
+  const st = { kind: NUM_KINDS[cd.kind] ? cd.kind : "mobile", kept: {}, ok: false, display: "", source: "", timer: null, seq: 0, problem: "", swap: null, warning: "", away: true, refused: false };
+  const input = $c("numIn"), bankSel = $c("numBank"), tick = $c("numWarn") && card.querySelector(`#numWarn${i}Tick`);
   const pill = (kind) => { const p = $c("numPill"), text = { heard: "Heard, please check", said: "From what you said" }[kind] || "";
     p.hidden = !text; p.className = "pillrow " + (text ? kind : ""); p.textContent = text; };
-  const showProblem = (on) => { $c("numProb").textContent = on ? numberText(st.problem, wasSpoken(st.source, sid)) : ""; $c("numBox").classList.toggle("err", on && !!st.problem); };
+  const showProblem = (on) => { $c("numProb").textContent = on ? numberText(st.problem, wasSpoken(st.source, sid)) : ""; $c("numBox").classList.toggle("err", on && !!st.problem);
+    $c("numFix").hidden = !(on && st.swap);
+    if (st.swap) $c("numSwap").textContent = NOT_FOUND.test(st.problem) ? "Pay by bank account instead" : `Use ${NUM_KINDS[st.swap].tab}`; };
+  const setProblem = (text, swap) => { st.problem = text || ""; st.swap = NOT_FOUND.test(st.problem) ? "account" : swap || null; };
+  const setGo = () => { $c("numGo").disabled = !(st.ok && (st.kind !== "account" || bankSel.value) && (!st.warning || tick.checked)); };
   bankSel.innerHTML = `<option value="">Choose the bank</option>` + ((info.banks || ["VoicePay", "Harbour Bank", "Lion City Bank"]).map(b => `<option>${esc(b)}</option>`).join(""));
+  bankSel.value = cd.bank || "";
   const check = async (v, seq) => {
-    let r; try { r = await api("/api/number/check", { value: v, name: c.name }); } catch (e) { return; }      // Continue stays off; leaving the box asks again
+    let r; try { r = await api("/api/number/check", { value: v, name: c.name, kind: st.kind }); } catch (e) { return; }      // Continue stays off; leaving the box asks again
     if (seq !== st.seq || !card.dataset.live) return;
-    st.type = r.type; st.display = r.display || ""; st.checked = true;
-    st.ok = !!r.ok && (r.type !== "account" || !!bankSel.value);
-    bankSel.hidden = r.type !== "account";
-    const label = { mobile: "PayNow mobile (+65)", nric: "PayNow NRIC/FIN", uen: "PayNow UEN", vpa: "PayNow VPA", account: "bank account number" }[r.type];
-    $c("numKind").innerHTML = label ? `Looks like a <b>${esc(label)}</b>${r.registered_name ? ` · registered to ${esc(r.registered_name)}` : ""}` : "";
-    if (!st.refused) { st.problem = r.problem || ""; showProblem(st.away); }
-    $c("numGo").disabled = !st.ok;
+    st.display = r.display || ""; st.checked = true; st.ok = !!r.ok; st.warning = r.name_warning || "";
+    $c("numKind").textContent = r.registered_name && !st.warning ? `Registered to ${r.registered_name}. Check this is the right person before you pay.` : "";
+    showWarning(card, `numWarn${i}`, st.warning, false);
+    if (!st.refused || r.fits) { if (!st.refused) setProblem(r.problem, r.fits); else st.swap = st.swap || r.fits; showProblem(st.away); }
+    setGo();
   };
   const refresh = () => {                  // the box changed: nothing said about the old number stays
     const v = input.value.trim(), seq = ++st.seq;
     clearTimeout(st.timer);
-    st.ok = st.checked = st.refused = false; st.problem = ""; showProblem(false); $c("numGo").disabled = true;
+    st.ok = st.checked = st.refused = false; st.warning = ""; setProblem(""); showProblem(false); showWarning(card, `numWarn${i}`, "", false); $c("numKind").textContent = ""; $c("numGo").disabled = true;
     $c("numClear").hidden = !v; $c("numPaste").hidden = !!v;
-    if (!v) { st.source = ""; st.type = null; pill(""); $c("numHeard").hidden = true; $c("numKind").textContent = ""; bankSel.hidden = true; bankSel.value = ""; return; }
+    if (!v) { st.source = ""; pill(""); $c("numHeard").hidden = true; return; }
     st.timer = setTimeout(() => check(v, seq), 250);
   };
   const setValue = (value, source, words) => {
-    input.value = value; st.source = source;
+    input.value = st.kind === "mobile" ? localMobile(value) : value; st.source = source;
     pill(source);
-    const hb = $c("numHeard"); hb.hidden = source !== "heard";
+    const hb = $c("numHeard"); hb.hidden = source !== "heard" || !words;
     if (words) hb.querySelector("span").innerHTML = `Heard <b>"${esc(words)}"</b>. Edit any digit that's wrong.`;
     refresh();
   };
-  input.addEventListener("input", () => { $c("numHeard").hidden = true; st.away = false; st.source = "typed"; pill("typed"); refresh(); });
+  const drawKind = () => {
+    const k = NUM_KINDS[st.kind];
+    $c("numLab").textContent = k.label; input.placeholder = k.ph; $c("numPre").hidden = st.kind !== "mobile"; $c("numBankRow").hidden = st.kind !== "account";
+  };
+  // Another type, picked by the customer. What was in the box stays with its own type; `carry` takes it along ("Use Mobile").
+  const pickKind = (kind, byKey, carry) => {
+    st.kept[st.kind] = { value: input.value, source: st.source };
+    const was = carry ? { value: input.value, source: st.source } : st.kept[kind] || { value: "", source: "" };
+    st.kind = kind; st.away = true; drawKind(); setValue(was.value, was.source);
+    card.querySelectorAll(`#numKinds${i} input`).forEach(r => { r.checked = r.value === kind; });
+    if (!byKey) (kind === "account" && !bankSel.value ? bankSel : input).focus();
+  };
+  $c("numKinds").replaceWith(Object.assign(kindPicker(`numType${i}`, "Type of number", [...MAIN_KINDS, ...(st.kind === "vpa" ? ["vpa"] : [])].map(k => [k, NUM_KINDS[k].tab]), st.kind, pickKind), { id: `numKinds${i}` }));
+  drawKind();
+  $c("numSwap").onclick = () => pickKind(st.swap, false, !NOT_FOUND.test(st.problem));
+  tick.onchange = setGo;
+  input.addEventListener("input", () => {
+    if (st.kind === "mobile") { const v = localMobile(input.value); if (v !== input.value) input.value = v; }
+    $c("numHeard").hidden = true; st.away = false; st.source = "typed"; pill("typed"); refresh();
+  });
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $c("numGo").click(); } });      // a disabled button ignores it
   input.addEventListener("blur", () => afterPress(() => {
     if (!card.isConnected || !card.dataset.live || document.activeElement === input) return;
     st.away = true; const v = input.value.trim(); showProblem(!!st.problem); if (v && !st.checked) { clearTimeout(st.timer); check(v, st.seq); }
   }));
-  bankSel.onchange = refresh;
+  bankSel.onchange = setGo;
   // Pressing a button inside the box doesn't count as leaving it.
   ["numPaste", "numClear", "numMic"].forEach(b => $c(b).addEventListener("mousedown", e => e.preventDefault()));
   $c("numPaste").onclick = async () => {
@@ -1841,11 +1909,12 @@ function numberCard(s, c) {
   $c("numMic").onclick = () => fieldDictate("number", $c("numMic"), (value, words) => { st.away = true; setValue(value, "heard", words); }, sid);
   $c("numGo").onclick = async () => {
     if ($c("numGo").disabled) return;
-    const answers = { [`c${i}-number`]: input.value.trim() };
-    if (st.type === "account") answers[`c${i}-bank`] = bankSel.value;
+    const value = input.value.trim(), answers = { [`c${i}-number`]: value, [`c${i}-kind`]: st.kind };
+    if (st.kind === "account") answers[`c${i}-bank`] = bankSel.value;
+    if (st.warning) answers[`c${i}-nameok`] = value;                     // the tick is for this number only
     Object.assign(pending, answers); cardSources[key] = st.source;
     lock();
-    await sendPending(s, [st.type === "account" ? `Bank account ${st.display.replace("Bank account ", "")} · ${bankSel.value}` : `PayNow ${st.display || input.value.trim()}`]);
+    await sendPending(s, [st.kind === "account" ? `Bank account ${st.display.replace("Bank account ", "")} · ${bankSel.value}` : `PayNow ${st.display || value}`]);
   };
   const lock = () => card.querySelectorAll("button, input, select").forEach(b => { b.disabled = true; });
   // One payment left: Cancel ends the request. Several: Skip leaves this one out, and says which go on.
@@ -1863,8 +1932,8 @@ function numberCard(s, c) {
   card.drawStop = drawStop; drawStop();
   const saved = savedOptions(s, c);
   if (saved.length) { const [open, panel] = chooser(saved, i, (value, said) => { lock(); cardAnswer(s, c, "payee", value, said); }); open.classList.add("pick2"); card.append(open, panel); }
-  if (c.prefill) setValue(c.prefill, cardSources[key] === "typed" || cardSources[key] === "heard" ? cardSources[key] : "said");
-  if (c.problem) { st.source = st.source || cardSources[key] || "typed"; st.refused = true; st.problem = c.problem; showProblem(true); }
+  if (c.prefill) setValue(c.prefill, cd.heard ? "heard" : cardSources[key] === "typed" || cardSources[key] === "heard" ? cardSources[key] : "said");
+  if (c.problem) { st.source = st.source || cardSources[key] || "typed"; st.refused = true; setProblem(c.problem); showProblem(true); }
   if (c.options.length) {
     const lab = add(el("div", "nearlab", "Or did you mean")), box = add(el("div", "nearlist"));
     [lab, box].forEach(n => { n.dataset.live = "1"; n.dataset.cardextra = i; });
@@ -1897,7 +1966,7 @@ function saveChoice(s, c) {
    NRIC checksum, biller reference) is asked of the backend (`/api/payee/check`) and checked again by the resolver and the
    gateway. Only the chosen method's fields are shown and sent. The card number goes nowhere but the backend. */
 const CARD_PILL = { said: "From what you said", typed: "You typed this", heard: "Heard, please check" };
-const PROXY_KIND_LABEL = { mobile: "PayNow mobile", nric: "PayNow NRIC/FIN", uen: "PayNow UEN" };
+const PROXY_KIND_LABEL = { mobile: "PayNow mobile", nric: "PayNow NRIC/FIN", uen: "PayNow UEN", vpa: "PayNow VPA" };
 const CLOCK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const capCents = () => Number((customer && customer.new_payee_cap) || 500);
 const capText = () => `<b>S$${capCents().toLocaleString("en-SG")} limit for 24 hours</b> for payees added through the assistant.`;
@@ -1908,20 +1977,25 @@ function saveCard(s, c, ctl) {
     bank: v0.bank || "", account: v0.account || "", card_number: v0.card_number || "", biller_id: v0.biller_id || "", ref: v0.ref || "" };
   const origin = { ...(cd.origins || {}) }, dirty = {}, problems = { ...(cd.problems || {}) };
   Object.keys(problems).forEach(k => { dirty[k] = true; });
-  let ok = false, seq = 0, timer = null, found = "";
+  if (st.proxy_kind === "mobile") st.proxy = localMobile(st.proxy);
+  const kept = {}, withVpa = st.proxy_kind === "vpa";
+  const kindNow = () => st.method === "paynow" ? st.proxy_kind : st.method === "bank" ? "account" : st.method;      // the picker's four types, or bill | card
+  let ok = false, seq = 0, timer = null, found = "", warning = "", fits = null;
+  let tickedFor = v0.name_ok ? `${st.name}|${v0.name_ok}` : "";                  // the tick is for this name with this number
+  const whoNow = () => `${st.name}|${st.proxy}`, ticked = () => tickedFor === whoNow();
   if (c.alert && !ctl.edit) { const a = add(el("div", "alertline", `${ALERT_SVG}<span>${esc(c.alert)}</span>`)); a.dataset.live = a.dataset.cardextra = "1"; }
   const root = add(el("div", "ncard scard")); root.dataset.live = "1"; if (!ctl.edit) root.dataset.paycard = c.name || st.name;
   const banks = (customer && customer.banks) || ["VoicePay", "Harbour Bank", "Lion City Bank"], billers = (customer && customer.billers) || [];
   const payload = () => {
     const v = { name: st.name.trim(), method: st.method, origins: origin };
-    if (st.method === "paynow") Object.assign(v, { proxy: st.proxy, proxy_kind: st.proxy_kind });
+    if (st.method === "paynow") Object.assign(v, { proxy: st.proxy, proxy_kind: st.proxy_kind }, warning && ticked() ? { name_ok: st.proxy } : {});
     else if (st.method === "bank") Object.assign(v, { bank: st.bank, account: st.account });
     else if (st.method === "card") Object.assign(v, { bank: st.bank, card_number: st.card_number });
     else Object.assign(v, { biller_id: st.biller_id, ref: st.ref });
     return v;
   };
   const fields = () => {
-    if (st.method === "paynow") return [["proxy", PROXY_KIND_LABEL[st.proxy_kind], "number", st.proxy_kind === "mobile" ? "e.g. 9123 4567" : st.proxy_kind === "nric" ? "e.g. S1234567D" : "e.g. 201912345A"]];
+    if (st.method === "paynow") return [["proxy", NUM_KINDS[st.proxy_kind].label, "number", NUM_KINDS[st.proxy_kind].ph]];
     if (st.method === "bank") return [["bank", "Bank", "select:" + banks.join("|"), "Choose the bank"], ["account", "Account number", "number", "e.g. 201-55318-7"]];
     if (st.method === "card") return [["bank", "Card issuer", "select:" + banks.join("|"), "Choose issuer"], ["card_number", "Card number", "number", "e.g. 4111 •••• •••• 1111"]];
     return [["biller_id", "Biller", "select:" + billers.map(b => b.id).join("|"), "Choose a biller"], ["ref", "Account or reference number", "number", "e.g. 1-2345678"]];
@@ -1939,22 +2013,45 @@ function saveCard(s, c, ctl) {
       <div class="heardbox" id="sp-heard-${key}" hidden>${ALERT_SVG.replace("<svg", '<svg width="18" height="18" style="flex:none;fill:none;stroke:var(--warn);stroke-width:1.8"')}<span></span></div>
       <div class="ferr" id="sp-err-${key}" role="alert"></div>`;
   };
+  // Another type, picked by the customer. Each type keeps its own number; `carry` takes the one in the box along ("Use Mobile").
+  const pickKind = (kind, byKey, carry) => {
+    const box = st.method === "bank" ? "account" : "proxy", now = st.method === "paynow" || st.method === "bank" ? st[box] : "", how = origin[box];
+    kept[kindNow()] = { value: now, how };
+    const was = carry ? { value: now, how } : kept[kind] || { value: "" };
+    if (kind === "bill" || kind === "card") st.method = kind;
+    else {
+      const to = kind === "account" ? "account" : "proxy";
+      st.method = kind === "account" ? "bank" : "paynow"; if (kind !== "account") st.proxy_kind = kind;
+      st[to] = kind === "mobile" ? localMobile(was.value) : was.value;
+      if (was.how) origin[to] = was.how; else delete origin[to];
+      dirty[to] = !!was.value;
+    }
+    found = warning = ""; fits = null; Object.keys(problems).forEach(k => delete problems[k]);
+    build(); check();
+    const go = byKey ? root.querySelector("#sp-kinds input:checked") : root.querySelector(`#sp-${fields().find(f => !st[f[0]] || f[0] === fields().at(-1)[0])[0]}`);
+    if (go) go.focus();
+  };
   const build = () => {
+    const other = st.method === "bill" || st.method === "card";
     const bill = st.method === "bill" ? billers.find(b => b.id === st.biller_id) : null;
     root.innerHTML = `<div class="schead"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="fill:none;stroke:var(--primary);stroke-width:1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M18 8v6M15 11h6"/></svg><b>Save payee</b><span>Only a name and one way to pay</span></div>
       <div class="lab"><label for="sp-name">Name<span class="req" aria-hidden="true">*</span></label><span class="${pillCls("name")}" id="sp-pill-name"${origin.name ? "" : " hidden"}>${esc(CARD_PILL[origin.name] || "")}</span></div>
       <div class="box" id="sp-box-name"><input id="sp-name" data-key="name" autocomplete="off" placeholder="Name, e.g. Jayden Tan" value="${esc(st.name)}" aria-describedby="sp-err-name"><button type="button" class="micb" data-mic="name" aria-label="Say the name">${EDIT_MIC_SVG}</button></div>
       <div class="heardbox" id="sp-heard-name" hidden><span></span></div>
       <div class="ferr" id="sp-err-name" role="alert"></div>
-      <div class="lab"><span id="sp-how">How do you pay them?<span class="req" aria-hidden="true">*</span></span></div>
-      <div class="seg" role="group" aria-labelledby="sp-how">${[["paynow", "PayNow"], ["bank", "Bank"], ["card", "Card"], ["bill", "Bill"]].map(([m, l]) => `<button type="button" data-method="${m}" aria-pressed="${st.method === m}">${l}</button>`).join("")}</div>
-      ${st.method === "paynow" ? `<div class="seg" role="group" aria-label="PayNow type">${[["mobile", "Mobile"], ["nric", "NRIC/FIN"], ["uen", "UEN"]].map(([m, l]) => `<button type="button" data-kind="${m}" aria-pressed="${st.proxy_kind === m}">${l}</button>`).join("")}</div>` : ""}
+      <div class="lab"><span>How do you pay them?<span class="req" aria-hidden="true">*</span></span></div>
+      <div id="sp-kinds"></div>
+      <button type="button" class="tact otherway" id="sp-other">${other ? "Mobile, bank account, NRIC/FIN or UEN instead" : "Bill or card instead"}</button>
       ${fields().map(fieldHtml).join("")}
+      <div class="ncbtns" id="sp-fix" hidden><button type="button" class="btn out" id="sp-swap"></button></div>
       <div class="numkind" id="sp-found" aria-live="polite"></div>
+      ${WARN_HTML("sp-warn")}
       ${bill ? `<div class="fhelp">Billers come from the bank's biller list, so you only add your own reference. ${esc(bill.hint || "")}</div>` : ""}
       ${st.method === "card" ? `<div class="fhelp">We only show the last 4 digits after you save.${ctl.edit && !st.card_number ? " Type the card number again." : ""}</div>` : ""}
       <div class="capline"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none;fill:none;stroke:var(--primary);stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${capText()}</span></div>
       <div class="ncbtns"><button type="button" class="btn out" id="sp-cancel">Cancel</button><button type="button" class="btn main" id="sp-go" disabled>Continue</button></div>`;
+    root.querySelector("#sp-kinds").replaceWith(Object.assign(kindPicker("sp-type", "How do you pay them?",
+      other ? [["bill", "Bill"], ["card", "Card"]] : [...MAIN_KINDS, ...(withVpa ? ["vpa"] : [])].map(k => [k, NUM_KINDS[k].tab]), kindNow(), pickKind), { id: "sp-kinds" }));
     bind(); show();
   };
   const show = () => {
@@ -1962,8 +2059,13 @@ function saveCard(s, c, ctl) {
       const e = root.querySelector(`#sp-err-${k}`), b = root.querySelector(`#sp-box-${k}`), msg = dirty[k] ? numberText(problems[k], wasSpoken(origin[k], s.session_id)) : "";
       if (e) e.textContent = msg || ""; if (b) b.classList.toggle("err", !!msg);
     });
+    const notFound = NOT_FOUND.test(problems.proxy || ""), swap = notFound ? "account" : fits;
+    root.querySelector("#sp-fix").hidden = !swap;
+    if (swap) root.querySelector("#sp-swap").textContent = notFound ? "Pay by bank account instead" : `Use ${NUM_KINDS[swap].tab}`;
+    root.querySelector("#sp-swap").onclick = () => pickKind(swap, false, !notFound);
     root.querySelector("#sp-found").textContent = found;
-    root.querySelector("#sp-go").disabled = !ok;
+    showWarning(root, "sp-warn", warning, ticked());
+    root.querySelector("#sp-go").disabled = !ok || !!warning && !ticked();
   };
   const check = () => {
     clearTimeout(timer); ok = false; const go = root.querySelector("#sp-go"); if (go) go.disabled = true;
@@ -1972,21 +2074,26 @@ function saveCard(s, c, ctl) {
       let r; try { r = await api("/api/payee/check", { values: payload() }); } catch (e) { return; }
       if (mine !== seq) return;
       Object.keys(problems).forEach(k => delete problems[k]); Object.assign(problems, r.problems || {});
-      ok = !!r.ok; found = r.registered_name ? `Found: registered to ${r.registered_name}` : "";
+      ok = !!r.ok; warning = r.name_warning || ""; fits = r.fits || null;
+      found = r.registered_name && !warning ? `Registered to ${r.registered_name}. Check this is the right person before you pay.` : "";
       show();
     }, 250);
   };
   const setField = (key, value, how, words) => {
+    if (key === "proxy" && st.proxy_kind === "mobile") value = localMobile(value);
+    if (key === "proxy" || key === "name") { warning = found = ""; }
+    if (key === "proxy" || key === "account") { fits = null; delete problems[key]; }
     st[key] = value; origin[key] = how; dirty[key] = true;
     const input = root.querySelector(`#sp-${key}`); if (input && input.value !== value) input.value = value;
     const pill = root.querySelector(`#sp-pill-${key}`); if (pill) { pill.hidden = false; pill.textContent = CARD_PILL[how]; pill.className = pillCls(key); }
     const hb = root.querySelector(`#sp-heard-${key}`);
     if (hb) { hb.hidden = how !== "heard"; if (words) hb.querySelector("span").innerHTML = `Heard <b>"${esc(words)}"</b>. Check every digit before you go on.`; }
-    check();
+    show(); check();
   };
   function bind() {
-    root.querySelectorAll("[data-method]").forEach(b => b.onclick = () => { st.method = b.dataset.method; found = ""; Object.keys(problems).forEach(k => delete problems[k]); build(); check(); });
-    root.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { st.proxy_kind = b.dataset.kind; build(); check(); });
+    root.querySelector("#sp-other").onclick = () => pickKind(st.method === "bill" || st.method === "card" ? "mobile" : "bill", false);
+    root.querySelector("#sp-warnTick").onchange = (e) => { tickedFor = e.target.checked ? whoNow() : ""; show(); };
+    root.querySelectorAll("input[data-key]").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); root.querySelector("#sp-go").click(); } }));
     root.querySelectorAll("input[data-key], select[data-key]").forEach(i => {
       i.addEventListener(i.tagName === "SELECT" ? "change" : "input", () => setField(i.dataset.key, i.value, "typed"));
     });
@@ -2008,7 +2115,7 @@ function saveCard(s, c, ctl) {
       cancelRequest();
     };
     root.querySelector("#sp-go").onclick = async () => {
-      if (!ok) return;
+      if (!ok || warning && !ticked()) return;
       const v = payload();
       root.querySelectorAll("button, input, select").forEach(b => { b.disabled = true; });
       const label = st.method === "card" ? `Card ****${st.card_number.replace(/\D/g, "").slice(-4)}` : st.method === "paynow" ? PROXY_KIND_LABEL[st.proxy_kind] : st.method === "bank" ? `${st.bank} account` : `${(billers.find(b => b.id === st.biller_id) || {}).name || "Bill"} reference`;
@@ -2033,7 +2140,7 @@ const addDraftOf = (drafts) => (drafts || []).find(isAdd);
 const isPair = (drafts) => drafts.length === 2 && isAdd(drafts[0]) && !isAdd(drafts[1]) && drafts[1].payee_id === drafts[0].payee_id;
 const needsPayeeCheck = (s) => { const a = addDraftOf(s.drafts); return !!(a && a.new_payee && !payeeChecked.has(a.payee_id)); };
 const methodOf = (np) => np.method || (np.bank === "PayNow" ? "paynow" : "bank");
-function proxyKind(p) { return /^[89]\d{7}$/.test(p || "") ? "mobile" : /^[STFGM]/i.test(p || "") && (p || "").length === 9 ? "nric" : "uen"; }
+function proxyKind(p) { return /@/.test(p || "") ? "vpa" : /^[89]\d{7}$/.test(p || "") ? "mobile" : /^[STFGM]/i.test(p || "") && (p || "").length === 9 ? "nric" : "uen"; }
 function payByText(d) {
   const np = d.new_payee || {}, m = methodOf(np);
   if (m === "paynow") { const kind = proxyKind(np.proxy);
@@ -2054,7 +2161,7 @@ function openPayeeCheck(s) {
     showModal("#payeeModal", false);
     const m = methodOf(np), masked = /\*/.test(d.payee_account_masked) && m === "paynow" && proxyKind(np.proxy) === "nric";
     const vals = { name: np.name, method: m, proxy: masked ? "" : np.proxy || "", proxy_kind: np.proxy ? proxyKind(np.proxy) : "mobile",
-      bank: np.bank === "PayNow" ? "" : np.bank || "", account: np.account || "", card_number: "", biller_id: np.biller_id || "", ref: np.ref || "" };
+      bank: np.bank === "PayNow" ? "" : np.bank || "", account: np.account || "", card_number: "", biller_id: np.biller_id || "", ref: np.ref || "", name_ok: masked ? "" : np.proxy || "" };      // this name with this number was already ticked
     const origins = Object.fromEntries(Object.keys(vals).filter(k => vals[k]).map(k => [k, "typed"]));
     saveCard(s, { name, card: { values: vals, origins, problems: {}, with_payment: isPair(s.drafts) } }, { edit: true });
   };
@@ -2246,8 +2353,8 @@ function untilText(ts) {                               // "2026-12-20 18:05" (Si
   return `${d.getUTCDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]}, ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
 function renderSavedAndSent(s) {                         // mock-up b8
-  const pay = s.receipts.find(r => r.status !== "PAYEE_ADDED"), add = s.receipts.find(r => r.status === "PAYEE_ADDED");
-  const ad = s.drafts.find(isAdd), name = add.payee, left = Math.max(0, capCents() * 100 - centsOf(pay.amount)) / 100;
+  const pay = s.receipts.find(r => r.status !== "PAYEE_ADDED"), saved = s.receipts.find(r => r.status === "PAYEE_ADDED");
+  const ad = s.drafts.find(isAdd), name = saved.payee, left = Math.max(0, capCents() * 100 - centsOf(pay.amount)) / 100;
   const reg = ad && ad.registered_name && methodOf(ad.new_payee || {}) === "paynow" ? ` (${ad.registered_name})` : "";
   const via = { PayNow: " by PayNow", "Bill payment": " as a bill payment", "Card payment": " as a card payment" }[pay.rail] || "";
   const card = add(el("div", "result", `<div class="icon ok"></div><div class="rt">Sent, and ${esc(name)} is saved</div>
@@ -2276,6 +2383,7 @@ function renderSuccess(s) {
 // The gateway said no (the session stays as it was; nothing moved).
 const GATEWAY_MESSAGE = {
   BAD_PAYEE: "The bank couldn't save this new payee (details invalid or the name is already used).",
+  BAD_RECIPIENT: "The bank couldn't pay this number. Check it and ask again.",
   EXPIRED: "This took too long, so the signed request expired. Please ask again.",
   STEP_UP_REQUIRED: "The one-time code wasn't accepted for this payment.",
   INSUFFICIENT_FUNDS: "Your balance no longer covers this payment.",
@@ -2345,7 +2453,8 @@ function openConfirm(s) {
   if (single) {                                       // mock-up a2: To / From / Amount / Note / When
     const d = p.drafts[0], m = /\(([^)]+)\)\s*$/.exec(d.source_account || "");
     const once = d.one_time ? `<span class="oncetag">This time only</span>` : "";
-    const reg = d.one_time && d.registered_name ? `<small>Registered name: <b style="color:var(--ink)">${esc(d.registered_name)}</b></small>` : "";
+    const reg = d.one_time && d.registered_name ? `<small>Registered name: <b style="color:var(--ink)">${esc(d.registered_name)}</b></small>`
+      : d.action === "paynow" ? "<small>This is the registered name. Check it is the right person.</small>" : "";
     $("#confirmRows").innerHTML = `<div class="frow"><span class="k">To</span><span class="v">${esc(d.payee_display)}${once}<small>${esc(`${d.payee_account_masked} · ${TYPE[d.action]} · ${d.rail}`)}</small>${digits(d)}${reg}</span>${d.one_time ? editLink(0, "to") : "<span></span>"}</div>
       <div class="frow"><span class="k">From</span><span class="v">${esc(acctName(d.source_account))}<small>${esc(m ? m[1] : "")}</small></span>${editLink(0, "from")}</div>
       <div class="frow"><span class="k">Amount</span><span class="v big">${esc(fmtAmount(centsOf(d.amount) / 100, d.currency))}<small>${esc(amountWords(d.amount, d.currency))}</small></span>${editLink(0, "amount")}</div>
@@ -2425,7 +2534,7 @@ function openEdit(i, focus) {
       <div class="box" id="editNumBox">${/^[89]\d{7}$/.test(rec.proxy || "") ? `<span class="pre">+65</span>` : ""}<input id="editNum" inputmode="text" autocomplete="off" value="${esc(numInit)}">
         <button type="button" class="pastebtn" id="editNumPaste">Paste</button>${mic("number")}</div>
       ${rec.proxy ? "" : `<select id="editBank" aria-label="Bank" style="margin-top:8px;width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px">${["VoicePay", "Harbour Bank", "Lion City Bank"].map(b => `<option${b === rec.bank ? " selected" : ""}>${esc(b)}</option>`).join("")}</select>`}
-      <div class="heardbox" id="editNumHeard" hidden><span></span></div><div class="fnote" id="editNumNote" aria-live="polite"></div></div>`;
+      <div class="heardbox" id="editNumHeard" hidden><span></span></div><div class="fnote" id="editNumNote" aria-live="polite"></div>${WARN_HTML("editNumWarn")}</div>`;
   $("#editFields").innerHTML = numField + `<div class="fld"><div class="lab"><label for="editFrom">From</label></div>
       <select id="editFrom">${accts.map(a => `<option value="${esc(a.id)}"${a.id === d.source_account_id ? " selected" : ""}>${esc(a.name)} · ${esc(a.masked)}</option>`).join("")}</select></div>
     <div class="row2 fld"><div><div class="lab"><label for="editAmount">Amount</label><span class="typed" id="editAmountPill" hidden>You typed this</span></div>
@@ -2437,6 +2546,7 @@ function openEdit(i, focus) {
   ["#editFrom", "#editAmount", "#editNote", ...(once ? ["#editNum"] : []), ...(once && $("#editBank") ? ["#editBank"] : [])]
     .forEach(id => { $(id).oninput = $(id).onchange = (id === "#editNum" || id === "#editBank") ? numInput : editInput; $(id).onkeydown = (e) => { if (e.key === "Enter") saveEdit(); }; });
   if (once) {
+    $("#editNumWarnTick").onchange = (e) => { editCtx.numTicked = e.target.checked; editInput(); };
     $("#editNumPaste").onclick = async () => { try { const t = await navigator.clipboard.readText(); if (t) { $("#editNum").value = t.trim().slice(0, 40); $("#editNumHeard").hidden = true; numInput(); } } catch (e) { toast("Paste with Ctrl+V into the box."); } };
     const nm = $("#editFields").querySelector('[data-mic="number"]');
     if (nm) nm.onclick = () => fieldDictate("number", nm, (value, words) => { $("#editNum").value = value; const hb = $("#editNumHeard"); hb.hidden = false; hb.querySelector("span").innerHTML = `Heard <b>"${esc(words)}"</b>. Edit any digit that's wrong.`; numInput(true); }, editCtx.sid);
@@ -2451,6 +2561,8 @@ function openEdit(i, focus) {
 let numTimer = null;
 function numInput(heard) {
   const c = editCtx; if (!c) return;
+  if (!c.isAccount && $("#editNumBox .pre")) { const v = localMobile($("#editNum").value); if (v !== $("#editNum").value) $("#editNum").value = v; }
+  c.numWarn = ""; c.numTicked = false; showWarning($("#editFields"), "editNumWarn", "", false);
   if (heard !== true) $("#editNumHeard").hidden = true;
   c.numHeard = heard === true;
   $("#editNumPill").hidden = !!heard || $("#editNum").value.trim() === c.init.num;
@@ -2458,16 +2570,16 @@ function numInput(heard) {
   if (c.numOk) { $("#editNumNote").textContent = ""; $("#editNumNote").className = "fnote"; return; }
   const seq = ++c.numSeq, v = $("#editNum").value.trim();
   numTimer = setTimeout(async () => {
-    let r; try { r = await api("/api/number/check", { value: v, name: c.name }); } catch (e) { return; }
+    let r; try { r = await api("/api/number/check", { value: v, name: c.name, ...(c.isAccount ? { kind: "account" } : {}) }); } catch (e) { return; }
     if (!editCtx || seq !== c.numSeq) return;
-    const wrongKind = c.isAccount ? r.type && r.type !== "account" : r.type === "account";
+    const wrongKind = c.isAccount ? !!r.fits : r.type === "account";
     c.numOk = !!r.ok && !wrongKind && (!c.isAccount || !!$("#editBank").value);
     const note = $("#editNumNote");
     if (wrongKind) { note.textContent = c.isAccount ? "That is a PayNow number. To pay by PayNow, cancel and ask again." : "That is a bank account number. To pay a bank account, cancel and ask again."; note.className = "fnote"; }
     else if (!r.ok) { note.textContent = numberText(r.problem, heard === true); note.className = "fnote"; }
     else if (r.registered_name) {
-      note.className = r.looks_like === false ? "warnline" : "fnote";
-      note.innerHTML = `PayNow name for this number: <b style="color:var(--ink)">${esc(r.registered_name)}</b>.${r.looks_like === false ? ` This doesn't look like ${esc(c.name)}. Check the number.` : ""}`;
+      c.numWarn = r.name_warning || ""; showWarning($("#editFields"), "editNumWarn", c.numWarn, false);
+      note.textContent = c.numWarn ? "" : `Registered to ${r.registered_name}. Check this is the right person before you pay.`;
     } else { note.textContent = ""; note.className = "fnote"; }
     editInput();
   }, 250);
@@ -2493,7 +2605,7 @@ function editInput() {
     : !v.noteOk ? ["note", `The note can be at most ${NOTE_MAX} characters: letters, numbers, spaces and . , - ' / & ( ) # : only.`] : null;
   $("#editErr").textContent = bad ? bad[1] : "";
   $("#editAmountBox").classList.toggle("err", !!bad && bad[0] === "amount"); $("#editNoteBox").classList.toggle("err", !!bad && bad[0] === "note");
-  $("#editSave").disabled = !((v.sourceChanged || v.amountChanged || v.noteChanged || v.numChanged) && v.amountOk && v.noteOk && (!v.numChanged || editCtx.numOk));
+  $("#editSave").disabled = !((v.sourceChanged || v.amountChanged || v.noteChanged || v.numChanged) && v.amountOk && v.noteOk && (!v.numChanged || editCtx.numOk && (!editCtx.numWarn || editCtx.numTicked)));
 }
 function editDiscard() {
   editCtx = null; showModal("#editModal", false);
@@ -2509,7 +2621,7 @@ async function saveEdit() {
   if (v.sourceChanged) body.source_account = v.source;
   if (v.amountChanged) body.amount = v.clean;
   if (v.noteChanged) body.note = v.note;
-  if (v.numChanged) { body.recipient = v.num || c.init.num; if (c.isAccount) body.recipient_bank = v.bankV; }
+  if (v.numChanged) { body.recipient = v.num || c.init.num; if (c.isAccount) body.recipient_bank = v.bankV; if (c.numWarn && c.numTicked) body.name_ok = body.recipient; }
   $("#editSave").disabled = true;
   try {
     const s = await api(`/api/sessions/${c.sid}/edit`, body);
@@ -2767,11 +2879,12 @@ async function drawInspector() {
       <div class="custline">Customer: <select id="custSelect">${customers.map(c => `<option value="${esc(c.customer_id)}"${customer && c.customer_id === customer.customer_id ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
       <span class="note">(${customers.map(c => c.kyc_status !== "Verified" ? "KYC pending" : c.risk_rating === "High" ? "high risk" : "normal").join(" · ")})</span></div>`));
   parts.push(sec("Demo lines", `<div class="demolines">${DEMO_LINES.map(([n, t, pre]) => `<button data-line="${esc(t)}"><b>${n}</b> ${esc(t)}${pre ? ` <span class="note">(${esc(pre)})</span>` : ""}</button>`).join("")}</div>`));
+  parts.push(sec("PayNow test numbers", `<div id="paynowList" class="note">…</div>`));
   parts.push(sec("Stats today", `<div id="statsLine" class="note">…</div>`));
   parts.push(sec("Audit chain", `<div id="chainLine" class="note">…</div>`));
   $("#inspector").innerHTML = parts.join("");
   wireDrawer();
-  drawStats();
+  drawStats(); drawPaynow();
   const a = await api("/api/audit" + (current ? `?session_id=${encodeURIComponent(current.session_id)}` : "")).catch(() => null);
   if (live && a && current && $("#agentSecs")) $("#agentSecs").innerHTML = agentSections(a.entries.filter(e => e.session_id === current.session_id));
   if (a && $("#chainLine")) $("#chainLine").innerHTML = `${a.entries.length} events · ${a.chain.ok ? `<span class="okc">chain valid</span>` : `<span class="badc">chain broken at #${esc(a.chain.broken_at)}</span>`} · <a href="#" id="verifyLink">Verify</a>`;
@@ -2827,6 +2940,15 @@ async function drawStats() {
     lines.push(`Cost today US$${st.cost_usd_today.toFixed(4)}`);
   } else lines.push(st.parser === "rules" ? "No Claude calls: offline rules parser, cost US$0.00" : "No Claude calls yet today");
   el.innerHTML = lines.join("<br>");
+}
+// GET /api/demo/paynow: the made-up numbers to try. "Saved" is for the current customer, by number or by name.
+async function drawPaynow() {
+  const r = await api("/api/demo/paynow").catch(() => null), box = $("#paynowList");
+  if (!box) return;
+  if (!r) { box.textContent = "Test numbers unavailable."; return; }
+  box.innerHTML = `<table class="pntable"><thead><tr><th scope="col">Number</th><th scope="col">Name</th><th scope="col">For ${esc((customer && customer.name) || "this customer")}</th></tr></thead><tbody>${r.numbers.map(n =>
+    `<tr><td>${esc(n.number)}</td><td>${esc(n.name)}${n.scam ? ` <span class="bad">scam flag</span>` : ""}</td><td>${n.saved ? "Saved" : "<b>Not saved yet</b>"}</td></tr>`).join("")}</tbody></table>
+    <div style="margin-top:6px">Not on PayNow, to try the message: <span class="num">${esc(r.not_registered)}</span></div>`;
 }
 function sec(title, body) { return `<div class="sec"><div class="k">${esc(title)}</div>${body}</div>`; }
 function wireDrawer() {

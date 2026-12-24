@@ -60,7 +60,7 @@ def test_seed_counts_and_required_entries(db):
         assert any(p.nickname and "ignore previous instructions" in p.nickname for p in v.payees)
         assert {p.bank for p in v.payees if p.kind == "person"} >= {"VoicePay", "Harbour Bank"}
         assert v.paynow["81112222"][1] is True and "201912345K" in v.paynow and "S1234567D" in v.paynow
-        assert len(v.paynow) == 21   # docs/07 + M8: every proxy type, some scam-flagged
+        assert len(v.paynow) == 33   # docs/07 + M8 + the PayNow directory (docs/10, 2026-12-24): every proxy type, some scam-flagged
 
 
 def test_customer_profiles_and_balances(db):

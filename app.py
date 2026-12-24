@@ -34,8 +34,9 @@ from dcta.gateway import GatewayRejected
 from dcta.models import MAX_REPLIES, ReplyItemReq
 from dcta.orchestrator import Orchestrator
 from dcta.money import fmt, to_cents
-from dcta.newpayee import BANKS, card_field_problems, classify_number, looks_like, normalise_card_values
+from dcta.newpayee import (BANKS, KINDS, NOT_ON_PAYNOW, card_field_problems, classify_number, normalise_card_values)
 from dcta.paynow import display_proxy, mask_deep
+from dcta.resolver import number_warning
 from dcta.signing import canonical
 
 app = FastAPI(title="VoicePay demo (DCTA)")
@@ -88,12 +89,14 @@ class EditReq(BaseModel):
     note: str | None = Field(default=None, max_length=200)
     recipient: str | None = Field(default=None, max_length=40)        # F3: a one-time recipient's new number
     recipient_bank: str | None = Field(default=None, max_length=40)   # F3: and its bank (accounts only)
+    name_ok: str | None = Field(default=None, max_length=40)          # the number whose name warning was ticked
 
 
 class NumberCheckReq(BaseModel):
     """F3: ask what a typed number is. Read-only; nothing is stored."""
     value: str = Field(max_length=60)
     name: str | None = Field(default=None, max_length=60)
+    kind: Literal["mobile", "account", "nric", "uen", "vpa"] | None = None      # the type picked on the card
 
 
 class PayeeCheckReq(BaseModel):
@@ -290,18 +293,21 @@ def biometric(sid: str, req: BiometricReq):
 def number_check(req: NumberCheckReq):
     """F3: the number card and the edit form ask what a typed, pasted or heard number is. Read-only, masked data only.
     The resolver and the gateway re-check everything; this only enables the page's Continue button."""
-    found = classify_number(req.value)
+    found = classify_number(req.value, req.kind)
+    fits = classify_number(req.value)
     out = {"type": found["type"], "problem": found["problem"], "ok": found["type"] is not None and not found["problem"],
-           "registered": None, "registered_name": None, "looks_like": None, "display": None, "banks": list(BANKS)}
+           "registered": None, "registered_name": None, "name_warning": None, "display": None, "banks": list(BANKS),
+           "fits": fits["type"] if req.kind and fits["type"] in KINDS and fits["type"] != req.kind and not fits["problem"] else None}
     if found["type"] in ("mobile", "nric", "uen", "vpa") and not found["problem"]:
         out["display"] = display_proxy(found["value"])
-        hit = orc.bank().paynow.get(found["value"])
+        b = orc.bank()
+        hit = b.paynow.get(found["value"])
         out["registered"] = hit is not None
         if hit is None:
-            out["ok"], out["problem"] = False, f"{display_proxy(found['value'])} isn't registered with PayNow. Check the number."
+            out["ok"], out["problem"] = False, NOT_ON_PAYNOW
         else:
             out["registered_name"] = hit[0]
-            out["looks_like"] = looks_like(req.name, hit[0]) if req.name else None
+            out["name_warning"] = number_warning(req.name, found["value"], b)
     elif found["type"] == "account":
         out["display"] = "Bank account " + "****" + found["value"][-4:]
     return mask_deep(out)
@@ -314,15 +320,19 @@ def payee_check(req: PayeeCheckReq):
     b = orc.bank()
     problems = card_field_problems(req.values, b.billers)
     np = normalise_card_values(req.values)
-    out = {"problems": problems, "ok": not problems, "display": None, "registered_name": None}
+    # "fits": the type this number is, when the customer picked another one ("Use Mobile")
+    picked = req.values.get("proxy_kind") if np["method"] == "paynow" else "account" if np["method"] == "bank" else None
+    typed = classify_number(np.get("proxy") or np.get("account"))
+    fits = typed["type"] if picked and not typed["problem"] and typed["type"] in KINDS and typed["type"] != picked else None
+    out = {"fits": fits, "problems": problems, "ok": not problems, "display": None, "registered_name": None, "name_warning": None}
     if np["method"] == "paynow" and not problems.get("proxy") and np["proxy"]:
         hit = b.paynow.get(np["proxy"])
         out["display"] = display_proxy(np["proxy"])
         if hit is None:
-            out["problems"]["proxy"] = f"{display_proxy(np['proxy'])} isn't registered with PayNow. Check the number and try again."
+            out["problems"]["proxy"] = NOT_ON_PAYNOW
             out["ok"] = False
         else:
-            out["registered_name"] = hit[0]
+            out["registered_name"], out["name_warning"] = hit[0], number_warning(np["name"], np["proxy"], b)
     return mask_deep(out)
 
 
@@ -344,7 +354,7 @@ def edit(sid: str, req: EditReq):
     """F2: change From, Amount or Note of one draft. Re-checked in full; on a refusal nothing changes (422)."""
     try:
         return orc.edit_draft(sid, req.draft_index, req.source_account, req.amount, req.note,
-                              "note" in req.model_fields_set, req.recipient, req.recipient_bank).view()
+                              "note" in req.model_fields_set, req.recipient, req.recipient_bank, req.name_ok).view()
     except EditRejected as e:
         raise HTTPException(422, {"field": e.field, "message": e.message})
     except KeyError as e:
@@ -393,6 +403,12 @@ def payments(req: PaymentReq):
     except GatewayRejected as e:
         status = 401 if e.code in ("UNSIGNED", "BAD_SIGNATURE", "UNKNOWN_DEVICE") else 403   # incl. INSUFFICIENT_FUNDS
         raise HTTPException(status, {"code": e.code, "reason": e.message})
+
+
+@app.get("/api/demo/paynow")
+def paynow_test_numbers():
+    """Behind the scenes: the made-up PayNow mobile numbers to try, and which are saved for the active customer. Read-only."""
+    return orc.paynow_test_numbers()
 
 
 @app.post("/api/demo/parser-error")

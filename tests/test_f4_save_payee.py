@@ -178,7 +178,7 @@ def test_card_with_problems_asks_again_with_messages(orc):
 def test_unregistered_paynow_number_on_the_card_is_refused(orc):
     s = to_card(orc)
     s = orc.answer(s.session_id, {"c0-savecard": json.dumps({**MOBILE, "proxy": "91234568"})})
-    assert "isn't registered with PayNow" in s.clarifications[0].card["problems"]["proxy"]
+    assert "couldn't find this number on PayNow" in s.clarifications[0].card["problems"]["proxy"]
 
 
 def test_saved_name_is_refused_on_the_card(orc):
@@ -437,10 +437,10 @@ def test_edit_new_payee_rebuilds_the_pair_and_resets_the_tries(orc, device):
     s = save_and_pay(orc, MOBILE)
     old = s.payload_canonical
     orc.record_biometric(s.session_id, False, device.device_id)
-    s = orc.edit_new_payee(s.session_id, {**MOBILE, "name": "Jay Tan"})
+    s = orc.edit_new_payee(s.session_id, {**MOBILE, "name": "Jay Ng"})
     assert s.state == SessionState.AWAITING_CONFIRMATION, (s.message, s.freeze_reasons, s.failed_checks)
     assert s.payload_canonical != old and s.bio_failures == 0
-    assert [d.payee_display for d in s.drafts] == ["Jay Tan", "Jay Tan"] and s.drafts[0].payee_id == s.drafts[1].payee_id
+    assert [d.payee_display for d in s.drafts] == ["Jay Ng", "Jay Ng"] and s.drafts[0].payee_id == s.drafts[1].payee_id
     with pytest.raises(GatewayRejected) as e:
         submit(orc, device, s, approve(orc, s), pc=old)
     assert e.value.code in ("NOT_VALIDATED", "STEP_UP_REQUIRED", "BAD_SIGNATURE")

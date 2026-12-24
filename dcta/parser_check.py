@@ -404,9 +404,10 @@ def to_intents(state: FlowState, bank: BankView) -> list[CheckedIntent]:
 def _number_fields(p: ParserPayment, check_: _Check, bank: BankView) -> tuple[dict, str]:
     """Checks 7 and 8: a number is used only if it is well formed, and registered or an account number. One said in words is used
     only if the customer saw its digits on a button and chose it. Otherwise the card opens with it."""
-    raw, read = p.number_said, read_number(p.number_said)
+    raw = p.number_said
     said = None if is_card_number(raw) else raw
     chosen = p.action == "pay" and any(same_number(raw, v) for v in check_._who(p).allowed)
+    read = read_number(raw, chosen or bool(p.bank_said))
     problem = number_problem(read, bank)
     bill_number = p.payee.kind in ("bill", "card") and read.type == "account" and not chosen     # GUESS: it is the bill's own number
     if problem or bill_number or read.spoken and not chosen:

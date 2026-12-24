@@ -12,9 +12,10 @@ from typing import Any
 
 from .bank import BankView
 from .lookup import list_my_accounts, lookup_paynow, search_payees
-from .models import AnswerTurn, ParsedIntent, ParseResult
+from .models import AnswerTurn, ParsedIntent, ParseResult, SpokenIntent
 from .newpayee import ACCOUNT_RE, BANKS, bank_in, clean_name, find_accounts, name_problem
-from .numbers import NUMBER_WORDS, blank_proxies, extract_amount_spans, extract_amounts, extract_proxies
+from .numbers import (NUMBER_WORDS, blank_proxies, extract_amount_spans, extract_amounts, extract_proxies, normalise_proxy,
+                      write_said_numbers)
 
 
 # ---------- errors (each maps to one customer message in the orchestrator) ----------
@@ -100,10 +101,24 @@ class RuleParser:
 
     def parse(self, transcript: str, bank: BankView, turns: Sequence[AnswerTurn] = ()) -> ParseResult:
         self.last_trace = []
-        result = self._parse_clauses(transcript, bank)
+        text, said = write_said_numbers(transcript)
+        result = self._parse_clauses(text, bank)
         for turn in turns:
-            result = self._apply_turn(result, turn, bank)
-        return result
+            answer, more = write_said_numbers(turn.text)
+            result, said = self._apply_turn(result, turn.model_copy(update={"text": answer}), bank), said + more
+        return self._to_check(result, {normalise_proxy(d) for d in said})
+
+    @staticmethod
+    def _to_check(result: ParseResult, said: set[str]) -> ParseResult:
+        """A number said one digit at a time is easy to mishear, so it is never used as it is: it goes into the card."""
+        intents: list[ParsedIntent] = []
+        for it in result.intents:
+            number = it.paynow_proxy or it.new_payee_account
+            if number in said:
+                fields = {**it.model_dump(), "paynow_proxy": None, "new_payee_account": None, "number_prefill": number}
+                it = SpokenIntent(**fields)
+            intents.append(it)
+        return result.model_copy(update={"intents": intents})
 
     def _call(self, tool: str, fn, bank: BankView, **kw) -> dict:
         out = fn(bank, **kw)
@@ -251,9 +266,10 @@ class RuleParser:
 
         if proxies or re.search(r"\bpay\s?now\b", body, re.I):
             action, payee_name = "paynow", ""
-            if proxies:       # F3: "send Jayden 50 to 9123 4567": keep the name unless it is someone saved
+            if proxies:       # F3: "send Jayden 50 to 9123 4567": keep the name, to compare it with the registered one
                 name = self._name_near_number(body)
-                if name and not self._match(name, [(a.aliases, "a") for a in accounts] + [(p.aliases, p.kind) for p in payees]):
+                match = self._match(name, [(a.aliases, "a") for a in accounts] + [(p.aliases, p.kind) for p in payees]) if name else None
+                if name and (match is None or match[1] == "person"):
                     payee_name = name
         else:
             own = self._match(body, [(a.aliases, "account") for a in accounts])
@@ -335,7 +351,7 @@ class RuleParser:
     def _turn_update(self, intent: ParsedIntent, turn: AnswerTurn, bank: BankView) -> dict:
         text = turn.text.strip()
         if turn.field in ("payee", "pay_number"):
-            return self._payee_update(intent, text, bank)
+            return self._payee_update(intent, text, bank, turn.field)
         if turn.field == "new_payee":
             return self._new_payee_update(turn, text, bank)
         if turn.field == "source":
@@ -366,13 +382,15 @@ class RuleParser:
             update["new_payee_bank"] = b
         return update
 
-    def _payee_update(self, intent: ParsedIntent, text: str, bank: BankView) -> dict:
+    def _payee_update(self, intent: ParsedIntent, text: str, bank: BankView, turn_field: str = "payee") -> dict:
         proxies = extract_proxies(text)
         if intent.action == "paynow" or (proxies and intent.action == "payee_transfer"):
             # A PayNow number for a PayNow question, or for an unknown payee ("Pay by PayNow", or just the number)
             if proxies:
                 self._call("lookup_paynow", lookup_paynow, bank, proxy=proxies[0])
-                return {"action": "paynow", "paynow_proxy": proxies[0]}
+                return {"action": "paynow", "paynow_proxy": proxies[0], "new_payee_account": None}
+            if turn_field == "pay_number" and (accts := find_accounts(text)):       # the number card without a name
+                return {"paynow_proxy": None, "new_payee_account": accts[0], "new_payee_bank": bank_in(text)}
             return {}
         if intent.action == "payee_transfer" and intent.payee_name and not proxies and (accts := find_accounts(text)):
             # F3: a bank account number typed for an unsaved person ("jayden" asked for a number)

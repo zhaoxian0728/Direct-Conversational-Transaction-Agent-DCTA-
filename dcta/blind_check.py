@@ -17,7 +17,7 @@ from .bank import BankView
 from .models import TransactionDraft
 from .money import to_cents
 from .newpayee import ACCOUNT_RE, account_digits, bank_in, card_values_from_words, find_accounts, method_of
-from .numbers import blank_proxies, extract_amount_spans, extract_proxies, normalise_proxy, show_amount
+from .numbers import blank_proxies, blank_said_numbers, extract_amount_spans, extract_proxies, normalise_proxy, show_amount
 
 FAIL_MESSAGE = "I couldn't double-check this; please try again."
 
@@ -105,6 +105,8 @@ class OfflineBlindChecker:
 
     def check(self, transcript: str, answers: Sequence[str] = ()) -> BlindRun:
         items: list[BlindItem] = []
+        # A number said digit by digit is no amount. It is never paid as heard: the digits come back typed, from the card.
+        transcript, answers = blank_said_numbers(transcript), [blank_said_numbers(a) for a in answers]
         clauses = [c or "" for c in _SPLIT.split(transcript)]
         k = 0
         while k < len(clauses):
@@ -270,7 +272,8 @@ def _payee_ok(item: BlindItem, d: TransactionDraft, bank: BankView) -> bool:
     if d.action == "account_transfer":     # F3: the name, the account number and the bank, all from the customer
         said = f"{item.payee_words} {item.account_words or ''}"
         rec = d.recipient or {}
-        return (_names_in(item.payee_words, [d.payee_display]) and bool(rec.get("account"))
+        named = d.payee_display == d.payee_account_masked or _names_in(item.payee_words, [d.payee_display])     # no name was given
+        return (named and bool(rec.get("account"))
                 and account_digits(rec["account"]) in re.sub(r"\D", "", said) and bank_in(said) == rec.get("bank"))
     if d.action == "paynow":
         proxy = d.payee_id.removeprefix("PN-")

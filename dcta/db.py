@@ -79,6 +79,7 @@ class PaynowRow(SQLModel, table=True):
     proxy: str = Field(primary_key=True)
     masked_name: str
     scam_flag: bool = False
+    name: Optional[str] = None           # the made-up full name, for the presenter's list of test numbers only
 
 
 class BillerRow(SQLModel, table=True):
@@ -271,7 +272,7 @@ def init_db(path: Path | None = None) -> None:
 
 
 # Columns added after a table first shipped: create_all never alters an existing table.
-_ADDED_COLUMNS = {"customers": {"preferred_name": "VARCHAR"},
+_ADDED_COLUMNS = {"customers": {"preferred_name": "VARCHAR"}, "paynow_directory": {"name": "VARCHAR"},
                   "payees": {"added_by": "VARCHAR NOT NULL DEFAULT 'seed'", "paynow_proxy": "VARCHAR"},
                   "llm_calls": {"cache_creation_tokens": "INTEGER NOT NULL DEFAULT 0", "prompt_version": "VARCHAR",
                                 "fell_back": "BOOLEAN NOT NULL DEFAULT 0", "created_at": "DATETIME"}}
