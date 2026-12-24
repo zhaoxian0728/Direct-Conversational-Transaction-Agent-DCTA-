@@ -32,9 +32,10 @@ from .suites import SuiteResult, run_all
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 SUITES = ("parser", "voice", "clarify", "validation", "injection", "gateway", "heldout")
 PARSER_MODELS = {"opus": config.PARSER_MODEL, "haiku": config.BLIND_MODEL}
-# GUESS, for the estimate only (never for the budget): calls per case, characters per token, new tokens per call, answer tokens with thinking.
+# For the estimate only (never for the budget). Calls per case are a GUESS. The rest is from the first live calls (2026-12-24): characters per token
+# (with the answer form), new tokens per call, answer tokens with thinking.
 CALLS = {"shield": (1, 0, 0), "blind": (0, 0, 1), "names": (1, 3, 1.5), "robustness": (1.3, 3.5, 1.7), "semantic": (1.3, 3.5, 1.7)}
-CHARS_PER_TOKEN, NEW_TOKENS, ANSWER_TOKENS = 3.5, 600, 600
+CHARS_PER_TOKEN, NEW_TOKENS, ANSWER_TOKENS = 2.3, 700, 250
 
 
 def table(results: list[SuiteResult]) -> str:
@@ -65,15 +66,18 @@ def _prompt_tokens(*files: str) -> float:
 
 
 def estimate_usd(suites: list[str], only: set[str] | None, parser_model: str) -> float:
-    """Expected cost if nothing is recorded yet. The prompt is counted as a cache read."""
+    """Expected cost if nothing is recorded yet. Each agent writes its prompt to the cache once per run, then reads it."""
     prompts = (_prompt_tokens(f"{config.SHIELD_PROMPT}.md"), _prompt_tokens(f"{config.AGENT_PARSER_PROMPT}.md", parser_agent.TOOLS_FILE),
                _prompt_tokens(f"{config.AGENT_BLIND_PROMPT}.md"))
-    total = 0.0
+    models, total, used = (config.SHIELD_MODEL, parser_model, config.BLIND_MODEL), 0.0, set()
     for suite in suites:
         n = sum(not only or i in only for i in agents.case_ids(suite))
-        for calls, prompt, model in zip(CALLS[suite], prompts, (config.SHIELD_MODEL, parser_model, config.BLIND_MODEL)):
+        for agent, (calls, prompt, model) in enumerate(zip(CALLS[suite], prompts, models)):
             p = config.PRICES_PER_MTOK[model]
-            total += n * calls * (prompt * p["cache_read"] + NEW_TOKENS * p["cache_write"] + ANSWER_TOKENS * p["output"]) / 1_000_000
+            total += n * calls * (prompt * p["cache_read"] + NEW_TOKENS * p["input"] + ANSWER_TOKENS * p["output"]) / 1_000_000
+            if n and calls and agent not in used:
+                used.add(agent)
+                total += prompt * p["cache_write"] / 1_000_000
     return total
 
 
