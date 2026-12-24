@@ -372,3 +372,7 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Phase L, owner, 2026-12-24) `shield_v3`: changing or taking back their own payment is a payment detail. `blind_v6`: a tap on an amount is not a payee, PayNow is
   not a bank, quotes are unbroken runs of the customer's words, a reply belongs to what its question asked, an unknown name is no reason for "unsupported".
 - (Phase L, owner, 2026-12-24) No more prompt rounds on Haiku after the re-run of these two. What still fails is listed in docs/08.
+- (Phase L, owner, 2026-12-24) The prompt fixes ran before the Opus step, so that shield and blind check misses did not spoil the dearer cases. The cost of the browser
+  checks was watched by hand; the app has no spending limit of its own. The browser checks were stopped after 7 of 15.
+- (Phase L, owner, 2026-12-24) `DCTA_PARSER=rules` stays the default; live mode is switched on in `.env`. Why: the app has no spending limit, two 90% marks were
+  just missed (blind check 88.9%, hard cases on Opus 87.5%), and speech has not run live with v3. Decide again once there is a daily spending limit.
