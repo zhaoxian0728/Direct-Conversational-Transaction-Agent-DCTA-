@@ -227,7 +227,7 @@ flowchart LR
 | Agent backend | Python, FastAPI, Pydantic | Runs the agents in order, checks their answers, sends live progress |
 | Agents | Claude Opus 5.5 (parser), Claude Haiku 5.5 (shield, validation) | Understand the request and check each other |
 | Speech | Deepgram Nova-3 over WebSocket | Turns speech into text, with your payees' names as hints |
-| Gateway | Python, ECDSA P-256 signatures | Verifies and carries out payments in one database transaction |
+| Gateway | Python, digital signatures | Verifies and carries out payments in one database transaction |
 | Database | SQLite, SQLModel | Accounts, payees, payments, drafts and the audit log |
 
 ### Security guarantees
