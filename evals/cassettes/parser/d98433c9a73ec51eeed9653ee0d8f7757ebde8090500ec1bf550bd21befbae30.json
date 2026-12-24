@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1928,
+ "response": {
+  "id": "msg_011CiLAwZWFtNKMgwJMNhcPN",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQStQYKEAgkGAI4AUIIdGhpbmtpbmcSDCYtB3sVLBR/o420xxoM5VfogyZLTrj83j0TIjDdV8u/EhBCOxLHcl8tnATFZGR6zoADXCMM18PtJjICmxZzwBVrDWur/pd4XCIbsRwq0gV5xSSnWr80WED9wpjUcnIP80VnBmLo8CEhkh+ZfYIkfzNg4OUNQBn7EHU2hLU2jxKIlY4Oxkh2+k93n5hyra9TJJwNY48m7N3CLV3RFaWfIqYM4PSvLP+I/4bam9gv6kDJJHxsOgbgC1us3O2GVXWblt65Ec1ct3EMmbRv7/tdqgnFAPL3uUeU9qi3I0RVisrBKm8LM/cMFyWeKG9pDcSA9OgtlmbaCCyKqhQSU16nLBU6BFNeXkw6PIKNTTYBApQ3IX86rFzanOcvqylk1pUzXAP7x2Yytrl8bvIgkgtVBH8j4ARBgyBCXz98ii4TMwQWI5hneQ1RCgf6+NkfajoPP2nKOlEo7lUZMDwikzcIVRfORYKfjM6uIse30uh68SPwNfhhBFNSQQfmJhKLCowAe4jKeik87+ZA/z9mG7tHbPiVWrwV7etkARJyPig1xYwJHqO7xjW5LYJp02epF+ovv0iWuOQCsw8KD27wnodpZ66qTGGpi0pcGIi6Y52lTpINwuBnp3YFgaF5TmXu8pjjgNk+OqnUUMrTZseYB+6pox0y3ySbIjHW7K35X5CcMZXeIZYSehTmgTfoidXuu0JpI3CYr8YzgqS7rUCreAs+lUMpl0QoUeA0gfIeSxxZdhP32Uyeoi8yU67rQ1xfZpjDtVifCzi/QnfZ5sGzyzQa0C4Mr5mfN+46E2BxcBqfdTemlYMMq687SlFXtPgcfSfrwsdmxEtoITeHTlT0cYFjGlVgeos0TDfsHkoU8rc87bklHDfMGnzNNBNC8d3GxC3hFveJlv+ikgKs5S80yrXlUTyJpviwPDxPgDK/6oXJSL2V+kKXOlnKgmxFbrknSBK/O2ojRAJ5fog7tq9ETJe2hC0B1EJJqT7c7NtkgpaQ/3DFZp9F+to9iQYeIisd3Yh8yEwHVgXSzoqabqw/sjj9shQYNvUVpgmF3nf0QUSnXe5GfhgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01BLCFWsnUesSnAZ3tkbrDAt",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Which of your accounts should the 300 go into?",
+       "options": [
+        {
+         "kind": "account",
+         "value": "A-SAVE"
+        },
+        {
+         "kind": "account",
+         "value": "A-MULTI"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 402,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 402,
+     "model": null,
+     "output_tokens": 168,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 168,
+   "output_tokens_details": {
+    "thinking_tokens": 41
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

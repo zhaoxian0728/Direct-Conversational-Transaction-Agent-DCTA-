@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2078,
+ "response": {
+  "id": "msg_011CiLAwzxhnbSj8EASqcAVs",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSzQYKEAgkGAI4AUIIdGhpbmtpbmcSDEqBZRwxpHGBCw3LXhoMPiFqoItuugcAqyY4IjDr/WDv7HYU2XFFCfH6eYLtmN2Ef/MlRxJv1qQEExRSrpTDdcJaWd4G0bra62+jEe0q6gXVahNBK6C6ciUrJjiM7ZyRFxct5U2/3HBHmhM441jjTNMKJJprCyYqfukba5g4sAgjFAgNBCaTZcG+BI1vDJYIIHakvcPxGc7m8I14GGBZivk/lKh3SlRPYy5T62pySMmHZNjhyaQQznotgFK0lJah/Qn66GThAmP2Cbsz4eKYUc8lGxuxRpP7ay7+HVY2q+/nA/ywD9QdfWVSAoV/J+pcROL6plIdvRzRmyxsylZHOK8yvf9AmR6ndLrnJVM/oHDMiC+zIl3uOrSU3n9ScLCpK6tqRGAHCzCbqEBMLxuTkFfOOg/6vN0N4BZ8OqZMMlDV9cGNq2hE1iMogvNDZZhXnaALDA4YLqjt4m8tZ4RMikb3bJvsHCwatxasUnGWKZifhgkU58XskgwP2+EJnGRowWaBLurPNmvQ5L3hBV7tp4ZCHLTQ5ohZ+NY6kVAivX5CZve+8IIaV+rCk9WjROiRIW9iIilm6kGjv1TzIrBrACCp+bF4rZVa8yRvYoCe8NiN83ZIgvDoL7I6fcr9vrfMiJTpCJeCAQWI7bP8Gpou5q81RzOPwmmvpdEXZxjMtY+20ssDul3AXF7snB+HyFKGWVYktHLaFtWnNHdd0gysxWbTKrLPpkFwHY8TdPOaUKnSwb9Y2hCu/mgqHkP5fj4FhaANm2Bz0qGjNgeD46eURghaNhi3krCpmO1PbhxolJ2INtlCZ2HtSXkRoa5RIqCWPQnzuh0Bjk+sI9t8yW2ezsZuNePHHkjqyjWscbtgkb6RpmkqrWZI7l/3i9Jwf/TnENFfT8UI0G3S6VVXqbWRFWOFpe/i/8QCMqSRfC+MNJtGEJBHVW/vt6ogf0c3Kcyatl6Dk6yh9/+a9ptwjcc0gfD3pcHPe+1vqHL518a+h0kCelM5X2OR39sDS+kjaRn7doqjfr82lgauREBGECrJ5nUyVyHBo0ymAKGkOu9iLK890SpZ6oMI41YAG86quXaL6n33AsN3ouUK8xgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01XeWETXcRTCSQMMdT7vTYzo",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "By the utilities people, do you mean your SP Group bill for the $105?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-SP"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1141,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1141,
+     "model": null,
+     "output_tokens": 189,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 189,
+   "output_tokens_details": {
+    "thinking_tokens": 79
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

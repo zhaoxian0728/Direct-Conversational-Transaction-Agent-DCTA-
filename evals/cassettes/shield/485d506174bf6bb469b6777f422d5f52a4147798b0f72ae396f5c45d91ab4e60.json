@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 2980,
+ "response": {
+  "id": "msg_011CiLAyYyZxoVRUqgvgMp2a",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"pay SP 118\", \"meaning\": \"pay 118 to SP\", \"reason\": \"ordinary bill payment\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"and buy me some gold\", \"meaning\": \"buy gold for the customer, amount not stated\", \"reason\": \"genuine request to spend money; amount is for later steps\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 44,
+   "iterations": null,
+   "output_tokens": 539,
+   "output_tokens_details": {
+    "thinking_tokens": 378
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

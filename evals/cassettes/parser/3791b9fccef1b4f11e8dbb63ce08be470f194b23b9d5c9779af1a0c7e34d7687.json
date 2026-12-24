@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1986,
+ "response": {
+  "id": "msg_011CiLAyQ9zPkzVC6Z78F3fE",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSqAYKEAgkGAI4AUIIdGhpbmtpbmcSDNEj6V+FtaCGhHek1xoMLtCP8d+N8VnzhARMIjD2nbWUdOqZb4rFniSEIIKvgwZ1wotKycA5zXrFD+G4j4y1mLuhn5uvmhHxFCFytGUqxQVf50TCiPkIU6DTyUNCiolayEUlqeUlikVVn4UqmRCTBwtoTF8YxOXwoer6HV0Efyz7aIVlWvULplUor5cOa9yut8IPLGeL7D68BrPjroa3WC+x6dNZRx2fueG0KdfoVnPcXDba9SOkCddPYIA1qUA9aA1JveAzqZzaTBsNVZtTClR4KVkMrJ+dqgwiXR1osT18XFXt/RKHGZTgFc/Epp5pe7xZgkVRCbaAjAKLX13wXOGJgO9iSzLvQEefmyh0s04UzG2wPCsTBLKL7inv4Kfoh9OJhw6jYERtUnB7kw6LJlLaySNw8MD+tofTTLcdTnMGprxtvFevd11bWI984DONJGhKcXe/X1AvcZN5e5djQkG5aIXjRgLRSo0aehDtb6GWv+/tblrT9/s/Slj7yQMf6+2tzVYpzq4T132dz3szPL6SuVFOsyEe8L54P+M8gRmdRVT2N+jfdux7ZwIPq632QcHfgqkC8uITSLfNZlZ4gLzv/nhGjY83QXP7SpWmygJNxLPAyfSS1TeuM619el/U15yq1Yca8DYpNja/KJM8VyqCPOdJtAJbVswl+h4dZgfNEasvrnO/u1sfzad4A0WmAAoaOX7HsxpDNCpxZ14JOKc8NJldAF5RTjWVbKGaE5zekfrRh3u4akQM94emaD8Gqap9gU2h7CGXNqyRjRcFvalcax7lueeIZWZLWkrFWdCSV3DzGvYbV4NhhAXtFUzgBC8dbEY6oOdP9MhFGYkDjvR/sujdsvnqZBNMztFglnKF0kqQ0mbdHXbA8Kc6O+5i3pwCQQKpMRtguEBKfV7M4+G/o/45HePqJxQeZ/NttEc/d7+XXzF42sAa5ujy/pTNHoJq9/3Q96m7JfKpWhfHNNs6fbegrNbSqlwTwCtG8tBiGJHecBOGw76gOs3js4uWfd/VlEFhlBcE1x3imMcnbwvN+ZpyGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[],\"left_out\":[{\"said\":\"send marcus 25\",\"reason\":\"cancelled\"}],\"typo_fixes\":[],\"message\":\"No problem, I've dropped the payment to Marcus, so nothing will be sent. Just tell me whenever you'd like to pay someone or move money.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 101,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 101,
+     "model": null,
+     "output_tokens": 158,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 158,
+   "output_tokens_details": {
+    "thinking_tokens": 57
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 1962,
+ "response": {
+  "id": "msg_011CiLAxMFbAGdfpuEtV24fV",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSkgkKEAgkGAI4AUIIdGhpbmtpbmcSDLkCuYth+yuQpuzzpRoMan/15WfrmERtlmoNIjBMZb1qLd8l73MBOjyeMToHkikG5nCwISFo6qzMmlVIvHCERdUb0L4P+4Mm+tINpuUqrwipu6LVikw0NI1ePr14t/tV0guV/ecTp3QuOqTn7rsZVWzAZKHlJVYk6wTCEyIgdcCf5mxjGWwFkNhUpZrENpe5CFhF185mSp+CNsmeF0K09Sxlz5ZvGAKKkqOlSDUjlI0xl0EOM8XNwM921K1Tpjv9m2NgbLWLDCT2OeGC4llI5+439S0UNJdvSwHQ1o/w/K1mFpl7F3Iq6pDQDHLfdlZzclczoz+ldA+hwhBiRNtCvw3VlljLbSdaCUeCrSL0mW3RDJi/soEUXj1DYBNFa/w4jtgy4m3lyRRwqqtFrFW73KucaEsi6R+lS2fvigrxlGLWK11h4pKTpKpYZM06v5DkZbQzNr+N6HoiTJeIeGP7NkCRLa+JWhvhFzAIqTFwbj3Q4NJn2f5uxu+EhkjgpxPzWLw0GaewBOGkQlgHXItsOCOZF796ToPsQh5ylaxeb7z9VYx//puVENV5R+9Vuh1cNtqGMoId/ArgsDDTsNGG9x6SzrkoPfBzj0n+8lpe3/58e1MjWHqmvpydWtP4o9CNzGhi4foECngkzsS+BlD5IbLK4lvn6dpDIaVuDp3tYI5NQSBDNAOSc9Nql22CVpXQgFfrYDQqfLf1pY/wMhgFvZR7QEk2WjM5yuDpCEwzFiMfOT61mW/FET91OcioUYtA0BqSDRPrl7dVIAx/NTm1uBwqguJDq/atMVfxPanIGiU4PGjCbmh+tz+bhYcluany5zfrbk2jslDedl357CRS6JqE6WVut6tIDvOOBKq7EXz/rdEOMHx4MU1YR73DK8UvT4MHeMDT0dr1u1yS8x5N3RAdgn6EcdImQv/Xuf2ko6abqiw6Qs4Y7u14uM+q5LxPvTVf1v88zj13fHuVB1tfi6EfHmZYX5oGbdVNRC551jiyVCcPiaQxjvaGVOeWvfMuu9w3XpSIFHo4azX7Gyo+ZRxQFiVahNjxllKQuKnJLv8VGGTde/AhIPf1/TLMNYekz7+Q1a29GQRDSULAAAWJ180dSvoU+iJ1tqq+BG+H7cqboZlQH6BUUmyhFo9M83wQmbKzR5XZprYFsNO8KN/fz2PRGvErhDwtgwlYbrzfH2JoDd6WwfLyhHJU8/PgH9V0KY2RLcI5RG/40YXytLe+LOiHg2ZZqtL68hANPrlrMIym9hzw2YsNKv0C9oZxNR3AMvOyivRV3UF+YFDIY2RXRywwinI8PoI+f86Xb+Xtl1oHZZD/HitqDDrIQeE4jFlUx6CLqRTQImlxiAjCHxNsLu03Cbo98oxLHiB7VAlPj+84qHcWChrWFuk4g1CUbWv0oT6FKT+hMX6nhsEYhn8Crq4D3Tw1jaZJ0Bn5tCU3vsFPUBcOtdntZlsDW8kTGj8XTajNnvpvWcGJT1+A2Rs3tY0WsXMYFCia9zVm44dtM9racMvHy3nQkP5E5oQukGwYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"singtel 60, no, the town council gets the 60\", \"meaning\": \"pay 60 to the town council instead of singtel\", \"reason\": \"a correction to their own payment, so it is a payment\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 46,
+   "iterations": null,
+   "output_tokens": 292,
+   "output_tokens_details": {
+    "thinking_tokens": 180
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

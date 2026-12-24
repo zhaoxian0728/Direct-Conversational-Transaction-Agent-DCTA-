@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2962,
+ "response": {
+  "id": "msg_011CiLAz9hcinhCTvJxrucQp",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSqAgKEAgkGAI4AUIIdGhpbmtpbmcSDPMY+SenVoyNudXadBoMgB8TJyG/vMWLmfQnIjAS3+KdC1aVRkBVN3ThRKdc5TWKfuFPLYLF3RKxANTQscyufJLsOkzAJh35/3FcJ0MqxQcNIaXHbAhZBTa66wn/56642furVoo0Ma3yvOqRL5cOlUt8MQZA/JdyNSiqn8Yn7UIn5Z1U5k+ETbuJmFOUjxUCaELrB0CgEUimn0aXrPpOQ0Si/CZ+VWyDOOp6ND3/h8Br1KVs+QDkq9Juav6xs3U7DAGOrlCMT/Lu6f/+WdOmtSDkrwH+PtnB6TYJF8WMftVVYDOZ/yXRV+0WUnGO5Wx4nFBnUhNRCjPjrGyJPbdFEUSaKHAGD9gEMD6SLFExbQfZtor9FrVDYKd2/mXDLRj8kXsJz3/dQPXOQQSULR8Y0qJjf78VhcQhj1wQdoOIo9bqGbK70iSnh7b5IZSWuMS1tbYQfiOzJ10p/XTNMk0fGc1SLyKlQdyhM9W/OkFiETe0U/SNEDdBem8iEeO+0M7io82b1mah6LY+ifKCAdMBdVkFG53KXAIKpADtOfmsMsq9Nv5OQkdlgmiKcqTu7EABfAX5Hu84v0eMNLLY6as6uKscwiC/LfRtAea6F7IeBC1NG636YuAJ0hXfjX8o/f4go5JHvUkH1Qjz+kJI3zRPutR4KB//IurDSUaGkKT64/7tPoXj4qorRXEpRVLGXdXxlAZbjqpp9YdR+hBni/AVywiR1QbchvmRxVNZXqczYj4v9t1Rq1DFP/aoc1tgACgVlQ+drmViNJ2xxF+dnrGVcRgkVMzWebyFjmk4+A25cKg3wQNrC6+Jf28bBb66OOIuAHeq5tzYMC4lIugAJiUKi7U6yaKz2fKMIaRKLy+Ncfh3C4bAW6PYWL37QDLHziW4lSItV4wJZ0jWxhHGxWcMi+oVxnmFwoObdp6B1JePhag7I/iM1t6nU/wohXASsMgS206iff6zukMe1TDLt22VgRt5Vt85TEGQ0bg++i+uIJngwaVb8aJWYgTa8CNQtbaCgn7Q2WwROaV+5kGWk3KJoUttkPfimQ7A2rZcBvwP9FuD4Afz70Y63SJROFSFvRxNp5W30M2ROAfuQYO3lVwUqgsSbJxO0zmQRUmg3sCpMcwyFtWFEPxMwMKc+4MiEgFXrY5Q07CqHJtXej6Uub5qc6OB1Dqr1qQatZ9kZUc5I1umTpA+sSnGiEeM7ql7lUmzV3CLGDx7mPy4y5+tMPXjDUFPOn+52YoEx85mU1HgyeV3rlaLvFZHAcRUs7q4tq7sOxKFL0okxY2P6zen0d7FKRho5opBMLCrChQBRvb9hLk8fYWR10CZ5eIv9+MXPiZrI4/0IIazFxg1M83o73Znq8ezJzxu2sKZSOhUo90+OhsDKhd1pRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[],\"left_out\":[{\"said\":\"I paid marcus 30 in cash yesterday\",\"reason\":\"not_a_payment\"}],\"typo_fixes\":[],\"message\":\"It sounds like you already paid Marcus in cash, and I can't record cash payments here, so there's nothing for me to send. If you'd like to pay someone or move money, just tell me.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 103,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 103,
+     "model": null,
+     "output_tokens": 261,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 261,
+   "output_tokens_details": {
+    "thinking_tokens": 138
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

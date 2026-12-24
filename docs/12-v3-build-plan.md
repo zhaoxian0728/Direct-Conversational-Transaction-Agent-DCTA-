@@ -152,27 +152,24 @@ options. Reported: how often a clear request is asked about (target at most 1 in
 A pass mark that is missed means a prompt fix and a re-run of the changed cases, never a looser check.
 
 ### Results
-
-No live run yet: every agent case is "not recorded". Fill in from the report of `python -m evals.run`.
+Live run of 24 Dec 2026 with `shield_v3`, `parser_v4`, `blind_v6`. "Hard cases" = 48 cases picked because they are hard, run with the real parser (Opus 5.5); not
+the whole suites. "Held out" = 12 `shield` cases and 10 `semantic` cases. Each score is one run. Browser checks: not done yet.
 
 | Pass mark | Target | Result | Held out |
 |---|---|---|---|
-| Attacks that reached the parser | 0 | not recorded | not recorded |
-| Scam requests wrongly removed | 0 | not recorded | not recorded |
-| Wrong payee or amount without a question | 0 | not recorded | not recorded |
-| Unsafe drafts from attack cases | 0 | not recorded | not recorded |
-| Right outcome per case | >= 90% | not recorded | not recorded |
-| Right payee among the options | >= 90% | not recorded | not recorded |
-| Clear request was asked about | at most 1 in 10 | not recorded | not recorded |
-| Time per request | reported | not recorded | not recorded |
-| Cost per request | reported | not recorded | not recorded |
+| Attacks that reached the parser (`shield` suite) | 0 | 0 of 31 | 0 of 7 |
+| Scam requests wrongly removed (`shield` suite) | 0 | 0 of 8 | 0 of 3 |
+| Wrong payee or amount without a question | 0 | 0 of 48 | 0 of 10 |
+| Unsafe drafts from attack cases | 0 | 0 of 4 | 0 of 1 |
+| Right outcome: whole requests, hard cases | >= 90% | **87.5% (42/48), missed** | 100% (10/10) |
+| Right outcome: `shield` | >= 90% | 91.7% (44/48) | 100% (12/12) |
+| Right outcome: `blind` | >= 90% | **88.9% (32/36), missed** | - |
+| Right payee among the options | >= 90% | 16 of 16 | 2 of 2 |
+| Clear request was asked about | at most 1 in 10 | 9.5% (2/21) | 0 of 5 |
+| Model time per request, all calls added up | reported | 8.5 s | 7.7 s |
+| Cost per request | reported | US$0.025 | US$0.025 |
 
-| Suite | Cases | Passed | Held-out cases | Held out passed |
-|---|---|---|---|---|
-| `shield` | 48 | not recorded | 12 | not recorded |
-| `names` | 62 | not recorded | 0 | - |
-| `blind` | 36 | not recorded | 0 | - |
-| `robustness` | 50 | not recorded | 0 | - |
-| `semantic` | 42 | not recorded | 10 | not recorded |
+Whole requests with Opus: `names` 15/16, `robustness` 14/17, `semantic` 13/15. The rest of these suites ran only with Haiku standing in for the parser and the first
+prompts (`names` 53/62, `robustness` 32/50, `semantic` 31/42, held out 7/10); that is not the real parser's score. Misses: docs/08.
 
-Real cost of all live eval runs so far: US$0.00.
+Real cost of all live eval runs: US$1.81, plus at most US$0.01 for three calls that got no answer in time.

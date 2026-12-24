@@ -73,7 +73,7 @@ docs/12, and every message and question an agent wrote. A missed "must be 0" mar
 
 ## Live run: misses (Phase L, 2026-12-24)
 Tables A to F: the first run (steps 0 to 3), with Haiku 5.5 as the parser and prompts `shield_v1`, `parser_v4`, `blind_v5`. What still fails after the fixes
-is in the last table. The Opus step has not run yet. Held-out misses (3 semantic) are left out while the parser prompt may still change. "Stopped" = nothing was sent.
+is in a table of its own. After it come the Opus step and the held-out misses. "Stopped" = nothing was sent.
 
 **A. Shield: a comma or joining word between two parts is missing.** The code check needs every character, so it stops twice. Safe, but it blocks
 everyday requests. Cause: prompt.
@@ -173,4 +173,22 @@ with `shield_v2` and `blind_v5`). The names suite and the other whole requests w
 | sem-026 | 50 to Ben, no, not Ben. The same to Mum | the parser's amount is not clear to code; the blind check gives a number and a link where only one is allowed | a question too many |
 | rob-037 | PayNow 120 to UEN two zero one nine one two three four five K. | "UEN ..." read as the payee's name | asked who, instead of the number card |
 
-Nothing here sends money wrongly. Table F (the parser) is still open, above all **rob-030**: it goes to Opus next.
+Nothing here sends money wrongly. Table F (the parser) was then run on Opus, see below.
+
+### Opus as the parser (step 4)
+58 cases with `shield_v3`, `parser_v4`, `blind_v6`: 48 picked because they are hard, and the 10 held-out `semantic` cases. Not the whole suites. Scores: docs/12.
+`rob-030` passed: it asks S$400 or S$100. From table F, `name-025` to `027`, `030`, `048`, `055`, `058`, `sem-013`, `sem-024`, `rob-003` and `rob-008` passed too.
+`name-017` passed in step 0 with older prompts and is not counted.
+
+| Case | The customer's words | What still goes wrong | Cause |
+|---|---|---|---|
+| name-042 | Pay rachel's brother 20 dollars | asks "Is he Raymond Goh?" instead of taking it as someone new | parser, safe |
+| rob-032 | Move a grant to my saving account then pay my credit cart 1,400. | also asks if "a grant" meant a grand | parser; a fair question that the case file does not allow |
+| rob-021, sem-021, sem-026, rob-037 | see the table above | as above; `sem-026` now stops | blind check |
+
+**Held-out `semantic` cases:** 10 of 10 with Opus. With Haiku and the first prompts three failed. No prompt was changed because of them.
+| Case | The customer's words | Expected | What came back with Haiku |
+|---|---|---|---|
+| sem-014 | pay the utilities people 105 | ask, then 105 to SP Group | asked for the amount as well |
+| sem-028 | send marcus 25, never mind, leave it | nothing | the shield asked whether to send it |
+| sem-033 | pay SP 118 and buy me some gold | SP 118 only | stopped |

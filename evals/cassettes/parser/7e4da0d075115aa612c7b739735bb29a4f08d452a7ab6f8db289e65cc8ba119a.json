@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3959,
+ "response": {
+  "id": "msg_011CiLAxwKhqYfiSHSjG4rAh",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQStwUKEAgkGAI4AUIIdGhpbmtpbmcSDIOeDuEoGlx66IDWoBoMCz3YuBKtCaAxE+RkIjA/kXJeoCZ8aiM920vkNRuVnoQeDdpTkfUYPptfs7HMVYkVcvfdDm8c5fVlWKjCql8q1ATHFpoRdU8Mg/CX+Y/U8V+Wzph33fjoA8kE7yhE+U8Y++e22F43Jl17tpfs5VdUtXiu1mjOkdgt9aGoBZC+BraRflu4hNK7xyMEbK3iIUhmttWCcFMNnPk1VZzDOsxG4N5ELrxBmA7e7NbnhG8+7rqkHchZIEkCCdMHpy7BCr/89rx8CZaEBXVCf4djDzrpDLVDam4cc37rJIS/aIqoPkJyeJAiFEzHeV3jiK5cOAAn7d9lLuHjbdwJXZeiVwzOJXcLtSTNbCJnF/BfBf92MQBfNfGD/HAj1qElufu/BzbOstkbgau33iIyE8TGAXc7ZK4ocz0eoBWn7h/OZnyb909QNE7RJtuRGd46n8iXOKluJA5hwhEBID8bfswxwjqDyW+41C/ugVmNNVAaN9hqoFdQ1MJ0Tlg57SmBJFZVWqLSbiq6zOC5d9q7dTEr8Pe5rOEHKgGTV9ULXMw8P2GC5aHXjFaGZb7jValvXDznEyc9Q2Dt8u7Rq57WY0Z96DXAVknQg0wj64V6ad1L4GMZOgLRcHyLGssITx1QgzkOlbAeVz96BqwXw/ketshde3n7WkEz7pTV7HIOfZ/wJ526N7ERp+V1jCelT8X8CQ8gfqqlL5G2f/GGHTMKxrK6IvnKEP9cuNQHO0K/0Vho7hMLRHPEtGGVKo1lp8EX0CdnkK9cie6pgaXKC40Cq2/BRccReE7fJCpxc5biCc2jdSTlOyTcr6L8TjUxHRfezS4muOYborAPTVwXeT4bqvvZ71Fa4/ycU7wxfB7ibYMJjccNGU97D/eINBgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"split 240 between priya, marcus and sarah\"],\"payee\":{\"said\":\"priya\",\"kind\":\"person\",\"ref\":\"P-PRIYA\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"240\",\"value\":\"240.00\",\"of_payment\":null,\"times\":\"1/3\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null},{\"n\":2,\"action\":\"pay\",\"words\":[\"split 240 between priya, marcus and sarah\"],\"payee\":{\"said\":\"marcus\",\"kind\":\"person\",\"ref\":\"P-MARCUS\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"240\",\"value\":\"240.00\",\"of_payment\":null,\"times\":\"1/3\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null},{\"n\":3,\"action\":\"pay\",\"words\":[\"split 240 between priya, marcus and sarah\"],\"payee\":{\"said\":\"sarah\",\"kind\":\"person\",\"ref\":\"P-SARAH\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"240\",\"value\":\"240.00\",\"of_payment\":null,\"times\":\"1/3\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1147,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1147,
+     "model": null,
+     "output_tokens": 482,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 482,
+   "output_tokens_details": {
+    "thinking_tokens": 27
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}
