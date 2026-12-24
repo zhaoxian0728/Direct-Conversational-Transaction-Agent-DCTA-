@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 4390,
+ "response": {
+  "id": "msg_011CiL7t6fYHvJjpU5HiV5dM",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"pay marcus 45\"], \"payee\": {\"said\": \"marcus\", \"kind\": \"person\", \"ref\": \"P-MARCUS\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"45\", \"value\": \"45.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 2, \"action\": \"pay\", \"words\": [\"john tan 60\"], \"payee\": {\"said\": \"john tan\", \"kind\": \"person\", \"ref\": \"P-JOHN-TAN\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"60\", \"value\": \"60.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 3, \"action\": \"pay\", \"words\": [\"let priya and sarah share 300 evenly\"], \"payee\": {\"said\": \"priya\", \"kind\": \"person\", \"ref\": \"P-PRIYA\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"300\", \"value\": \"300.00\", \"of_payment\": null, \"times\": \"1/2\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 4, \"action\": \"pay\", \"words\": [\"let priya and sarah share 300 evenly\"], \"payee\": {\"said\": \"sarah\", \"kind\": \"person\", \"ref\": \"P-SARAH\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"300\", \"value\": \"300.00\", \"of_payment\": null, \"times\": \"1/2\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1237,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1237,
+     "model": null,
+     "output_tokens": 997,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 997,
+   "output_tokens_details": {
+    "thinking_tokens": 378
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

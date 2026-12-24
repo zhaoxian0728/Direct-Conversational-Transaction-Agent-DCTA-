@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1757,
+ "response": {
+  "id": "msg_011CiL7wZURnpkub6muV299V",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSoAcKEAgkGAI4AUIIdGhpbmtpbmcSDGVU9gmB6prYHBtSwRoMZ9/Fog5ju6phRjzgIjAbNfI01F+Qva+FTP6QK6/yqeMgO5SzJt/O/mHD/bD07RrWU8APtQbH05UGXSyS4GcqvQas3QwEptOI1aVoe1fVzOidiogHCWB+w7sWvzd0xpltKnBm2iEA7arqucK5ps5wLAknAPnrZPatJnt4rp9+vfxCjTZirHgDPAcPaQec5THfB1sYuw1NIfUObhnOCqZpPFy0RKm5NkdpbN1f7rcbLc+YP/L6TSuMNzDp3RTK/wD8nYhrsZip872KIrVJlaeSvMONTI5Z/filXGU2J+ysdvaC+1H8RxECpJAqah/2MCqdM/yw+yWKCY7lZPQsaomVmMy6nGwZeUnXsaO2e/Llxq+4nV5voZ3rsYzsdjI+cDGJAF+n769l9LjEbFqArebR6pQVXT9gV8attBd+mOAvGMtcumswlHJKmOJoKOUJ5I7bMc+3pftrUNEFXwc4qp67wV4DUthvNNqVDTIUbhVdFdluZB2BZpqvV7NGz3lIDZzBiusiKgS4yuVRSqOnzF2RlIc+xdRs4sRThLZ+msPltz78zHZz1jdpr4HIspO02mbsxYCS6qgI3kKPmQu9RJrS4JtTAbGlEZHCA6idgIW6MuF2YPMNIIINghh9+JFZz4wYtuskDUr5ee3nl21oXya0r2plVcg3u5NBEObKs1WiJU0t2dPtV6Ny/fIuyxbLaaAaEWIl2dkRh9TihZFWKefPT1QU1q59nyOsJe4AbPGAZBgOJW77JR5Ln9ka+UghuI+tsUB6M02OgnMTnB5Rqd0pH7YGwfoP+lYZjd+Y76LtpcQRFsPFD3chEmFP1KlAtzDftHRoWliB9ZPYku3EySYw64xh94kPC9M5Q75CeoB0gWE3F1/ck/4FZ1rTqasg1UzdbTwRSVRjSExbm0xlDe1KtNmREKVfrMrlJuOahLEd+6TvIRNkOx0Qd0vZGrER1Yw+h/Wvvjg9nFoBiQyMvbFlwhKVwe61CXQowMfYiVBSYE3iexPoowx1UkB2FTMgDBniECnXJcdBsFZSAjeJZCWlt/b5P2sudlCfjR7hwXfQhAdVZirkNfd66GGbUz4DbHyS5ogcpNGCmLNE+gWPNImAhBXVp2KwYM/wAfi96GHZgzQUI1XFRu6ZpO/k575/2YumCO+FCUz7IWsWm2ejy0GzXypOZJWrJ40v+ZUbKDm6GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01LUNKkCg6A5ZJzFmG3G3hZq",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Just to be sure of the amount for Priya, which did you mean?",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "500.00"
+        },
+        {
+         "kind": "amount",
+         "value": "0.50"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 2118,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 2118,
+     "model": null,
+     "output_tokens": 224,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 224,
+   "output_tokens_details": {
+    "thinking_tokens": 95
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

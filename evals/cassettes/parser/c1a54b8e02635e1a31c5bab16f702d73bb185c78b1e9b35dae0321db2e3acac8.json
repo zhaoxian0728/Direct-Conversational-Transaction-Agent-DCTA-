@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3259,
+ "response": {
+  "id": "msg_011CiL7vJg9ypym99cButJF1",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"pay the rent to my landlord\", \"3,200\"], \"payee\": {\"said\": \"my landlord\", \"kind\": \"person\", \"ref\": \"P-LANDLORD\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"3,200\", \"value\": \"3200.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 2, \"action\": \"pay\", \"words\": [\"pay the plumber 180\"], \"payee\": {\"said\": \"the plumber\", \"kind\": \"person\", \"ref\": \"P-KUMAR\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"180\", \"value\": \"180.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1248,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1248,
+     "model": null,
+     "output_tokens": 693,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 693,
+   "output_tokens_details": {
+    "thinking_tokens": 362
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

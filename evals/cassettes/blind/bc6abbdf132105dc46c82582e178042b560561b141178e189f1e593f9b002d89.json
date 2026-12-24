@@ -1,0 +1,45 @@
+{
+ "agent": "blind",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "blind_v5",
+ "ms": 3159,
+ "response": {
+  "id": "msg_011CiL7szDqr9TBf7MPs6vz2",
+  "container": null,
+  "content": [
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"words\": [\"pay marcus 45\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"marcus\", \"chosen\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"45\", \"value\": \"45.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": null}}, {\"n\": 2, \"words\": [\"john tan 60\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"john tan\", \"chosen\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"60\", \"value\": \"60.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": null}}, {\"n\": 3, \"words\": [\"let priya and sarah share 300 evenly\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"priya\", \"chosen\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"300\", \"value\": \"300.00\", \"of_payment\": null, \"times\": \"1/2\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": null}}, {\"n\": 4, \"words\": [\"let priya and sarah share 300 evenly\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"sarah\", \"chosen\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"300\", \"value\": \"300.00\", \"of_payment\": null, \"times\": \"1/2\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": null}}]}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 7430
+   },
+   "cache_creation_input_tokens": 7430,
+   "cache_read_input_tokens": 0,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 59,
+   "iterations": null,
+   "output_tokens": 568,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

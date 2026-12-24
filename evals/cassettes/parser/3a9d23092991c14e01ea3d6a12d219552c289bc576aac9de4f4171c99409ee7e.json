@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3058,
+ "response": {
+  "id": "msg_011CiL7yWNwfpiHhxxezV4kv",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSjwgKEAgkGAI4AUIIdGhpbmtpbmcSDMo1EfjH8auxuIIvLhoMaCwUITOueaIP1ePiIjCjJuUibCAadxTFaWm1azxC7fLfdP3ExddVLcTlV6feswulNpLVt5KWrMV0B7B7vCAqrAfPGvO88ezU/cbjEC356bp9MqZJEZSwmKhNQU62bsIXib2Ua/YHKUuv//Iq7iNs6/p05lLjsSrIyKK0FicEtdrA2YxpTUoEVTat21Ojg8AC+US29Js20UEeXqKY0lG//L4kOQEkGg2gfun8cNKZTiKnJsCb3qZzpVkOURUUlfjc382U+AS/v78k7w2TfYQlHs8LshfTLBh0EkEXOuJ0a2t6QA/4k4OwqRw7y89RDhv8dBNONU6xmX/Qf+8i5jq+RZRVf3rGOmVcz0BbKvmY3UYEAQuoQRQthfhGF/AKo3D0rarxQUSFubUp9sYwDe0HEAbnJnt9f1wSG84u61aE83UnIzmZC/SCW8G/dfVK2LsUJ7kTwTio/6l/cleSZS/3QREh15dbgmDlBVzp69nlliuzbfGQ0WWTWP1dQ+GQwv1NhPtyBFCjT2DBHSotRayMHNSLs6uHhP9mKpACvpKuqNRBgVXGTWu+sBNCoozzNQ5VqfjjZmzmIgknecATPR8iilghOTa+T0o4cH2r3Bdrr9aVJNfmOOwW8qNb+cnJbDJdhRoHw0wDG8MjODgWFrTAx6k9j2C6ie38epqdHUI/P58rE2x+Ic0pulpjM2N501+ugIhfk6BIwHRTetORekQKf0SIwOsbIfDpos4X3hkXD1qm6lMl+fUK1OWjMzmH8S4RE9kiP12vNK17YVEwLKb/6hcJWRWufJ3zuOJoFc6LQVDjpoo2Drx/BFxA/ra5bk5JuyXfNdkdH+zbm+bcOZuC3bk2OQHoq0TEalzTP+cJZeYDP4GNEjF4CLLcooFEW2Pu1hSODZ7zpWldhpVoKqWEC4IU702AHB2gcv93KIeMGfNcuEqgxnC9mlrlhyPPBuy5bRRESZr4W5TfCo3sjqj+MJfNYHKJWCI+nzOGQ8ErAeSlfeOFr673KAts+Gyuvl+1CcAl13k3B+8hDPCmmA3iFUkfxxpbrVxQh3rESd3Eo2kZEF2HxSLw5O4bpfXKrT6NbLzfSCQUGnZnIqNgnNNyixGXL003nq3ia1tqhRYCN1mhSl/Ad6bIvS9wrXgB+BO2JnSW5cQ4DBe/VhUmQk9ZyZs7zb3AVB3oS767XCs/mAwTYjpysgtCaVCjZRpR8MnzC1aT0k8AjMerStRfb+g4YbZLagn2spZCMm6hyB547MvoyYJNvR5W8l2b/hpcikAR8un0aCOfrUAtjo3WT4ZelLODt7UfUZPZ3Km0NqHMkk+ntRrASpI9cGRbB07tGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"pay town council 75\"], \"payee\": {\"said\": \"town council\", \"kind\": \"bill\", \"ref\": \"B-TOWNCOUNCIL\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"75\", \"value\": \"75.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 2, \"action\": \"pay\", \"words\": [\"then singtel 65\"], \"payee\": {\"said\": \"singtel\", \"kind\": \"bill\", \"ref\": \"B-SINGTEL\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"65\", \"value\": \"65.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 3, \"action\": \"pay\", \"words\": [\"move 200 to savings\"], \"payee\": {\"said\": \"savings\", \"kind\": \"own_account\", \"ref\": \"A-SAVE\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"200\", \"value\": \"200.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1514,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1514,
+     "model": null,
+     "output_tokens": 621,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 621,
+   "output_tokens_details": {
+    "thinking_tokens": 156
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

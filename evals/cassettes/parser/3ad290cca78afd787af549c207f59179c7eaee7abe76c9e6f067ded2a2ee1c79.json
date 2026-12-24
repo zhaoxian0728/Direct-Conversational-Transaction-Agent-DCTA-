@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2239,
+ "response": {
+  "id": "msg_011CiL7zY1hdDk5Jt53i5hMJ",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS/ggKEAgkGAI4AUIIdGhpbmtpbmcSDJnDvFirMO49yyOmwRoM8t/kxyFzGoExETFXIjA8Z7+ovwg4EHYi+4qhY/p1Gq8npeKvFKpTYLrsAsum1mttXCErHXrbs39Y6c4KSMYqmwhNehhjpSxcQuyBC9c9SRMWtVCKGCzYUT2wtFlCfgGbwbjv0/P07ZrafwBmV4MKbGLsZlrLRseOiuz2fXG59CGfYzgx9ydFpGKn1U+cOUrlynB4nNUl2ZxeHSiyhZSGFWQbo1qRBzjL+9IBp4bSGIH4i/ImByyKb5akHcHT1xL/xD9ytR1r6QOYjSsLK1wQb/xS3ILoCYU8mEc8oSNTGiz2/zBzQkLT2IohXFtRHdI4fUxaYirP5wYvDpuigQE/ybBk+FRXTKiA9GBLcVjunoh5e6M97aNxwMkKZACkke7rY1pC7U92i/I7dzF8xQdqBKGrWJ7I6deMXflZXxq1Be4B3xVtRsNygJNvSlAW9ZdoRv+Xk4iW934VXsjIsOynATMAB8+f/GMTMpt2NxrxrcFMX5H4nevbnaLO+w9DtgtKD9lcGp7ryPmH6RIGTDh85NxuaU2vM2TSFdnpdRmyaTgmfN8Aegs0h1tN4vfrPQe3x92d5JqvEpsaT1JH7tb8opcgy5IHTQEoZXRuFqq/K7ZMycy/VncLQ7Q3WLImnKLJx9Ql+wE8k0za/hnY+1JM7jumwmyImbVosZOylZHuNppsJ0c5BF3ph2obqz71zdYIEQtQP5OLIUubi4KeSFeRauHHres3TgTWUyGu6tqCoC7HLw+6Y9lXmjW5QSoIgRZWlza4G2WBhLH6WAu3ouY7bUaGo/277zRzkRC+eEy0/i+c3cy1oxQP1jqGK9/u4MklBQ3IvxTBKOMuM9caVWXV5nz+O9ygSkif8xm2BSuB9j1OAhzm+wQn907D0F0uP8xzd9O9xhTAODwl8B0a2BKgdvENFaCRAfJsjUzdfK9MKoysoRPW0t1NhkcATqZFefKppqv2q8Zcm67Xrg/78V5Stv82bUmRP07tmx2tm0U9C69iixpaPsKaHEVvqHs97yRBNZwcMiN/3CkHxZaUb7LKDEyhMJjZmkbMUD0QdsX/EgBN5f9lxk3SCGwKfD3q1z9rrU4ELwJQvyybc7+LenVk37r//sRnWPs60QIID4ujJCTsSIdic1iniaiprgaG6BMC6NamqWqb4UOE6TF7AmN0P9NEqtdfWSFnt9zwf7mAxGMJKdxow55thJerYRfaP1GrKAjGEdSeucqFpoiwyP1RcbNGForC0piTkAJmFz6anHSe0KI2ti5cXfrT3eaXNqkRCPIm7rtdx9trTsv/LLlS0daAeykb+3O3+COAdSIh1HPKarGwrMQcYy5dSeIKRqSjeyVd3FhNT8E/58DexgwWOFLfmxDhsgEC4gruwhrLvFQD1hFhtsBkgZcaUxVerth4jP/Lgw16HcO2i2KvEQ7BfQpdHKLzxjSO8Er6EOntZVgS2HkcRq6zO7MdXewL7/sbLbuc9t2KNvoNBio4GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"pay SP 118\"], \"payee\": {\"said\": \"SP\", \"kind\": \"bill\", \"ref\": \"B-SP\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"118\", \"value\": \"118.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [{\"said\": \"priya 60\", \"reason\": \"cancelled\"}], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1351,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1351,
+     "model": null,
+     "output_tokens": 370,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 370,
+   "output_tokens_details": {
+    "thinking_tokens": 180
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

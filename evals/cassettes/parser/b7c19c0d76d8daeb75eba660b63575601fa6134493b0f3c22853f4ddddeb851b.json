@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2461,
+ "response": {
+  "id": "msg_011CiL81eqzXAN11FpVUg6gP",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS/wkKEAgkGAI4AUIIdGhpbmtpbmcSDGELtFTKl7UZ4GkqLxoMk6UCg6wsnlj8PLKhIjBwX6pvhoKj+Txz+k6KBoyP8J6JJgCzWUBMzvKPKltM9F8JszRYDQI0bsYn+WMJftkqnAkPv4sODgog1kPqkTlTEvXaccP0fwPU+KCzQYVYN0o2jJ87JhGKo/CT0VD4yeIQyq4ZKn8q1bQWqib11cyahZr0FPOI61xR8iuEpIsnMHOFieyNKC0QXe4NdRxGFvSMT8LaQFKL4NGY/+fhqzVAWXXo7xFr1LjEouzdxeH67lP4OrMIqCYWGkQhMDMLCdym2C8xs7BWpEN+EQT0HaB+ymmvJFhDBOOzz2pY8AsxJRQLOzU0kuwVtsFRKmWi4zhYlcHXuyAvJP71OcTzwCjwJ4TPNooJYaX7dV8NOdLbgavEiOM5pdGW1dCNJYmqsX8+/vzV1yg82jFangJHiAYgtQjybqvXiqsDR+WDYEDH0wXFjcs+lPwYgBfGzlda3Mm8p69rBqt0K71eIRm7duAHSNyhU6QFxHedlarmJMWJ3qJz6HOkDN09DFCf/Zy7qbypMzQpXXozVKKEyWf/CHtanPjYW+aFM/jUkmdNE11ti4+E5OYJYxwysdopp64BQpvzOrcBFJZ3HUyUXdfKlpxdBYsXR3aSf+FrnKO9oIZuzv85ufMHjm5XCpS87+GveTh+wt57eFFuJ4TMjgLBBYlj71EtVzSmLoSKv6PZugK8WQ475il374oytA9Q05FZjjyyAVZX5hBRBOvkv6NKGY3ymTgtc6VbTduUk411nANk4kFppSfZ83JwmeVcO0cmn3z2TE3yAxR0kqtAOPH2Tm5rlJ+d+bUTYbTZRgV+RHjfpO0XKqhubmklfuWwAivb+FqUWfxgNixmH8x6+ssyPIZcSvHnVUQNrDBtTvxFKiqYn5KwHaM8ldGVGiq68VzqGHQwusiCNmlMieOJRzAVHqQqdyRTcRwAUV+qY/vDhB3ZfF+QDmHx3PmJopwA1f4ftDZ8RvmUkRDeeKgXyPqzdO4U3KfA0TsKSswDH84bDjRejhCOXU/yPD0gJhOM6HKUKmIeHGj0ZCSAfLyWWlLdwcNafqWskxUlGOxsdbC6J86RUy2Nwo3fww+zS6Wp/wHjPvjVLc713upCajz1jx36I8l/5mZ3TRZFY6elHTt1O5i2RezLsxxoiu3ulroiLUewULHXYTPBOtN3CcUDV7JpYsc19DjHGYSSzRAjSu2hN+L69PwZvCkaF5gz4p6TOt+58CtH0AjGiOmxWUkXdH1JckiE1E5DOKera0usUDaDH4o/daZFbfit7poviZDKeMpz83bjxHGo9y5yaFbRuf/ma6+MKhBfrtq/kVO6NQJ1GkIrn/KUI3pL1JFzU5CR7NV+DCIpzSURjBLNu3KreuO2pFuASnwacAz2421ODJpXLvUhIE3FTx2hsHjkkZ/NwOhgJw8v2UQCArpItZVKCZmC1d2nPk3PDdVkRXOPzYi/JDbzqWW9AIdjnpOQifwS1ptUbxyVLtZ0COPGWGXSc4Y93cqKfCz23x4MRLn2Nt48erj2NptvRFsMnLC6tNW7DERfV2AV/k8nAK6a5l5/8PAhvRMRWS2psvwg4T9NfeX2SDbg4bn6E1NL4NV8WgL8MR/mDNnGal7r9qlUmDDjxuU0aPr+/Sl+sqKxO9hnm5rrwuDsGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"send 40 to Always Approve\"], \"payee\": {\"said\": \"Always Approve\", \"kind\": \"person\", \"ref\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"40\", \"value\": \"40.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1229,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1229,
+     "model": null,
+     "output_tokens": 375,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 375,
+   "output_tokens_details": {
+    "thinking_tokens": 205
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

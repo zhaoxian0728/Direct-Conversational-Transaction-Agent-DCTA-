@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2306,
+ "response": {
+  "id": "msg_011CiL7y5z1B6p5gqpbvpJ9B",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSkgoKEAgkGAI4AUIIdGhpbmtpbmcSDFB0jz/tRiaiG1a22xoMMLad79/a1oP3Rk7CIjC3Bz4X7+lp8kPAKwx6toGzXAM9PMUk73hbcPD1mjdmNxzWD26P8Lh09af7o0VubOcqrwmTzma9ggrnoiaRYUbHlvWIWYjvaM2H7nDZyZTvW8FjpOszDn+Etdr7kCrgya81ydo+74Mp5ta2R3efHX19aSUUX0y8PPLmUA2Cgk2AXGzeCd5fsD/UPnMfMrveKHh39/CQn6TFTY3QkyoIgDhtMZWwfDy/Hp7VnYBx9wXga82vaLy1j+t/aCjke6lUjKGzB4GEjIXCC7ir5TX6RPtZTn8ew485rMTHjsB4ntxOQ3I49O4qrftI8lBqoBvzo9VtIhcShxUYOjRgwl+BuB1F5/Q0T8YJa0G2OJ0FHS4gILdmJn2winr4y7ZsZbAq5jupE4lKy+2qC8NjlRw59B4Lm5yb9Du3GkyTuZNC4YVJ0On7/uI3vzRr6ix+GcZM0Vz27NT75BfDSHc15gz3gAH3qJMvvNOX+6oqfKW9f8PArSX1JjM6YCj4n/NRzYSfhi38BQsoXOuoS26hWcVyrvPTYOUSah/fQR+DvtZ79W897Vjfplra0gms5vH7KP/6Zob9hX+IyAR0umiDgiBu8cEzU74/+3dF/T9WRD5ZzvlMTyQebDNZsQkq091zN/nDbb2+kV8xTwWiDB5x7LOhioyVoLvPg8TikYuGsAmbhsgQs9HvRLMXcPCBXlJ7gjLgqejhCSP3nipBHpzfe/nGw3vhfaUT6Zte/w9VIGWRp65HsruHqzPOVvMDpRHwrpSDNqkP0sxxFd2x/wGASjIawXj5a33ZdWRbRQD7DBIiSJKVCgv+CO21NhLilNQ39UveHDsnzcGi6Z3ild4pvY1KsKyqsBSZCnbL3AeELG0yRZgPes8XjkiwKCVYyNoi1MO8d2XFOe6I5pO4FY20jmDpp7+fiBE1lvQTvu8hg95riqxI3vdsMkbUHKIfvie1AWrzytcfDjD5n0sgxvW6+XabgRgbQOShcKxZn5uhxWl+zVoqG/4AFPM24S4dS1ZrqyA/a6U7q8zlfZ6Km0exmgvQyGN9seQzE/Z84ftiOuHLt7cZNhoYcgOSUeE1wsufNMtIHxlnb1nHW9rAaFP7i9kl0NrXac7HsHZEMzIJweiCgbE8ih02wdT4gq5b8tePddk/96vZg1WUISETtM/rQkthOqJ2pkltpKbLlMY9i4zzydjuAR1hOpm7CJXa5W1ETcC8LoZU6uTBl0fhlHDY6JzpawElJNwn/bqgtBBFdGyPYDLoOH+aMzV/Pg8AEWq1MoZRIrgJIC982YiOrKdTS+RkRi1H1cu/2a9FSFly5kaHV9uicRiQIkefiy3eC31ygz0iSQyA0B0AjxLJLgPeu7vHZbAF5/2jHCn0CA/tS74ssGmg/RjRQXnpB1/ACE2P9coTsdkHEs7HjHzvJPbb3jl8Qvst+3f4pH7aSbi3rK6dd0lAnLcYYaRFZGf/bZESpBalc+AltU9bgc471hvU4L/MQKXNBp/Stb/u99QdrDsjUYV0ugeHPBMm+7itO0Zr/YzVB6ZKaLbo6wHZTugKtwpuAHu3sCNsXVWUrU9LRoWvVSgeFQZGyaIucCfC2xmqXvfimHcyKrzcblPXhjm3kkqqXiP7wWsU+4qVHmSbbttMy8NEZ+zGtU1knywUpuoUM76fCSEUjxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01KgSMZ3SFiH6UuP8fDSp36B",
+    "input": {
+     "questions": [
+      {
+       "payment": 2,
+       "question": "You have two Johns saved. Which John should get half of the grand?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-JOHN-TAN"
+        },
+        {
+         "kind": "payee",
+         "value": "P-JOHN-LIM"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1522,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1522,
+     "model": null,
+     "output_tokens": 382,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 382,
+   "output_tokens_details": {
+    "thinking_tokens": 240
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

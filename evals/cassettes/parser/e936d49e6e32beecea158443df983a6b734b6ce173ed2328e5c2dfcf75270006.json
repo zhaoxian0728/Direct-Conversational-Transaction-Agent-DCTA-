@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3193,
+ "response": {
+  "id": "msg_011CiL7ugTorxbJ354K3LMzj",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_017tq49oCygtQhxwmUQgTJoP",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is your visa bill the VoicePay Credit Card?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "C-VP-VISA"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1519,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1519,
+     "model": null,
+     "output_tokens": 567,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 567,
+   "output_tokens_details": {
+    "thinking_tokens": 454
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}
