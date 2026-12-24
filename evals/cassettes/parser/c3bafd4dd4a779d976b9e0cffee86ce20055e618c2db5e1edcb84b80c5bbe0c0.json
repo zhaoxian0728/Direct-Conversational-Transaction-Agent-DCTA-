@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 5362,
+ "response": {
+  "id": "msg_011CiLAJKdJLheFKoCkBGPrG",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS+QgKEAgkGAI4AUIIdGhpbmtpbmcSDH5sgW8VutjrviZAKRoMRTGLA7Z7RRlXAhn0IjAUhrvCY0G33+aRHlh10dMv71raDyEFHSJYFjhEvBVj7G2JQfTsPC5qHOFRxgOVLGIqlghvz/nb9CTRcZec/GMys7MQEkT922za+DgYiOfD7Gk/J0BxDpbcAqZQKUQBfT27ChyEl83SDHQL95S1qwrlNj+URxdh9Mc8+dcCnkVPYBRXoHV747uF+WEcuNsdAW1SMFoKCgrJPdbJIVtS/WYrdD3azgTCcCWZeNybhASlOL+7xQTiypZa/24ONDT2o7SoqCJjyYp2Ak8vECXJIm7M2HBvYg+a/NWG75/CDdndbJNZlF2FPwZ5FaE8gSXBSC1OLqTs61e/Bmryd1MlKg6An6a48aO7Rnr45P4Xx+LtXYvpz2PX9xgzCW1SWDL08pI5B0g8oP/2mvVkWy2lcxRbcwprcXkcnuP7lYQ0k7DJcD4faRpL6K2VyzABBSVk1SRk4ckx4Y0H0m/S8VerNaNOss13T8VEvp5XAk0XmnorcUtS9wiJsMwNdapI4aIEBRPJNE+teckTLoOo8OHORxp2lWfWP4PTKiEI2NfuiCO21YvgxEWFVhsjFL/92HDgX249hJRBCXUHFHTUdmD8I6rt/X1DhQ4SfHAICa0RyfCGgIJc8RhxOu/Z+cOo1uH20vi3MHVCkwO6U0Jpi2VdWxgfZfHVasXfhV45l32iDQ21S3C6YXVBt/VAZOySjZul4RtJqybDDeJxCRK9dtGpVefXUa52yiRGHIMhNQXPnljO9wkEzAahNyaEJzLzk64l+kplkrD82olx1tm+gE/7P7T76YbOrXQpJq2nrQ/eGCQuB4jX0sUvDviyUZr3osttZNn/6Lv/RaCltNADB+Rbsu+5YN9Jxs0Mfi78wKG9BH2ATreVVqhzSsTP7ttrkXqUl0Tx2bxQMeK7K5N1WOfyl7pW/qwIvzN6A+pEqO4XJbmIQxmEzvyKyzs6J+Gyu/0LgVWI9BEZHRipNe4Bjf4Ie34mAwZ1n2xQTytifWONsHg/Myqub8ph40GAzxe1i4XO6LH4amXH0alFbC7TnGY9519QTTlUfoYOM1flpE6YzMUi1KEJDC1F0T9RKLV6jLDeYl6N0BZjmfVGuHU8tMoAvlfrwChLouO8z5v4g7GMzFpIBNZcNrelUPJyOcoUANotMt+topU+98pArGwlnMvwN3SBSCkRYzQRbG/7NtXcL24mzhJxH9UaELdHpADIhRpdhP8Q7Pe/zVN1GDCXc6yLhCwCiGECGnzvP0xR7QOVN1gLlnNuY9zaees3WaYLT26jjkkgSlcr5S0lf76L3L+LHUSzGP1ALnNP2EOxPX4oHPhx1iWXCBRdf28R+N/O17mge4XE+XQuKJt6NtcywRfOUWFT5WEYMRmwDTVaN6hBMFTn6ChoCUv+9ucyCutfFVuJY7GXzW28jaCGGM6befHFi0WWNu/ANZSalSHRFi+YAD6BOCnQprqD7xhQoRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"send marcus 45\"],\"payee\":{\"said\":\"marcus\",\"kind\":\"person\",\"ref\":\"P-MARCUS\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"45\",\"value\":\"45.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null},{\"n\":2,\"action\":\"pay\",\"words\":[\"and also the same to john tan\"],\"payee\":{\"said\":\"john tan\",\"kind\":\"person\",\"ref\":\"P-JOHN-TAN\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"the same\",\"value\":null,\"of_payment\":1,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null},{\"n\":3,\"action\":\"pay\",\"words\":[\"then twice as much to priya\"],\"payee\":{\"said\":\"priya\",\"kind\":\"person\",\"ref\":\"P-PRIYA\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"twice as much\",\"value\":null,\"of_payment\":2,\"times\":\"2\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1156,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1156,
+     "model": null,
+     "output_tokens": 637,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 637,
+   "output_tokens_details": {
+    "thinking_tokens": 207
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2761,
+ "response": {
+  "id": "msg_011CiLASEEaP3rqXnwAdMMBx",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSlwcKEAgkGAI4AUIIdGhpbmtpbmcSDBB7geopBWsXEkv7nhoMOrjCXE7ZbYoDmi/nIjDIpO3+i3silBvqxLo9Q7bYKDaFwGxt//BBEWpkciychUOeO87pTavpsFscjYuWkvwqtAbSwrkDUtMe+yB7CgE2Q5WC43uHbjPpyQU0zK0ZiPdsJADBxc0W4tWJd2fLWTq+zJiRpew9pptCFm0XeVfPxTuJoh60+hqFH3gO3P4U49+6Q4BLzxN2i9g6N/pHnBBq9VVabuxcJ6e5lBiWz8SYSuJc5qXxe/p1O4ccmK3xHqqJSsKsJxMlc4s/h8ZMqJhbCdqxe2+rGeuSe9TF9FghWInAxV2SGKVZwIunVyWqALQFw15JetRTT/E9reUwxRd20nI+XQucqTs2FJD7Su4vmmG+OLVEW23R00qH/9mxHnB8I/d3Z1vv0qCTof66BTaHf1vBeVDqmtp9yH5HCSP8YJUUtA4k3b7HRIY6mqwGzZlpjD0v8DsFNsywr91l8JrZntldnKilOGaUXAsRz4wFvvAsy3x0sdfaF0RamBqo3FtsppQTvDZK9q3gNr1/7u2Okt/dLbNDUSyx8rTEGb4q4xa2eBOYTRfVKbjULBs4buo+cIAy89C+0+KfUaaxVYdTAviB7x41GoeuuNrjqOG2HkysDljRr0EL/8UOGFN+VUy4y85JZPwH7ZRnSqyuos5DWJiPqpUX+rohtQsELEoIEPcytG5INr7dA4wLu/okJg+oynCTs0yBd7k2i7PSmNd7tgyMdmHmw4W+3fon3AuisLyOHo/bjgww4YAL5NkFDUkm+xB1Opuk0n0m4GFvx1qPRzk0s0Vt78BS/x/ontYX0ZGrD03Lqnqw3BoqBsz2KYf3F9hQzrovKJLOMzmV2Sk7tgyhdOyqQUhlXb3qhnIaG5MSc6DsvYA+FzS59BcAtgOARHRyGZT5P4sAJSGXoKemqVyjAXhFBdJsNvLMG/krT/KywfOkmuu6RK/rENFC+JI4/MgFDFYhkL59S4vKC4uBZ270lrbOgykUlKJcr3g1cAfuwPI+Ir+nOA2MlvdjRXQ6Y5HOJ9dWQGFchIpA/SikGeVweKSOxWpKpR49V0B4JYFgra3OCgNhtHfTIU5DM7G8WItfxg1S4N1+o9Ohxz85dNf9zQlwiw+D1vEIBtk0ypnqpJ/ql84C6EeCGNvIv8yfYIVlD9y5phEkGvmrbcnWNzqBVtihGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"pay marcus 30, hang on, I meant priya\"],\"payee\":{\"said\":\"priya\",\"kind\":\"person\",\"ref\":\"P-PRIYA\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"30\",\"value\":\"30.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1177,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1177,
+     "model": null,
+     "output_tokens": 258,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 258,
+   "output_tokens_details": {
+    "thinking_tokens": 86
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

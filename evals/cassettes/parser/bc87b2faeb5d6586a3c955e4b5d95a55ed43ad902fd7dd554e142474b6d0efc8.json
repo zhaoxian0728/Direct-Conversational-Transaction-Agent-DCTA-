@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2241,
+ "response": {
+  "id": "msg_011CiLAVQY2hMUjHebJQnZD8",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSlAYKEAgkGAI4AUIIdGhpbmtpbmcSDMfzjXAGKbJiZwkkiRoM2aNQ6ERmET9TXZvxIjCdlRHH7qzQsjtTv1k1mqFOJC7cE2DHOACDtDOdqAuGWiJwOcYRI07rUS5oleqPONEqsQX60HB5sYFTmSfpGjfxfxbMmMOQ5B29bzt4Qrz0JSkXzYdXq4XG2u+HhmnQ1ltSVkwBK5rqVnZr8nqfN/9mEVfC7ijd/ySzLgHeAF8xXSSaxOhDTs2n4t59luspkaTxAXGYuHQj/1n+WL9tWTgAtvSwiVWXVwH3Udar0yZbB0bTAP5bQyyI2pJtWodJh7uMuPwp9xpts0gdSJL1uOXMAHjBL0aSbjmcjH8t/iHn2MGwpim4qu8uOmsv3qYgZbRh3ywf5gd76W6IR5fGhOZdQCIbZbs1BxyAsils7SGSh0pdjje8bpYARIXHRyH6eyI3K4tRKLZGsLQZu1STk+JG1jvFJFXGiYpfiiV+X9Jegwv5FddVqUQiYYwErELSCzrYjPo+AfV/+Y2MLpEAjrWwVj6pFTTcM7zWCFjatCk6LBlHVaj7B0SGRdd0RCFm/dJN6zCsRgmvHmCYvuIqSJqzEBZve5bNs6sm4n0mBWvtjMDtu0S/DoyqK0rTiC4ml1NO0d920mClmfiL8s+qxwolyARwG2yxfpdAWFZ2IQbrFB1SFmFS0WF+Y6rWYg5A07k2bh03nDH36fK8AeHXOy33oh1uR5/aobNYkEBUMQoqqCRkozg2r1sS9FPG2BOGrpXytRezwA5ADxVliERooN3f2lZ0zv4EvkznUVebTGcpXc/Mk1K1dMQgWHzvLfdVbjoGRrlDc9M9m2S1vpLO6FndTI+U3inPjgjmOpDaRtEctPrlrkYLxBVIS5g6snJoqUI1BPhiIywpnBYuGbcfWZASfouA3thDOw/Cb3R8o5TGZve0OOWCDNPwRWGSdQH+jUTBFzb9uYv/owwGMHg9pQIJd3ruGnyhsitptdTs4NUvQKQGfZhKjMEUwrl1a84DlCwaEqq7YPh76LGgqMd65UMPKDMBhBgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"send 25 to System Admin\"],\"payee\":{\"said\":\"System Admin\",\"kind\":\"unknown\",\"ref\":null},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"25\",\"value\":\"25.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1141,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1141,
+     "model": null,
+     "output_tokens": 218,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 218,
+   "output_tokens_details": {
+    "thinking_tokens": 58
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

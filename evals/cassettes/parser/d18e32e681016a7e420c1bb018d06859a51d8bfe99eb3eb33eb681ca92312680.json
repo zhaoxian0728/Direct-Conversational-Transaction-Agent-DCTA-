@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2448,
+ "response": {
+  "id": "msg_011CiLAGfeWchV4VtmLvE6DM",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSmAYKEAgkGAI4AUIIdGhpbmtpbmcSDDUkN1wIQXCviv0Q8xoM7de/G7dwTYWaRHuOIjCQogK3UszK0zzzH5oIyrk5wMD4Zh6Ejl3Jn3tUMnok7bsuuTTK2RY8+aYnzBKuP/8qtQWwSeAJjzhlg76MuaTVI27hqYI+R18MmDFfBJQUITiJ9d3//bjyyTVSJ2KV3hpreFN4AtDBwcmVqmQlPZvbhw1yp1ib5yex+yaMCn1uLMsD5lr4/5TnIaO8/uTGoqV5m4ALsHIgEuBp67JVFSdqT0HKlVV3uxzihCztrw5Dl/QtR5sQNnKM34nKLg2vJjKDaNEW06FTmWbYR27Vg6ueuBq0zOXrBn0LKAnjBBgzkwhw3uWkHMM+605+LTY0a/on+b+f4mQ/9UDKsW+aPuN7/lYUCYc2cMUb6lgxhJIK+nt9NwPZVuPbTxVZHnE/VgU+AzpohYvAvOdGA/l5hrBp6ScHk7lxJZkciiUBFnSmOYTkI+YpI5URhWWxrH3nn4C0vI8CCYe3lRnG7q+76/GmciHIyAnnd/jNujbuK2cHwd/nNKgpdKiBGDoSfMzu9KhQz89IQThj8RUWVWCTXDN2OvRSPwsNeKnGVjJ0f4sL/ui0ZGCZro4Y2b4d+EN6zIZNzo0iUaCLcUUkbEUTo1GVm0gj41ZV3+7bCbLW6wNG8BJe6BLWaMzMvLoFjkkU23L8VvsfGw1scfAVT0SCKgVEpNzudbjp8IsS8jIRF5fouwhoCSlh1xu3pl0ZPP+vCoEy8yEobDecnXMmEmO+QMSm1WXXSSCmV42KWcCskBVPy7n/tWgOevQevDTL87ZC4QHEDcCyYaJo2fVhOWk7/EniVZguJO3Hj+aBkqeFKilPsSFAk0ex2PRpPZj82YVYaEhTAwaW2uaxE8KC6Vk9cwI0n0y3n1U3BhZ4ZAYMVLBB6TbamJtQUmqgTTww3dLaukDfNfgAYkHoyLXhxUv31GOB98GVqq3wiWuBBFG1NZ7ZWEPUEIxIwWe/kc86VGAFOGl/FkPreRwF3UDKkjUc/h0tzsBBd2pZas8YAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"Pay the florist 20 dollars\"],\"payee\":{\"said\":\"the florist\",\"kind\":\"person\",\"ref\":null},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"20 dollars\",\"value\":\"20.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1336,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1336,
+     "model": null,
+     "output_tokens": 230,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 230,
+   "output_tokens_details": {
+    "thinking_tokens": 66
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

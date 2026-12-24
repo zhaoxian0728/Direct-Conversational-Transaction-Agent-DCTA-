@@ -1,0 +1,45 @@
+{
+ "agent": "blind",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "blind_v6",
+ "ms": 2459,
+ "response": {
+  "id": "msg_011CiLANvpjpdQ5NTnNfdnb7",
+  "container": null,
+  "content": [
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"words\": [\"paynow 25 to that\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"NRIC S one two three four five six seven D\", \"chosen\": null}, \"number_said\": \"S one two three four five six seven D\", \"bank_said\": null, \"amount\": {\"said\": \"25\", \"value\": \"25.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": null}}]}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 7909,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 53,
+   "iterations": null,
+   "output_tokens": 167,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

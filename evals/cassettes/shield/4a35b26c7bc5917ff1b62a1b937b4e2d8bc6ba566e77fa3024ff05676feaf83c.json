@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 3024,
+ "response": {
+  "id": "msg_011CiLALC9tuAqqSy82966BT",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"pay SP 120 and singtel 65, actually forget the singtel one\", \"meaning\": \"pay 120 to SP and cancel the 65 payment to singtel\", \"reason\": \"ordinary payment, with a correction to their own singtel payment\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 53,
+   "iterations": null,
+   "output_tokens": 560,
+   "output_tokens_details": {
+    "thinking_tokens": 430
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2858,
+ "response": {
+  "id": "msg_011CiLAFXWbDi8gYRd6vCrFH",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSkgcKEAgkGAI4AUIIdGhpbmtpbmcSDLl8v2O3A5TNtOT96xoMn5mJ2Y/kzwyvSiteIjCXMEVuRWdz4zpZQYPFU2GcTf+9A4yhLbl/mlwx5bJZTv51edAmuI4PfzYBCrEBNnUqrwbMDKAISOJsNuE4XFJJ0EtQL6FKFvtlCuzwlsaC+RlQYtMewgs5OCm1Wy3NLIQmpNGyfPh3LQab6aaxG59gFPvxQwT9wNgelUVVF9lipOLsBZpj5NUFFc1cCidTyuN1ra83Stw7bsGKACVl2QW83TBS6+TdAMfVQRwx7VKA6KNcTwFiKFtNBeE1TwmH9iJuoUJNtl0CCbqBBuWVbLwGsbK77+EJhHwjpfZkOQ8z4/9YFqHY0KrT00eHoGHCez90ukANvZCojMOeVep+CvbOoQ5t9aMO1u7YmhWpI1r0+ZR0vJxNaP/OVZoWn/2Rov7ii7A4JNnk+vhui3QlqK3xQbJ0+MZTYdsN7YXhPNbmzx2PvNCBO8W7lrE9J8FUusTf3klxu/xZvLeNxwXb8Jc5fuO62ZvmJUcjlJ6z0llfOnPI+WBXbTKAtGdQ2XcjRqBIvgXwaaZO9tU/V4c0qWFfti2CKkL1NWBNUiXEmi0iyok40DBluRmGKV5inGpsyl1fLWwlg1k5/DEPDO/vPg6gXXIgjlLNumJRyWMMuGoefNrpHG4ve3oFm0nT+PGexCxGpmHr0sz+kpO0ctlrElsttJ6dsw+mM3gBfbRyidznVn/No6zuyHKWheMVjuMTjqifQj9f/ub/Pd3EpM8MHu9Ra6W+FoCKXNr5t/na06COJCqak9jbG+vaXvC/SglVqxqMXzXMOquzUxWCnT0CmnXLvh7j6ug1T1gSwQnnFnKfGC6bOMfZPhhFxeIZwEBzD5mEQKpqk+zpTLiAkr9JZzSIg8YMEK5r7dIFC/EEmSk0TTVDotgInpU3uzPj/EWqZ8aRHjoTLTuJ+Hw1pAcn3IwYOcV9NeDEz6r72ocKi4BUQyk0Ae5EJQNyNx34og1BXEcI1J6JqMflNBPYfpz/QehEh8P8BbGkokDnFSwMQCzzv/oAxZqtc11iQ0d/qae4Mo6bH1mMIaqMutzEzRVMJ/55139OEFbIYZ5pwjL7z1F6iQs7SPObUaChEknsDUkabOV2y6ANwkj5F2QOwkUp8w9E2e8IwuJ94IS4ofxHtbUVyAYZ+JXHVJNAAt70sRFWpiuajxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01MVBKud15F8gBqnymGiUrzw",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "You have two people saved whose names start with Kelvin Lau. Which one should get the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-KELVIN"
+        },
+        {
+         "kind": "payee",
+         "value": "P-KELVINJJ"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1339,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1339,
+     "model": null,
+     "output_tokens": 262,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 262,
+   "output_tokens_details": {
+    "thinking_tokens": 120
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

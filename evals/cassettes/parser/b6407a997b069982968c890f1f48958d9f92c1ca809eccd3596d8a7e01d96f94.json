@@ -1,0 +1,101 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3575,
+ "response": {
+  "id": "msg_011CiLANMXWeE3XKvYTWbKnW",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS5AcKEAgkGAI4AUIIdGhpbmtpbmcSDMFvj76jOvonFBOCOhoMkpj/duTSu/hPpAh6IjBuwrnRNVgykLFpmTer5QXNZBmW2+JleR6uGr3nf2gU8a3BgjKvpCH93PFTPCLRAC4qgQdh2Bn3arDrURj9V2CZxAJrkO6SpuQQZ5FpHJHStgaHW2FTmnM15ftR5SnoqSpyTBiPcXAU8TZy8wGfV90F2ujdsaFoouxhqbUg+OWqnNdyxOBM6NY11kujvribiCKiEi4FJe5yHrnOQ1JeQR3l6JjinnCTHnXA1hWhOYPOi5867ABgDLL6fIR+5GvPqmX+zKRBHmRKLSprAoWPORS/Vmnjjjv4lFDOLJk9C4uHH4SkPFO9uYmWO/xP/h+9L5+GPPmTXxD+4oDZ/2a8sFEo80xx+5Xa8qr0pWn9rF2IR48thj81S8YMJD95gL4ajcRLPMS3MSDv3cYunrJqXCGg8ZbMik45u0h0OnBoCyKDIHoisww/Q7BasPgxnjwyP+KU7RsL72z7t50R1P/IshBre6ldE70O5bAXAWyPyBfyyS6BTeq2fVhgQJg8RO9evXfeTgfqDlXlSFyi5X2/lcABj2Ct8rVgyptrVW4Z657Lr4tjQoT9HzZE/9RjfR4QNfbRDVGaUZOzSfxWTpC43nX/eWHJBU3zBbTmU1PhzltObdOAJRv8so1CgLM0pBNPDAtkvkYHYgM3+zZZrJV01Mlj3E16v/BvIah1XzYhIcc0cMWXAno/KR038bv+oGEWd2D1gdYE2KVhX5yCqX8eiYE7RC0CV6ow36xUe1S5YvAI0awvgHFLW/QomIUHKd/chaZfE7/xVwntggNym63Hyoq8HSKjUW/yin+tlzKrVoiHWYsauuZcRudO6dbJK0JavA89X3593MDl66ucmxSeFvrkGu+SEumsntKWJ/ztihVb3GUbnkgpcIJgx3jrC6g2vK66t+/Rf/E7zJEB5c58gcVcfYPOska9x7eKslw+D4UHEKUBzwjC+ljRk6LEnjLx30V5rSChAwMLJq8hDbf1vZgxFzYCPb3lRuqM8lYtcFdgoVkeSh0fUkD2IXhVbeDNv67VtdRn2FC4JwqFXCjVMD4s8p3X4xkNmoccr+m5N2ZZ6h+Fh5yi0osQC+eIIjAglAPhihpNeKqmVsrNDcbDNvFr/AaPKUvqgE8ZwgC5TwcQspjlgn+YDAXJWe+ZBvjZ7KPaydw+uAanArIeBoA1bYW6Gu4uNhiyiMihbpIaI1jTlXfELq0HbvhdTx7rYG+JTiFWalY1zIZ3UVAdsYFzQpJfOSHBqHZFnc4DB2A0oxx/rW1Vn0YYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Bz6Ph9zWHBvvpjhz51foZH",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean your Savings Account when you said \"my saving account\"?",
+       "options": [
+        {
+         "kind": "account",
+         "value": "A-SAVE"
+        }
+       ]
+      },
+      {
+       "payment": 1,
+       "question": "How much should go to your savings? Did \"a grant\" mean a grand?",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "1000.00"
+        }
+       ]
+      },
+      {
+       "payment": 2,
+       "question": "For the 1,400, did you mean your VoicePay Credit Card?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "C-VP-VISA"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1565,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1565,
+     "model": null,
+     "output_tokens": 344,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 344,
+   "output_tokens_details": {
+    "thinking_tokens": 112
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

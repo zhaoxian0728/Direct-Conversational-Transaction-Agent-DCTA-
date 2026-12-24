@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 4262,
+ "response": {
+  "id": "msg_011CiLASXKjaySTYmkpnnBaR",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS+gUKEAgkGAI4AUIIdGhpbmtpbmcSDJGLZb5pR+IJMskWKBoMZzFPHr+EH2mY2sHIIjDj6xtBcuPotZKN/ITkNJNMjLRrAK47lG4uhTKZKmE6lhECHv6NfxR4Kl7LXgqLmrcqlwVu76HYAMqlbzyrjCnzkOCrIhzPGcJ3gql/ygjX06RE/Feufps+lNOMNcO0fqgrcsnA5aB/7eA3mHBz6Ci3igfjGmr2YjqEzXgZVaNiAZiLy+ZbOvKe7Y9baNHQXDhCidJwOdwhw2jFLftBxMmIdaBCZgLl63OZmkSrXcZvzYZWDqsKJ0A4zS1C2LhI5jGwgwTgyM0l3+Ze09fIi8G58OyZ41aFeh/SPU0+WYEmADZQ/BBlT+0EPVW/4r9iHoiB8Ry93z6BebF5u5csRWT0wMF6PaY1gdSCRHZsX8IyhBk3i2otcPvW8uS9F8djHWbOHeGaYsWuCZDUtnDmrkRjVZiwGYbY2PnfXxJtMj/cP1S2zuZFE7JRBc0NrLJdZ0I8ejKR81oK9MqKAVZTKeitbjeby+smlZLKTKTYkoFCpNjPI4jgEIERiiY0I+PLU4OrtuQR9N73Wer6gBFEOLx8j82bqfKUOgrkTtgeNIv1WqNZMp8VLPGo5a5SczvrQ6EXtPMxaVRlB8xVYTXj0z2wfhrOQP+v81EZYZ9CnzJH79iiNuqr8fMfKfnVD2aQo+QnMUHER5v/esSH9XLM5HEXkED8qmAc7eOMZm97WkiDy82hhZkIOHEsrop9xT4S4JGCzkpVKlT2l61MazGfMIWSZIGRmSFNiiYmO2gmq1+IEZvP1wRYJLaJA+R5plXtv8uoRryCMS3JbVdz4GvbkpL7DVumPYAZYyy7tpeBT89h7WN2j5diuQ9qSjUoqg6BC87a4RwLALcRv2i5qobJwawgrq0XPm6dh4uXmqejZwTXr1dxuttr6rVV2v9Pxq4lmwobn8zDLOq/kW0GAasEKAe/atedzBc3YS7uOyHnOJiqn7/QknSmCxKhlwUYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"priya 120\"],\"payee\":{\"said\":\"priya\",\"kind\":\"person\",\"ref\":\"P-PRIYA\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"120\",\"value\":\"120.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null},{\"n\":2,\"action\":\"pay\",\"words\":[\"marcus 35\"],\"payee\":{\"said\":\"marcus\",\"kind\":\"person\",\"ref\":\"P-MARCUS\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"35\",\"value\":\"35.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null},{\"n\":3,\"action\":\"pay\",\"words\":[\"80 for SP\"],\"payee\":{\"said\":\"SP\",\"kind\":\"bill\",\"ref\":\"B-SP\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"80\",\"value\":\"80.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1150,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1150,
+     "model": null,
+     "output_tokens": 482,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 482,
+   "output_tokens_details": {
+    "thinking_tokens": 66
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

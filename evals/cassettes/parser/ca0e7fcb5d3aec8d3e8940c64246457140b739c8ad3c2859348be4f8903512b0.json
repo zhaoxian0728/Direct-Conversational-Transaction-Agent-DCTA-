@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1833,
+ "response": {
+  "id": "msg_011CiLAFEHk9FGYN2JNBBmxd",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSpwUKEAgkGAI4AUIIdGhpbmtpbmcSDEZttVo9lGaXHXkw1xoM3b0twBEewmx8mG05IjB0ri5gCxSaepzRfrDUwpQOJ6kR5qGqYB33/p5P/bGdd/8oQoqq6wBsvTLQbxQPC/IqxAQOWmTPRj1GbXTGs//fw2MJwITzB7VVmidrR9W3TXL8x4QJFG0dnfXv1Sk+fj+Iog9I882O1ObgVIttcyiy0BTvOE09YYqfl2RZyZ70mgdoJIS5XVjZL5aVdit4mMr8stUSJRNnjjMhmOUTGaGsyrr+pK9XlhU2LiuqubD8TgIxHazRbeImNAcO37qkmj4I//I2N/zrXeetp7na9M7rjxTN3iIaHEwdJ24F6GADw7jdISlXYP8M+OKw2t+MyxWmA1Sg0IDRDfWOmwGIxc2gGp+N3AhW2IVi03WHS0PUjPHyhrApSCupn4Ce0EkKew7b0dr5wyWUnIxFu97gvSO2PezklRuMsjuq4I9ZgmopkzfolBMbhMLEULSrDwVNOqZP8eK9znfP/udgIAyuR0D0jg8vnRpR38x12+mNUNoExpaMRA7Yxe6oukhVrVBgg10pltfPJqp9bDLc++jgtdi8hQybu+DlWctdDaYEcSbVwpF+ujh3WPNRIyG8971vLn6qWgW6gz3DM7BpJIDtL6ULPcqXuLwYTYJzQKaA3xNT4dn2OrCAb2ro6mq2exHs6nqUu/us/uur3WunsProviNo+bu4ZHVGJTfu/1U+CAqo7E844Np3MUecHWVFehumVVxeQMx0WC/vlW1RmTbrycXAF7sO5oYDLm7nnu5CqO8CdVHARVBpgsr4UU69M3ZUpUYvlpaXDuuq/o+2+0HrEnHS9CAF5hveyMn+ZzB7k+zJuMiI/oHI2GUZpsTbklCnbv65+3LNjcMtGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01GxvisCMQWcYhUAty7wPztV",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "You have two people with the surname Goh saved. Which one should get the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RACHEL"
+        },
+        {
+         "kind": "payee",
+         "value": "P-RAYMOND"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1335,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1335,
+     "model": null,
+     "output_tokens": 168,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 168,
+   "output_tokens_details": {
+    "thinking_tokens": 28
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

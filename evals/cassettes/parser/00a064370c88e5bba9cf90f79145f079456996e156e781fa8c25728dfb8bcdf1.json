@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2557,
+ "response": {
+  "id": "msg_011CiLAMAyEetpJsN4tj4UpU",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSjQcKEAgkGAI4AUIIdGhpbmtpbmcSDFAsg4txRFo5hChPrhoMaeW4NGlG38gAjI5VIjDyJ30iqp4psvqhCgOY1Czv6FtIbHoFWCgS6ZCzdrS5Qn4ydEeC9HMaPk0RiGxBz8YqqgZv+H/71XpSuQAKhg610Hcrib5LSqnkq2VxaXmYh1f7hnzt5b7f5k2EEIhTV6XR0IzIJPEVdiTo/lDlCjbK6EAeYhXS47WHJgt8MO4PxTrOZ7h0pCIEYfxrATGezYNejwtlV1qjFN1M7ZIuzx3OI7KTlfX0tZN7Bx0UJZ4a/QVGhrcZg5/tYXvmKXGnjLobfSOV4d07noNmSwTFOyZERO5HLfxOOvMlaR0wUtXI4VqOZRcnPf4jgZ2iIS84zT1MGNYvwmIwaS4BrAkTG2/f/LhW+1Nn6+ltmWmDM0a0kZgkuJ7MxtdX0ha7oENxrToBXGc8rBj0URdSkxljeR3MFRBXBcMi07VmNCqPLZLa395BOYLtGAz/d8sToHLRoZ0vm3fDpjbV9ulBWgGd8GOAdcK+FCyS7a/W5ITeWiKcMDmlyedJXw9pMR0/wBAlPGdToaG1ESl5FI5tD61jyV+G67tu4yjfYoTzCZwvV+ARvVjArnU9MwNlOFdXGp7FWOdw7VCufYDKm103D057lwbADWxAjOytk4R1i7W2MyFUgXpEkbh6KASICjA4Pw5LWr2F8kxFqprGP/viix8RRMAGkmbRi91EfZZXq4kezY6dqyAAu3+im2OAUejRAejzRIWmd2tw1Wf2ZtS4EcxNjTILyUniq2TWnp7Ly+774fZ7WwDXNxPrf+EedVWWHWs+bVIhBPQvzRGpx5K3/3FMvjGz4NkiXDvUUiHj14FPL9ORvAyEljeYakBO/FJu54NX++vYOWLYe39YO3thbDSc/BtkWjaOXf7wreQoaroHiEWHS5O5dEoP+FFTh8FFXalpfeFKOGA5Rgx+DCpR7vWPUgxMJLGwUKlovOYJ4CMF5ADdqtXsFRePAKpRHGIJut/JCPEpLt+oGGV1WUJKpvj381JBUMCAfUFVxomyc0RHrArBWIq2L9aq2JDEGUHnt6Jyb8MD9cCmJCkpLcx36HTNBuz7N4qeLYM644A0RGgBWm92PVLVsFxvXsaX2Ea+d5qQFZLNQ++esSDxx77QYOKZVm2QgsYnNvaMlcY9D0124a1bHpC4v5KAu/vATajAiR8YAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01LmpKiJVS5So5Ewf6WcSiFw",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "By \"town counsel\", did you mean your Town Council bill?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-TOWNCOUNCIL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1152,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1152,
+     "model": null,
+     "output_tokens": 237,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 237,
+   "output_tokens_details": {
+    "thinking_tokens": 117
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1420,
+ "response": {
+  "id": "msg_011CiLAPM7VU42MVA3FWmxx4",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSpQYKEAgkGAI4AUIIdGhpbmtpbmcSDCkfFYSRrlQ7avA/hxoMSD1JU4VNTVxwcjWzIjD1fvbtnID5XAd7pCqEPPctQABKb0PWb3o/SyxLhcZchna/qKfv5D8z95GTJdeHx/0qwgXO3uYztJ/wabfFK4q/M5ls1ulNDWkXOwKF4inWlp9p0AEqUoK1ZC9jqQifjGHx8w2PBngxRIUFxXyScUuoSoOV8Z/fL760w1YVwPhTl7xA0jMwdcMsHeQVwXvdGpsnmyT0lXZhrriWltwttndp6LJu0XnPelWfzKbcJUuMR8SNL02TW17ZJO/8G1YOjO3+Fe8arlRJpKOVLjt73nIWYXY07RG8ThC01A6AtDBFiHFLOLToiwfxhn7kAZDf3edToxQ8kzjY+OMS7UIV+CC+Y6xAe6fxxbvRazvv5T1XHxGOXw7565q51hRiqlAB0+/YaMXmFLYLktczzTWRf6xFirlOWTzoAoQRp4/+0sRBU+Clb54d/mcXdu+agNrPjlYcukIa49VOjnE+B3llVdWwb3BEhKshbiAzac0CDTiX+3y9EtLJ7cC3FZtRzzNfi9ptFTaZrFX2HAfhEYB0/9rUZLt6APT4l25/lWjdyrAhckXYECkxUwBsqoDTZ4BOCB+ZfH/MJio1+J4OqBMEDJUXH3L+5Dxzn4OM6ockzlhBnBpzS2Nqa582oPEcfE5S8Lx7rkD/b7AWA00P8WsTxuI64t3HtTVJjps+jyYoOo6/bcYBb85N3gJSZebe1ReNZ8LOWntnIWT0WLrYNyvYkYLagmmxPgB0mKoymNb9kQLH7pv8QJ5aQdaigaXla0dE2aITGwNj62EBCsODj0NjdSOTIQlEM/h4qWjy2YukaxDy7ueM5CR++1ENc15NUqq+9J+//eFzY6z/9Bz4Jc+OYZSmwdeNlyBodiyTXP/EfWmHH3i2USa4UwvyWzynoq1+W859DOoUXBLMbC1eL4EB1hIpU4M32nS/QZjw6Py4n3ExzPMgnNGAKqiCs4EiYSt3KPQa3fpa4KRQ5wFAlu9u1fiIlP+AGejuOsvz2/BLl+5XEsP5lya/GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Nn75W3gS2FEb7h6vfbbKP6",
+    "input": {},
+    "name": "list_saved_payees",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 444,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 444,
+     "model": null,
+     "output_tokens": 67,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 67,
+   "output_tokens_details": {
+    "thinking_tokens": 36
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

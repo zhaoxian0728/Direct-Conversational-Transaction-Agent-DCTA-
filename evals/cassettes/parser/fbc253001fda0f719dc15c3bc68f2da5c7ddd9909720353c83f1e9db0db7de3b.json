@@ -1,0 +1,68 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1232,
+ "response": {
+  "id": "msg_011CiLATJJvb4szMai4At2yM",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS0gUKEAgkGAI4AUIIdGhpbmtpbmcSDCh1KgcddHjpNrxvDRoMBgjaQ6iggasbirMcIjBzov9cfeumz0tYUSjxU/ooN6mObjflzexfNixG0RSTnPpnwuyO4+IQA8raiQH0nkAq7wQMS8b92wG/1yXmuxgapnV8LEKCniHIDRz7mCZl41YcN3T2J89p+VHWKSx5V+q31aCpcJwmN2liBiQAfytIX6HkNPzeZCNyWXCvVoGHyn+HDAa0I9T7RAOVL5SwU/j7crqQFHGsK/swNfUHVmed+P0mlT1NDyOQNcBiS/JOW5twGD0Dpc6jCgEUVsar1AhcaLkuEUMNaC2uRqrKi4WlJVzpXFNeOPPFB1djPY30zE/vg0mAuS+QYmzeown2J9nIqJIHvQdk+lmuRPtFbSJG2oBk+pdGuhhxjEIunI2CAq3O9NPM7xBxfA3tLfNXPyqq6hWZmJWYo+WtL8N3zqIFQnD3OZgXOPqUESzVuFt2GQt7uZWzqGS/i0svKcEDhGtNFbRl5oocADvPCyAvcCo7juJvBLHJfTwUjNPogpVw65fNbnTC3KFXxdOhq2JGhiUlrlbVG3vvPFfLR0x1PiaiHROCcbcECuPk76Peca5irSLTTKN1AycCKQpZXBK9I93XH6ZFnB6k3sbobo5gcSZHkQwVfviX+HjIi2QcpcK4NbkLYsqd4cBKTwC8TZg0YqygxTxZKJawGW9oDEK3XfmYQzm1J1LsEgyLYRuX8GHgbIpRlAhOFqgttqZlMfWmeo0+rkmh/tfIhhsDmeKsFg9JKD897VzGEefaNy+Td3arCkkS9HjohtmK1mBUufbx9ICB3eOf63Sjhj6ygIdT4EQKUq1iSfLjXX49UV3gLBHquiu8ZOoUBQLXTxWEWvjhllvUCd1Ydo5a/4EWGDjpBJ1vlxwgeg5r/+frN/ymoWSukTmOFB9qxCHT2AvQrk68ddQRKRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01V5WxKY9LLMnrHRY5ReTHFd",
+    "input": {},
+    "name": "list_saved_payees",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 112,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 112,
+     "model": null,
+     "output_tokens": 69,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 69,
+   "output_tokens_details": {
+    "thinking_tokens": 38
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

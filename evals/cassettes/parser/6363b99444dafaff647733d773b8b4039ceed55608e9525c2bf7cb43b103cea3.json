@@ -1,0 +1,78 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1228,
+ "response": {
+  "id": "msg_011CiLAJouuZiSijQ9hNWWE1",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSjwUKEAgkGAI4AUIIdGhpbmtpbmcSDNZ9g/FJ/zyWKIU+pxoM0VBOEf8qNpqZnnk1IjAo+iUKkJruahjMlC9L+6VYFYG2LzjbRcO25L5GAjs7keOzGoBKBRo6OpGTprtXeaUqrAQOT9rRt2GE+5W9RhJBgIZIljR0IVqUUkN4Zg8d2/ZEy7O0LlrlRtQfx2sXxE0+bAsfr0f4bE4L7VbdvP4EhRA1yl81OLwIK+ZJ/sO1A6LJyTadVWvFbZd8LkrugEJ/XzZkAjSvDUWZ5/MvDf2xLqYh6Y1C3UkSsPsvHEEjYSJREdT1Qqg70Bdh7x88Eor9UFSqvwK2ExKckwxZ+/NBYkMm9CmhSsJw8NZup2zzNvK+9xGXRbMRBnnFyp27rv7NW+hkDscmfbkU9gSKtNgnyBSpMdrs9l7iQXQhAl79cCWB40Mgzd5yTybny2PBWWShzKCb4Wv3Bb802Idfgd4VMwFoBcVxMhU8oSWQTsg3WTeJ7DrWlC4iFMjKoIjo0KqB2FiKMjeQWa5TjYUbczemjSl/SPfrcWGCrZJXoVq++dVUF0GdWS87FsYJqZayFW9Xvg6D3pEAfQ+j9EoIIcPVujSPIulwkWP8lm5oynHGij+ei68Ok4h8nB2RMM9SLZzQi0sPxvLpEMW0ZHwvbnsFt22xXC0Gp3ooU66dXkv6u9hxRC6pd0TdnFup1UJrmoww7shf47dXBcKHafr3No6YRBmkG/GyHmuNComl/CEqZXJNZYBWGdjSHXxntMHKTq7WQdk5LtupMZR2TP7EU5Ace5me3eyEIYQ3K2epTX6oy6Cw/d4d/7cw0I8UH8lhJxwWti4rUKOYLVI4jIN3PauBo4WNz6pLQrzMYV7NVljRGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01HyMdCbCRcfBG1UdYvpRyts",
+    "input": {},
+    "name": "list_saved_payees",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   },
+   {
+    "id": "toolu_01CoQiPzZ4kZDZ8aTyv3uMey",
+    "input": {},
+    "name": "list_my_accounts",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 110,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 110,
+     "model": null,
+     "output_tokens": 70,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 70,
+   "output_tokens_details": {
+    "thinking_tokens": 12
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

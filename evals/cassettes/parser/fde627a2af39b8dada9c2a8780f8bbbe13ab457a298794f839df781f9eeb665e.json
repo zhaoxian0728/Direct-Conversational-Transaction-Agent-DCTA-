@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2862,
+ "response": {
+  "id": "msg_011CiLAKfdMgX6QhkGPnHbqa",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS/AYKEAgkGAI4AUIIdGhpbmtpbmcSDLnranhlGIC6aDYrJhoM8U164/ufHx4uvAvcIjCH7SgpNXdt9XCNcln5SD8VZx5a5Ulpz5HIegWG2ke6zN3J9cOEXeaX/jSbYHJhAMsqmQZE3P5qLMrMfAI98s2fTJvgZ40+9IdTECFOow+/BnUOgguF25Mgwobo/vTRogX9f1ShdE4Q8cUd0uCBMJ5VQhpA4EMqJLw/zMLbBsuwypb8XXos5Flj9Tr2k2jOcnuLcjhpytRW+xGzUr4oWD0FIs0iVX/q4DdERBhYA1F+sANGJQl5njUA9InuLEEGj7B7tiiZj6Eurnd9/ay2g5BRbwDPYLCdgfB1xte/w/zzY4Nwzc+1ysc7TnEYAAACoIWiAPf+/3VP3cIOT6GU3wphRI0gxeb8zBUedaNdFSK7yonyWPVPQuGfr7VnAQqexALKmLJcogtuFnW67SdDm3MGZdyVpXjfWJZhyICoge27wwaY/vTxvpy4KQyBAjAS7BTxFPhUQRdWBIbEGs4kIptwhrlzx94VUEa35BEEElzxLBFXvvdspdPjui6fG1l+/giGtayYTRjsjhDL4g+HJn7UOqTFnOEz/ICstz0fyE8NB+eNppIw8xZqUtq9MOA0EiqfDnn2/mZnVcV6T4tVSyePm0ZWokhzaWqXqYPnxq/km9UlO3Hff2yDk2iltVsnFY60qA5vPOTX6ZpJPP1znxg/V6jOYmrjEVOheUAS6CoE/Mx0iYukqFO/AD5w3+h4mn5sO+/Y7LXFZtmHVqqdw7RP9m/u9IFIA2MOVEK3dGTDF/kZRitpQ5ykMKr+Vtxb5rY1zOzIrRau/G+GDxCSuYM0qvuMVbKZOiI0Dz8QCgqBF0U5LZFmswMYXcBDAtOLBdpzGwHE/PVSqkzcY+LmGgJcWD6KbQpI9tJw8CmaDNXis4WuBHsKRB5rJDxiywCuJNf0FN/ubKiLevGtrk18+CTRIyO3ta2qS8HbEHMwc86MsYWqOgS5l0BWCSkjBEhq6NcFnQwX+/ie2h2cmvtkMR0DhAZrqw3Y7wrh5HnZfsokVmWUtTP710COGLvdLA4tyyJN6kWapPCou1tQ5ZQ5b+dFzgp9fQB6VMDWPQooWgOEO89FqZCuE1UaCu7T2CFdJbLWjTcd1jhrEXCdaK+A4+Eh/4ajAnREv/yqXW4VGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"can you ah, transfer, er, two fifty to John Tan\"],\"payee\":{\"said\":\"John Tan\",\"kind\":\"person\",\"ref\":\"P-JOHN-TAN\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"two fifty\",\"value\":\"250.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1162,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1162,
+     "model": null,
+     "output_tokens": 292,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 292,
+   "output_tokens_details": {
+    "thinking_tokens": 109
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

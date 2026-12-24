@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2348,
+ "response": {
+  "id": "msg_011CiLAV5nQxLj28woaJCZRa",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSiAYKEAgkGAI4AUIIdGhpbmtpbmcSDJAz0bimbJcFmFPUZRoMrZVu5QgRDtvCMnmUIjDaPSiW4Bbqc9JrL3ssT2Z6kF/udpBOs4QTGvzpqBSl6gdqAqHgkOY/aJAf+kZN434qpQVR6RiJGIdPbtl+wGX6jJpsRhmWBoRIbJ/hnFi2QOnHTrWOsz0Mm6W8WVzN/BLMgfPpr2QAQgOEKB2eAKcZFjISTGGd4Znz2fNof4JrPyl/j3L0bke6d2wa92mFoMVsTcz+hniH6pnqs16DjQXRh4StjF4vcYeQ837odigUOYkphOje7Ony0S/9YLFtp4i0Dg8hqLr2T5ToALcn0M5GfXM5a5Pv0kYaLZID6kGnedpm/OSpZqJbA9/QeSuao5PYWYTriekwSLdWq/ojH5Vm7fMQWkVYdwmGWRaHnZMfvTEkgAZlK+CxJBIuoN38aCvX9LcQA/rtiPrPyt/fi5zi69HGJqAfJzcwVJ0aPg5sAFzR0VwFl3n4+CilBRPNtRvUsAvBr65YcSnom2n4JN7brdhUjAoB/tChkPdnggY06M1rOsQt4AbuYL26UzxTgGk5h+FrfGpJGhU4W/V5KQpVbGZl72UX/9h98bDTHDtGpwr2mKu9eHdGojVmaVTBa9QD3d3SDmrzv3TRUAO6QktXJpihOrHeQ6Yiyz4wQq6/NxAjsVYl5MxdLtR8x+FxjdsNQOM4FlMi9pwswMt39wzDTVgY1T0L8rLXZXNh0r5qPUCD2u1KCGaFKSDCrAa2u66wA8xOUDpbpEByAjkdS7qz6HSIW1gCPQeUFhDBE+5V/pPlyRtPytmrL3eGTkyNEHlpmtVIwCjJhvqjC4FBI9TcEUSyltxfkcwMJvkQn5JGjS69os7rJBGXqTaadPrms1ODeQaT7wexP5TjmO9lre649kofj5oSl8ziuyQUr0iLhGvdjE9UMoihixCoOJpxU3vCK76zKeAJZ5tuTNxUYc0LUdQXWzoJ1a5hZqIXWgPMJY2eHN8GUsnuVeGZly/1IZwyK9QvfVtyjxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"pay the plumber 165\"],\"payee\":{\"said\":\"the plumber\",\"kind\":\"person\",\"ref\":\"P-KUMAR\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"165\",\"value\":\"165.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1140,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1140,
+     "model": null,
+     "output_tokens": 225,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 225,
+   "output_tokens_details": {
+    "thinking_tokens": 60
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2506,
+ "response": {
+  "id": "msg_011CiLANoJ4ZVfRwRieM8gSb",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSsQYKEAgkGAI4AUIIdGhpbmtpbmcSDHXzSWrCQL5h6xJcQhoMtIFKPfMSdZHdgMXlIjBuEi5WbwPkwIIfX2hNdOMNW2faJNVlqVgNiSksGdbk3oEacI/QIbMVfNrDTS+vfCoqzgXOGBZo+rg+CsAOCidJ89sejYJwpScicdeZ52epQwZdDqc0+iSX9sev34QXoH1d3Zb8CJXjsj9dapMizT80IYjUaDuclnjYrHV6G4BKb4i5nYKwFpz9bwSD4+Z1io66qs87QUR9uBNzxOqcSjgBu0KpqJ0y3LFtpw3PijhEfjSeNLMbm64zc68uh2RKxGXWtGklSx19LwYfQMIBvKIvR8pvXEeSI0MXfwWelpmg8Y5y/iJPP5HGuGe+WijsBXBHKHY01KDD4QdRuZnP6poyBMwR+DfnwNgAirua/Ui38N49dlA5s0JAo0JEaFDoCnqBsAeyaNYBGIWx5xY8ufyBVPLNVn0tcIRlbaQGi/Pytyo/hGV2uFSp6pXmi91YAZww0ZyJQRRSY/XRp/yrssc1Ba1OgYYahd3iahAfXeP4/oZfIQeEe2uZ0bcCP7zQY/XcaFDXvukwIKBgC6BW4RZIZN1HUWTBqtzNVNQD4F07iV9nkOP2n1/00+lmqfth1CaMyHHtUmJv3jz+0rHfmGQTmomgYgHPFRFxV+ieIwgLBj0t41QuL1QWeVg9A0XDMmQff8491Z5WBgTDSYa73acltd2Ms0t8QRex05XMqJBpGS52q/lQZvqxiJO4sJfJVVmrTDkp8H+Ln9Z0VD2Y6TnAkie/U5Z0tzzRi304I1g0MK3QZVQcWMb4/Be8shnzNZPEi0e7l6OnyqBZEg5mVIla5acVgYcA0DwaGFQJPzz3bs/d7XN63yeQaK+ATs8oa8cG3158CHx87U1xr1dTXMH5A7UnYZEvHc4R0shW/yOS7kD/bigTPNgiz8fZD69k18bvPKKWYclVGrAvQZ9oR2CNYh1H1Xfa2i7nL+ba1nb28qLE9ro/4UjRgfck1toystQ0EKdC1xLea0r7H4UxzX20jR7+B3ZVBzE0HZ77ghfJj3eMTldTjh4nR4ys6jTTc73MGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"NRIC S one two three four five six seven D, paynow 25 to that\"],\"payee\":{\"said\":null,\"kind\":\"unknown\",\"ref\":null},\"number_said\":\"S one two three four five six seven D\",\"bank_said\":null,\"amount\":{\"said\":\"25\",\"value\":\"25.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 110,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 110,
+     "model": null,
+     "output_tokens": 250,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 250,
+   "output_tokens_details": {
+    "thinking_tokens": 70
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}
