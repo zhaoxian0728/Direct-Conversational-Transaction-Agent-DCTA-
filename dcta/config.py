@@ -87,21 +87,16 @@ def claude_mode() -> str:
 # Claude (used only when DCTA_PARSER selects it; tests mock the client)
 PARSER_MODEL = "claude-opus-5-5"
 BLIND_MODEL = "claude-haiku-5-5"
-MAX_TOOL_ROUNDS = 6            # Claude calls per parse (one tool loop)
-PARSER_TIMEOUT_S = 20          # per HTTP call; the SDK retries timeouts too
-PARSER_MAX_RETRIES = 2
-PARSER_DEADLINE_S = 60         # whole parse (all rounds and retries); past it, fail closed
+PARSER_TIMEOUT_S = 20          # per HTTP call
 PARSER_EFFORT = "medium"
 PARSER_MAX_TOKENS = 16000
-PARSER_PROMPT_VERSION = "parser_v3"   # v3 (F3): a named person + number keeps the name; v2 (M8): PayNow proxy types, add_payee
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 BLIND_TIMEOUT_S = 8           # whole blind check, from the moment it starts (runs beside the parser)
 BLIND_EFFORT = "low"
 BLIND_MAX_TOKENS = 2048
-BLIND_PROMPT_VERSION = "blind_v4"     # v4 (F4): "Payee details - " answers, save + pay; v3 (F3): payments carry account_words, "Yes, save"; v2 (M8): add_payee items, PayNow proxies
 
 # Pipeline v3 agents (docs/11 section 3). The parser and the blind check reuse the model, effort, token and timeout settings
-# above. PARSER_PROMPT_VERSION and BLIND_PROMPT_VERSION belong to the old Claude classes until Phase E.
+# above.
 SHIELD_MODEL = _env_str("SHIELD_MODEL", "claude-haiku-5-5")
 SHIELD_EFFORT = _env_str("SHIELD_EFFORT", "low")
 SHIELD_MAX_TOKENS = _env_int("SHIELD_MAX_TOKENS", 1500)
@@ -135,7 +130,7 @@ BIO_MAX_TRIES = 3              # biometric tries per canonical payload (docs/10,
 EDIT_NOTE_MAX = 35             # F2: longest note typed in the edit form
 # GUESS (open, docs/10): each edit resets the biometric tries, so cap edits per session to stop unlimited tries.
 MAX_EDITS_PER_SESSION = 5
-HISTORY_N = 5                 # payments per payee that get_payee_history and the plausibility rule look at
+HISTORY_N = 5                 # payments per payee that the plausibility rule looks at
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 
 PAYLOAD_TTL_S = 120

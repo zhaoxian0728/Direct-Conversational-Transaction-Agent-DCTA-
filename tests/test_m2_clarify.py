@@ -6,9 +6,7 @@ import pytest
 
 from dcta import bank as bank_queries
 from dcta.bank import _recent_by_payee
-from dcta.lookup import get_payee_history, run_tool
 from dcta.models import AnswerTurn, ParsedIntent
-from dcta.money import fmt
 from dcta.orchestrator import Orchestrator
 from dcta.parser import RuleParser
 from dcta.resolver import resolve
@@ -45,29 +43,6 @@ def test_typical_is_median_of_history_else_usual(bank):
     b = dataclasses.replace(bank, history={"P-JOHN-LIM": [100_000, 900_000, 250_000]})
     assert b.typical_cents("P-JOHN-LIM") == 250_000
     assert bank.typical_cents("P-LANDLORD") == 320_000      # seed never pays the landlord: usual amount
-
-
-def test_get_payee_history_tool(bank):
-    out = run_tool("get_payee_history", {"payee_ref": "P-JOHN-LIM"}, bank)
-    assert set(out) == {"payee_ref", "last_amounts", "typical_amount"}
-    assert out["last_amounts"] == [fmt(c) for c in bank.history["P-JOHN-LIM"]]
-    assert all(re.fullmatch(r"\d+\.\d{2}", a) for a in out["last_amounts"] + [out["typical_amount"]])
-    assert out["typical_amount"] == fmt(bank.typical_cents("P-JOHN-LIM"))
-
-
-@pytest.mark.parametrize("ref", ["P-NOBODY", "A-MULTI", "", "P-JOHN-LIM'; DROP TABLE payees; --"])
-def test_get_payee_history_rejects_refs_that_are_not_this_customers_payees(bank, ref):
-    assert "error" in get_payee_history(bank, ref)
-
-
-def test_get_payee_history_bad_arguments(bank):
-    assert "error" in run_tool("get_payee_history", {"payee_ref": 42}, bank)
-    assert "error" in run_tool("get_payee_history", {}, bank)
-
-
-def test_tool_exception_becomes_error_result(bank):
-    broken = dataclasses.replace(bank, payees=None)   # makes the tool raise
-    assert run_tool("get_payee_history", {"payee_ref": "P-MUM"}, broken)["error"].startswith("tool get_payee_history failed")
 
 
 # ---------- plausibility rule ----------

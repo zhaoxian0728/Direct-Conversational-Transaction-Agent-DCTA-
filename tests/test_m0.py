@@ -6,8 +6,8 @@ import importlib
 import pytest
 from dotenv import load_dotenv
 
+from dcta import config
 from dcta.audit import AuditLog
-from dcta.parser import RuleParser, get_parser
 
 
 def test_audit_round_trips_non_ascii(tmp_path):
@@ -22,13 +22,13 @@ def test_audit_round_trips_non_ascii(tmp_path):
 def test_parser_defaults_to_rules_when_unset(monkeypatch):
     monkeypatch.delenv("DCTA_PARSER", raising=False)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-real")  # creds alone must not switch to Claude
-    assert isinstance(get_parser(), RuleParser)
+    assert config.parser_choice() == "rules" and config.use_claude() is False
 
 
 def test_parser_rejects_unknown_value(monkeypatch):
     monkeypatch.setenv("DCTA_PARSER", "claud")
     with pytest.raises(ValueError, match="DCTA_PARSER"):
-        get_parser()
+        config.use_claude()
 
 
 def test_dotenv_does_not_override_real_env(tmp_path, monkeypatch):

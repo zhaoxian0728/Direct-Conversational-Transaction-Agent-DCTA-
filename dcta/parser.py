@@ -1,31 +1,20 @@
-"""Draft generators. The parser turns free text into `ParseResult` - it never executes anything.
+"""The offline parser. It turns free text into `ParseResult` - it never executes anything.
 
-- `ClaudeParser` runs a code-driven tool loop on the Messages API with structured output
-  (used only when DCTA_PARSER selects it; tests mock the client).
-- `RuleParser` is a deterministic fallback so the demo runs offline. It is deliberately
-  simple; the Claude parser is the real one.
-
-Both accept typed clarification answers as extra turns (`AnswerTurn`) and re-draft everything.
+`RuleParser` is deterministic, so the demo runs with no key. It is deliberately simple; live mode uses the parser agent
+(parser_agent.py), which also uses the fallback helpers below. Typed clarification answers come as extra turns (`AnswerTurn`)
+and everything is drafted again.
 """
 from __future__ import annotations
 
-import json
 import re
-import time
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from typing import Any
 
-import anthropic
-import pydantic
-
-from . import config
 from .bank import BankView
-from .lookup import TOOLS, list_my_accounts, lookup_paynow, run_tool, search_payees
+from .lookup import list_my_accounts, lookup_paynow, search_payees
 from .models import AnswerTurn, ParsedIntent, ParseResult
 from .newpayee import ACCOUNT_RE, BANKS, bank_in, clean_name, find_accounts, name_problem
 from .numbers import NUMBER_WORDS, blank_proxies, extract_amount_spans, extract_amounts, extract_proxies
-
-MAX_TOOL_ROUNDS = config.MAX_TOOL_ROUNDS
 
 
 # ---------- errors (each maps to one customer message in the orchestrator) ----------
@@ -44,36 +33,6 @@ class ParserNoOutput(ParserError):
 
 class ParserUnavailable(ParserError):
     """Timeout, connection error, 429/5xx after SDK retries, or the whole-parse deadline passed."""
-
-
-# ---------- prompt ----------
-
-def load_prompt(version: str = config.PARSER_PROMPT_VERSION) -> str:
-    return (config.PROMPTS_DIR / f"{version}.md").read_text(encoding="utf-8")
-
-
-_TAG = re.compile(r"</?\s*(?:transcript|answer)\s*>", re.I)
-
-
-def _as_data(text: str) -> str:
-    """Customer words go inside tags; strip anything that could close or open our tags."""
-    return _TAG.sub(" ", text)
-
-
-def build_messages(transcript: str, turns: Sequence[AnswerTurn] = ()) -> list[dict]:
-    """Transcript first, then each clarification as (assistant question, user answer)."""
-    messages: list[dict] = [{"role": "user", "content": f"<transcript>\n{_as_data(transcript)}\n</transcript>"}]
-    for t in turns:
-        messages.append({"role": "assistant", "content": t.question})
-        messages.append({"role": "user", "content": f"<answer>\n{_as_data(t.text)}\n</answer>"})
-    return messages
-
-
-def _cached_tools() -> list[dict]:
-    """The 4 strict tools; cache_control on the last one caches the whole tool list."""
-    tools = [dict(t) for t in TOOLS]
-    tools[-1]["cache_control"] = {"type": "ephemeral"}
-    return tools
 
 
 # ---------- fallback-aware response handling ----------
@@ -109,114 +68,6 @@ def _fell_back(response: Any) -> bool:
         return True
     usage = getattr(response, "usage", None)
     return any(getattr(it, "type", None) == "fallback_message" for it in (getattr(usage, "iterations", None) or []))
-
-
-# ---------- Claude parser ----------
-
-class ClaudeParser:
-    """Claude with read-only lookup tools, returning a schema-validated ParseResult.
-
-    Request settings follow docs/03 and the SDK as installed (anthropic 2.x):
-    `client.beta.messages.parse` (the beta namespace is where `fallbacks`/`betas` live), the
-    Pydantic model passed as `output_format` (the SDK sends it as `output_config.format`, merged
-    with `output_config.effort`), strict tools, `tool_choice` left at auto, no `thinking`
-    (always on for Opus 5.5) and no sampling parameters.
-    """
-
-    name = "claude"
-
-    def __init__(self, client: Any = None, model: str = config.PARSER_MODEL,
-                 clock: Callable[[], float] = time.monotonic):
-        if client is None:
-            client = anthropic.Anthropic(timeout=config.PARSER_TIMEOUT_S, max_retries=config.PARSER_MAX_RETRIES)
-        self.client = client
-        self.model = model
-        self.clock = clock
-        self.prompt_version = config.PARSER_PROMPT_VERSION
-        self.system = [{"type": "text", "text": load_prompt(self.prompt_version), "cache_control": {"type": "ephemeral"}}]
-        self.tools = _cached_tools()
-        self.last_trace: list[dict] = []
-        self.last_calls: list[dict] = []
-
-    def parse(self, transcript: str, bank: BankView, turns: Sequence[AnswerTurn] = ()) -> ParseResult:
-        self.last_trace, self.last_calls = [], []
-        messages = build_messages(transcript, turns)
-        deadline = self.clock() + config.PARSER_DEADLINE_S
-        for _ in range(MAX_TOOL_ROUNDS):
-            remaining = deadline - self.clock()
-            if remaining <= 0:
-                raise ParserUnavailable(f"parser took longer than {config.PARSER_DEADLINE_S} s")
-            response = self._call(messages, min(config.PARSER_TIMEOUT_S, remaining))
-            if response.stop_reason == "refusal":
-                details = getattr(response, "stop_details", None)
-                raise ParserRefused(f"declined (category={getattr(details, 'category', None)})")
-            if response.stop_reason != "tool_use":
-                return self._read_output(response)
-            calls = tool_calls(response.content)
-            if not calls:
-                raise ParserNoOutput("stop_reason was tool_use but no tool call came back")
-            messages.append({"role": "assistant", "content": echo_content(response.content)})
-            messages.append({"role": "user", "content": self._run_tools(calls, bank)})
-        raise ParserNoOutput(f"no answer after {MAX_TOOL_ROUNDS} rounds")
-
-    def _call(self, messages: list[dict], timeout: float) -> Any:
-        started = time.perf_counter()
-        try:
-            response = self.client.beta.messages.parse(
-                model=self.model,
-                max_tokens=config.PARSER_MAX_TOKENS,
-                system=self.system,
-                tools=self.tools,
-                messages=messages,
-                output_format=ParseResult,
-                output_config={"effort": config.PARSER_EFFORT},
-                betas=[config.FALLBACK_BETA],
-                fallbacks="default",
-                timeout=timeout,
-            )
-        except (anthropic.APITimeoutError, anthropic.APIConnectionError) as e:
-            raise ParserUnavailable(type(e).__name__) from e
-        except anthropic.APIStatusError as e:
-            if e.status_code == 429 or e.status_code >= 500:
-                raise ParserUnavailable(f"HTTP {e.status_code}") from e
-            raise ParserError(f"HTTP {e.status_code}") from e   # 4xx = our bug: freeze, don't retry
-        except (pydantic.ValidationError, ValueError) as e:     # SDK validates parsed output on receipt
-            raise ParserNoOutput(f"invalid structured output: {type(e).__name__}") from e
-        self._record(response, time.perf_counter() - started)
-        return response
-
-    def _record(self, response: Any, seconds: float) -> None:
-        usage = getattr(response, "usage", None)
-        self.last_calls.append({
-            "model": getattr(response, "model", self.model), "purpose": "parser",
-            "prompt_version": self.prompt_version, "stop_reason": response.stop_reason,
-            "input_tokens": getattr(usage, "input_tokens", None), "output_tokens": getattr(usage, "output_tokens", None),
-            "cache_read_tokens": getattr(usage, "cache_read_input_tokens", None),
-            "cache_creation_tokens": getattr(usage, "cache_creation_input_tokens", None),
-            "ms": round(seconds * 1000), "fell_back": _fell_back(response),
-        })
-
-    def _run_tools(self, calls: list[Any], bank: BankView) -> list[dict]:
-        """Run every requested tool; all results go back in one user message."""
-        results = []
-        for block in calls:
-            args = block.input if isinstance(block.input, dict) else {}
-            out = run_tool(block.name, args, bank)
-            self.last_trace.append({"tool": block.name, "input": args, "output": out})
-            result = {"type": "tool_result", "tool_use_id": block.id, "content": json.dumps(out)}
-            if "error" in out:
-                result["is_error"] = True
-            results.append(result)
-        return results
-
-    @staticmethod
-    def _read_output(response: Any) -> ParseResult:
-        if response.stop_reason == "max_tokens":
-            raise ParserNoOutput("output was cut off (max_tokens)")
-        parsed = getattr(response, "parsed_output", None)
-        if not isinstance(parsed, ParseResult):
-            raise ParserNoOutput(f"no parsed output (stop_reason={response.stop_reason})")
-        return parsed
 
 
 # ---------- offline parser ----------
@@ -554,12 +405,3 @@ class RuleParser:
                 if f" {alias} " in low and (best is None or len(alias) > len(best[0])):
                     best = (alias, kind)
         return best
-
-
-def get_parser():
-    """Pick the parser from DCTA_PARSER: rules (default) | auto | claude.
-
-    rules: offline RuleParser. auto: Claude if credentials are present, else rules. claude: force Claude.
-    An unknown value raises instead of silently picking a parser (fail closed).
-    """
-    return ClaudeParser() if config.use_claude() else RuleParser()

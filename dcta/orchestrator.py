@@ -202,8 +202,8 @@ class Orchestrator:
         init_db(self.db_path)
         ensure_seeded(self.db_path)
         self.audit = AuditLog(self.db_path)
-        # Live mode is chosen once, here. flow None = the path below, as before v3. The old Claude classes run only when a test or
-        # evals/run.py passes them in (until Phase E).
+        # Live mode is chosen once, here. flow None = the path below, as before v3.
+        # A parser or blind check that is passed in (tests, evals) is used on that path.
         live = config.use_claude() and parser is None and blind is None
         self.flow = flow or (agent_flow.run if live else None)
         self.parser = parser or (None if live else RuleParser())

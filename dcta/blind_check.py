@@ -1,30 +1,22 @@
-"""Blind check: the second half of the Validation Agent (docs/03).
+"""The offline blind check: the second half of the Validation Agent (docs/03) when no key is used.
 
-A separate model (`claude-haiku-5-5`, effort low, no tools) re-reads **only the customer's words** and lists
-the payments it hears. Code then compares that list with the drafts. It shares no code or prompt with the
-parser, never sees the parser's output, and never passes by default: any error or timeout freezes.
-
-`OfflineBlindChecker` is a deterministic stand-in used whenever there is no API key (decision log); it is
-labelled "offline" in the inspector and freezes only on a real mismatch.
+`OfflineBlindChecker` is a deterministic stand-in that re-reads **only the customer's words** and lists the payments it hears.
+Code then compares that list with the drafts. It shares no code with the parser, never sees the parser's output, is labelled
+"offline" in the inspector, and freezes only on a real mismatch. Live mode uses blind_agent.py and compare.py instead.
 """
 from __future__ import annotations
 
 import re
-import time
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
-from typing import Any, Literal, Optional, Sequence
+from typing import Literal, Optional, Sequence
 
-import anthropic
-import pydantic
 from pydantic import BaseModel, Field
 
-from . import config
 from .bank import BankView
 from .models import TransactionDraft
 from .money import to_cents
 from .newpayee import ACCOUNT_RE, account_digits, bank_in, card_values_from_words, find_accounts, method_of
-from .paynow import mask_card
 from .numbers import blank_proxies, extract_amount_spans, extract_proxies, normalise_proxy, show_amount
 
 FAIL_MESSAGE = "I couldn't double-check this; please try again."
@@ -60,72 +52,6 @@ class BlindUnavailable(RuntimeError):
 class BlindRun:
     result: BlindResult
     calls: list[dict] = field(default_factory=list)
-
-
-# ---------- live check ----------
-
-_TAG = re.compile(r"</?\s*(?:transcript|answer)\s*>", re.I)
-
-
-def _as_data(text: str) -> str:
-    return _TAG.sub(" ", text)
-
-
-def build_message(transcript: str, answers: Sequence[str] = ()) -> str:
-    parts = [f"<transcript>\n{_as_data(transcript)}\n</transcript>"]
-    parts += [f"<answer>\n{_as_data(a)}\n</answer>" for a in answers]
-    return "\n".join(parts)
-
-
-def load_prompt(version: str = config.BLIND_PROMPT_VERSION) -> str:
-    return (config.PROMPTS_DIR / f"{version}.md").read_text(encoding="utf-8")
-
-
-class ClaudeBlindChecker:
-    mode = "live"
-
-    def __init__(self, client: Any = None, model: str = config.BLIND_MODEL):
-        if client is None:
-            # No SDK retries: the whole check has 8 s, and a failure freezes anyway.
-            client = anthropic.Anthropic(timeout=config.BLIND_TIMEOUT_S, max_retries=0)
-        self.client = client
-        self.model = model
-        self.prompt_version = config.BLIND_PROMPT_VERSION
-        self.system = [{"type": "text", "text": load_prompt(self.prompt_version), "cache_control": {"type": "ephemeral"}}]
-
-    def check(self, transcript: str, answers: Sequence[str] = ()) -> BlindRun:
-        started = time.perf_counter()
-        transcript, answers = mask_card(transcript), [mask_card(a) for a in answers]   # F4: no card number leaves the backend
-        try:
-            response = self.client.messages.parse(
-                model=self.model,
-                max_tokens=config.BLIND_MAX_TOKENS,
-                system=self.system,
-                messages=[{"role": "user", "content": build_message(transcript, answers)}],
-                output_format=BlindResult,
-                output_config={"effort": config.BLIND_EFFORT},
-                timeout=config.BLIND_TIMEOUT_S,
-            )
-        except (anthropic.APITimeoutError, anthropic.APIConnectionError) as e:
-            raise BlindUnavailable(type(e).__name__) from e
-        except anthropic.APIStatusError as e:
-            raise BlindUnavailable(f"HTTP {e.status_code}") from e
-        except (pydantic.ValidationError, ValueError) as e:
-            raise BlindUnavailable(f"invalid structured output: {type(e).__name__}") from e
-        calls = [self._record(response, time.perf_counter() - started)]
-        if response.stop_reason == "refusal":       # Haiku 5.5 has no server-side fallback
-            raise BlindUnavailable("declined", calls)
-        parsed = getattr(response, "parsed_output", None)
-        if response.stop_reason == "max_tokens" or not isinstance(parsed, BlindResult):
-            raise BlindUnavailable(f"no parsed output (stop_reason={response.stop_reason})", calls)
-        return BlindRun(parsed, calls)
-
-    def _record(self, response: Any, seconds: float) -> dict:
-        usage = getattr(response, "usage", None)
-        return {"model": getattr(response, "model", self.model), "purpose": "blind",
-                "prompt_version": self.prompt_version, "stop_reason": response.stop_reason,
-                "input_tokens": getattr(usage, "input_tokens", None), "output_tokens": getattr(usage, "output_tokens", None),
-                "cache_read_tokens": getattr(usage, "cache_read_input_tokens", None), "ms": round(seconds * 1000)}
 
 
 # ---------- offline stand-in ----------
@@ -304,11 +230,6 @@ class OfflineBlindChecker:
         if extra:
             out = [it.model_copy(update={"payee_words": f"{it.payee_words} {extra}".strip()}) for it in out]
         return out
-
-
-def get_blind_checker():
-    """Live Haiku only when the parser would use Claude too (decision log); otherwise the offline stand-in."""
-    return ClaudeBlindChecker() if config.use_claude() else OfflineBlindChecker()
 
 
 # ---------- comparison (code, shared by both checkers) ----------

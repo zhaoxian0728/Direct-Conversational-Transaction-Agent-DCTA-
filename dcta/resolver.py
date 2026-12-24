@@ -23,7 +23,7 @@ from .paynow import classify, display_proxy, format_problem
 
 # If a bare spoken amount ("fifty") is this many times smaller than what the customer usually
 # sends that payee, ask whether they meant thousands. Open (docs/10): illustrative threshold.
-# "Usually" = median of the payee's last HISTORY_N payments (the data get_payee_history returns).
+# "Usually" = median of the payee's last HISTORY_N payments.
 MAGNITUDE_GAP = 20
 KIND_FOR_ACTION = {"payee_transfer": "person", "bill_payment": "biller", "card_payment": "card"}
 ACTION_FOR_KIND = {"person": "payee_transfer", "biller": "bill_payment", "card": "card_payment"}

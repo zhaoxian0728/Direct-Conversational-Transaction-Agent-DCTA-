@@ -2,6 +2,7 @@
 import copy
 import json
 import re
+from types import SimpleNamespace as NS
 
 import anthropic
 import httpx
@@ -15,7 +16,7 @@ from dcta.db import AuditEventRow, SessionRow, read_session
 from dcta.llm_client import RecordingMissing
 from dcta.models import SessionState
 from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
+from dcta.parser import RuleParser, _fell_back, echo_content
 from dcta.resolver import resolve
 from tests.v3_parser_helpers import ACCOUNTS, PAYEES, FakeParser, Talk, asks, final, intents, message, pay, q, small_bank, tools
 
@@ -188,6 +189,7 @@ REQUEST = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
 FAILURES = [
     ("timeout", anthropic.APITimeoutError(request=REQUEST), "unavailable"),
     ("HTTP 529", anthropic.APIStatusError("overloaded", response=httpx.Response(529, request=REQUEST), body=None), "unavailable"),
+    ("HTTP 400", anthropic.BadRequestError("bad", response=httpx.Response(400, request=REQUEST), body=None), "unavailable"),
     ("not JSON", message({"type": "text", "text": "Sure!"}), "no_output"),
     ("other form", message({"type": "text", "text": '{"payments": []}'}), "no_output"),
     ("cut off", message({"type": "text", "text": "{"}, stop="max_tokens"), "no_output"),
@@ -219,6 +221,33 @@ def test_after_a_server_fallback_only_the_serving_models_turn_counts(view):
     t = Talk("pay mum 50", view, turn, final(MUM))
     assert [r["tool_use_id"] for r in t.client.last()] == ["tu_new"] and t.state.listed == [PAYEES]
     assert [b.type for b in t.state.parser_messages[1]["content"]] == ["fallback", "tool_use"] and t.state.calls[0]["fell_back"]
+
+
+def test_a_sticky_fallback_is_seen_in_the_usage():
+    """Later turns have no fallback block; only usage.iterations says that another model answered."""
+    assert _fell_back(NS(content=[], usage=NS(iterations=[NS(type="fallback_message")]))) is True
+    assert _fell_back(NS(content=[], usage=NS(iterations=None))) is False
+
+
+def test_echo_without_fallback_keeps_everything():
+    blocks = [NS(type="thinking"), NS(type="text"), NS(type="tool_use")]
+    assert echo_content(blocks) == blocks
+
+
+def test_thinking_blocks_go_back_unchanged(view):
+    thinking = {"type": "thinking", "thinking": "", "signature": "sig"}
+    turn = message(thinking, {"type": "tool_use", "id": "tu_1", "name": PAYEES, "input": {}}, stop="tool_use")
+    t = Talk("pay mum 50", view, turn, final(MUM))
+    assert t.result is None
+    back = t.client.bodies[1]["messages"][1]["content"][0]
+    assert (back.type, back.thinking, back.signature) == ("thinking", "", "sig")
+
+
+def test_the_client_never_retries_by_itself(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(anthropic, "Anthropic", lambda **kw: seen.update(kw))
+    parser_agent.make_client()
+    assert seen == {"timeout": 20, "max_retries": 0}                         # the agent does the one retry (docs/11)
 
 
 def test_the_second_failed_check_in_a_row_stops(view):

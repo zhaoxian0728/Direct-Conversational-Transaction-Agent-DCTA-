@@ -21,7 +21,7 @@ BLIND_CALL = {"model": config.BLIND_MODEL, "purpose": "blind", "prompt_version":
 
 
 class CallingParser(RuleParser):
-    """RuleParser answers, but reports two Claude calls the way ClaudeParser does."""
+    """RuleParser answers, but reports two Claude calls the way the live agents do."""
     name = "fake-claude"
 
     def parse(self, transcript, bank, turns=()):

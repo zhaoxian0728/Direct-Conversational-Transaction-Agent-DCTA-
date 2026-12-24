@@ -67,7 +67,7 @@ class PayeeRow(SQLModel, table=True):
     account_masked: str
     bill_ref: Optional[str] = None
     bill_ref_format: Optional[str] = None
-    # Open (docs/10): kept for the resolver's 50 vs 50,000 rule until M2's get_payee_history uses real history.
+    # Open (docs/10): used by the resolver's 50 vs 50,000 rule when a payee has no history.
     usual_amount_cents: int
     added_at: datetime
     added_by: str = "seed"               # seed | assistant (inserted by the gateway from a signed add_payee payload)

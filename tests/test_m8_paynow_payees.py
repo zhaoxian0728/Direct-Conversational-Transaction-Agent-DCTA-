@@ -2,7 +2,6 @@
 the UI and audit log; the add_payee intent (step-up always, gateway inserts the payee, S$500 first-24 h cap); the
 unknown-payee prompt ("Add as new payee" / "Pay by PayNow") and near-miss names ("Did you mean ...?")."""
 import json
-from types import SimpleNamespace as NS
 
 import pytest
 from sqlmodel import select
@@ -15,7 +14,7 @@ from dcta.lookup import lookup_paynow
 from dcta.models import ParsedIntent, ParseResult, SessionState
 from dcta.newpayee import edit_distance, near_distance
 from dcta.orchestrator import Orchestrator
-from dcta.parser import ClaudeParser, RuleParser
+from dcta.parser import RuleParser
 from dcta.resolver import ADD_PAYEE_OPTION, PAYNOW_OPTION, resolve
 from dcta.seed import SeedPaynow, load_seed
 from dcta.signing import MockDevice, canonical
@@ -526,26 +525,13 @@ def test_gateway_cannot_update_or_delete_payees(orc):
             w.delete(w.exec(select(PayeeRow)).first())
 
 
-# ---------- 9. Claude parser path (mocked) ----------
+# ---------- 9. a parser that makes something up ----------
 
-def test_claude_parser_add_payee_output_reaches_confirmation(tmp_path):
-    result = ParseResult(intents=[ParsedIntent(action="add_payee", payee_name="Alice Wong", amount=None, amount_text="",
-                                               new_payee_bank="Harbour Bank", new_payee_account="123-456-7890")])
-    final = NS(stop_reason="end_turn", content=[NS(type="text", text=result.model_dump_json())], parsed_output=result,
-               model="claude-opus-5-5", stop_details=None,
-               usage=NS(input_tokens=1, output_tokens=1, cache_read_input_tokens=0, cache_creation_input_tokens=0, iterations=None))
-    client = NS(beta=NS(messages=NS(parse=lambda **kw: final)))
-    orc = Orchestrator(db_path=tmp_path / "c.db", parser=ClaudeParser(client=client))
-    s = orc.start("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee")
-    assert s.state == SessionState.AWAITING_CONFIRMATION, s.freeze_reasons
-    assert s.drafts[0].new_payee == {"name": "Alice Wong", "method": "bank", "bank": "Harbour Bank", "account": "1234567890"}
+def test_a_parser_cannot_invent_an_account(tmp_path):
+    class Invents(RuleParser):
+        def parse(self, transcript, bank, turns=()):
+            return ParseResult(intents=[ParsedIntent(action="add_payee", payee_name="Alice Wong", amount=None, amount_text="",
+                                                     new_payee_bank="Harbour Bank", new_payee_account="555-000-1111")])
 
-
-def test_claude_parser_cannot_invent_an_account(tmp_path):
-    result = ParseResult(intents=[ParsedIntent(action="add_payee", payee_name="Alice Wong", amount=None, amount_text="",
-                                               new_payee_bank="Harbour Bank", new_payee_account="555-000-1111")])
-    final = NS(stop_reason="end_turn", content=[], parsed_output=result, model="claude-opus-5-5", stop_details=None,
-               usage=NS(input_tokens=1, output_tokens=1, cache_read_input_tokens=0, cache_creation_input_tokens=0, iterations=None))
-    orc = Orchestrator(db_path=tmp_path / "c.db", parser=ClaudeParser(client=NS(beta=NS(messages=NS(parse=lambda **kw: final)))))
-    s = orc.start("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee")
+    s = Orchestrator(db_path=tmp_path / "c.db", parser=Invents()).start("Add Alice Wong, Harbour Bank 123-456-7890, as a new payee")
     assert s.state == SessionState.FROZEN and "new_payee_account_grounded" in s.failed_checks

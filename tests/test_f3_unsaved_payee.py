@@ -185,14 +185,6 @@ def test_the_name_is_not_a_filler_word_after_the_number(orc):
     assert s.state == SessionState.AWAITING_CONFIRMATION and not s.drafts[0].one_time and s.drafts[0].action == "paynow"
 
 
-def test_prompt_v3_files_exist_and_the_old_ones_are_kept():
-    from dcta import config
-    for name in ("parser_v2", "parser_v3", "blind_v2", "blind_v3", "blind_v4"):
-        assert (config.PROMPTS_DIR / f"{name}.md").is_file()
-    assert config.PARSER_PROMPT_VERSION == "parser_v3" and config.BLIND_PROMPT_VERSION == "blind_v4"
-    assert "keep payee_name" in (config.PROMPTS_DIR / "parser_v3.md").read_text(encoding="utf-8")
-
-
 def test_a_voicepay_account_is_on_the_internal_rail(orc):
     s = pay_once(orc, number="1234567890", bank_name="VoicePay")
     assert s.drafts[0].rail == "Internal" and s.drafts[0].payee_account_masked == "VoicePay ****7890"

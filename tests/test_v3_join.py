@@ -7,14 +7,13 @@ from types import SimpleNamespace
 import pytest
 from sqlmodel import select
 
-from dcta import agent_flow, blind_check, config, parser, speech
+from dcta import agent_flow, config, speech
 from dcta.agent_models import FlowResult
-from dcta.blind_check import ClaudeBlindChecker, OfflineBlindChecker
 from dcta.conversation import ReplyItem
 from dcta.db import LlmCallRow, read_session
 from dcta.models import SessionState
 from dcta.orchestrator import RESTARTED, STOP_TEXT, Orchestrator
-from dcta.parser import ClaudeParser, RuleParser
+from dcta.parser import RuleParser
 from tests.test_m5_speech import AUDIO, FakeStt, env, factory, record, settled  # noqa: F401 - env is a fixture
 from tests.v3_live_helpers import blind, heard
 from tests.v3_parser_helpers import PAYEES, FakeParser, asks, final, message, pay, q, tools
@@ -183,16 +182,8 @@ def key(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-a-key")
 
 
-@pytest.fixture
-def no_old_classes(monkeypatch):
-    def boom(*a, **k):
-        raise AssertionError("live mode built an old Claude class")
-    monkeypatch.setattr(parser.ClaudeParser, "__init__", boom)
-    monkeypatch.setattr(blind_check.ClaudeBlindChecker, "__init__", boom)
-
-
 @pytest.mark.parametrize("choice", ["auto", "claude"])
-def test_live_mode_runs_the_three_agents(tmp_path, monkeypatch, key, no_old_classes, choice):
+def test_live_mode_runs_the_three_agents(tmp_path, monkeypatch, key, choice):
     monkeypatch.setenv("DCTA_PARSER", choice)
     orc = Orchestrator(db_path=tmp_path / "r.db", clients=agent_flow.Clients(shield=FakeParser(verdict("pay mum 50")), parser=FakeParser(*MUM), blind=FakeParser(HEARD)))
     s = orc.start("pay mum 50")
@@ -201,7 +192,7 @@ def test_live_mode_runs_the_three_agents(tmp_path, monkeypatch, key, no_old_clas
         assert sorted(c.purpose for c in db.exec(select(LlmCallRow)).all()) == ["blind", "parser", "parser", "shield"]
 
 
-def test_a_live_request_that_fails_never_goes_offline(tmp_path, monkeypatch, key, no_old_classes):
+def test_a_live_request_that_fails_never_goes_offline(tmp_path, monkeypatch, key):
     monkeypatch.setenv("DCTA_PARSER", "auto")
     bad = verdict("something else")
     orc = Orchestrator(db_path=tmp_path / "r.db", clients=agent_flow.Clients(shield=FakeParser(bad, bad), parser=FakeParser(), blind=FakeParser()))
@@ -215,14 +206,6 @@ def test_auto_without_a_key_stays_offline(tmp_path, monkeypatch):
     orc = Orchestrator(db_path=tmp_path / "r.db")
     assert orc.flow is None and (orc.parser_name, orc.blind_mode) == ("rules", "offline")
     assert orc.start("pay mum 50").state == SessionState.AWAITING_CONFIRMATION
-
-
-def test_the_old_classes_run_only_when_they_are_passed_in(tmp_path, monkeypatch, key):
-    monkeypatch.setenv("DCTA_PARSER", "claude")
-    old_parser, old_blind = ClaudeParser(client=object()), ClaudeBlindChecker(client=object())
-    orc = Orchestrator(db_path=tmp_path / "r.db", parser=old_parser, blind=old_blind)
-    assert orc.flow is None and orc.parser is old_parser and orc.blind is old_blind
-    assert isinstance(Orchestrator(db_path=tmp_path / "r.db", parser=old_parser).blind, OfflineBlindChecker)
 
 
 @pytest.mark.parametrize("text,state", [("send fifty to john", SessionState.NEEDS_CLARIFICATION), ("pay mum 50", SessionState.AWAITING_CONFIRMATION)])
