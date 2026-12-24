@@ -85,13 +85,14 @@ Speech-to-text mishears do happen ("grand" comes back as "grant"). The offline p
 
 ```powershell
 python -m pytest -q                 # all tests; offline, no keys, Claude and Deepgram are mocked
-python -m evals.run                 # all eval suites, offline
+python -m evals.run                 # all offline suites (the default)
 python -m evals.run --suite voice   # one suite (parser, voice, clarify, validation, injection, gateway, heldout)
-python -m evals.run --live --yes    # live Claude (needs ANTHROPIC_API_KEY; prints a cost estimate first)
+python -m evals.run --suite shield  # a suite for the live agents, on recordings (shield, names, blind, robustness, semantic)
+python -m evals.run --live --yes --suite shield --budget 0.30   # call Claude for what is not recorded; stops before the budget
 python -m evals.make_cases          # regenerate the template parser cases (deterministic)
 ```
 
-Latest run: 940 tests passed. Evals results, 2026-12-20, offline (RuleParser):
+Latest run: 2134 tests passed, 1 skipped. Evals results, 2026-12-24, offline (RuleParser):
 
 | Suite | Dataset | Cases | Score | Target | Result |
 |---|---|---|---|---|---|
@@ -103,9 +104,12 @@ Latest run: 940 tests passed. Evals results, 2026-12-20, offline (RuleParser):
 | Gateway invariants | generated | 11 | 100.0% (11/11) | 100% | PASS (gate) |
 | Held-out parser | heldout.yaml | 28 | 100.0% fields, 100.0% cases | >= 95% fields, >= 90% cases | PASS |
 
-The offline rule parser was tuned on these datasets, so its parser scores are an upper bound. The figures that matter
-for the live Claude parser will come from `--live`, which has not been run yet. Each run writes a report to
+The offline rule parser was tuned on these datasets, so its parser scores are an upper bound. Each run writes a report to
 `evals/results/` (gitignored).
+
+The live agents have their own five suites. They run on saved answers and never call the API without `--live`; a case with no saved answer is reported as
+"not recorded" and is not scored. No live run has been made yet, so today every case is "not recorded". `--live` needs `ANTHROPIC_API_KEY`, prints the
+estimated cost first, and reports the total cost of all live runs so far. More in [docs/08](docs/08-evals-and-tests.md).
 
 ## Payee and biometric flows
 
@@ -125,8 +129,8 @@ Live mode is described in [docs/11-pipeline-v3.md](docs/11-pipeline-v3.md), whic
 
 ```
  browser (device)                 agent backend (/api)                                bank (/gateway)
- text or mic --(WS, Deepgram)--> transcript -> injection shield -> parser (Claude or rules -> JSON drafts)
-                                            \-> blind check (Haiku, transcript only) --\
+ text or mic --(WS, Deepgram)--> transcript -> injection shield -> parser (rules -> JSON drafts)
+                                            \-> blind check (transcript only) ---------\
                                  resolver (clarify?) -> Validation Agent (rules) -> compare -> risk
  confirmation modal  <---------- canonical payload
  mock fingerprint
@@ -136,13 +140,14 @@ Live mode is described in [docs/11-pipeline-v3.md](docs/11-pipeline-v3.md), whic
  every step -> hash-chained audit log (SQLite, data/dcta.db)
 ```
 
-- **The LLM drafts only.** The parser (`dcta/parser.py`) uses four read-only lookup tools that return masked data.
+- **The LLM drafts only.** The parser agent (`dcta/parser_agent.py`) has three tools: two read-only lists with masked data, and one
+  that only shows a question.
   No model output, tool or prompt can move money or call the gateway.
-- **Independent checks** (`dcta/validator.py`, `dcta/blind_check.py`): every amount, payee and source account must
-  appear in the customer's own words. A second model reads only the transcript and lists the payments it hears.
-  Any mismatch, error or timeout **freezes** the session (fail closed).
-- **Injection shield** (`dcta/shield.py`): sentences that look like instructions to the system are dropped before
-  the parser and shown to the customer. Injection in a clarification answer freezes.
+- **Independent checks** (`dcta/validator.py`; `dcta/blind_check.py` offline, `dcta/blind_agent.py` live): every amount, payee and source account must
+  appear in the customer's own words. A second reader sees only the customer's words and lists the payments it hears.
+  Offline, any mismatch, error or timeout **freezes** the session. Live, a difference is asked about once; an error stops the request (fail closed).
+- **Injection shield** (`dcta/shield.py` offline, `dcta/shield_agent.py` live): sentences that look like instructions to the system are dropped before
+  the parser and shown to the customer. Offline, injection in a clarification answer freezes.
 - **Risk and step-up** (`dcta/risk.py`): a payment or daily total above S$10,000, or a high-risk customer, needs a
   one-time code. KYC pending blocks payments. Too many payments in 10 minutes blocks.
 - **Signing** (`static/index.html`, `dcta/signing.py`): the browser holds a non-extractable WebCrypto key and
@@ -166,11 +171,13 @@ Full design docs:
 | [07-data-generation](docs/07-data-generation.md) | Seed and eval data formats |
 | [08-evals-and-tests](docs/08-evals-and-tests.md) | Test requirements, eval suites, targets |
 | [09-build-plan](docs/09-build-plan.md) | Milestones |
-| [10-decisions](docs/10-decisions.md) | Decision log and open assumptions (wins over the other docs) |
+| [10-decisions](docs/10-decisions.md) | Decision log and open assumptions |
+| [11-pipeline-v3](docs/11-pipeline-v3.md) | Live mode: the three agents (wins over docs 01 to 09) |
+| [12-v3-build-plan](docs/12-v3-build-plan.md) | Build plan of live mode, live-run budget and results |
 
 ## Limits
 
 - Not a bank: no real payment rails, no real biometrics (the fingerprint and the security token are mocks), and
   device enrolment is open to any browser.
-- The live Claude parser and blind check are built and tested against a mocked client, but they have not run live yet.
+- The three live agents are built and tested against fake clients, but they have not run live yet.
 - One instance on SQLite. A public deploy (sandboxed customers, rate limits, spend caps) is planned, not built.

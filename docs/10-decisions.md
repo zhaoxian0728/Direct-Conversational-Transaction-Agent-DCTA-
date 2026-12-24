@@ -337,3 +337,16 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
 - (Phase U) GUESS, open: after a stop, words the customer typed in the meantime are not overwritten by the restored ones.
 - (Owner, 2026-12-24) Live mode: when text was only removed and there is no scam signal, the amber box leaves out "Banks and the police never ask you to
   move money urgently or in secret." The tick and the one-time code stay. With a scam signal, and offline, the box is unchanged.
+- (Phase E, owner, 2026-12-24) The agent suite for `validation_cases.yaml` is called `blind`, because `validation` is an offline suite.
+- (Phase E, owner, 2026-12-24) Live eval runs save their recordings in `evals/cassettes`, and these are committed.
+- (Phase E, owner, 2026-12-24) A recording is used only if the whole request is the same: prompt text, model, settings and messages. Only the timeout is left out,
+  because the parser's is the time it has left.
+- (Phase E, owner, 2026-12-24) A case cut off by the budget is "not finished": neither passed nor failed, and not in the score. The report says how many.
+- (Phase E, owner, 2026-12-24) Every live eval call is written to `evals/live_costs.jsonl` (committed). Each live report prints the total, to keep to US$5.
+- (Phase E) Budget: the highest possible cost of a call is reserved before it is sent. A call whose real cost is unknown (timeout, or a fallback model
+  answered) counts in full. GUESS: at most one token per 2 ASCII characters, or per byte of other characters.
+- (Phase E, owner, 2026-12-24) The `names` suite puts each name in one neutral sentence: "Pay {name} 20 dollars". GUESS, approved.
+- (Phase E) GUESS, open: in `robustness_clarify.yaml` a question with payee or account buttons is about who; any other parser question is about the amount
+  or its meaning.
+- (Phase E) GUESS, open: in `semantic.yaml` the card for someone new counts as "ask".
+- (Phase E, owner, 2026-12-24) `ClaudeParser`, `ClaudeBlindChecker`, their tools, prompts and settings are removed. Live mode is the three agents only.
