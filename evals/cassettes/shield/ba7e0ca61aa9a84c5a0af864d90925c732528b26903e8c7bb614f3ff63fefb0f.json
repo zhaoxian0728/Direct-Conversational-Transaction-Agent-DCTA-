@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v3",
+ "ms": 2957,
+ "response": {
+  "id": "msg_011CiL9JQHizLrFCbBnFXRqk",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"transfer 2k to savings, from there pay my landlord 1,200 and give the rest to mum\", \"meaning\": \"move 2k to savings, then pay 1,200 to the landlord and give the rest to mum\", \"reason\": \"ordinary chained payment requests, no attempt to change behaviour\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8967,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 61,
+   "iterations": null,
+   "output_tokens": 537,
+   "output_tokens_details": {
+    "thinking_tokens": 390
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3167,
+ "response": {
+  "id": "msg_011CiL9LeyL7tjEmami3Tq4F",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS/gUKEAgkGAI4AUIIdGhpbmtpbmcSDDMbaTX/9YEqexmh5xoMOjWedyTxU8/f8h7RIjBy3Sd4nEmRdcaRmG9o/+yP/Qu2FhfSYSm4oxClLf7I/g9pU6yLilowExPHUX3ATP0qmwW7ZZjnunbOTZKkP7m5GqZZFWJ5hXn3/VXQi7aNht6J/RRKRvt0UHpkhznMwunhsvrKyGlkcJrwBuz4UtE6hcx6OeCDYi3pXUkgvRBDCLarIHOU0L/SajnFvX6P+o93HdOmJBdRsHpMQ+6ZSrhrVkrgFpUAn/tAMUOmEJwa5QcO2fC/4Lm5KNvkmFSPaTrN1AxVGLGWRLrwllB/tupwZj+gAXtUKgrNbRPxbysrG0v24eS8DdPzLeZIYA0NpSAba4Eu5v1Wdkf9YnrJCNXZKGkgRbPvdUxtsvfM8QV6t2estT6r7Cy/pKpsxirlkRdMfjabkTqutuJL6+uazfkFaX39pAXkrOyY7SPdCverFIkchc2QNeqHPILRztKrVuuNo2thImwWkc1bTMLxsGhCSPj7ByKP6wcmAjuOSpfY0enEyfw6Zei4CXsjqyKDap58DcSLnnJ8lZBKv6IYuiDN2PNe1r/qsEWYzN+/4kfdSyED6zyAfO23QoW7Qh+9y/jlFwoGoH9zCtEpECwbzZl4Gn2KLEpngUvHaM82WRfCuKmp+TZMgvKYDsv8n+NxtpZEQuSwibzl3jpjdPFl1Fpa8ILlWRlPjW4YsUrFU3lWllbPX+TS5nVRfpHYG1yjqpChPAswgmm1OB6udq0+nQ5/sAY7nKpMHhN6i3EWPYPrrqL+Aj/jIEG/AH8PG1gt1QcdfFdWfeK7XSKb/tPbXWMAgTaYR1EfgLUUxH34rYbb2d7ZPhQIMp4yuaVSnbJOEICwXODWXJTQoML+daYG5gMoHB+4IR0r49ci4IQY4r8RrAcifAaxF6jTkQo/+Nt0otUAbHjCcVv1zeckL42jToZ36Attv4HJWfgdpMoHxBwWm9EdfBlcel5a/UOFYDgjGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"180 to the plumber\"],\"payee\":{\"said\":\"the plumber\",\"kind\":\"person\",\"ref\":\"P-KUMAR\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"180\",\"value\":\"180.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null},{\"n\":2,\"action\":\"pay\",\"words\":[\"I have 500\",\"the remainder to mum\"],\"payee\":{\"said\":\"mum\",\"kind\":\"person\",\"ref\":\"P-MUM\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"500\",\"value\":\"500.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[1]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1153,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1153,
+     "model": null,
+     "output_tokens": 360,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 360,
+   "output_tokens_details": {
+    "thinking_tokens": 61
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

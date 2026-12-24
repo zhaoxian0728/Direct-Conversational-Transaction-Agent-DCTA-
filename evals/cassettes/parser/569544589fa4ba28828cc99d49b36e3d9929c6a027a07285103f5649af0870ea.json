@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2352,
+ "response": {
+  "id": "msg_011CiL9G3XWTEd5SzDKj8acp",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSpwYKEAgkGAI4AUIIdGhpbmtpbmcSDJ9cxD6KX+hYmITz7BoMGq4+eCX1CShsVsUWIjC2PYtE5FsAQy1rgkwL7OU9SaepyoNaIqZIEBn2AVZzUTzgINLOVaMHYRBOtfsOWbgqxAVJsHC27waxx4CuFO5m8vpiF07EwoEtNg5Y7VgIAwZUJ8QCU646QYm2CtS9fSANEMIIx+SfD0kLkUeu/bKRUFctitvaARylSF+Y/9mO/NHOdYUhUeaTJdAG5CYpb4hPnIMZTMBXPU3rOn1WWNrJoNRSRlMLYwuFqFD214rGMTAt40tcQaX/nn8JGYr3kOzEF1DutTju52CddLQKcDRfR/wm8NP4323PtesrUPatKssTCfd993Zl+alZOfjXjfdyNNQh7kgI2gt8By0xx5aptq8+Idyle3MrAzvakSbLnewBUx68JrcLJ3QwZ2zrzDG/hRzW8j+7LYQhZMBXpjVPUUEjvVBxrZ9DvYqhsIt95rj9HIeFjAdOpozQOl5uqm+1pFZUtdfpLDK1tqXfS5N7Dbd++gQqOdg3qNGJMAMsYiBF4vkL6yL5tuARzje64oSYDFRT/o5LV7aXEU6uNsgK+NB05PK5gKXA00K678ANf0taAYv5fUVp7J5c1+kJLXCuC2SzUAkepqfmC3abJXGGrHvxhwHcZTTdDaaOET9LEJTGLmI1o9A+ZEeGw85Q2LwLUmVSD+s4dcd+hBAhT9IWJG8tqH3ZKrmdjn9SPVHhyot6ofSeX/8mF1j9wwR9bMcVv+O9el1PBBm4MIQ1vQ1ffynWKkMfNLpmkfD+SRMKlSxzrER4w4LR2/zTNvzf/0++LczMAipYSqsYcHJA5ZUuQoxd6kPfeLZe23NtebqoEr4192SUUH0rPn55SVm4qMhXQw/6GPAEsQSqa4YpouJMjKxo1tIXCBhihBGGTsupdQpWLiVO1griLTCjZXpN1NE3OnfXDuX4Lue7SBh0j4TdHl3DJPX1nuHuEEcTd4EW92WoErVgqXlbRQ8dTNt2GHS5f4EWEcXkHqxNaz8FZxxvZZ7N4y9kHRG+VVtmo8/cQp7ILQHx7P0YAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01CDzN2wKjzZa5MSZYfk4DiS",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "I don't see \"starlet broadband\" saved. Did you mean your StarNet Broadband bill for the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-NET"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1339,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1339,
+     "model": null,
+     "output_tokens": 206,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 206,
+   "output_tokens_details": {
+    "thinking_tokens": 81
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

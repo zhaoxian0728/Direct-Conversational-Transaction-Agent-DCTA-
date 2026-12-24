@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2507,
+ "response": {
+  "id": "msg_011CiL9GxiZgoER2Lhbzr3eG",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSygYKEAgkGAI4AUIIdGhpbmtpbmcSDJFFO4owbppY4C9TExoMPOkK7Hbb3B6vrywlIjB4weMGSO201c/K9ZLqlVJF7GUDxGoWHuT4anUmMFkL103N6BrmbsH/lCg8Z2crjPEq5wXdZyRJbUzr7BsdeVlv3ZWNfN1TotNr955RIz0v4YMC18miqaCw1Smr7WF+xzFNrqjsyQfximMzEDmyPNyH7Q5jUJL3YKoT+GUBHdiAnC+V0kVEJF+pwfRisEjogtGAS5TqEdivu4vA4+RG7kM1ylwKo7RPPap/mLQmx0UCqKZSVTm14cRq0uk3Sk6kUFUPPssQyjXID9c1oGDcjPtUui2fhRwrX5DySe/dUT1+ywSEkVARHwFHdBxvd/mE6V5TgerglzuUw32faBM62YI9AtuHmRzmk4Im3+6sHGnGIG8Q2IfeokwJxFukWQagNAJQVBvug765xgM5XmCruXh5LErIttKztz+z9N4guHifZGiEv7LJZU5JDhGnB1Q8Aw77l8gKiPFnWcuVZgkPGZM4VzECyLhCME23eBVx7J6hW91atwqPMf3ySLdVQU2c0ltLgYAVM6fMULXUkr2SsFx1CoLVuS8U1lE4EdB9xpDmdRdvMFTl7158omEe6Jz3eAWGV4fSdaogeVH1QEy82TZk9co2nrS1mMD8aw8nMQBqZ2h6PKDEv6LaYLkV5136UqQTmQr49m/MMbFvUCcY4zB2PzyISrhdY6TRhkrz1aWpvBbUHcMAI20Ea5AFc0BNyMVcinL/E0kXL8lkcy7WN4empGzu/ftI2lQBQGFO7mSL5XudTfBc2BgjMCVasQc2KcbrJqdx5D57BiOOK8hF6gfmFBZMoPixz8+wsWyrZfc+K84/kFGOtq7IP/EBUJd0uLHuD4/rc20UKBHPq6HoQ/ODbtOcm8EjBS16AyhoOvBmVmxwCdO61oHJL4t1TD3N8xGxH0KIKS1vtIe5xp4hXrc/lrKz0C/FGmz9gOuaTOK4ja854Ngnz4Qu/v6bSAkmL/krc/Y4D0TrMY57+pTxO0pMGMAqJzOQdLnb/uTYempAL3MH9rFZzBThUvxV/01g7TLpA0Dg4KpmruwhAKydsiDGHCHwAQV72nNZBhgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_013dCFYWp7ehR416U4c2wXBD",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "I don't have Rachel's brother saved by that name. Is he Raymond Goh?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RAYMOND"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1339,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1339,
+     "model": null,
+     "output_tokens": 207,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 207,
+   "output_tokens_details": {
+    "thinking_tokens": 88
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

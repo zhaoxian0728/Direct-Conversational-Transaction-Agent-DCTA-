@@ -1,0 +1,50 @@
+{
+ "agent": "blind",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "blind_v6",
+ "ms": 5116,
+ "response": {
+  "id": "msg_011CiL9JqazuEiq8D7UWJAf9",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"words\": [\"transfer 2k to savings\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"savings\", \"chosen\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"2k\", \"value\": \"2000.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": null}}, {\"n\": 2, \"words\": [\"from there pay my landlord 1,200\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"my landlord\", \"chosen\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"1,200\", \"value\": \"1200.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": 1}}, {\"n\": 3, \"words\": [\"give the rest to mum\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"mum\", \"chosen\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"the rest\", \"value\": null, \"of_payment\": 1, \"times\": \"1\", \"minus\": [2]}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": 1}}]}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 7909,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 61,
+   "iterations": null,
+   "output_tokens": 1072,
+   "output_tokens_details": {
+    "thinking_tokens": 640
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

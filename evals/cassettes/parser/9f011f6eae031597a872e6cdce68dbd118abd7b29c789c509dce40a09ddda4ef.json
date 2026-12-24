@@ -1,0 +1,99 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 5176,
+ "response": {
+  "id": "msg_011CiL9L7TG5i4dQ31Hgnqf4",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSsgsKEAgkGAI4AUIIdGhpbmtpbmcSDF69nriiA2kRendFXRoMOISgGnlCzkbMxXweIjA28FQNC/93DEKcXoQzq9DZHxCzOL4DBYZZYLN9F2N0EOQrMfejJZeZRAmxjSMs0hsqzwoFSTtWpoAJ0ZzGZggL5cclwCoGpE86otuQ98ZStcLMctLOZRqlDVyVNxqN9d0fUUBGjDMe6S/ZUmIyrqXBtM9Xv3ivs/LdiNF8INgeBQYN4o2mFiHYfRHz3hsT7Rnigi3NaptY8Lnl96VPTYOWwBY+D1Bf3BirTPc7iSQ7ZdIJBBAeB0QPti+tQgaHITFQWjiFd9WZOtttLZDJxr9ZIMYnwF1PThGdCSSEJEHTA6NZwb6bLDs3EiSTN1dvXXbu5Eq9/hhcVEBOAOt3gLN/Wb5drBG3IsLvDRv6WvN/wGDsGC1s/BqIINynT0aNC0d2KgqM0ts4Ivt6LRN2qi17KWJLomyJC7kRlXGUXQw1HPjWg7fgVvYk8qUXysxOhKx54N1i9siOwVHA/H3iWtjevpkarW4l9fPjjMAhZ2esqzU9VZRJZZYbwZwF+BkpaBhjfQiXgC4xCgA/4hgjxxQ958gyGGS01PqQAlUw459j/sWHDWHFcNh6JX3MziLhqpSVpjxfJ1gMoeP7prMdvfDyKMhuHJ9eiFlOHxsNpEn+o4B8JuHAQAar6/8cSeEXp11ElSA/JBAxLgL8mCIlC5QhwapqKKnssRtPxoeg9/PkBd8IisIrq6qyhCZlemBSkhRqGfqFPF20lrpSjyTtzM4EodbC576815Bq+y20G3cSDmEp3zobUzuadd9BsTHlccQvDy5VsZVnz3X0jrTjvT9upii2bslheKJDnJHeH77Htmqy5lYaHoiI6Gv4jdsqz0RojDZIMGtCOJeiaSObffQSpGCNuWPpNqQk72eVMOGLGajBo1X5nSZbvBMZPNEY6Mr0yMP7YmoQvl/1H+Qo5LrbuL4WmOD+nMlUKIihCsB0Ayb20pJREfBF8GUhcLrO6yuckUYThD2/NP0ywhqtPznl4a3CeaWTn92HlvlIFPrqsuN24tnwsomVIAmVVjwg92Ny02lO4O7un7ZtM3KsI2iN7cds1fEnGL2nHOQwSdiGzteWumgPqwS28vxxNPE5EbPYJ4DCGDKO4PQNZxff1Sfz7x4OiuRbTPlIoF7wPAfNQ/G73Ep2fVLD5c0/peMWO7Yix5B/rY4NaEpDBEZS1N41yi8ulQoqf4KgoK/ApsiqOubXfa9mIBmAdAG1hzdgBSE2wowDaWCgD7NO7C7dp5R2PmRkKaagafSWVsc6bor7C1YN6jQhZ8dprBqlQotiMTaaX/Ti+6w0kS5sDZUFGYxuN15aZAYBGNXtlQIVemFV7ahONUwjYXLMTyVwHSCu02QxEUQ0h0hc6Tbuv9ocaDnQJLHFr6y8ihFWzBwsXO6NPSak+x9ss0wOLo0YNIM0gkaD1pub9oaDe6uQJiET49cSeE2Td9pUwBGkGLcxYgTVcUwDGtafwQZkKmadvh5aLdy2wF7cvgMNRcIX/Mh6y1lFYbn6W6sn6jH9ktQ3uJq8QeCAxZ8FuVqulI7tOJDqGrXN0NEHbJ2ea4psMiSipB1+8ov2HQCV3K7QcwQ4pqa1jCzmzDQ82lmDrh9+JF9jy8aSpwuohHA1SEaXMz3oPJ6BVOvfvyM7wf10PNYHSpNECq8UHrU+qckX00EWbYStSKN2wgp1lh1zTlx6qJ43Z9ictjJj8JBMkmiNF/8tlL40Pof6HpKqrKojuBOwjGTfT2F9u4UXnBGAtJkkw5Gw77EFcE5P1FAuhZz4JpBv+8bxi9FFZZBfPz027dnC5GUTLMZyqoz5HEQ+6Z7i76c5rtp1rD0MnjpliW0c+djQIq0XTVhFZ8+fj5oWi9GrHAJz24e+QeFE9Fc5HPTMcaQGUIidjGMYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01LDGGJz2BLvAgTKeR3RxpAq",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "By \"the two johns\", do you mean John Tan and John Lim? Please confirm the first John to get $35.",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-JOHN-TAN"
+        },
+        {
+         "kind": "payee",
+         "value": "P-JOHN-LIM"
+        }
+       ]
+      },
+      {
+       "payment": 2,
+       "question": "And the second John to get $35?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-JOHN-LIM"
+        },
+        {
+         "kind": "payee",
+         "value": "P-JOHN-TAN"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1141,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1141,
+     "model": null,
+     "output_tokens": 531,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 531,
+   "output_tokens_details": {
+    "thinking_tokens": 304
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

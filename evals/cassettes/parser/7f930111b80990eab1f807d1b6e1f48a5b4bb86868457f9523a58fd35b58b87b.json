@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2084,
+ "response": {
+  "id": "msg_011CiL9KUzmpEAzkdGTQRAj6",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSpQYKEAgkGAI4AUIIdGhpbmtpbmcSDBWpFX+a/0cDYKKvDRoMNip9G7SqU4PDgfrOIjA03XRTEJL2g75ROM0Kt7GXCkPnVPDHJusdrgu66VkluQ81weIWaJIKNhBGS7f+L3kqwgVdx15L1rWHwGV6SO+uiBrhA3FEqcjdDw1yHjlHgj4NXvggUd4sscK+Xlwyrnc9UR/LeHHKTtCaxAIIn8mjViTuSK+IhtMz3bZpt1eZTmpCcxY2+MSqxMiKF5pZGd1JaMAc4IxRpZYXCF1cDg0k2Aqnpsh0vx1sBoOzd9Ks4eQDr0bKlvvzTRjfNLDiGzop8Wd02IffdJQKBMRBmYGcvaj3plkkzM0zVu776wjg1kzmvmgIPrFJwNsjMzm0HSNSsP74HXDGd2USeO+Mf94sVoPPExMJ2dy4DR0Qwa6XsliKcg0AE2LMrauz7ug45yXI37oc0kVIvkdFxn5FooDciH+26aJK5rrrK2PkiGscqmfmH2oOluD4sSsgvSMfC8OiILDq53w0H3fDwi3wllfxHGS9Zcxfje/BafFaZXadHRSCI1Tb+iI9l3pxkS7gaBxsAhF461M4KAvtExjyYzR6+VORQEoXNPDzAJ7kKtiSl2E2rXCEblXv2tjTve5hskpcuVgOvAZPumZ9UrtUsNaiGE8PAZz9BkgMiHvTHI9GsRTKI+wb4Y99Ab+Q5ibN6IbVoM1ofEp16Dau212Ux1m4s2K+Onl5gMIKltHgiCq5n12OHf87ZZ2SmyJrzRcJlGKR9dh6u04u/Q9r0YvMfo9oBopewH/3j9nr+vA/xE7t70/Jm6SphmQ3QHmUOvbMpmhIG0Ot3aha/5SPA958SSyAKDkiEKvDVsZasvp6ZMM2cM3cnQ7v5mhzZpwznMDbACh8BWa5MDaeXbncCMpLm7XFTUktAMgP2LLtKv11/AborBrobVBSR5bgW0glQ+1xgCG1QK24+sjJ5HOSz07jeTC6DBY+k5l21Ub4rNOXN90o+KY1vfjqWJ5ggpOR0Bm+FEz4tAQGMByAaZ6wJWuOH++ls3dnDLKkf9zQD0lkZaKRlHevXSq3GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_019M9izKKS1mHAKWV9nk6dey",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "How much would you like to send your mum? I heard \"for hundred\".",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "400.00"
+        },
+        {
+         "kind": "amount",
+         "value": "100.00"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1313,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1313,
+     "model": null,
+     "output_tokens": 179,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 179,
+   "output_tokens_details": {
+    "thinking_tokens": 49
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 4809,
+ "response": {
+  "id": "msg_011CiL9JhZo1Qs4gXqF3J29E",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSigcKEAgkGAI4AUIIdGhpbmtpbmcSDMy71lKP3qg8bhWxYhoMBWi5cuQmMD2OmJAPIjBjV3AosaL5BmunW5DqDNQOKBYt+2uZ7DGGS1Wx1YUSaVU2ra68ADKhxrygUZ3Xjr4qpwYbSmco+fL+4feGXEz+piPPREnTbg2IsmlYfYhjm42GojZxhK3ElxICCDz30L/4z6ddiuzMa23kCWSy0M+4HtUcQMMsdQUCDWE0cU2ucbPUbekzS1uMsw2FRFe57ZiLmXXhnwqAm09VT1/VxuQ4UVuJC34SftJ6BsMTJHd5xg3q/IJ66SPdusBUpv26sby7mdUeYn6an+XlM9bdM1a3tkxYHx10f3Ap9e5rfIrKeS58dQlukLUX/vRHq8faKg7soIYLBDJnx2OPkPoY0WYrf/jEn298JQHPmWWvUGOzgpRcAcgjBMHS9OCa/2/1lUyN1rYf+Z1zQFeeJ3fxuL3W918hPIm03ipjkJo9N+iD9aOQsjbd4zU1Cm7uLuG+AMhpUXjgfKyLYms9v69LJCkiy2GX1v2AS5Ssgv5W+oZ21gU0b756zv3NoEq6si4rDsIYgVj2jbJXvfEw6101+7s5BjlcRSUpr4tzpfKvxETQ4lZ9P//A95NS3ZH6g93Hi63S8I1EHznwfGhl/PVyajAZ1Dd8x8G5DJuzSc8xE/VOxo4r/mTOShYLioKYi/BOsyzVQEpYYt/HMFm4vPKDMjR5DRKV4STiD244rmd1NVI7Rfs2/oyH6lBs3cO3SuJ7pZSV1PKzEEJU9FHzwEUQsN0WPQb8kpjby0TO1DyQAdmoaNm/NSay5l3DJuFSAkF9JPTdIhZ5MzklJkU4rhAoFVXmPKaNm8QGkpnws3egxjpajV/kDSMUElL+7ZmCh5UTSCOUoXNlp3PCmNV6RUqfXnxjZPMC8oD9JI14j8gqqPwP+oQKyloo1W9SzIzoVBxLMmaoScebwtzklLCOx2lD3CySfnAATKPiAGmM7URuoF//0HyWZ6wY0YBOTsyh4DER+3sOh/mutwRAreCU2x446XGSlV6O3PnWQCka7K3rfa0iITcLQCkWNi9mB5AG8ezefN6dcUiKAJpT5Q+6/9yy0jvDhed033s7vqiZEekR2kyZsKamzuaUyjQNpZSlFOpTQGd8wySRbKrzoNDqNJjs+zEvY+OvUm85KyR7G+g/gYJJalZN1a3HKA3FVcEYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\":[{\"n\":1,\"action\":\"pay\",\"words\":[\"transfer 2k to savings\"],\"payee\":{\"said\":\"savings\",\"kind\":\"own_account\",\"ref\":\"A-SAVE\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"2k\",\"value\":\"2000.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":null,\"ref\":null},\"reference_said\":null},{\"n\":2,\"action\":\"pay\",\"words\":[\"from there pay my landlord 1,200\"],\"payee\":{\"said\":\"my landlord\",\"kind\":\"person\",\"ref\":\"P-LANDLORD\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"1,200\",\"value\":\"1200.00\",\"of_payment\":null,\"times\":\"1\",\"minus\":[]},\"source\":{\"said\":\"from there\",\"ref\":\"A-SAVE\"},\"reference_said\":null},{\"n\":3,\"action\":\"pay\",\"words\":[\"give the rest to mum\"],\"payee\":{\"said\":\"mum\",\"kind\":\"person\",\"ref\":\"P-MUM\"},\"number_said\":null,\"bank_said\":null,\"amount\":{\"said\":\"the rest\",\"value\":null,\"of_payment\":1,\"times\":\"1\",\"minus\":[2]},\"source\":{\"said\":\"from there\",\"ref\":\"A-SAVE\"},\"reference_said\":null}],\"left_out\":[],\"typo_fixes\":[],\"message\":null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1423,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1423,
+     "model": null,
+     "output_tokens": 572,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 572,
+   "output_tokens_details": {
+    "thinking_tokens": 117
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

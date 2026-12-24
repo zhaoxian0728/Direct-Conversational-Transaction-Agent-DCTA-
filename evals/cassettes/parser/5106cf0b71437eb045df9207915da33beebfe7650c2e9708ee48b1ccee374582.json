@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2719,
+ "response": {
+  "id": "msg_011CiL9HHGmyx2B4JzBkMiAJ",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSzAYKEAgkGAI4AUIIdGhpbmtpbmcSDCxSESja24ovmp1zNBoMJkg7RbvexZiEYDRFIjCoGqd05l6+41VAQUaKMzgIcJ2DXlrsB70aNCAeSm1RHd0s9f//XkMlcWx+CFMzSHAq6QVOnKEgqSrSYGD7PIEatWr9rTyfgZYh54NEYFQpYgBW+bgd+JYuW9URr3I0N4eSQ8SLwa8j8+CsB1P+Dxab2bf8w06NFrrQJnm39l49T6BN1O2VTPenYx6r9L6ODkskdNJC8bRJ0KxxWL3kGrGN9WdvO+/XajqkZQHXTBVKLguOqicELHrRflMcULbTqvnElGQ4Oh4Or+BE2I1getUwyz3BygAFxL1tgO/dYGqNL2LtCgOlAggvboSCfRalI/Z4kdyvQuNGyqnbDgyUoavnTsvhNRFclrSH/H37djtUgoDr4YX3v9FNHZtKcetaGo1SEY0ULLmfdaxKDJtQU/9K15aPTXcviX0JdQyg79IQmy2OnT6SHuVejb8XwTt9de18XNjvBbNWujfFvZupBDYoCNW063unCq/TATYvxGg9TAdJgoLjnrNx1IJfmxNShKGhuC9nEhOhvXeVKRVNbznLkD5aUMz7i72XQV1IPTPz3N814jhDlDfbJNxYitFTXtgueEUUu8qu1pdNN37rgTUIV7C+C9TTaPjPiZL/7EAbCbBLLuQj5z/E8YxTHu/s9qSPxZbcoFUnT4MGkItGOVTV+uu1R573QtG1HxQU/Ua0tj/a+uL7sV3NmthrpSHRKsOKMgTisV+QVsU14vJ7u38ww+GWIPiZauAiF09N8XbpjJSDZXPf+bogNgewddysJo/xoCIqOly2ri3h6ARbxWZGufgE1+6zbWpZmXAurHeGVr1RsHOAmzyxt5S9cwaqbapzVWo3ORALJUZ1PKpEgRX796nHHCn9gVhn7zSGoAe5f8KgJW3Rqrgw/AkEkgBbRdL1UOunUgyEx3Y4+TNt5NvcolfFG0o3cD8iTcz3s2f7aIXyp8O0L8413TKaIWOCvaeiUVzaJBo7CEjhQGkmcnW6IJ2g0gO6HEcOxeSaYrCN1sAF3bKAnalR+zcNNvLoyaJRdYcLy67rHeZ27B3aastolZ1EKeiKohIbsQXcGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01X6Nme269TTbbYkPNuxTa4Y",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "I don't see a \"cable tv\" bill saved. Which bill should get the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-TV"
+        },
+        {
+         "kind": "payee",
+         "value": "B-NET"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1337,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1337,
+     "model": null,
+     "output_tokens": 223,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 223,
+   "output_tokens_details": {
+    "thinking_tokens": 85
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

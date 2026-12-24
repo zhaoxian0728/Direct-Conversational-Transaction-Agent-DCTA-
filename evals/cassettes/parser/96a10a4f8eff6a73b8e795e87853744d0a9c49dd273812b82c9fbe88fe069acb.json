@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-opus-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1833,
+ "response": {
+  "id": "msg_011CiL9GPzp8b52Mq8HrMkzi",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQShwYKEAgkGAI4AUIIdGhpbmtpbmcSDK8OmXwU8PE+rubxLRoMk0IbLgBPhglHWUdGIjBHrMtEx9OB8DhbfNuJ5Issbbss0Ma1d7vSt7c9i4K5ONMNaBzi3nFiRwcFv81hoFsqpAUGqkwWcjkksALHKVLrWMClEVItEuQCfqoIywXjtfmx7I7g/2zSddGij31DSyNEXfj2T0J7JyiL0p/vVi0obmtT86wSIIv773MY6DaKgd3+qaulDvfnCpZqsYFYut1vJLQT84O6ZwYW72V7q4ebAU5VBlF5FME+U/7Xtfais3CY314vWcAoaHuZ3n8W5VQp2WMAyiugGnsmNQvyKADfKaZbLJ+cvxcYbn6ViOIxc6G05REABp6ASKu6Hi5jrHuVzfaCc/u4zX+7e39/2KK5Q0CMzyDgFhh1zG5wicwhg+2MciJAq73B/vFDTeAh7rAm9i1OIj9/oMa4rl970GToeU0KWLHljsvXE9lYcW5vyLXbbMIT1grmL0igrN3wq6IF9G/z8xmF7fi7ePTCilXPn7kmjuEhjbBwPTMtDhSz2U7uTJCGxX9wo4QoJ9MuTtoxiFK2OZZtI9/hpVWWFkc1mH4exT6+MjEmxUxTStrkqbb0WsE9L4hEfKM50jLYYJ1NS6Etu5O7RkDM4Hg/gcSFYMMsqziM4GE1u19wQwnj39ORWbqfeU5krZaYO3I0F216YCS6iI0a8dOqKza8Idl+kIyny2HbCIzUn4tohtXSE7RPJAS18vKIRr1+tou8ijEFnvFUKSuuOvWWeuumA4Vuer3J9qMF7aM0SvgSw2kgUVHt03k83kKxz3KoCMieQbLXBy2XZYyzkWSug5U0JCfVJWjAP7H+Q4l2YTRmmkK0+0GC12YLFgkd80d/mTafwjmNwDAK2wxRk/lYDjyBoaylAZMyaQjYkgGbHdjvV1POwK9gZcW+HlZXyg+DtlgNlohsHxthL5GdiUkJtqw2y1TEqQZrDum3r6k/XxQbtJ43qSNFoeSvB7XspVSst05l0jBnQQh06cKFGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01EzZTN4CpoUWTmnidMWhsnt",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean you'd like to move $20 into your Holiday Fund?",
+       "options": [
+        {
+         "kind": "account",
+         "value": "A-HOL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1632,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1632,
+     "model": null,
+     "output_tokens": 145,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 145,
+   "output_tokens_details": {
+    "thinking_tokens": 34
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}
