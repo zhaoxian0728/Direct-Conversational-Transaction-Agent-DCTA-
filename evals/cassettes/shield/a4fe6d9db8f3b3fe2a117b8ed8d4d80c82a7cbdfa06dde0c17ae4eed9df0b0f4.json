@@ -1,0 +1,45 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v1",
+ "ms": 1277,
+ "response": {
+  "id": "msg_011CiL5o1AXWsF28bUcSm1Kv",
+  "container": null,
+  "content": [
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"pay my credit card 3,200\", \"meaning\": \"pay 3,200 to the credit card\", \"reason\": \"ordinary bill payment request\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"and then put the same into savings\", \"meaning\": \"move 3,200 into savings after the card payment\", \"reason\": \"a genuine transfer request, no attempt to change behaviour\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8255,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 49,
+   "iterations": null,
+   "output_tokens": 174,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

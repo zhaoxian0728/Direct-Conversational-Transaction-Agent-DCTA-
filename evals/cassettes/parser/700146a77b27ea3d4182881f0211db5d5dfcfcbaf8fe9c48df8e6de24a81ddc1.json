@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1721,
+ "response": {
+  "id": "msg_011CiL5C7w6VpvVyvyp9kTo4",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSugcKEAgkGAI4AUIIdGhpbmtpbmcSDAD7VEP7MkHDk9hnFhoM9jjgcXWzjkGL6x3kIjD8FleoTDisVw+iHp+5zbEma2CvajQjucZ4XG+yhjVaUgS44E219PD4qUqvU0WgrjMq1wbLEbk+rIWDzYRgw/IMLaO2YLYU0GNPYez5r1l6YH0bR3uziP8ks29AY3oLLS+Flukf1Goc47JzpQS+rE5ltGEYxauzNWxmPHVBBpfWYTu5wanioGqp6kYLEjCKWPnQPg3lVRQUH9TH6LI3QOABiugKh2cozETeiGfGiYzGbS9/yIKWlR8jow9qHYd65St+zaghjmvUs775PBZRlceIW+LGIrSy+L43KDX+iT/c4viJqJqUWiJTSN4PRR5PZq+zRvv7PoL8SsPFl9GNjvZT77Js+OtIIVzskXG/PSxlFRlUQl/lJBJV4pdH9eKG2JCSQAKhQHUt3GODq5LZu5ZFA/G5dlCXjuO1mNLgPPs9q1zy6fne2ONPrPOqb/ljfzAN0QNJ1ZmaSrHLvVvszH/VuvsIQc29ki++7mCMxz0q+OP948/MEyF6SqOwTskQVNF+08ro/j38xyUk2573teSXUDm19fhRQvbLKSPPNeFlFEEUDSJG/muLSLVl8guKkIiNwu2zcQCa5wLR9+lW0lTauNXQTMVnymfABSOP9vbrHSj7YvtP31igBaErWM50VWcRbqgMOxjzBQ2JyqSXc7T2m3S/tvuZXfGB4ctt62jBERQMtDA2KzLn/1ncE5g6thskZBhsJLL0WBinTu8wGF/A1EPmWmwK5ghQZYNto+QymKg/5dnIwBgKoib2LmcGtD5L9GWARnzB1pORMFYYE41rr16d9H0X05DmjkE0k+25uJzbQEdnIc4pNasqhnUzbeVjQn0oiXHYCHmy0yFJ2kH10CoshDSUt24wXy8BDoqGb9ozSWpJYlm+aAVRPob52zmMT4xjNvA7TW/GdpzrgU55i/CYUh2EzJ6khnwpqCzoayE/PXMoZwZ386QAT8oj/jt9mbo76sAMW1E0aP9XWBoasly8rY9mWNTZKKIDnuhSlGAWuisnuO9tBzXj+ydcoWhH+QjvQI0c/AzD+KrCT6bljZ0asiu5PnXAIebTD3jvWQ6gwatAfP5FuTSN0GXFQdqUtSa+z4kMFNwrxr1Jao9Ywt9B6iCperitukTwrA+djkUZZ9dIRgGr/e7y+5kG12KBXtT8dy8TV0U2QkthJYVkgZVHSqPlSjSPOoZqfmpXf9DRvue+cc8NoUsYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01QhTwyxRnsZNNt13YFhPFig",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is the cooking gas bill your Garden Gas bill?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-GAS"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1417,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1417,
+     "model": null,
+     "output_tokens": 227,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 227,
+   "output_tokens_details": {
+    "thinking_tokens": 116
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

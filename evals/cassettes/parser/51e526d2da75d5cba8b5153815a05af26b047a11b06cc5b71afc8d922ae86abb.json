@@ -1,0 +1,76 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2058,
+ "response": {
+  "id": "msg_011CiL63cwUEVQFN6qf7yYSx",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSpwoKEAgkGAI4AUIIdGhpbmtpbmcSDJegh0iinf5hUP9pWxoMOu6ryXZiWbZ9XNUhIjCBdhacy6XU+1ocm/J7nY+SgoVRx08fxp44+RZlc+8evm/imF9NFNbKlKI3oq3E42MqxAnpDArefBA9NWdFxNJsboxZaIBPYoPLB8+UjUaiZ9K6ZE+cKRE9DYA5HGRLvscRR4mPE+O2RO41PGLT2zIKL0k2pbP7rJjN7ZBdNo6haehdlHofYrvS+npWyi+6W7Yqm6l3bjbYr17W/bn0bvrlNvm4AhYCQGV60J7RzFvwdld/xT7fUXBj4EB7zDNs3DpufIPIXHmbrbilI5pDUUlteZz6ufkLoZ8XHY30wAfmft4DVM72RFqcTA4wTmW1zij+rHETIKVA834zrTX2vtOMHnCoz9I42ieTKF1b5OkE/596LGaAtu4HjPJkbhuXw9p7VVqkJEOE4pZ1NukJU9O8ZUHEM3QYnS6UcEBakyzBeI0dYibOX7agKyVdrHxsD8iFiR3PrDZ+RlrNmM0KlpMI420h8+baPABEyszP+qG57F1yW4GFPtiQdSga53N0kEjvxec32ZpZynKCbM6ASW7XqgWjMLP4xEUEylD2A7XRdUvXqKYv1+oV9BGZ7L3kQvuEio7/g8/Z4yhwoojnUh3yQ/uqC/Nn48CMBM18t8MT+q1VPXEKTziHnl4OFPKKJJcKY3k/P9VNCEq+RqF0os/v2V8921pMw576BPpwxzLpB0dEUv79k4yCpv3e9/vS/7lsXyOBPg7C3b3zWohkPDipl0JFyhCE2Z6eOUytVerca6phIa8M/cmASeFAystm4ZAG9j2ojukRAWprV9W0NKexcn7b6uJOlLBAohqu9ylNuEjArLiI98YJVF348ADGLqdXhPF53SAzTcznxFjNWFntBx6Ee4+f8ZPVBt5xsou0uv6aFfh7GMEHJI/YiavSPG5cl+duiSMZJo2QqcKI6rLsmaKu+bX4or+q362LUYF44AsZX2hjYfhH9irRlTtSxAhAa6Gc00kyi8vL4gNvoCJv8OHiK84byzpSSGwg/FMr589a2ZtBQK6XYMJwMJt3iiYd+OtxT7x9t0nw1q5ZpY7wlMkOwuY7j/udOjf7Ri4MCTNplSc6VobXIuSLHPHZ3HMMOpsGCKFjt2cC7NNTwB8TQYaeO7UjK1xm4kUHShCLV/Xe0eGde30LPeQ8nOz8IxvJ4A3/4uRkw1liBRGi12yj5MH6yo44DZububOdE+lOnSeZcXOCTH7VFTNdretHORn/uWeRag+hRY2xkeyvOXPxMO88VoJ4vKOVM7XAKpuvQTF6NRlL+wWMwNR3NK6gmSs+vEzN6fO2EUcYVtRSzlmKZd9BdAN8CiGs9DribcBFhYZERlOXxLMhQTUfoVdeCTkTo5AvZN4OUOYXEz3EHjeR7OIaVC5cyo8xhBFJrRKvzbE2WI1fHpJ0WIdas8eMEslJ55taBGjnWLKNYhKxDz7usZRm2R7cbAUxqTbidvCaYjvt4vRb0ABg8Bw2f6l1GVTAkd9KqAdZV83jiGzr9AxchIfYmGuLypdEkesHIVpuzLM5ta3j6s0mwAHFtnDoah8JcetLCv/td4PlKdEtq07+XhC+IcXgihNI4XBH8Z4znYVVongOtY6kH/UIFYhqcNDhfa+iVznRAfoo8Ig2zorkKN3NaUkoTNSWzBJomM30lOHByA2RKnLlFTu+RJzgAYBRTQzFmMxSMtGWEJ8o0ZmxOulpvfe0tRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_014zzbcgxkY477TWAJkozf7d",
+    "input": {
+     "questions": [
+      {
+       "payment": 3,
+       "question": "How much should I pay the conservancy?",
+       "options": []
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1252,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1252,
+     "model": null,
+     "output_tokens": 367,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 367,
+   "output_tokens_details": {
+    "thinking_tokens": 285
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

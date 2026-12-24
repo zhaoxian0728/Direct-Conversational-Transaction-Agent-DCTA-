@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2079,
+ "response": {
+  "id": "msg_011CiL5siAi99Aacn5KAYv4Y",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSoQcKEAgkGAI4AUIIdGhpbmtpbmcSDBbSRGpPRoUih8jo+xoMeDT3tfH93w7N9yf6IjBHXQ13IYBVyewfwAzRyQ7y/IRqSEMo0yRK9fTtM2oVDhL1L4oCa9lK5PJYyd4MLDoqvgZBLSQR31HRJFEdP5sLfyHg6o3nsq0i2mdD8Nh8PcqSzBTIczQElm5T4Ob5gVc8Ij+N7lDUz+aGkhRxNcgUCvFGZmhM7j7tKXE8JovkfqG/NhirGDp+aU1kFmtRk0xJZKf/vKkTnn6+xTvZAwXMwi8dUWPZWgwVNhQz0X97fZ+83VA6W+sPf+Lr59RlUDjbsaACEbcB1pKoKFjPfUfwSHLDarm/CC/8rw5Iw8w4Nkns1ILP66CgyyLmNQJ3jy5NEvjrvDpOYSdSiRT1DvkH0J3oQAmQ1w2E7jm7vXJUz+eMlqXdZJQHdHtWamy5pCmvgDJ+8zUxs0b+Yqr3OuKD6X1oqPtPQxCwnnLku2RYp87hnzTM7b03se4YdySaQryHPY5uxWzPBEcwvZkiI5AAswB5qWC27d49i+EbZPphqBSZ/ihqB3IxERSa6juuZnBjMyFq1LvTSiIBsuOub3iM4AHjk6DO/WaC1xKynZyxW2BYeV7oYmAZu5JFRHmfeQz9gBFojDLBcGkYIG0twBtUH9ElBr050M8IarS8cKVZuHq6+uDBPh9eLZpfschj/5bGe+jAqPJjxgtX6AnoA+cJ/MNXHq4m0qapCYClPsQymtrJk9FizYjC7CDS2ec+iIYKgi1PglgIdwuYnq6Z6hWKMvkBPWauMRyIhbssHTUfAF+iTMt7kQgLCu3um/Dh1lzGsvOQoAMMR1nSsXWfplO2RnT4ckH0eqtu4HMVnc0a0d+6ndfSVuSjs60yI4i7iH0ZTMJ1usEZkixJra1XeboNRTmXtf26e/FwuksSavFCDlO6HH3BBytmIzqRePxrO3Mm2BndtpfWVeHh+sPd9GBMo0uEwHB/WyTZUrEGvlMuo2+3PCnKyqeNkCJopGcdWn8QAcOQ3K3DL6e7Na5G3ckx9ix1fqVLHN+7BeyyIpbSQHup1/Vo84jmmfNV17+RUl3870VbOComhporCdqsxW9uzqoRrxdDqCr0xHZVIuoJeMHXmpWVFLk/TO5BCwvPAYPhtXCTO2XAskie4A1zXD5nf2mAy9/A3d7o1Dlg1yWVolNjIk0wqEqL6QAgi3YGo7JURousOJHY+SpfbgBWxMm4VBgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"pay john lim 2,500\"], \"payee\": {\"said\": \"john lim\", \"kind\": \"person\", \"ref\": \"P-JOHN-LIM\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"2,500\", \"value\": \"2500.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 2, \"action\": \"pay\", \"words\": [\"john tan 60\"], \"payee\": {\"said\": \"john tan\", \"kind\": \"person\", \"ref\": \"P-JOHN-TAN\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"60\", \"value\": \"60.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1242,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1242,
+     "model": null,
+     "output_tokens": 431,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 431,
+   "output_tokens_details": {
+    "thinking_tokens": 106
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

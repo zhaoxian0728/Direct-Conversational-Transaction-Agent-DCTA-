@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1790,
+ "response": {
+  "id": "msg_011CiL5QfZCVRzWvDp3BDgUL",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS8AcKEAgkGAI4AUIIdGhpbmtpbmcSDMmKWSM2NnwdWMmrvBoMd8ZGjfJ5tkMVxX2rIjDlFaG2qBUupKppA00yoea6aVqhN+xuor1TBq1GFUtqSDMlW3QPFXaC2dyOe/08qmcqjQdkqVQL6dlFScwLuf8Vxs57J18+RCNlbZvk4+oxGFWsao2dPKCznT02I494+E6/+rIS6E9KpM7FG/mEqRyJbYYDNcybXCKusULwq+4puWooPj7i9gB2lkfIxJCdL3eb3SzTQLL4fLgXON5nBrbR+K1TT/JGz3KeOf51PqJfVvrKHzTEZ8DKowGWnrMhSI5RFNpktXwc2Hxlq6oz7+QAv3/bOt68v/fFVs478J/qD8agK6kgMXqL4bv4gqgtr2KmnY1PuYajWLuUUKAGl3CyLzqRmmHTucB3JArZCFBxQqBq1qKKvApXLSAYHHCtY7ziNwivuR5t7gft/ThQ/Sj3Y5JCXv/3MYYwsGfvRF0tAyBKM6olcjqTWqX8MlnLHClB8r0QH8lExXYzxefo2zdYLwjtUabpaOWQEh7iUwV0aTTZ0seieF+qKdgTF4oLeBVRQCqfbg9vd0sypP4fWw0+sJi60nkPSFDsJxAnlE4AB37WIh1+4uie/t3J1yCAYVaJ+9BILpbH33wQAJ/amsPfEBwSz6RubIX9GiLZSM74qeWN1K3XV6HtOgB86xIBxYcxwWDmEqdkEONbnF0ckH3BtPEGrtasceuRVdndOGh0wZRiyN0X2q4y84rRadYNHjmJpcDXQeZzx1IBp1aykYLChHlGv/7o/vHnp1aNhDOQR6x5IZgrwb3iTslRbrNHn1WSYB1GVCfBR+dKDDoT1H7KYyybWe/pl+7idadkm6V98lNKYaNRSxgkj6Jm2kYKiY4AmwQLUpsl5caRP6TLuBXaeiFsc8j/dSLtBI1i5pULOszMqEy0PRBNrDpplpm3i+eBaonlrIXmzxzWKVPCUdds5d40JnkfxI19+nWbcUpMhwrCEzuHGWv1BAYniEgFdfJ4OcQgBKw9C6q2Lp40bZqlf97XERwu7b1MSUmj9ZGIwiWNmVZgSW2nA0RD7S26hboiJHvb5pYRTLLBNvprO1ppF8yHDzdusAVKyF6r2NbrnYAsSbc+x/ticIfQTbk8rr2ETeC1rjooRvYS4MrB0QVKqvaoKmZL8Bx3hsN1g4H6rcYB878HkEI3nN1dEsh0BB+ON/PYA7teD5Hx1KKnBL8/mTg7Rs0njUcgC4QSC773kfarYPVHyQrhYKSjGLeH2p4YgzHbukOm1iywd/6zqAygcLrAPxDAdBnhZrbDpt6Sv7y53LxP4x5IrN4FdeoSWacYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_015B9oAhW3bHrfumPNARA7G4",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Should Priya and Sarah each get 100, or should the 100 be split between them?",
+       "options": [
+        {
+         "kind": "meaning",
+         "value": "100 each"
+        },
+        {
+         "kind": "meaning",
+         "value": "Split 100 equally"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1229,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1229,
+     "model": null,
+     "output_tokens": 272,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 272,
+   "output_tokens_details": {
+    "thinking_tokens": 132
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

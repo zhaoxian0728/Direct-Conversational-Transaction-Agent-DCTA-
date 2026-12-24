@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1714,
+ "response": {
+  "id": "msg_011CiL5sFy8DTYqid6gcdCGs",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSpwgKEAgkGAI4AUIIdGhpbmtpbmcSDMEcs2b2W/IMUIYgBRoMvOJwabAWDNXq/RPdIjCJIr9DbwpAUbgWjnNDrcHArfakS7HlaCzsu/5NkIZTWpbRpPuxA/qfCWRCBwWJjjoqxAd+f2c8JgTySSc8DAQDSryVnJ6JXMvspKAj1CoRwFixlw49T9a9pAyNtgkdHXaZh3OsSMnyqrYq1/JwZ/Wa3Y39FWixFLbsip8DAKuFRQNIl9wNrgtcwWV0Z0NB1iBSQRd8FV639NFmbYV0QnizPb+IIOLJlNGoU4Z6yS1AOyhLpc0P6tzk55Qbj/rEkqpLU5TwPUeO/4gRUqXqoeCmmQ9lAf9lIt6C9flznb37TZb9VEVM2YYxfjuIiwOepp62f2HwuwkiJ9uICzAiBtM9znoGJuZLLGdvUpWQ3vdYISLR53FkkylR0OxS2YpyusRm10Spzur4Ot45/c5BL+ZTEJoLkG30rXC19xdEF+ZeJROZ7qZw8F6+iQb2VHb4WYiZOiEal7+fFmYEqrpqoZxX8KmL2W+uXm1xFlPK77E0e1b/DIXrlnKmBMZVgAew0/wy3mcKHCzcM0i/pDxJfjOowdYsPsXGDIz7vnpSQ5DzJb2K/IRovCiNyliSvn9VeXQMeZ2//b7Lz1eMuFkIevfFyGZp3uJmwcnJkd7IPhzSaB26OslqStMM9JFHCQ5L7ZJtcTM+/ivJDZtU4UyxvxKA0kDtxhLhBqVbAYSibiC/i1/kQBwq1/MF1NOW/bS9I+rLv9+XYHe/PtrhrtR98jefJlgfwbyquRXi+YorbKVMKxA/mrXJv4CZYukYSO6y29uoeA1LS0c2i5MuOWeRRiMAN5PYKH10vRRSqcUWKehMHFhHtzEnTvaYC8HCMAi8eSWpblSK3gX590SeJA3epo0RuG1jogEN80GKJlej2bnN3VIiTaSLlzzpThrHe7G4KpRnQluRYYubXOFgXkrQUjVl3HiWcIHUB60EjhoRIGG/y0XCKJpKC7eLl+9lWX8GlOtXBL4bST48w1/0jwmahZAf48zdMjIp8qRFKmk/id5ll18M+T3omE7DdwZNugtJIV9zQgm/vJGbCssCZSlstqYjgXkuJU87bS3VbEH8ryxQRsw2vNMCecRY1cOb+TgNY2bVGhw0UJhjLmcN5Xw/WxGfslmu2Z5H0QnB3JRx4B8NAQoBu6e935Wss+a4X3PIRBHfZ4iJ9oTt/Z7iT9tXp9pqVQtGInFjh4oAUG4zn9UVK+exm1xWyTi3EA+JFrv9/VX6gcpMdJy/NOB8P5lNSl6WibnENUtmhB+m+lEkrEQYHP3/bozYm+EP6pym7NeNpBDxU8gJnffziRbqTFduvZPlWyb+4pp753CPFoE6Qs6X476Oh9G8gfThe5xeUmQ0/CB5GnZXdov5GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01P5Cpj5bhZbhzGsaWMZevTs",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Which John should get the $60? I want to be sure before I prepare it.",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-JOHN-TAN"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 2241,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 2241,
+     "model": null,
+     "output_tokens": 227,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 227,
+   "output_tokens_details": {
+    "thinking_tokens": 109
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

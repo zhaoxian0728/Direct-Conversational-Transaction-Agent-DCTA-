@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1848,
+ "response": {
+  "id": "msg_011CiL5AE77XCRbF94abjPYc",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSiQcKEAgkGAI4AUIIdGhpbmtpbmcSDAawBNTBIOASwiE9hRoMt21TU9GQPKDXCTchIjAEd5KwiS2tq8bo5Ldcc+hOLumRPOzku6BHNEoOQQI04KIY+vo2IHSjd9uVW4HX61Aqpgb8MOFgJ2izqNazpRWS1dVogI9OM7dxjCXlD9vCHgLQQjWLPzzq0gwHpROBy7S3Bxa3wHzsuZyu29w2n7qCDHevLaTGhBf7MZzpAFiHYfLJowEpyGbdGsRP/sxC2AV7gObtKP5IW5gbZYvlaJMu/yhXv95A+CtSgG8XKi2KCTrrHbcZfUGVVaKmRLcsn6Sq7asHCFtJU1fCGDuKHB6pjih8adEHfuTr501Nb0hEo9WkJBEyKOV16CLnq2iFOInWxyj17VnGny4hmIOBn6tvmLVIXAgI2EhWQq3KKObsDOnLZkg9aP0HmVy92LxlNlO+BqkdGKeZ/UFHTVtS5g7TWMxnfOaF+/1vWbUaYM+zaPl8CaOIy4E45BOer09vz+O65CXBXx57W/c31syug/Waqw9Wr3WTnCo+4P2xBXqx1CUyRlIJ2rX7EFlEKAJuOvr+XjC8mAAsK0Qe4I71tbUmzF+MJU8Kpv+wlJRWxiTOf4elgsP306yn4g0zWqgAAX1dtyobGZBfxi6Icb4SE5P1lW2WGILVeUWBPHwniyhxGkZu6CVJ86pnpDfpoEC1OD7PuGSkC1ucoAHY84Rd5SdxxX4qnCk5VLgADR5vVmmE8vj4JAmmhQ48oo0jmVg8Bf967GH6Rv3RhLgY19R0zggSB4MblLlo0X5PZdkhRXgwlr94Cg/n5QrvMB/RewP3ZI113mE41K9nWCxi/6+LvWY+evQyPldDdMIeMczaAyevfzgJvdIQQqF26xSrMT3hH982b/pDILiUXggWsgzc0Va9iadf0V6TIzkRp+NjN1E+w9ViizIh29ML7wTobctCm3v7t6VItZwP3A3eKrX76BBV0LQctfsZecz225hQy5VYbI3PrLTSyWDq+hC1koF8ejooDnHRydAmPyg/tqPHiAD3tX1qmANLgurCQEsBRFzaHpx5RH++feww0QIJvE7iKwkEbLTfEiRolicxf1FTqsREIA8N2oKCFjzJZRGkJpf//3GYt5ygFHabzOdy9P2dzBZUe9346cT3fPHgJ8xhD6EMX31BvAo1QXXo9oF+0Pdj+zYe2fUDxRWJvRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01SF8aicTK2tEHZEmHWqnB3Z",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is your grandmother Chua Siew Hoon, the one saved as Grandma, who should get the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-GRANDMA"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1408,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1408,
+     "model": null,
+     "output_tokens": 216,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 216,
+   "output_tokens_details": {
+    "thinking_tokens": 87
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

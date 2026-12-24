@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2602,
+ "response": {
+  "id": "msg_011CiL5m2S7ajBE1b6WmkyQN",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01EZ51A94k2kk4ETNM51YtFb",
+    "input": {
+     "questions": [
+      {
+       "payment": 2,
+       "question": "After Priya's 400, how much should Sarah get from the 650?",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "250.00"
+        },
+        {
+         "kind": "amount",
+         "value": "650.00"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1973,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1973,
+     "model": null,
+     "output_tokens": 419,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 419,
+   "output_tokens_details": {
+    "thinking_tokens": 290
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

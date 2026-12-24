@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1436,
+ "response": {
+  "id": "msg_011CiL5vRb9oQbVJMbhbg8FZ",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS7QYKEAgkGAI4AUIIdGhpbmtpbmcSDNlnhY10BWYnCAXk8BoM5JUBxoc0ij/P+SSaIjBJfn+gFccnQIMNI1oFenL4ZJFwoWLsAGuj8bPlGnPihveXzi4x35z+MDMPGuBIqPIqigYlvCPtsKGzxzCS7oZt/YNWmmTRNo4XDO8SZ7Il0MMQqRvpebVVxpuK3iOnIpOvPD6Ja2bm1crqw2N7WSeg+aj/Dmj30WLITiNugMvo9TZ1jV04cfbu08sGnioQVYXYK1W5TmRa5TMNtFUzjN+QSLhvfcY3+YG61HvdUShhgFUEOnAnvxl5AEa4QX4TknWfgw+Syi/P8ZcE4B1QepIoeEust+E7/RfI7jSwEA2CZAm0HZsBnh9XhuqXX7iuQn8nS9wpOVZS5K4BficEj6Q5Qt3kDGKUqESHAXnf8lmvLebGjT/d+TNQ9gP3WtyrnxnOvwuXmMln5Siz44ZksPGRpQxxctCkolqid4i2cvTE2uPPJ5tNt1NQu4NlxRXdfkcQyWtXux57hJznsYI8qC5XJwkpuThS/GvKvP4Im3vmzn29D2ZtQla0Qyi2lMHoN2poPCj3pGnTC3hcXYY4dzo1R4XqHSDBIG/V4rNpxvpO/vrPCi5SFZ6iTOwGhyNrqqVvlj4ErXPLU7fIKox+pCAQnI7P9utIt6UTA1RZyBMGcA5e1xnAt42o/xRrDW+Pv3lilqEK2URNoCZdejn9oRlyR/apB52QqMcjV1UYsF3aPxz9SJIs+5TaUa65IFfmcncZfd+eCysl/jhyGDS9y6pNY2Gy1PKFhsa1UrpuXhxf6hSBw7otJlqsmz4pz8N0LixdwzD3FErBhds//bCw6cOoXMV2NxxnXU9/yjev6eOEs7qgDqguX4uOvnQESs5sHQNgyi153OV/mZu4hQftYTCjzV1JMsmQM8S1c/7ryjlooLh0wKtniUTKjLidv6uJBBZQWJE3OGKDeQ8GZI69iKwrvMpHMZdGOn8c6Ku0F1jnwaS5D8xtds03KD7oINWvTWSmz1aWj1BShTfxT76+ZgTfqMPIVHkvFEL8v8e1ft7CNmOa2c2XzGAQxpf3Ezxm7OLeiX2a9NLzPP97zgMzdiR3Jt0W4dOsGhVdFZyy92GajrmWo94xZSaYlN45fMDESsc3eeGG9+tn0EVrhGdpGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01SKJvWZvi9p1VNCahwm6Nqw",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean Town Council when you said town counsel for seventy five?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-TOWNCOUNCIL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1668,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1668,
+     "model": null,
+     "output_tokens": 170,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 170,
+   "output_tokens_details": {
+    "thinking_tokens": 49
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

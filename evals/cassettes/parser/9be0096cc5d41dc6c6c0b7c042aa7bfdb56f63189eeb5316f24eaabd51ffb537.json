@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2224,
+ "response": {
+  "id": "msg_011CiL5dfDUAC1YxufV5KpAJ",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSiAkKEAgkGAI4AUIIdGhpbmtpbmcSDBleS2YP+gkhnTIF+RoM9XXQR6vmIMdCdIPrIjA0q04lMrcPSfGj+k/9C2DUO/nv9bMWzeNJlBi17ieIrsWTFpZmSqNFu4/QQtgLEWoqpQjh8NU8m6bR6OKMHZuzWPYWG/muayfYwoyz2kIWYyD3xGQEIvv5RhYAhAiQ57yKLktjmus78gv4WGyynrKrH9JX1iia5SuiZq4FAT7zoFm0pnbrL+oPDTWNJq6+Ug4W8GuN8wsbA5vlMVC3PnzHQFw3Y2C5CzjwObfF78JF5c+g8bznruR0HLuq9XbTSFtP4AMKthIL8JWBvF8/VbmZacm5hasyjwNkuWxZRM0oJhN8PcwfaZxX7AUOnezk8f0luemwbeXZPNtnNPdhwNioSS8aw4gynj9G9SnxxhMhm3U9C2tUZPYc8ocgWpAlFZ1K/7M97b1k7lclFnBAFN+Wi17sU2BCyejdt7WShW7/d54E4oAY7s1ERT8ZdKew15odScNC+Gwyqd/kib4gc6rf0atL0rMsngxUmAZ5ca2J1rhVx+LRqnDVUWpCTyClKU82OxdhlQeo0PnQN1H/qVJ5QW2eOd0s6yht97YAMdfcGmq2371qfXDaTs0vh2NKOeyEo1+g8NAWqG9y0FKpMrR1nDuaa8idypibkRe1JhdJJEsa90mO9gs7OO9T5ORIETbr6n0aOswT6ZFqRPriZ6u66qedIzPboJ56U0jaMnP17kMsXCJgL/ssIR/RcuIjSer0YLntbiEY+yuED0Evp2XCv8Ff9udrwHSFcHUvouIK9hqlFmXtV9cDmlaNcKfuFglnL+utHNsO08huWx1XQEmmCTyByT/cWaFLxUKrCfKoOdbtZh+rljijZXyMpEGLW8EXB8R6mlrlXTKw12r/WPD0gXFFMVc/cX9NYkIgQj5fWGqWMlR57fgvymUYl5q0AsQtbwv7mS8rsl2V9SkLRO7gAj27NnIQOAhEPVwxIXkQ3PacH1m9Njf5y2b0l15MMCFO772m40iTMdd5jg6+TNPvFmPH7LOgOLFDI9s9Ml/ReWMmsX4NGL7Fdz+Txcmn2eRKZGW3BgRAVFFyLhtyV3oeYcQLQNa1OcE/1b/njIhn07sqs6jv1NtYoxHZgazASRblwGQ0jyltAfZ7fWlLd4WpNF7ZlzohXog4EZtlv3GdF83eX2jzOwjtK8hAV3nfdsgnNAopcvLxp4u4LR1CRmqVYvbvP0+Hzt7CG64Wv13IAtaTfF1Q5y0jI/jWTmg2X0haGFRZ/fIvt8UaI72xDA9lGSMMmRcXVXgNJVF1p7tfOL/uoM5Zhxc4O7G/iPWXEOxFjo0NsTxIlaRqmYEc0DRs28EcjBowvuZ8Mujr9X6ISQYotDa9UXTzsYeEncbO8ZXu4djl4cv4vocZMagc2e0SRtCEOrY/8HwBKXakMBdt674+M6OlxVkFl2cSc9H9C98SPEGso1n+ralUj8hqpggHNXSdKViXNjfRdIb4SQRvDSihKM0NIJGROCe4Q0yltWX7S/3RnwKDAxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [], \"left_out\": [{\"said\": \"I paid marcus 30 in cash yesterday\", \"reason\": \"not_a_payment\"}], \"typo_fixes\": [], \"message\": \"I can't record cash or past payments here. If you'd like to send Marcus money now, just tell me the amount.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 103,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 103,
+     "model": null,
+     "output_tokens": 273,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 273,
+   "output_tokens_details": {
+    "thinking_tokens": 173
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

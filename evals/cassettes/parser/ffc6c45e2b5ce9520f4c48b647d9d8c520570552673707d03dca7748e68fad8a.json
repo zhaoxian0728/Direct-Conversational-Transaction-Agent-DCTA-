@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1858,
+ "response": {
+  "id": "msg_011CiL5PTsTU8NTcMq1vDR4L",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSxwcKEAgkGAI4AUIIdGhpbmtpbmcSDDqhDecwYPcvOzuRTxoMtFPW+v+8CYW/rsWuIjAYj0ECb2dslTPH8CeIaWABQIzufIy4h6crtRTqwoVgzJONWrb7wG2RTbKXiWmCJXgq5AYmxxhYyKUJDwMs/tyKJ79K4adFFq2n1TDgQnXikeQOT2zcT1s+9FBXC+w8h2ItWkLv3rVCgBj1xI9+/VQljvBX6JnWI2VwPZZ+esxAHqjNkRu9e+XwhLQgPHs3oDMq41ro/BlFVpr13Nr+TskWlPm/p4qwJjEBHcW9hnUR/4P+Kx+TKNJ+St4IvysVFRBMqfwueL9K+pjk8XXibWZOF8yi0EU8GWd4kh+AysLWSGpJ1uQDmlfyXL8lU45OdKiEglcTQE7NFnX0oD27/O7HYR5dTIDDQXM65hM9iztL2feB/63a8x6k1DTd70zzfi6xNUkpJct79xO4e/IxthxhS1jMxwJ7oi0RbGx1aX8EbUM9v5Q+6i2j+yDIuUqIZCqVgOUzoyKeymV7Xsx/6RonvjDokQ9dS7MktthOWkbE1H6HVjR7X0JF9tsMK+HDFHkAXr9YorSxGGZaJRrF1yGYoi927GVle8IXQiMBqIj1FcMn9wLOWrtahK20z+3UqdhatAPCApsuYSyMH5hQpzr3XaiFTnqE9KADe7d/9CrTWyfAjdoLXvY87k0Mt2ZNj0NI920Ks1ke5qYuC/HL3ocaqgKXgi42m59lEweWp8fen5ZMrJlnYXs16M5ByXlXYUQPbd9Go+uZPm7Cow7BYATW5pRDqZkwckibaqeyMR331D6/FBRgrKiyNLQh2lTBmZ563H0cozTiGFTpQegKAhC0yaecigjq1+xhOI6Csb2j1iynBFDCwSAV8RUxbf1KKHbCeEovWt/CMkGKfTOIGKDjA9cZkjkI/5cQY6yiLbIXRk5prChB8RVWNFzaZeOWi2TZBD1zUONsnn13GncvKJC3WvWcKA7fs2fZcuoHHN9Fs0IFkgH6Ddsw/ayCZHsFlTmN6xMESzcffZKixjJUDwUmUFhl+ikkl8WIhNV8yBkP78+ZS049p6B3OjM5l8UL0tT6LAMwHCxwyxtQkMGwEz+8vqqIs25meW0caSqyL5cz9sv7SCnFR+2VvRDnF8LbS1Kyi8Bvd2sGXryCoKOjH1GKnsquww2CF2DAzIfKXWVUxr4Zg79U/arkrOnGMa1Bqij3FVW8nWG1vJnlLPOCujjQ1Gk+M68YwIc3mwYQNU3qgjs9YjTSmhLfBFp9sGoUgX614L9qYFPBGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_016WXD88d1rgnKNSJWQR4bNu",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Should I send Priya 40 or 50?",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "40.00"
+        },
+        {
+         "kind": "amount",
+         "value": "50.00"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1224,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1224,
+     "model": null,
+     "output_tokens": 229,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 229,
+   "output_tokens_details": {
+    "thinking_tokens": 107
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2988,
+ "response": {
+  "id": "msg_011CiL5ZF3oiYAKjx1UAEuYC",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01WYdxkGxrwQJAMpaNZu5M64",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Just to be sure, how much should go to Mum?",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "50.00"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 2126,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 2126,
+     "model": null,
+     "output_tokens": 436,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 436,
+   "output_tokens_details": {
+    "thinking_tokens": 331
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

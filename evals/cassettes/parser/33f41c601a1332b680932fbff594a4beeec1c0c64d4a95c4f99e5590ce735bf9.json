@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1819,
+ "response": {
+  "id": "msg_011CiL546trkCKxSJ9pww7ke",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSqQgKEAgkGAI4AUIIdGhpbmtpbmcSDCgCTStL2jsDH0QXcBoMm0u3nQnC/95jsTwQIjAOyLTgn+HpsUdXEqZGPlBWOSJDgFtLpuuO2L0t3jBDPs9Yyc6ye7rLRjM2M+xdwC8qxgeqkZaZbC1FZ9LyXgXG49mgvDm3kIDp8LlkPfMr1N2EVUkSbaynf7YhOwg6VC1DkAcxT58dRJD308OpCTJetxghgSRua3YTlJAFwD1ExyQo1a2GDW3AZJi4cJF6tKruq9lnjk72b+PlPzx2Kza5PA1HFFU+DYf3Cxal43nRmMk5QZMlxisAeI6UsnrjSEELylEClqY4jwp7u9wmrlcSumlvLUYS2Lf6Lv9/+Rj2fBov3sC+gYV/e0e7+to0s7y5jTqeFXHYHgmZJA9X0Zxj+pjHDcyjBF/mXVQc4u44YgQ3DeCQ8PE+gq2BMH8upnTjAciM1pKiOC9b8EPkPIaSYkFm0MHpLvCO/mLNif27XasH/Nvby30R/F8uyCU6DaNxISvQTQBp/LdIuK1FvV9JV2rvc63AcW/ECiDfA3EQJkMaVwsZl6yPc9ZrfrG6nm9cowCsJfaDK/OEgthreKx+Y5eBENenP1AGLrNB9Ymm1+oVe/SoZ46gllK1AKrWq5f27c7d6g4u4vBL3fyye0NRGWMwIdLertkljD37sFHL57FUd8xbr5xf+U7s4M3s9wpiFMfpoCcTsMRHzWnlDkUolyG9dlCOdKMSZWZvPB0ph8X+k7IHi9g0royI3oGgu+5qf/hNR3HyUnOxVuZtpIwESpsINH7UQ8zEj00L5oL6sxbXGVw5a2lHQ6nI82BEOT8AwhyyhI43BtoBKbOybtaVrsw3svVpDw/isONq6VA4FQmQm4LIpfyw6/ILpM1Cs7gwe65sAhcqJ52Ep2rHU+c5j8V1uCQkB/wziKwawmuM/Lpzl2Ajr1ClN6nvJ/IAu16bWak9KOg0GghehBVkCs0q4rrXfyjWQI+pmT372ZB6p74ukgvJJCb9sxYIPsPZy+rE6zzhp9EIFEhQgMRfqXU9q3/fDdh4yp/p54tnwG+USG2LGU1wMtN3NhiV90eezJPvPmeRZD9v/S7UXZLJnocJ/5LmSXG0ORH3dT07hQeopftBLROCO2/eRJM9PX8rBhwF+BBxLN31YztfxMHGk+EP27I1+RIyEwbZdOy8sjP+5pKEDH3npI+6rB04qYX53nXtzRb31li3tCDIa3rsM4ixzbU6jFlXFQHr7rnSFHep1/5kYk3MVElE6gE+qT6qmsU8lEoGognPwAACnAu8d1jH+DbFkvhiNERp/bVlGNqNF2j8cq+TWdjoGZjtLZj51HB61/FhD9W0o8IB/u1yfKKgSyGqrUTM5BQIt3iLxwxzfcg6zdbBZ9p2wEnw6P3efxSv72m9it1ww6wYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_014N48E1gugSWqcowbdnNqj9",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Which saved payee should get the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-WEILING"
+        },
+        {
+         "kind": "payee",
+         "value": "P-WEIMING"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1697,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1697,
+     "model": null,
+     "output_tokens": 253,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 253,
+   "output_tokens_details": {
+    "thinking_tokens": 126
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

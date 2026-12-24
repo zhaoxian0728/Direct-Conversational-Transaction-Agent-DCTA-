@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2384,
+ "response": {
+  "id": "msg_011CiL5bbjZc9DQmefCmGT5w",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSxAkKEAgkGAI4AUIIdGhpbmtpbmcSDHzPFx6UmUPhYp1dUxoM4a1fVkVGDoIYFw24IjCSVtT03rXJzxApQeizAemDssXlTBdjxyCzPQudVJgGC8/8PTItkpce/O0Y5ONJsKYq4QiDS/hpo8ZlCUktFFoX+q7ek4L9HsnOAKUgDO0WSMXCkwYzv12uqG4rq4b8Rixc2bPzMohFIQ4McWD/cpGuv8OqPeiDPg2YlFjxx6AhypIWLs9zk4gMUT1al00bLbhTI7KnwYQFD8lx3RCESl42bqmh4+9l2QSn6WVArA8r0ZS4vrDFSfT4ScSjYyi2YhXd2tI/zyzAkJu25NzgIsjG1iZh1Ipf8PShVbIKbvAJObHglfjI8MfwVvWKZTF3S9Bsc2SNm6jkMiqegRRVgPSQRM0VIMLf7ryy/Wa1z9DwJ6CxIGNvHUIorYcddunPHJXSXhJPcwmpByk25oofeQPUC85l1TKYn25LEIr1gp/b4sRQtyW47O8Qq+urd2D5yx7AqXVGl3Tz/GwK+BvBVv0hWzKHMad9lz468ZJIxNqqIslhhzbj7kkKsYyO9WNRVSRIdX4zQ1m/jpKkv2Kbd//zQiXxogkmiGZu3GIlNVEKTXvh+Lm/mMDYVtYn7OpYKjyCJioxodOuM72Vvb0pmVkv9RtGpv0mnur5ozUmltKY0kB+/JEVHlTnBB5d3E8Ja+0anFZa2dMCkn2jBsGrObfjBrLsVPRDY7eDAaa4IQec5e9P4nO1psy304ed7gJrHXx5ionviykgdIG282HvkucBQgV8p3bde5A/Q0FegKaHbGUxdHiQ4e6tqyoe8JOopGqqoJYyM2uOHcG/eeqQfYUwtX/doQKz0aw7aapEZwdDB4AQEYsFWCdBzZdC4Hbgm7Dp7FgJwQFhFH05U3BzNY+DehDVZzjIXFlfXh0lTZa62TfjR+VEIa7UXe1xnFHdvAR2VuevgQsYiD7e6n7UH7B9mjqnaEm5LNC+AnWTT8xJIQEITLhp/4MIMbD4m4VgitsIBS4BmIxMdfA1Tw4dTBMaMgKn3YY5FbY7uFLXS6M0LOilXafWT4/o5f72ffyY+wfVX+ckLin3lOP/OiTyTrp3RSYpr+3cnPflO+IZTI8JMEt0qWn1mahcGSme00iU8/AowlvQwiDeunPoAsoYy7q52480RWz5m7ZsRH/bsTIFPaudxjqJAao97ZiutA0Qz0ADN9aAlcbHkF6W4tlikFGfymM13GNIL9A5TBG2mqvqSVHibjm47SYr+Vi3Y1dR9Q05WROEe6d82ABBnMuHSgbVQ3D2HOcYCCQI0qtieoJE9oun8Iid9DqHkvZMMF3RjfqDTyfk86rdTMKFJ82xKbCASR4GaLY9q9woGk0Njo2HYiFiCw1fKS+Er6gxT2jOt6AaNVbhU9WTg7B5DGyXLJx6RX/CLlMJ6YhtsNkvU84FPW6OM/zEhrWM229Ydh4SSsw9oOXiLQOpHWQ+t73JaJKQvH7pSYwJkcbqSWj7zSdU6z7mzbpYGw5TzuXpq4iQroWAi6BMtqh7L/izW6JUbOOa8oN7GUqKz5I9b+q6nWFc/ZgRkJ1UVff/ZPxzXrwT4u4cgnPWRhTtRn/x40ZImXqQDiIbzBgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [], \"left_out\": [{\"said\": \"send 200 US dollars to my cousin in Texas\", \"reason\": \"not_supported\"}], \"typo_fixes\": [], \"message\": \"I can only pay or move Singapore dollars right now, so I can't send US dollars to your cousin in Texas. Tell me if you'd like to pay someone in Singapore dollars instead.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 104,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 104,
+     "model": null,
+     "output_tokens": 339,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 339,
+   "output_tokens_details": {
+    "thinking_tokens": 213
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

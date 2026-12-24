@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2619,
+ "response": {
+  "id": "msg_011CiL5H5VdiBRLSRxDJSeuv",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSyAoKEAgkGAI4AUIIdGhpbmtpbmcSDGfyi9yoTrK+kWW2xxoMuJoVyQtnVa/A1qPEIjA3mvkOu/+HhHnYQvUBgtWGjIZETXYv1hJYlci/9NhOFlANHN7WAIOyfOy3M6VHIBIq5QnkcnASX302gCgsv6Fl0QgeDcPuLVdNZDbcOyBOxeKrqGYKRs6TfbLgkCjHGOSHuqxSITT1sYvpRTCV4ClhXpY9RngX4zid4qMjRLk0emOztLZfsMF8IExsP46HnVvHlZs+9dv3JwX06zI/m5SfZYEvprFJmgo5DMc4TSeqnD7ARfErbPnXAlPetsex7c83Eqm0iJvZUmjSMOOkbjh53ATGcNW0F7YXcELnnAcs1XoAqGODEuYZRTMIv8OqxUQC9pshvcZkSAlKVswFeL9xJ4wtaLfoGg422g/RXj9j9H+BmLl+XKTZ1NuAAEpUqA5JhfSI/nhQhGDKAZ2i/L3ya2TDsuZQtU4PdE6y9Nlq7nOB0rm22/P2EmbQGOXwOztL8EFCKLoiygizvIRpbahjUe8x4fgiCRIiyzW1hUCI/Wo/hHzbnIvzWeAFKID7lKfwaTFNI2GpVGSkmKf13W0ITe8RtbZKItpNBjXyW50yva+cu3lwavPuLxiRY+vSJYl8wexC0fGbESBqG783Iym93Kn86CYH7kXxo1ySXxrcTu9JP+N4WswYi9Ls/EkrWsyvsAluk7FVByk4GMKJhiJUIM+tLrrKgXc2nq9lRR0WsSj1zSOtf9WZfeJA5+H5rrFDB/uXyjlCBu26w541AiCb83ajmp8ssZZ9n8VgFGZbJ5uSSfyrTaci7ao0NrOABzeQmHiNyX4ZThjkos5nB6VZIGp442xYG7rtCmp/yi445c3L5EUpuXiwfEIe3vtFO6jmbGiHl5+D5S0YHW266/O4iH+5cZL51ktdylp25FH2UDCSCcXkvI/m0IColb2Tn7p8aOUYO5XWDLAAoVgwSnlzoEmOFqfy5uGcF5UeySCsuvspP5d1MW4z+eVF+amgmmEaaj+fuFKe9kLBTu/tGhdRLZvWIeqtpKgDpghbrWnJT/VfUjvTOrFtabiACfrEydLa38T4ZY154E/XY41rf6r7lB6utesknyBSW3aCGLLbMvBXyQK92UmsRznczBjvydbg6+60M6qgP2jUKVWlaSlgg9tWHmGgCQFuVh9ZJ3unK+MAnSTLZu1TpYC26hYbHzK8T08ZqOEQo9LDvU41cluo7P7GtVwsAIQ+KEnfxUrPTWxiY2clxjuFJ88YOq2TLZBGthLnSxqC39+Z3jtXnWsngLbF9Osjmp4I021r6dioEJAS8+FrN1hZqDxJKWY1BTP2HORxgDsUJA8U1ztFzAhF0ELL6muXch6PiJi5YpHZOw97U8q6Y7RHMXkQMCngjtVX4rNGa2DbCxCgxCP42ItBWna35LZF263hjJdr3ac+85LqV3FsQlowvBLjDmvw+TjSsUHQfeaF8C3LCNinf/V2JvkQ7DOl5Fz6ldGrgmVG1/YNwPS1sp5LcYM4w67NvKzw1xXrgae/IcwKrkyNxmeOWNdNzcfu/Y3m5fcAcAnyfvpT9R/KDczPwv4R9VM/9S403/Fp7siX46Alx4UZFiuQlYetojQZIV9ZVIAAH3AmSpnzMEfwSIo1veIe7iH8b6a/IPB4PSVp8tUHQhp68Jrml1UkxESIOv7Lq/L/cFhAtcGC9Tdh5+oJnrtK/wwpDVtltrhTIfwARBjaUMQY5WiiDOTs2b2ltazQYuGbul17lrcrfMQ6IPHuO1oyUjpfgip50JYq36mN4BgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01X4yvrvjpuqFHQZ6xfLBvLs",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean Tan Wei Ling for the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-WEILING"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1446,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1446,
+     "model": null,
+     "output_tokens": 414,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 414,
+   "output_tokens_details": {
+    "thinking_tokens": 303
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

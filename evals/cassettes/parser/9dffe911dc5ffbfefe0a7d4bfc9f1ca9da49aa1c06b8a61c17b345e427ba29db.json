@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2106,
+ "response": {
+  "id": "msg_011CiL5pjNZHschSp94vv3rm",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSyQgKEAgkGAI4AUIIdGhpbmtpbmcSDPfA/WUGrMcEHIPQIxoMR8qde6rAkcXO2zPQIjBlRiDRj5q40+w5h/1sMF3gYPs6jnpnK/S91npuskoX8Ha1FG0UMVFDisAPSDVCTt8q5gey8p/b7SAUWMq/IO11D+7xJa2oMzY/YZmXu0X1dQGPInZOmFIUk5chvnsqd5SHNk0GYpdxjspoOQdV+PhITmEQRgIGIf8v4BpwKvIRMNzqrAG5P+0SzdtQbH3kBsEm1dPAT74+utxUE7ak9P+iwtAyeLmrsYCXY6tqtHehc4vWMj08SECryw9nh7X+P68nALpflxQV8rt2iG6fr+rO7OtFvz6axqtg+ZwbaySNJC8KTH+5pLMgFP6fgMM7mM4vGyHIMdaS4edp78qosWgA2ZYY0DTBlgijbpEYJR98mMfsSSrhxY0TbLoqfqF22e0hDBIV2jsQK5akm3ZzpiO5RBUerUUva31agvfIFs1/djcgdLfxP6cW9h3E97edClKkq8pB+U9r/Z5tiKqzpbj6pzL72zVzB8vFHZShGvNhAHs2J8pVz5/29xIRz7S3Q/HqmxZLjsWSJGf1NKBugu/moRco0sBzfdErlOyuBjcv1QMMQz1OT3GFd84UR2qs40UpDGtcm1gkZK/ESYrBgUxzJqrWON7EvmgkJke2rnEgp67gC65MNIzUMyUuqTIEur0Dd+J05C8sSWNtrVQbaBBpEKqgJGeKSw3qL5iOENQ0ginMYf/bGKyRAV86F+IUNXCTvCi49CMunHRnzcxzAWq2pkXv1QxScKjq1FVZ+Mx/UCEyrWBzduzk3DHXm5WClGYMivz271sWOkcLnsJDB77GKqsWKfNHt7d/JeMxaOZe18mBMeBxYTbuYek+2uXDJD+8V7NKJjLIVDY0Mhk0tCFwu1uylaHH+3evdFpVt2SGQrkf4Ua8KKHMeiPGSqucxdi0QTzFNy9xmpXCDzUToY2tPM6qaJxG6K23U2hHrvtPdNQ8U1ZGoyxIulNoxYNY1cymUuBxguLJH/Z17k/hl0+PTDnMrmw6hgRIC8LDqeT1BKFvnMCdaieGajMe4WcK6gAzkbkgeRU5/A5BSf9ZfMnPOmvwH7TogBGcgR/bVQUhH1cSZwP0O8U7ICzbLJjCxGSoUOA6RVKJ1d/g7VRdT7jGw9YdkXbx0hp3Sghodb4Nnwc0Ds3BBd/8bLDnjcisWxq8hCE2TXtqWxj0WNPiQcxnT7Un+bMNVmmHWONx9NeB0lYuSYiE5aLc0H13alp5lPJjslEcbTraPxpz2D/AQP9LTsvwqnUN+iwTYJ4V+JjomsKhY3rn5U9/iIeQJYpdrFmTKQ6W7iT1xAczWrneFVcdaECEOW4kbQkLEMR5bW63MxmUiMYBDTPZupYuHrUmGy9wilQj7rX71Sope9msmivRi9B9zJ0gwr/SaUx5T/MSrzI7KlG8IsDcXBgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"give my mother eight hundred bucks can\"], \"payee\": {\"said\": \"my mother\", \"kind\": \"person\", \"ref\": \"P-MUM\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"eight hundred bucks\", \"value\": \"800.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1237,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1237,
+     "model": null,
+     "output_tokens": 341,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 341,
+   "output_tokens_details": {
+    "thinking_tokens": 157
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

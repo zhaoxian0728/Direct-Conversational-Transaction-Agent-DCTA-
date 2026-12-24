@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1780,
+ "response": {
+  "id": "msg_011CiL5oaykxxt7onHX8kqyD",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSxwcKEAgkGAI4AUIIdGhpbmtpbmcSDIBdZxhrBTB/OTTQNBoMBn+7Jm3lszVDJJUiIjCU1P3WfynFUmAr5EGeZI9wQfkviYjS5/7Ari5iDUepcwHwnZtV4MBRYytqXk6RxCwq5AYVWIpgMuHoiiDzO7FXRA8ok7SdcKofcInrjzSma427kG31WAs+lA8l3xJeYTFb+tyK/0ISJoc1rPGWVjqLuMTDvgJU3yq7h/UDrx4Z/wwL3EQ3WyUoIihDgQ9YoxgCy4UnPo2HWKqs+l9fU11gPB5EjJNhzCSZGk1Ba8GWjaysfAAhxYfTPrX6zY8nR2P0TPmlfYDT0+i/y88aaCYdKm+YzEAdpe91bsw5AT0lCrvpkuGjwvi364yhkuGVzUQjleOkuCjNmuCReJ1itnyhAPAzUKpTh5fBKcywxtHb0xYiE+Jua+YEs+srehkPK24VHe1Juzh7l0ChK3v5DZJSrYolJuG07TuhCpi+h6utqQmww3c9rftcrOjqOPvfbH54uJEY+NaAfgXeb0lEw4e6pQzokCnG5/Yin7SdhJgwdR8mxrTOfO2Mf1LklUEOg6rT6fPVke2JzO7JyLU1tzDqQXxVVhYFs2Usl1wv05vdwutaMZU+55DeaymsgoI1oE1Cur/5h67nqaeSv4tXXYzF0GDMdSJAF3mcC2I2O0tXNryhRc7Qvs/B8KoKqBHnsNk3Wxn36f8jKR0sGqKVD/+W1pfAW1llysPZM0+13iIkTIjnt9Ava4ZB24foZzvb4LQ5GIY/Q22peM6i1fmLihSBqQnkgUIwRsRo4SFh5q5FVkYQZVJjbF7oXgIMlYL2XSW+IYZ9hWH0LXpKu5DjxjQnwww6wBS7qlZujo3duCjKmwfayCBCVsC6TwJbQOTU+qksZnIDR7BrdwqQ8KdrJYYBIfwqcmkzPM0lrWkk0e9YO3iNccAT31TH24nlLm1p2ctkgVq3zOk0SW7rq0ZrN+vNq+wdvdF936iMZPPzsFSnd2OShXEkXjgNZWszkylkLoRpRc4E+xWMh5P3iN5e64Kzn2eJGRDDcFuNV+xQCk0UWjbZ9BoXOJIOgi3wUBj8BQvTCm7Zr7sKxYoZCj3zloxVneuHznk+9mUHFIEemmQIlNI2Fc/Tpv1AQWGiHPh3G6X9w30zUjSmbfsLGiKYgDCNLCChjDAotH+1h8snZR2TZd4om+yobjjBk94kA7bCJoHqYbQSVzjtKtDZOpKEGXWKtNXlvn1Ueezjd6933AX9ZsYtYCwkF5B8eXiAgRN+vRAPaRgxGVWuGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Li4tfua98xU7ekQABgPYmK",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is your handphone bill the Singtel bill? Should I pay $65 to it?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-SINGTEL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1217,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1217,
+     "model": null,
+     "output_tokens": 234,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 234,
+   "output_tokens_details": {
+    "thinking_tokens": 113
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

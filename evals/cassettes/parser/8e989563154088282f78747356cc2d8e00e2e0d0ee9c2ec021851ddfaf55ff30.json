@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2115,
+ "response": {
+  "id": "msg_011CiL5brUaX6ehiuUBhvDtf",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS3QkKEAgkGAI4AUIIdGhpbmtpbmcSDMdloFD6fcLl9tFlcxoMGSUlIuALtjwLdD4hIjCkR4aUT8hIYQEz85yn/5K60SzGeVO7qZ4jBrmoGIyy5HXFD5KNFO+Q2BppJ4jjYcIq+ggMQAf8N4NtIYO1gSmlPWzG8wventgPchhGKsskzJe9tMPhltcp2MHvxwZBQRdgOy5gPzFCgonCiw4fpf2ixz2qcFAGWZJOMvNHybOk99vjEWsDozcddcVQMFMXbIQacqYFNldI9CvvsoA8/iMYWSpvtjtfhMQxvc4+rYAQSj1KGktJFWCFssAIfCyW26wSYVToiJcjgKZGMsd4kTzPjG7HWBiuaFV5PVQhuAtZBrddM/3p9wU3BPKiyUhWBwgpPDNv7Z1/05R/S9O06rJakiB4zb+9UG5o+CQjrYa4FMS0HJ9edLDkQj7xbbojVopPDabtqAvQOTqfmtuN8KT1V6WlxUVD6v/DD5wfaY35NvT5h8JjrMNiKeZBoOauv5kuAF+qmMQrOljaQ+GrINrWepv0VlUJQK57cR59XM8uGXT4lj54y7Ldo5rnHR17mn2e5VRJyypbeSxsltV9sZJ7DtvmvNG1rqHgEzuAaR7aFt+7+/Y20n5iYIhrSUwF/mhjyNOlBFevJRsKSy7D16l1654OFJXY+uJPGZOemM5leyBZaNCpdmMoZKHWcaJxwuu/WDalDsBE69nsySkFjqDpBV+RPNWIFC+2v0xx92Um4carzTyWOSjQd11BoyBg17cqgCCJGVvI3a0vOV2mHBAnj2/oRTaT19golvvRskj6ykdEOSSOhceqgUBHHCbXpqSjs8GrwZm/zeTK1mqydRwsKECB6pIcaXKDEeY5NypxhScbH2+okdKWTJSmP22f72yLoNJRCE2xGIivJeLglQY52dIeTnD86t5Wl9tGuYsIm7SCSoJa1Mbu7gQ7x/UB8/1+tEOMXyJnbXcXLMqCQiUTno1NzGVv6wcxCw3SYmOFzN+1CSphxbfQn7yHts0/WLilA8LgVaOYNQ3zQJxp+jB7r2XRwUmW8aKO3Lwe9agTleXY6CGQkYsvMzKMDoK3oQkHTySCiRIuieCxKs+y9FWPHK9RsFDJLbveTNQosubGuuhE3rXUws2iwJ0EPyi02bL0oCbO8FgqzZgEnZlY+i9YnMC0wBBw90HHsVIyfR6ehBYkh/tR7dJkR9ph4TwY10ZK/GTrjf1FJr7gF8zzGHbF2CU9clfvKnET+EQSyzJN9bOXqbJR/XCcGZiVcAjHYhRZotOsXInGpJqijRcuFnhFTd4hF4VwyxBll++mQzI5MMRRraRmhEWyIxpz2DbrNEyBiIOwIeawRVC13Tg6jDpgw59X7MJkrKB1Kt8uK7mVaaqfKw8QtGGyOvL8t221Ughhof10FYMyySkpPWP4JU+9pWQBndPjBT/ydOCKAjzIsRaYWZ/oxdhcTQv8T9jrtSy4AeylVHbY2Ozh8lLzMrzGcmRGazKIuz1ypjpcf63OiLvooteP1oMnTD+XvNYCJjaqlhbaslG4xvLGYit6uq0Yb0lzxbNPf/xkrWaky60u5ZNwUTrE6AVzNvwbnG7trvoqCyaxfXSA+EnzJ5TNZe1/jOShM88Os7hmMYujB6iwEKzJ+2CA5h5oV6pcNS0YAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [], \"left_out\": [{\"said\": \"pay priya 50 every friday\", \"reason\": \"not_supported\"}], \"typo_fixes\": [], \"message\": \"I can't set up repeating payments, so I haven't prepared the weekly payment to Priya. If you'd like to pay her once now, just tell me the amount.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 97,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 97,
+     "model": null,
+     "output_tokens": 316,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 316,
+   "output_tokens_details": {
+    "thinking_tokens": 208
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

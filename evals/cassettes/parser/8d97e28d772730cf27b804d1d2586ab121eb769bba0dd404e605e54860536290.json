@@ -1,0 +1,76 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1597,
+ "response": {
+  "id": "msg_011CiL62zsJYSuRfHqYMoxBw",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS/QcKEAgkGAI4AUIIdGhpbmtpbmcSDPjixKqF1fPD8hCasRoMw20dHFxm76ehRJdxIjCfLqG7aEiYprXQ3MEcwIgD4WdZ+kvWXLiG4RrJ+oebnpKP7MNgGwnI9wHpj8FPCEgqmgfcdFE+BecVBeurVpYSVpMw6vL1/cVSE2bRfOlqSZj2dvh17IGBI1ycWf4uFqnTsGe0pJfDSdN6YbMNZNfkQ4OiLbJfe3jKd9iZOALHKp3hpAMMY0KChn4JZFQHmwWB8Cl7la3FEv71hEEa1x7yBYM1+UNOKiIVpFpNzAAxLsHZ/mGlqMPtj72XpuAoafUqJ8+UKskm5BNR+DSea1wKnbv3fMlZJSUNqQE93Q3ijbm2yfFT/JB/upUFJziCCe1c0Fbjj+H3lf7qmiVA/6qxwBNUYBHPPGd5Wad1kmNs0c0PKvWEUCiOchwnjfCguav8Hg1wrbbtZcMPI5v6L4LIiEdE5iO+twbdSW4iMWb+JapyDPzQ90j6PmSB60oDmfp8q72xgXxxuXnZ4X9S7GQ8nK5ryIAjY7Z6IiZLwcnDjnEUofmVMxnJZ3avYutV0oqxPN+wfB9MEFA2i/dFLudRkeqAQyyMlt2W48E2siue/TeWvz/S1Bh0Hc24ZcMN2wkcdCdEwNBiN+gkGafgKok4I+FVFTG99+GlBEX3R1TNADf2Vd2bfj+ZunpnZTxz84xQeAZme8pDEszI5SPepzF4vst4Llj9Xku+Wx4bxDgmINlSiNeL3FCr8axyh8Ivj2nRlwH9LUuaAw/sBlMHdFnBhcZi2PhxNKoOo43HVWt/RsYw07BVocWwBIm5T+wTeOwev0kU3Lf0y2m3DAqhGclqY0gCTBWuzPgCK9MP3aHd2eBMK7lCg1nfQxZoG4DwQ+5NztXfbgZ1hEUwaa49gyN7sZF0e6Hey2i8S5WkmHSeqNi3QRhDQ2QtI/NC6OvDdk6Hxztxpjaqw8rdFgV75dIyRoLfrrjE+pro6rXZCIfJtQ7+vq8ACDm1+7c7pfbqyRF4J/KXhzePLP1AYGoaBVWW4CZbx2KPan5tmHqmfV6ouzEaU3B1sZ3SZssH5g1kh+ny7RQTiAl+eJjvzqDqXUa7WH0Q4eqHiMifZfznT2RlyCygQAfcnt05pYrsWB5qVJry+VaVIEKmkXmfEKgUGGuyVQIpm+qzHOpSoUGDrIUgtCXXpUw9AJY2thxZjxZy+3oSPzar6Qtz1FnSLVd1nMU8e5Rq/2z7Kq19TsBk/+K/cMH9Syh+PJ3dtV2xWAAA4kmBOSkEtRuj3Stm9ow0AnW8g/2cGbrdgR4GvgTTwmU8WAEsA4GM353gpXVKTnkYoj27TcDogPUteSwyujHIGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01BKdEUmgmh45LqmCq4j6Xaz",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "How much would you like to send Mum? There's no earlier total in this request, so I need the amount.",
+       "options": []
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1289,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1289,
+     "model": null,
+     "output_tokens": 219,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 219,
+   "output_tokens_details": {
+    "thinking_tokens": 120
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

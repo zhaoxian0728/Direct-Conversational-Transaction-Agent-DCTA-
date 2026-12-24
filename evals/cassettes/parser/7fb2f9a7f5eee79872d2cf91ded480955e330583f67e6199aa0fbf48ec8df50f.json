@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1805,
+ "response": {
+  "id": "msg_011CiL64GFJP8xAVivagDfNa",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSsgkKEAgkGAI4AUIIdGhpbmtpbmcSDOIK0JnQXyp7BDc1VBoM8IKrBmXUialsOUjJIjDlIAX083TkaAhWqQY7236udU/qZAjMPMN3qBI3n/yVyee/enFq8x1Hsm3CODxB4Hsqzwil2XvwdDbJTmJiR+5TLwvyQkutHhWQPiK9VZ/vjWPHBA36HmhdHi/xG6HHKHFZ7HIXnxaJEoKVuGMySVnICbHXsavhaIPyg5T1JRgAwi6NYd0sSQGX6UhT0oG1qVx0LLTTm7JQibXAvy4GztbLBtUaeEQgUgUxnNsKYqdJ1xrathcfAMOf/eDZ65KgLOAC7apW4y2rHgcCpZaEcIrIuZSR4gvS8SepfFYj1tkIKXRPCTAqF1+mIVK+QNNOYry8qZlHVb2zkFVPF+yQ3l50IAid10UQXK8dDtxbAoZf7TUCpFXdjOrglgt0JI42GBAy2IssTZJ4asT92S1ePUQRB17nib2EQr24XmWlE+3JuifVmIBG6e+j4v+UsljseRphITlXaoS5TxUw8rmk3UI3Pqp2PGJYvBR98ffMbPpEXwzzXpz0G3SZn5Pd2tMS8aFSSrn7BY84dtiy6airEMzqy10aHYWF/RjiZv2vr1QP6Y5Y0MnmB4w5JLYryPdHrgDFUfyKfxEbW73OXBHrjwyaOr7NRHivv3T7YdpmXAALONs3rMXt1SDan+2aBdHhQ2beUcDmI2Yy4E34v0vBDZcMiFHqSZESsGAxXntN20nSNN6BhWiyFVyQvnkfeoQTIJMCbJ8MsMAEdbzEhYVWVbMWF95PHR+FDuiP7Q+C1ZVUVZUzI5MxDHtawr2HXmW1wJfXatGBkIVH62V7+A3csrnBCgJU3ChH3EgvkkrSUKbQdVaHoJAJrMRIJobUKGCj1XbT+RZzWrLw7YOEa7vyCK4j53xqII7zhYqecfoHVlOvupXrBzR+A43JOWbm/L6dKpyagt1ZpR2OeE/zcgC2IFddTm0Fie+hVbvDY9Gs4M+069yBoeiZJ4iarAtEWXyzUHRhSY77KIS8QL6MmenD1TB0T7oFdgR4nxczESeMGXH4l5/WByvn1zj7D79X+U2k/LH+CXBeaQAoeZAlty0fVcQjSRIVkeerelMqVIT0Zr/7MRJZqUvOya1MOHoo/9WpjSW8jZ3LFR8SMGm1AUwjlb85j3IKawF6kKmu4ao5dtTLlicUEmeFXiRkvQUwwEFJBCobCjlrKN8ffEh7or6NNrrIfOzHlbSzeV9DFu6wD6s6l7+weDpoWPbdKrWFP5gE5VcJwRaPaFtzbqOBbF787wRM6eJFHulPyG0qGbdMjprFR/qrqRFgm8eK8lPouF+gGzP7wyKj/BU2vsM2vh81WHjwOfjzlHmMOBre7bnnXRihCqFdzwjarA0KdY3k7/+UFikzeqn6R4rHfD5lU8EwyjzzmwXRBTy8g7ob0cgdmkpmuewd10y6GXrWAWdDppRMcTvR389xNind7CmvsIdCisLuXcnq+tlKacYOGXB3d0R1/9P15D7UnkQyKVM5rMM4sIVIvhLSb7xPK4dWghzaAIi3nbn9ibLaUWI8SSKrW0ozqX7EaZreQAT1W2XJv3WLAEoZMRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01VgFXXwxcYQeiVj5HgVyQMi",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean fifty dollars to John Lim, or fifty thousand?",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "50.00"
+        },
+        {
+         "kind": "amount",
+         "value": "50000.00"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 2019,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 2019,
+     "model": null,
+     "output_tokens": 279,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 279,
+   "output_tokens_details": {
+    "thinking_tokens": 145
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

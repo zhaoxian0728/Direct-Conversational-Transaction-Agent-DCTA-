@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1781,
+ "response": {
+  "id": "msg_011CiL53dkiRzyNDXJyfeVxY",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSmQgKEAgkGAI4AUIIdGhpbmtpbmcSDKRF0XdowtCVIVcO8xoMxrqxVENSg01n7yWDIjAVPktcYbiUAchMruVVlE+uoKuAU/v5mvlzjH32ouDCMcMVu17bggU8goaRZ+sIGCIqtgcDbL1GJ+MBax+amqSg3XTEbAdIx5rRAq7Mp8ZQtcD043URq14D/Ouuo7LuMJmLjlAKZgZ60y2MBIb71iy8YZ3NRHz5zotcOtSPqQJvMqu5hsIfHGe8pnmO7xVwd1Sts0EfvfLvZ2Tu8vKBVqMq/gJyeE5aLuyx2bM3ZHtY3YKZiWm1zWc+RdmrS3XDbgN9iIcaF2GyBN1kwJV6OBqSvwS8DlSWcbvwWJJ82JHwTaDy61faC6FVj3fsd3nCtcJ1SLwrIQiaR9V4xdZbQMIu9BcMEfbHkSF1DFrAizUTnDKpfYCzkWtHsV+qTY5sKlM/sOITJtDM5idGehKap65jFPhvB9Ix/clIKNF6uu9iVsvLZ0L7iJ8HfigjLjZpeAZxliA5UjJmi4c6kAHtnMlwSZAdh/hHOh26zVHE5G5zBWueE7QyR0kH+wVuad9UCb6GWofsaeJYQzzm9vX9nFAEw8074vmInkJReCFvd06S0Ohw55zpt45bRzp/+TA2lhGFG+6SDt1uDgzHgqo2jf8aUCZmmammPykjrEa7PFySh/xmI856IRJ/dUpxZb/i4t/TgOWbcTWdDc7ASXYvHlrpRk4MJQDpGDhaz9+73pC6cGUQ9gt9J1z+Y8Lrg5cQP/ZOVgT5H6NjWzu/FWthpy1NJRvJVt+o5Orn9/zQPh7YdNHZfBuvCnSqUjo2RdwlT8IXJTOmmc4QDYNOCS2g9rWWf38OG984FE2U8yCgI8d1nOBEQ1MhHgwJSpefNEYPj5URS3J/qclSqrNGzAq45SqlXBQkbG1cGNlHIjFxij8f6CBzvELhcVU2xTiACiTpR9DmAD4naSngL9sfn1ccq4jns8I7kDPmmOks2DkvW7/Rq+m0FpJaF9Oi94orTN9ACypLhWa4FE3eKpPyzW3aLEMfg0Ay0luKvMB/CDY+6nTAb2dJ/Uk9cMmRgp6a0NvrA3IRFQKVJitnXRLmN2jYaRML/DIpCScUZlwGX5x7zhxxHnIE+ADPo6M5hIFaENIhaKmagP2YPXCC1TCg1nbZx7B8CHtXxEgoRKfYLUJhd33/h/pi+D3nTaGGxuke5IZvO98NWPFi5kaJKgqpCc3K8WAC/El9mAJwaFAxymoddxskyI843ga+L1fIamhXQvqWhybk+QBdO84oVMWWJzklvX0qkIgd5h1r5E/uErwOi+m9MW8B/Dm+xyQQK/vGTz06owqzLzENGUBbVclGUXnKofV958xMPf/if48q2jt6aQHW6kVPxj30DDdNqhgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_018oErcDzUk8VyjZ4j3qetNz",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "I don't see Rachelle saved. Did you mean Rachel Goh, to send $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RACHEL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1624,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1624,
+     "model": null,
+     "output_tokens": 229,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 229,
+   "output_tokens_details": {
+    "thinking_tokens": 106
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

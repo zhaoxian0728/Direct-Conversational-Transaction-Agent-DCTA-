@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1826,
+ "response": {
+  "id": "msg_011CiL5JR2ujNF7hGJXgE63R",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS7QYKEAgkGAI4AUIIdGhpbmtpbmcSDIa9KwTylYEuRxNW3BoMWwS/Fx90GEhWvREOIjAJhqB9GSh1hpX1BM2Sm3S8s1A0PnJmyourilKU6FIOWShSkbtbqGyaojin9UKq3+cqigauJgQFdrGTLxyoRKCL3eoA5CjM0rTs66ShvEq0xRIM3WUIrrHOrpRKV2zU3D3uPTZSRQg/7XxRMGXvWnt1ajw1GVuygn3qKrmbZtSD91eivWWOfC3g1ndeCWLvtsYUxpRUN+aE9Oco8aie+hFEHHWDQjPgMue2J8EDxcvARvCPSdZM0r9t4+THWuDB88i1JfqT0sn617HHe1HZOzFBkSk++XMnWFgSohwZjc4+hmH6KExjvj+kbqfbDCigsvZ0+dBPE3A9Jc7zcciyLXKAAYMmb5dj7WrkMozsOB1wLpn4kphXcs9aZOFr9RFHpbhMgHV5nmaqCCv0ilc1RKorxgUPdQWW1OuVtWNNv1rmr5kO54M07ju67xiEnuVETS+JYXv7n3as1d0OOeFi9icnzLYBM6Gqq2lfQI3gtrALQ2vr01DhE8Sl2h9bWLHQhLiOoFXTv6r6E2CAC6+G/pV7leQHnYkk8YEs22eV9ylo0pZlxNOFB0/sFrQDAiZimEXnZ/LgNn2am71D2q4OmKF5HBQGPQY/FTlZ9lBenFpJKsuAzRzytVnG1+ityVR2al3zj0/ukbKo+tMUKhe90oY5vcZUcfYHFTbRUR9+e5/UQk/s//Cpw4Kwkbcr8veo2LxbcoNFtTwcnPkdLJ+jb8r5oCQ77C0oj4Wxblxa+9bigoZriex9v0cU306/+7F98XTYXemWMG58+dyO+usyg8EDZhy7J2oxSszOYI68sWW/TfL8c9G74YSTugERLEE+sZwNz/lHm5y9e2IjLow2y8zIJOkB7slZsIpddIKQ/HDLxyeVgtarwHzglFTm6Sm9/WQ3nvqFqUpi2G9J2XNvNPJ1VxSs6IGWZZLkyUEFizsrfqU959fnN6oRW8ZV0wW4A1o8bizY7k0wzDsNUJgP2iY4SCBxWBXFwdIU2MvtJVxzOJqz4qrBQEWHvOJWsfZ4FTne+nhQZlNHvZzezG0FzWAqTKyjXkWt1F7WgzlE9TwAq/QD8dnzcL3xi5aGjkBm3JrgkGoqg5NnOtoWPBBwGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"Pay ms devi 20 dollars\"], \"payee\": {\"said\": \"ms devi\", \"kind\": \"person\", \"ref\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"20 dollars\", \"value\": \"20.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1430,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1430,
+     "model": null,
+     "output_tokens": 256,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 256,
+   "output_tokens_details": {
+    "thinking_tokens": 80
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

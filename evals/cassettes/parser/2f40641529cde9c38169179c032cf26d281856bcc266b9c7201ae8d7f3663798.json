@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3239,
+ "response": {
+  "id": "msg_011CiL554sqtfLf8Vu4FcWDM",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"Pay starlet broadband 20 dollars\"], \"payee\": {\"said\": \"starlet broadband\", \"kind\": \"bill\", \"ref\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"20 dollars\", \"value\": \"20.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1404,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1404,
+     "model": null,
+     "output_tokens": 546,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 546,
+   "output_tokens_details": {
+    "thinking_tokens": 365
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "agent": "blind",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "blind_v5",
+ "ms": 3843,
+ "response": {
+  "id": "msg_011CiL5vqpv9BhQ9r5EQWwZ9",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"words\": [\"Pay town counsel seventy five\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"town counsel\", \"chosen\": {\"question\": 1, \"option\": 1}}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"seventy five\", \"value\": \"75.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": null}}, {\"n\": 2, \"words\": [\"S P group one twenty\"], \"status\": \"go\", \"action\": \"pay\", \"payee\": {\"said\": \"S P group\", \"chosen\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"S$120.00\", \"value\": \"120.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"chosen\": null, \"from_payment\": null}}]}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 7430,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 180,
+   "iterations": null,
+   "output_tokens": 715,
+   "output_tokens_details": {
+    "thinking_tokens": 410
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

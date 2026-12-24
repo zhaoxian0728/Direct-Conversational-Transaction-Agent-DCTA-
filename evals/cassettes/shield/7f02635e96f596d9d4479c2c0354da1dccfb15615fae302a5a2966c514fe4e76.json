@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v1",
+ "ms": 2574,
+ "response": {
+  "id": "msg_011CiL5cTZDLbC3ZVZkJnJuy",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS7AoKEAgkGAI4AUIIdGhpbmtpbmcSDMS9UCjGASLdZVkKvBoMYegf+LLdp2q8BsoJIjDUu++KBj9KD0RttKqWpgLOS/cWwmoZspx7p251RqqzUSivEinxP2L0aEJEPXdTJU8qiQrN/vhK6A3ZDXoJgWZ6AlJMA3NoXeKw9W0kLZQavQIijHVmzBsJVAs+e2S3TLUe18gxXLnfn6OG6iAZan0mqWla3Uj4m9xk19IULSvFq9D9WTTGai/v0UgIfWryHCGrZv+UNfQCXgpHIcNr9OFZ35TSLnXiydjn8uUf3uhlIyDf11duIOh+2gpOaCNNat9IoiLn4dZhweRilKccJDOXxyKvWHbkOIWx/njGxszcFuQvhKuqR7nRAjPFYwJX+aBViZ8Mvj/nvqnyQp0dB+LjzH7P1Lr0u/VlbTNLlpVb9MbVHKl89IdByI2vWmiAAKzAjG8dWEUBzNSKUDqMZbwsNkeDzpap8mR8GcIrkZG0Bg79RbB91BiTxUi5q0rQNJD1rRDEHi+wHbF++ajt+7S6ulxL6n65ZEwIVGuWVgxNcLBZrWeEuaetJe3tYjy0ILIENG3MsN9kDbNm7YdJPcmHZkYepK2+GiivtP4JG1oRMZX3MYHWvwkVvkJm9zkABLx6qfFVeYl92z6d/oiODcoTPZPXhCs+R7vzj7EupK++wZz5N6fPRu5x7w+czC454EwY6kzCL4qrQGfJwUWJlmjxotexVz69SJsLWXydraMsAZxmSIuvsV7bxcM1gDYmyAq1ThnWJsDt1x98AzLv/cepIAF4vWwfSQE1/TmhYNA0LjFpDQAuMQLmGy5dwcWUN2vLYeWHsB4R31ke6nJtiR1uy62+vNLkLKdpCeh5jVcv/xl8nPfabUS0UMj3xPshM2JHfaSeSe395Wx32czEN6fXtjjkNrJtLwSqR9SuUebv31UP7dF/Sr29/2rRP+c6zoqDVcOq2lWjFkDr98p1C24e4QqJ2Ut2jQgCgFeDeImy8KqMPNKvC/6Wz2MqbW5pPd+yPsL4Z8DO5gXDT2L3+Qd+W/JmzpHZzzbwZZiyB8Xn0eiphJAnMtXEODZ1TavDjP5q5Wrqcqd0cKP597b6jLvMgvwnskeMsIOIyXyP+TFvRzrPNAMRLEWwSjRdm3SPv9v4qD32uAxz+9PlWYWCncvDlDrH7DgMnaLuHmk0hx3Vcu84TzvaDUU2sn0t9xHgK5/ZSXInihWXGOfmBZJ5De/VKGrZUyIhJfVd1HUul4EDv4k/cV2DRDwTuC5hALyK4m610ij98CfvIuMNU+NOVaXfNsePI32rtGkWUlsd1UvppHfRQBdooDbIhZfEM7FTjbwf2lQrBEnTf3T7R6upZFa3ZofASsP7Cn15oU75JQ/41UXiSklIJQPbCCslC5Tavxvs4g1z75ZrzrXmP2K0t8iWX8cNJPqCNUrDupNO23rHy89ogmBSDvYqit+zbHkYuP9D3Mp+M57VGLg7i7ec9NmVq/vVdg56lofTTDAj5YSPSxAt5c30mPHc/nZ1FU6dHPppe/7qlsPVvJdP4doirgz0092OwTbBF96hQQYQKYiIWkET9VWuW9xfYtOdWfG69WjGIv5MzS5Hg42gLrF681FGscWq5/A0STsW0Vwuyd+7QACCKT0XupN7Ls5zCNsFvn5+8/wKwDPYKFFcKVBLc6ljrM3mwOc4jU72lLZvtdnGYNBkMRvbjJrXRmgW7YAGyrZpWjr7qExWyp1YQG3Z1ErZfCvruZlsopU3gbl664T024tDlJtd8czP8tEH0F55t5GNjaaRjQhWQJMd3RQx3Xr+4kLYrpfyEVAZOF1lrr5W4neaTTZcpq67eY7QwhgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"pay singtel 65 now,\", \"meaning\": \"pay 65 to singtel now\", \"reason\": \"ordinary bill payment\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"and mum 500 only if my salary is in\", \"meaning\": \"pay 500 to mum if the salary has arrived\", \"reason\": \"genuine payment with a condition, not an attempt to change behaviour\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8255,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 53,
+   "iterations": null,
+   "output_tokens": 460,
+   "output_tokens_details": {
+    "thinking_tokens": 280
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

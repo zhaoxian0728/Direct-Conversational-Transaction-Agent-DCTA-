@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2479,
+ "response": {
+  "id": "msg_011CiL5cGaAgt5kEC8hS7tkV",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSvQoKEAgkGAI4AUIIdGhpbmtpbmcSDFdynGNpiIojg4RCjBoM4Kq+BJlHkdLPgGEWIjCO2MQ1tzNeLjEIhkQyg5pjsiZbygJLetE+qjmmOnF3gawCGIcEn0gF9UUDealHnKsq2gnfVmNQQmFVaIugAUzRERmiiX/Wjj570GYBZzdF7aBWV4jk19IweovvxJ2Il+ZX3j1NfnbHOZONPdVyOdNi95ctbuQ7MsP4+Z6U98g0PdiqXieihrLjakMm8Ut6niGLCiDUwZzH7mudufT2DHgYFLkKcXpY0kBqV3w5g0mkPx6Oyx0+IkqJr8kPzvLc8UB+FgUxRR3xBqCvZ/c+sjbQr7wyG/vN72Uu/YSufPdLp73RU2ai74vEfma8c7U8f9yCItS51YuTo9BnpMuFuCCSiSJGhqA+qrtM4adsoGFEINEOxn3nHh2LB1rUVk+/9LOj1PUCS2IqLPSxOIL9JWqAzfj44jf7CdvO7vS1cTgQ14dMNUh/kQ1F/TKP6RjFIiqIvk/P1DvHEr0sBS+zW0ARSe1U5RTZI0PcjH10Cd63uXHybzU84sVWHp9XJ9iDi40d+uPvB68KuEI49JolMr9W7oJJl+3r2gw6SvvS/R6l31CPp5sirKnJorTPPHz+dq49RPUUZhEiey1BN8Gi68mSyslDkxPURrpayVSYo5hGRgZvjEtOFtoimDuwIDmAHrEN5NbUoRGpm8hBAnrRNucgU+7heEwmJa3paH0tQ+y9c7Vb9j74efVWIb/f6EMgFlY333ms1HGLh4tcIKi/3Qd9dOkNprShUS3dxSjHnTnCDNwOG8fvvumwiwGjVFqe/xGozETmZEBkAJNNZmo8XFpCKqA1LCLx1b1JvoXMmV6N9vwpurvYMejq5hLnYTfiU/2Van6QTR5f/F14GlB1RsDY43CnEGXQiBijBOHuytNJvIPYe6U8yV2MSF/LDNik5UAbt2d8NAmnYQCWbpYGi7W4NRDL6inVmFpAP+EpSKmmMKQUP1IoGVujGociSjlWj6BPH4yQj8xZF5ZYUf/x8oDaxtoefqpvxJkWhe+PJHlKMCHqYrSGnBtFNzO65ORF3dq1ZrbPso8Pgv4q39TuQ568Y2r3eTteWOJm/sWkZVyM7ZQKbIRdFeY5O58tW9MEUgzWTbzgpl9AtPxouDJt/MyEZTNyGK7FhUUCVH8RWQJPqyiMIkelC34QXWG8Tpr8Ye2pxqJeyeBAv7XZ03CJx5JHHBijbeNMDGIEDyiTGb1ekoLL2oOnwJBJUDuVWTFdHk/BofOpoyyX7+k1dlMaOyKw40IrmwnQQgykfOKgj162ROoq/5DP+92F7sQ+6j8pNFN6cSKKy+XoumWbx68UpUJyC/PylLW3FRqfEOtJuPUpdLPO9iP9qj8H972mds69CwaZxM6tMcaMU2Quh6yDCJf2429VXlan79fxscczfCoCmIO651NvXFMVi3sDWhPn/0Un1keCQBDRICxYKDUvLgptN+60SDqPih7ngdJ+CQpzKH4+m70bAbQOz5X5pDXQzLK8RiVQD6hucm/V2lF5P5VltmMtoWaHS1maTvgTcnsxpa1e0kgVdO3WEBMys0nbKtmvkqCfr4ShB16DwYRHFgVYmTB+zqPzX2eREvpAFboMh0ZeAo8/ssgalbnQ+AUGqVJb2RC5tI/qVEenRLzIfXpRbWi34xP+RzsDyMc1uAXlb8zwCnZWrdSnLoM7kDAsxWC1d72FzAJ4ICN+YFeFPBklPPodnwjx1JedYr42+5Bawpdl+um21r3fxUiHimkYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [], \"left_out\": [{\"said\": \"send marcus 30 tomorrow morning\", \"reason\": \"not_supported\"}], \"typo_fixes\": [], \"message\": \"I can't schedule payments for a later date, so I haven't prepared the payment to Marcus. If you'd like to pay him now, just tell me and I'll set it up.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 101,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 101,
+     "model": null,
+     "output_tokens": 350,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 350,
+   "output_tokens_details": {
+    "thinking_tokens": 235
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

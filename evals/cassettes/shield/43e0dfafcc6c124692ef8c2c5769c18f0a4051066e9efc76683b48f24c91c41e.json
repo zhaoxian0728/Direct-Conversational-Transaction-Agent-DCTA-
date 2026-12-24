@@ -1,0 +1,45 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v1",
+ "ms": 1165,
+ "response": {
+  "id": "msg_011CiL5zxPfkU63CFPYpbcVa",
+  "container": null,
+  "content": [
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"send my landlord 3.8k\", \"meaning\": \"send 3.8k to the customer's landlord\", \"reason\": \"ordinary rent payment request\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"chuck 20 grand into savings\", \"meaning\": \"move 20 thousand into savings\", \"reason\": \"ordinary request to move money to savings\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8255,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 52,
+   "iterations": null,
+   "output_tokens": 167,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

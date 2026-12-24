@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2439,
+ "response": {
+  "id": "msg_011CiL62AKYaKhtGUKcZuWK3",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSrAoKEAgkGAI4AUIIdGhpbmtpbmcSDPGSrvyLNs4b+GbJBRoMIjS3DMfHpuVm9Pf/IjBe31u0AEbonVSzH+gIJecoYKQCfNMmZbXDIDSa/4kgi0Sln9XC/yvfSYXNh82VyQoqyQmBTlZPlzjKJuACacI2mKlOIfh4fCOPpX+2cMvfsxlkh00C6ouLPovAURbNW7uuZhWbEshPDO0rBAcflke5CDzBap3mps6rPj4j4cUJw2YXwXMnba04ZOMcxE8NTdHawU6b5Rjrc8mslATtTtkk/5T1hiUbvp3QHE/MNBxOCM/WGpkGA2uN1eVh31ISsL09SdRJ2oppkA8zJEVeyf1eDzb6RgDRXrXsWoGTVaMFQqdyLu7mH0CTyb7cOios90Ip8XJJgGyHCY+vh4dG0PbexOJVyjSo3nrTS/slVRhODg2kF1Mux5RFrv6KHhK/RS4yGq4k1KZZbVjT6/VqxK9YZhMc7EFGaHdBoCSjIppMWhfo2a2C1aDGYrZpGNoB0oGPGlQb70c6fjOiPStYvRvqbCaRSw/iQ9vUt4riSjP9tOdUihjiiGpmSIv+RQeVW7w+J2KAuNcpdyE4eKe7eePTWcxTTlwXOW2c6ehVGkZACcgVqVMBWRWl/OreByAl2jjVZp+E03lpWtYRaNZ7mIwL4TNbNBmKwwZa62xkERNJ6GsMpzGrmrePvd1IMWx+HR0Ko+VPzJjR4BE5+ExZvof8cU8pwO0dPja5v12uCvzQWCLbQ+aXXYmaDnMhjQMtbhVOLgovmZ11ZmL43kN/HJn1yuD1ou2gp/RD6UJMj/uXbauPGb0VOzesZqfRBalrAGDpn1tlgGZq+pZRM8ihUNMgmIJGTeHdjjp71YAWGHnOhYsfn2byXS+PvWcBc17RfrI5s+ae3lWF09Q75jqX5PdCbOXTdgUJg90I/UTJ5MBq7xw5KITSh/6tTAqb6quhiS/tvFwDFJHlq5aHy32qGcKPMq+5bPTusy31Hh7Rs/S1edk9zDOGzMPxhQvX714/fTwiQG3y3AiBxECOtZFBBYYZwHaB9XG+CTfn8Ng9xWVbkmTZQuVZxAnKSrQTdygioAuFEDpO7gSzecBMsRq+1iE9a655NXz9wtFwZCpJEQadYROVObHwdQ16sfUlCCeTftHjIFSqZkb6iSDZrj/ibQU+jRKSxwky9p+IKWclSfxGmWkcfftrxRm4whIcCpAy2QX14bJq54Cds2+8nIQKXqse9e/jPWKXMDe4xIcM2HGtXyGrAsj/g824sd47uqQpoK88OoTH6+1LMGOd4keY1CjqRV7VBBq3bMbb7pvRdL3rO85OCA7097lZwGbHjDwerd2rYlFKGmIdbORRgkRwJVPU80QFO2zTpG+gDBPx+vW2nWVnqxqSmL3qXoJPwBPTq4aMxLb9A+fyZBydMNad313TQt8/VLdWtDTMoYsheOss1CdgPwpRxy/WONBMF7c6w42WqXYB/Gevec5fmv3wFGZJSERnwA/cuNoSvHBuUq9Zo3IsGzhb0ATzjq8BvuH87wpgvLtnDBNo/dp5qOWs1eybCR7jIVsgWVz0T34kDGd7OVAQy9gmBtQFZMc27fNZjwf8FofuDhGI9XP/VvC+/oQyQ19/nzxWMMStSoA9nHwir32UmmR8VyJ4ErgE+af8v0QoZAa5aXqY1nRr0ZIDQZhEUIpnZnK+9EjZhnSP+D9qe2yw2QBNBcIV0Bcjuw3XTx46oKQVvYsXW9cTCgmRg3317t7P8wA8wgE+dSHjGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01TwuZoR4XXVB8ZJ5TtRcjAV",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Should Priya and Sarah each get 300, or should the 300 be split between them?",
+       "options": [
+        {
+         "kind": "meaning",
+         "value": "300 each"
+        },
+        {
+         "kind": "meaning",
+         "value": "Split 300 equally"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1231,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1231,
+     "model": null,
+     "output_tokens": 387,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 387,
+   "output_tokens_details": {
+    "thinking_tokens": 247
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

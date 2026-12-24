@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1559,
+ "response": {
+  "id": "msg_011CiL5AeYHsqoZVx3TmXKvB",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSpgcKEAgkGAI4AUIIdGhpbmtpbmcSDHykaclRITcDRZpN+xoM0wsh3CZs4PK7gWokIjAo7ju/T+Q144zjmzd73QBpUjgIsL3e5ehXjWp7LxXw6bFDQjU16VzBI8E9quIBA3IqwwaIJRr8xaHxkr74yEs4L7by4xYGLtPDGiveTJB9A9Q+kPf2nXO2XvCmXz5jzsoBxqwkT7z8PckhlRcIpmX10KyukKnFa1JkHtVxH4gud32ld/O08st3S2RadGyzbsLh2E0jHZBRKzt+0RQDcofhxtiZABef9B3m/ErspjB/ag+gEE4m8SPslPrNuw+7ggTjHKyX84UZcoNSEBI/3DE7dJVs5cNMUI30WRaV3pMhwalWpTkUN77C+Uhh97FcEDF/ZRtZ2P8Hf8m5AWUFA6SqCaLi+uAgcisEC92nkaSN4a4+J6rZ+CNhtvtGv6IwrqT1qvBStEbUzc9xsiKs93kB8ZMo86STvk+6IuuoES14hm+Ee1EBn4wIgEj+P6oC43cKk0K8d73GtDnEG4Djo0/CA5ENYJyf+9rpD44rqt9gJlVkfQ0bk4O4OWU47orQlMWykt13vx8iD+0ZMbkROQFJMHQ82PklZHwa9twDiVUpdTtL7tENuClzNYVMqhWfE3sUuXUp+P1Zl0v7x8GKRHTduIdTHlfoAx1TSTzOKoDsuhbgvEw1BwzMefTClloxZesuNSFZYX5g4tSxR+ZIIxmDLEOg5Pm8QG479x1ISie6/TF0vt827jSgh+CXwyVFYtehhhzULDR/hHPokj7sbY8OuIta71SklUdIVMGH7hMrcWtWwpDuWkgw2k8mMN6FuxmUVOJBaliHiNDL2WsGVH6WWebXodIUR0R/tPZUKwhTyY+ghaDueXzcd+EsIuMnbcVQrCdl2ZezQ6M3vXP1/saFAUKMpuMYOdZ4n8SCCXOc/2HCFPlRJBQl4MJnNAWRjsERBgvwFIEjCiOp5sz5Eorl2f7loNah3r2TDDvo1pInUmdP67EjZI+gBgOlcwp3l9fNVmlwcJVxjST/xweunM2SmaR4/cSh/2uHpczqK0ZoYSXQJUdQKPFZnvOpL7f0FLX8rCKllp3inCUGDjiuLiR/JF2JiAlYre0ykZNbPDR2R9mYS1GGVgwy+vK4jnXoEllRQtPfQdVo37iuqJeA1roArgSVakIv7KFHH/1ePPKst18KVfIKAK859wIsH5CCHj2vusgMenwgwlVnlFEMoaIVVBNc07HaGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01AnHcHoYkna69xk8dZXBd37",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is Ms Rachel your saved contact Rachel Goh, to receive the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RACHEL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1582,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1582,
+     "model": null,
+     "output_tokens": 195,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 195,
+   "output_tokens_details": {
+    "thinking_tokens": 73
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

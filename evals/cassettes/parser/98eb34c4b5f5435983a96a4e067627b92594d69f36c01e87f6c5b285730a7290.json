@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1901,
+ "response": {
+  "id": "msg_011CiL55wqTJqX532EF6VtgL",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSzgcKEAgkGAI4AUIIdGhpbmtpbmcSDFg/aMIHoODFrBwiGBoMkBwt/2BUu513+SDHIjCtQ2wimx6G6S+UPJLY9RBwtB0BZLudMPjGdMTT4+/cOJA/3BSg/l+C0M613gMnIXoq6waeynfW/FfVWk3B4pbdzSI2Y7+zPNyc15zSq6lJRKah8tsLKFYbBX7FZwM/EWrss0lKxlYkpVB0v1uIkInZdqMNKbIrh9JZn8CZdu64Pi+QsDCx/Luw46H+F0dASXFXffQgR4wHD6dIHYa5YlHKEfu27bVgJ50mp9pACBmc1km1tcAX72lLRG8FCQ0Qoso0z9C1+xt+sI7uF+Hu+Ej0IBHbjpsHtzkkXRkaC5lY+cWmR2WGhgcC+O1itMOeZJZtt3JhGaoWEbLuP9SgOWl+qo4X6aoOGEqm83x2WQ+oBdg/Cajp7Dg02VkBswIbMSkHuLB8Ege0g+5ZcrqqKSxE0ZENTF4faTXkRR+CfsaDUy6mqN4GQx3Krqyi0SaanOaUBPlVXTPUup+0FNxDaLH6aO+NXSueaaoilggJ5DEPp9hg1XN6wdJV50ExWr6QTcNZd/MXFJuoctx57VYSj2sKhO8wmDsRCV/RN7Wzemgd94fCctLVj0fGq1BhCUbxSDFkKBBvY3YrLv/IJKiJrfkXXCPxdKcrvwCpKxAbV32nP5F/Zwnwgm5497p4xUhF09vNSmFdOzPyH0yMVSzMpzBplUjj0fXxNH8F3Vnm4j7NhKRo65OGy7I/vPlnZo5l9KXIDR2WcAFluKNgXRWrWwIZO7zMXLuZ77zbxOyB3aJlJvIsmGJBsJFX+uQZmIoATjM0K0hsZ4PVgFoY0scPMELRKTUS19+74VgHsVy3cNRmTnNbXhl9d8etVMx6glR7qWOD2Z6r3fiynrXdFfHHysiAXupGNDU8fxoDj/p0tFW2qLCwxEJoe3jcsg9eNCY8clv8nmVVMrC7MY2FzaNdR3n3YMQH2xPJav4II2qGY86fSu0nRdFVVrCuU3hzWp+lkK1ibYA/OWIJMKf7uKFdBNldjXvV593DL35mzwOy7CAA4JHq0CkbEfXDaplzRuIYj9wElw7+Y9LTEuE2mkn/R7hEj3cgsf2X+zLC3yjm3vtaH1OvWteiSlCIfpCSyB98v6xZNNuwnO+LNcWJJEsfPZitI/Z995FqRxk0e4V8KqbpEC08o6p7l0x+Q4b1iJgqFEVX3VQnasrVqRQ/1CbD0YWkpKeVH6v/q3nVt+OLzMkNovBpcnruSZudnwFHGkALCcfq6IIWb3YH+EmLqFxaDBgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01B2CjYrNAVNWhixM1QFCiUv",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean Rachel Goh for the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RACHEL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1412,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1412,
+     "model": null,
+     "output_tokens": 227,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 227,
+   "output_tokens_details": {
+    "thinking_tokens": 117
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

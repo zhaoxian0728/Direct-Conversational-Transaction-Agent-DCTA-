@@ -1,0 +1,86 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1586,
+ "response": {
+  "id": "msg_011CiL5SPnyQZKHNMkk11HPD",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS0wYKEAgkGAI4AUIIdGhpbmtpbmcSDL+xGE/KlNLfVWg/TxoM5EzK064FAT/g5+1GIjB6Izyy2KEcNt5BBFSe5oaSoYMB3LSUdIeinEImDBh677jbPCt3FpU9E6kEUpAHwOMq8AVvxXCGKIrlxjk3Uk5khbTzDToamtSBvq0kuJBsWXne3UcfR+bZb2RUVzPMZ+1b9gJTmzduz19GCJBxfzQyKYa6rd4jEwsnEwlYXi/rHOCjni52Quw7w36bFQeGVr5p+VM01TajXIroISjKoGP6Rlv/hNd3NUFzmmX+4Ui8A3xIRm2h7aIPrq9L1KOAzfEYER3qX0kXg9QaFaRQUHRVDVwZR3Vy6ocLi1VWphuVBuKgq9o6b3NmGSCb+pR9ZkwLqe0uBaToGQhFtIl3X764InisQf+O6EBdLuqTaceQDVNU/Cyg/+wCoVAjI6b3LsqSqiJCiYIh8jrKi2LOVUOQgsoRSmEjJ5ZYCqKl91fnb7MeMf6ZM6XJhXFDKjUNHnNYwF6bdnHHRe1qrkdsOZGCT9wl+V5I4XsSS8Yl/ugZqtWp8pY/LLveh3Tv39p30LQ0/fAdj9aGTILgc/OGGCGdfhZaTWp42Mt0zMucVg66xejbBzqv3mYs7JY/ELWHVjJNBZbuqc1N1laZ2IH3dUkWfsm7uWOu65An9fI3LECkBXBqyn+jkl2lAVWdd7079MbHY/kjizZTIk/Dz5L8AI0Q4zF1CiTzHq+rwrlvFAg8ND7pkO+ebFAgCb7gk28drdskb0QQQGIiyNILMrvhGIdXtPr/6YpwTedgHX3RxTpDof5ZbOoXvq0u1pvrFQIG167J8E8iznuUeT5meIyjH00lCdP/UzgF3wuVG8HnaV0T4068FMqCC20sOYyXcm/Xd+M4B4QHK97kuWuOPDxceGJpY8WZBq2sSXDK8z00JZXJ04sHxyyvcfUXO+VCiFu48XHns3wJWr/Ek5MVApP6N+gb/Uv/rL5uBuYFKvuwTMWT3KdvalvfRhE9cUmlMgTbBFbcX1shTAm1Vg/IAvnZBtiw/Y3300Rl+SZ9ozGQk/EbbEBuq0TQ0MDD2UbnPrzSMl0lpb1fFXX7+THei6NMq1vBJbMv4DXfkCDYUBHgog2jWt8yThgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Qed5UGf4Kq3na5si1dTJjy",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "How much should I pay on your SP Group bill? You can also say to skip it.",
+       "options": []
+      },
+      {
+       "payment": 2,
+       "question": "How much should I pay on your Town Council bill? You can also say to skip it.",
+       "options": []
+      },
+      {
+       "payment": 3,
+       "question": "How much should I pay on your Singtel bill? You can also say to skip it.",
+       "options": []
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 2051,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 2051,
+     "model": null,
+     "output_tokens": 232,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 232,
+   "output_tokens_details": {
+    "thinking_tokens": 52
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

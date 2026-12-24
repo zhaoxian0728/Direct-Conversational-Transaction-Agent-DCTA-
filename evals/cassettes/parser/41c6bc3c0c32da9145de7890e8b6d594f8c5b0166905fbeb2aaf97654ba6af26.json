@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2720,
+ "response": {
+  "id": "msg_011CiL537fDxAfMNzvqj591s",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_011tiYkXiSqhUPSNk24vtAP8",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean your Savings Account for the $20?",
+       "options": [
+        {
+         "kind": "account",
+         "value": "A-SAVE"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 393,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 393,
+     "model": null,
+     "output_tokens": 419,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 419,
+   "output_tokens_details": {
+    "thinking_tokens": 312
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

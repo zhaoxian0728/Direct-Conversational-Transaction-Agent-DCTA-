@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2845,
+ "response": {
+  "id": "msg_011CiL5Xtsb6nqAGjyae9NRP",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSwwsKEAgkGAI4AUIIdGhpbmtpbmcSDFyUtgLzuvl8v3XZyxoMW9VZq31pu76zvS8EIjCOYRZ6Ur3BzWmT0jOdAu9DfIU+kFuMzOZH8EBqm4OVd9HnH1CWO5tNVmD2x/dz6VIq4AqoedlEHILlGALY6VIC/QElT6hiCgGsZa5MZ8vTKAFypVvhL7qb0vH6GlSCcE+B8zqxc7OF/D0IYM0E6ZlFOfRPKsA37Hl1BstKwq2nBeGniipkKn3MU/EBlvftaYydvQlqrW7E4OvU5xQImJQeFJvjEzH+JMpkdjtplF8rFctL8yAXk7lyHDxqCJMXebtaM4cegDPws9cwj7wh/D45cc/578QMz0hC3ynDGSFh01BORCsrENLd8TLeTbvAmrfsxsfEw4T2VRjetwFuS/RhYAmHiKM/LW7a1gVRt5dCNODBdtM9rCou4dKT2ixmjn/+qvcJ9VEelOB8Yk/tPtjK+tEkvg45u1fDyT9rr9sZrhcDosN09f2WWtAy84GQ4uLrpvIyLYVv5iiuVO9O/wiOHgbUFzyEKhjBRyAmnk4ynuNokdD4iiJJ2hnAJLLa5vPnp6YXSiMzJnCjkQRXGZ18kwHbqnxE0GJcmsMxqgC8Zh0lJgHYAqCvv9BHFQm9fZ3N5fBXAy/+qzFKe1tnjIGFQ5x8Zytu/7ug495uKeW2UCST2RtLSpsEyu9EgLx9LaKgtkjy8JK3Ny7G607dGer2296NC/hWQF/0NxqPnC9R9gwzuvfWukshlNLGmuhm3IlJ+hrdZFg61ZVjxW7u7/ax4h5jVwYeZh6OXhUij2jYcoIC59+4YmhD/Ge222Oea2O5gmb8fX+EcmxqpyI9jXJ0/y56Y8pITJAOaDNKx+LJ4YJhdiAr+hq4WmlNE9k7ZNtdshs9KzU75tteFXnpCT/wT7Yxb2U5OeMpMywrjS0sFFsGB/za5DDdA92a3b+nHiKCBPsF3QkDP6wVD2UZJKaasLNc7Zk8fLa9nclyoh8/+fArvKYereIZngi6o/J4KQo42mB1ao7/7jGXdjUK/Ob7XhwEPZne/4hQcPqZHfqG9RXhUT1vNlOP0TXXSr6CLylIE6yOnT3DEk6zpn8T3liBKblLLPafbwsLwSA2cMzRwopC+qrbr8cetgECfg6Ev2L8rELeeE07RhE0BCj4EoWJOoG2rsjJwjmPB/HnubITORX4SrYQCk2QV/WSGFihoX54G8fungDXodw8KTtli/XODtRxjlmTF8S4oyEnblCitdP4cro7jeSQF/eSlJKYqS0oIR6gp3P0kEdKAciEnZ2QliGiBoJ5mQWfsE4/KKa5/ISrP3l5K6GiWvmOAseefGBt7MooWlbfsM99VPQDZHMC9nVkdqy/zJVLRIi8XTpyMTheErfdEQjNNToDjMIVjRYP9WtWkL0jQGRCu2BXKqwGTQGIR1fJgP3dpXzJS7n0kzSodhSQ8mqIZuaWBbRyGL0pWu4Jcu3HapU85vuMZ5ZGfGGWBIqBu0L3pKOJJxjoufsbTR1E7ogt+2JBqUjeC4i21l+gnPduLo8BhdcLHFklSrr+iJGGu51HNZnl5DMKTWWRnLCI4kvpDTN1E2mnfiWuJDi0GmKrqXvg7zYeLvSmRgXgexyC72krTcXTQXaF5rtm4vcvAqe/nEDl2K6/sB5qzS7FXrXkMF7FlCSLlPbiK4/ObTSGSChyxWNyluNU+GkByoIY/7lFwasQmXDcOg6pQQZgrM07Y4jgtL8+p7T1Rxn9GTzyOEK/o6EfmJPBybFNrGUuesKHnexCUYFo4WoUz0EsD9GA/8GUm3YrF/lYzHV56Ub+ZUvj1laIwwF8gU9nlXdMsZ9zV+IOS2/nlTfZmWNpNFM1fmgOCWBJdhjc/JnkshPsSt1GqKTgvhet+ql4Fu+5rAnkbkb8IDUPvmRw9VQ+WHu8i+tFSh7JRHAdZzuPw56USqFi119Divpq0zouuRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Sg1MuGkVM8ZnUwZ4e5T8m3",
+    "input": {
+     "questions": [
+      {
+       "payment": 2,
+       "question": "Did you mean the rest after the plumber's 180, or the whole 500 to Mum?",
+       "options": [
+        {
+         "kind": "meaning",
+         "value": "500 less the 180 to the plumber"
+        },
+        {
+         "kind": "meaning",
+         "value": "500 to mum"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1880,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1880,
+     "model": null,
+     "output_tokens": 420,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 420,
+   "output_tokens_details": {
+    "thinking_tokens": 270
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

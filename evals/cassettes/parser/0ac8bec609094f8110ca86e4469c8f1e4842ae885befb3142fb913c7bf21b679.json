@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1684,
+ "response": {
+  "id": "msg_011CiL5hYZV8VuiBBEXHB1kY",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSiwcKEAgkGAI4AUIIdGhpbmtpbmcSDK8DefUngvjEYbJlEBoMgotCDDwl9a84yWLaIjDG+QANu6eo7fSnHOGqha5fhkNzskN/yGADiTbOhI2Es639EbRnT0I7NUagwrGYMC0qqAaXqzuSFzH/fZo9BHPGzUStl/V2QRTd1NdRoXE+XoKGjsK5vlvIPB5sGaqIxEiaLxKOlI7KnTrcI61dRXZUj+wxwYQWeBJGAtseR/Foo/hr6RGizSoFXlMR4knk4xTtshFUOzRAu+/lnIm+V/Rf7KhvykZwW4Z9Cq3sXeAtlJ5gD/j/SoNeKIssCWGvTBfCuKmGeIUE7bLU9Pjj+6hABMAQr9QAi3HPV7gS3bS5oXhwTntVzKWMn1iqMnVUaCc9gYUralMJHx0QvEMqi0UsB/HrxgyqqKJebgHL3A5l1doXJuTnbLu8VX6kBm/2l81YliNLSBi+2jL8/y9VEHABxEls+U/YSEMP2cNeM50pHTsc7UrvgUL4CoyyIcsiF0J92AaTNLOEy6q/Fyo0LmGeeMuN6p8i2MBovBZQFXyJTvPCWlWbKvbcoZNlDVCBBHyOgpQeyYv6aE4NtWcwaWhf0U/TEpEbTNSRlTo1YhW5IGOyTyjx8ZzsGtFmd9bdQEdymYFKoR6xTd7157Ugyss53acSXiEfaK7yY3x590+r2RGe+tcvcvob8idqfo3aT6znGcfHTRQGCptI4p9FJ9ZMFjrGTnG71KsM5LM1KHE+kHNUNoU7DyJz2JAleUsOaQl28sIhd93Y1iIWqVzm7Hvwm0q9afvxgF5eMqnbjk4uAlvjaKaHnPKzsxVAan5V6moAVr7phct2xBjjqDMQ6fbTM7my1WxU9P57jNzsziy55iS3+9DKbgeJD5GTqJmKJ4yzUmtDNj4ZKaBWrjD5a2JQamuuOAlNFYPZn/LRMe5Z54hr2jxvZ0BAUY7x59T0QqzALVNxjKQ3Re0ZiEpYjIr31s5gmzt1hcq8wbUp81HmHab8GIRtTlDhRFTBQKjOh1jYsaUK7eDSiYySUJYEguBc3hib84R40onCALHBYSelxukcWLZqLrehSfkeTezSTQ1xnb2Tg0SknuUtqb/hf+nJO1P3ZFwzhPWelIrJbx9nSogz2XM2pxj21b+sOLCvZ3OcKshpTFcGFKCwU6L5Y/F22m1ccdtBB8GNxuxNeItLcPQhJmvo1dX5AN59GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"move a grand to my savings\"], \"payee\": {\"said\": \"my savings\", \"kind\": \"own_account\", \"ref\": \"A-SAVE\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"a grand\", \"value\": \"1000.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [{\"said\": \"buy DBS shares with half of it\", \"reason\": \"not_supported\"}], \"typo_fixes\": [], \"message\": \"I can't buy shares in this chat, so I've left that out. Your move to your savings is ready to go ahead.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 779,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 779,
+     "model": null,
+     "output_tokens": 311,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 311,
+   "output_tokens_details": {
+    "thinking_tokens": 70
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

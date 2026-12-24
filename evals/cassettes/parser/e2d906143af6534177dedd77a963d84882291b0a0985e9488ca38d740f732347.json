@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2322,
+ "response": {
+  "id": "msg_011CiL4z9XkS8VBqv5JKVrLF",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSlwkKEAgkGAI4AUIIdGhpbmtpbmcSDLPbUrd207WyLvFGrRoM4T9vOXptMTvYIVXCIjC460rG8JB0B73P05jzyNSdA/gkPPfUgzwzOpO8kXnhSLGwkhi/m0ynBbACBLwm8loqtAjyRd+d4Ww7BWc8q7fcf/r76bgHIfsobRyYfe/8OkV7n3rrPtYwOyN6YTwTV+wg4XvLvNmOWfJdnVUixg+RHAK+gyZVX0L5HRkNyt4ghF+Xzh/5ulZnt1LAyNLgox5W78V3x+k30PRfwjHNAi2crRGK+oEhwZaHsfnHGmjSziqi9x+d69epTZC2CLOrT38TwK9KEy1q5TOpcNCq8xtVeqdQcNT/ekenLwDWJ2mcKsTB7ToSXPf3Z+IX4sg9s8oifad4sfCR26oNaGKWLRQm6NNppwNO6oEn0MdNmpNQzEvBCrV0DJNDhMnLHE5xjzhSTXli9oENewObltSdJ7mK/ZnE3AH1S7rlqSyrXjolR55dNUIaSt3ZMBVcsqqgz7PGrq9G0BJZ0RsaUOFPvGEQmgyBsHrhm7hXPqt+qXZU8rNCTL7OVBEBZJAmvpixbsi4whyhGF7cRWBdCuYzOP8/etCdplh5iVLvuVBkZo5dLjjd3f3Lr5FZ/qLzpyq0ULzlIDtJNrBM8yOfOMZ8tKO2Je++WZ1F/tNqi/HIa8JgNyhEZiwqxxy1Bgbwor3z+CV7k6y9t4VK0p3xj3BeYIT109PZflAsOe7oHJjNxwco5LyhYHcExjNljTfmfydMJI5RKqYKW60tTq7ZskyDGLMwAd/3yH5LKC1Q5WVq5Rh4MM3eRW2f9ryEys6pl7BPNd3iitZmNo7wES5w36tNT+Eh4w3XOuVmv0JvjTDl/MxTXNraoh7q5Z1714UWENguKyB+IfAS65Qf728n8VsOq1GGCkmC2NJ53WYzbJbOfkGFrmsE731rtpW+VlE10h/5XG00T/jQJMj79BhXxI7GyB8ocmTg0PIG3Dg6XtTGOWLSYzzswYxGl4Zcd3OtI+wULTf1d+7YvmA73xZp5WNgMT72vU3ekASOiZylQqGlhsgl3QT2u5z/m+dlXBxE3STr86oKlUwb6rM3dP67iG1bxUQcUjKZ1Xb+pLyEEzDxHG76h91gnVZcPtGavwbyax3Skm/Q9ay5EoiTqDPtP26QFh7uH0pkaOpnWJdeEwmu4OPWISOhNwnH+JlxBARLYmIeVjqCwmhbXfbS68Yj9bwSD87v6mxsfBJZPolUtd1p0UkqYWWbp1NiWAiO3DoPh3GOAlGOamGwUbDsDujMXcv3dzto0CODCGObzVoO68zyfkYs5qxG/ZNKIQKKXNZue8fqnhTqrARKirikB4T/k9KduBSJ2pgXJEyOUcCgc8oYZSW26ZxhAjg7iph5sp6R5sEli3nQMxCop4Sh3ZowHcazacVx+zhVH4clKi4hxLTU1AsQCisJiN0NQHBAeWAOUrarTBj5ad1G5+6c2Eb4ly/pLkPVSg7Xg9wqvOXUbFo2WOUBZdMj2L5TGSITBq/74jqGQMkLBGpzVmjxbjHFijQOd6lg07CnDD07CxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"Pay holi day fund 20 dollars\"], \"payee\": {\"said\": \"holi day fund\", \"kind\": \"own_account\", \"ref\": \"A-HOL\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"20 dollars\", \"value\": \"20.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1719,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1719,
+     "model": null,
+     "output_tokens": 376,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 376,
+   "output_tokens_details": {
+    "thinking_tokens": 190
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

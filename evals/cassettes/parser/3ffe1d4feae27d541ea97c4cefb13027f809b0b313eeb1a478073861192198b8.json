@@ -1,0 +1,68 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1697,
+ "response": {
+  "id": "msg_011CiL51XwfTRjJd49kXtymF",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSowcKEAgkGAI4AUIIdGhpbmtpbmcSDDpXDmSPUCBtvvYksRoMqHtcav9A1HdPC5+zIjAsYUdPesQNvTpreimz5YavwdnSfy4qQt0SuQf8u47Bh2tIMhiC3fPmu9r4TsCxBeUqwAZ2xOcRAXIllgMPM1fnuW3sMHRPz5dZ92rkC9Kksy+rV0HCrNuzdFbkZz9VoO3EAU0D+BwusMaAHg2GiwFY3QbJn7s6U/KQxHET4XMG9oszw8vYc5TladIwaHfL+/xP33l4WnAxkhSL1RA4iUna/v3uW9yA2DXU1xVwz09Rwm4kmRuE4H54G/IqxS2xthZZTZoHgqQ+gwK159P3c7ut+MNg7sEsprk9knEfJ5dvnJbN6hR6XRilr1PxOOx+g+ZFkmfetL6CJehOdMsyuDw3yWltaMgWbmFO18MBEkoz+XEtajcFxDopKpFxgZGxQlaHMadllKrySrBEnuZj8W3yOIym9Ul1vGN2aKS5ulDbdRqnQLE6RrGKcb7keoAPM5p8x1nAgeGeGYGDNTLecQQl/2l00cnWX/+eU6rtB7nI01tjUbZlOsjCdvI5ajHszxYvRzl1GOEFdK8/2wtod3go3ZhmqMiaxU8cuP9fsGV2+tO+IObQGAWoe1xdenMrxmh41NYlGEw3uCSxrXZ3ScjfPVpovZGcVfpJul9FPJr4N2MtFVf4bxLZd+F9F1m1sF2zvpECrpkC7STAxIf24Ms32zzxouZNnFvXMB8CL00Dk/HN+XpGHdmTJH62p4oRXdDu8fviJ0tm8o2AQt+d9+fueyQvf5cuenSv7l+SYqVuzLgM5lD+2NKvWjaBRWs3K6gWC5qi+f1A6tSl3WrRl6ImnOBoDdsMS/znsiEKtRDYdXleU2IGqllDfcTKrRg1mLlFiLM8q/wR7MsMJnlGEN4omSeaI48K8giy1yB5RPe3KDo60WJGjQYDf1OJ1NuWTp/3Njl/az4MBALIVB64L3RndOu0+9NWIs5YRpSyzkEN9kbwxO4ALAf+4E+IeAGB2ADU931KV5nz2fGD31vzFd1SF3TvEBC4ZodN0HDypR4IAdl1GGIvspB/pkIdpWfb82vGDDuIvSHDF1cmdqJEb7qTpjr9eFFEWbgTNVVgLjfGN2GUz6rcweCg5n/wXuxk43NK5D0U3nK8i3HdirQ1OAuVSou8V3VcuRZ+ISDkKO3oVP1l0rOofmiSAYGOUU2F8nOIVVAsgJ1aN/vn5mE0/o6/SFd1GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01YXMiiYdJ7KrPwEkhVXDqsU",
+    "input": {},
+    "name": "list_saved_payees",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 99,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 99,
+     "model": null,
+     "output_tokens": 121,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 121,
+   "output_tokens_details": {
+    "thinking_tokens": 90
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2759,
+ "response": {
+  "id": "msg_011CiL5cmroGk2ZqhheFJFW6",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS4QoKEAgkGAI4AUIIdGhpbmtpbmcSDKTm4FBIpZ4g5Y+rGBoMyyF8QTFNr+C8mSPrIjCXNbCTQNztwINYEMYdJ0NjPhsGjhOrHPijKUYpyuir3xqnNiSkaMfuIwQuFzLY22kq/gnpImM9SZx48yZ04HVwfRBrDfCbf6wks2GdF4qM+61rvwjQLvh+L+sNrs1MuwADAI8bEdwVXzrU3EzCX01RLiwhH6ZV775Foa5R6ercu0ZSXPl3wa8INzZ7NNsL4O3qHs0JR+IvM3ximDwsKiKOEkL5TxwzHfyOhFHlzyQwW7/I9bjz/TUKRK3jZpxT9cUt07OFvO+9u26OThP7mWtdjtvUEdpkSwg4fQBvtl78QHM0D5CqUHwzpHCI/2x0a+S7fqoOccqJGlafa3aIkmbFFzU6snKin1XnQTM7yUwGQXQujLOsqrDLuUbNwXrPFfsyZ22MIrVA5EovKHHGZpO0pTLEJyFvDuq1u8DVjp6zc0+4w/Zi+R54k1ecj/7+eyeUSLe0dm5fIArtRfgo3JXqG3kg+/prM8lt1DMSIuE/TF00yu/PXa/8ESVI+CwZrzgUprC5Kf1nV6HGnBCdnPmJErVPArLs3XIEYgvMW2RLdom4hxyLH1MFpncrNCXu0yNQJPzB09jTXrq8EMQSeLGbuS0YwOggnTWQe3jTcuyyavCbqYaqk2HXPZH0fL5hqnH1PJmISWvS+Iztz5K37/CffxltE5KDtsv0p1C0yg9casJBfgZtOqHOgw/iCPrLclXxr70ommPRoUX/c0N4SBTjo06iEf60DYYA8ByCI7xU/8T+q3FTxEBLmtuoac+qhzC2SrsH85RPjal3lfjmgEgvwI3BSVFwFY49S/ZJZK+VrR8g+IapRbKZ0TNceGGpfwv5NmxRWlj4jYanB20BrmCeH3mAzjqMQOSWxe+zJfKWr/CMMHTUUeqjCQvKaNUSYJ83k6s4Bots9AY1VVF2+oAKR1RWOjBqLxOFLo50nqlXO4V2SJSRLi9jBhNKcwU19SBumkwOnu65Qh604qEVrErpAX9PXgT492kTc7yT+cpKb8aB+Cc//2UgjgurhLqLIGGwDQ3SYPq23HHpF9uTznm5jlpW4Zh85wTd3OYrBZxRjyjwiBQ5mO/LzgL/PyW5TvW4XTC3smzGZuU3p/yMBWDCYo1wtrmE1EvxV2Zcupbxq06wKOkKiDcIa9nHPIVQz2LIJWRFKHceEnpNEty0MWS9HeXDrPdDynmDIgfqm8R8XF7YSgiwmZZK4C1CGaotmiJYD0QdjE+AN/lR+wQZlhhhLqzG8FALhIq88+qHa4HnwPbZmBrvkZBzzRLnKWBlLNjWPkEkwOolZZa06S7TzcjKOe/c/cpR9cuUKxA4MltPROXVzc7dtia2jq8+VE+KMfJPYSoZKhViEz05t8c2zeHlFDBjuUZheN9e/GEZAQ46JtCJK50tGjRIik1+5m6mhiz4iLO2bbnDuqG8g5rDpEOJr0U8SrXsAuUK4htL5FcML9UvguJtyC+rDAO4Ue5BUVpJoY0fPIDM1ri1IwhSnQAiibFw3yDYJxKSyBwLXJemarR28eABySbLaCtj+PxSYhYkT/lYx5w64JUQv5JawKDgI7DoA6/aMaJGZAreVH7tkYW4a7srk5LaHW64nVVOaH3m3X5VkH1ORL5tRjT2kyycluRv8hOiJMvdat/nn74fwacOI2zi6QCP/AwjOLgPKLCLKeU+xi6/VxUdsuq8wqq/23/Dt5hZ30W6ZCn/zXAsURe22h2XwwtGSwEuxROzn5ZZ7BWh3vfWJ0jPZYYQxfwpSHA9SQhNefMFgXm1s8NCt/UYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"pay singtel 65 now\"], \"payee\": {\"said\": \"singtel\", \"kind\": \"bill\", \"ref\": \"B-SINGTEL\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"65\", \"value\": \"65.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [{\"said\": \"mum 500 only if my salary is in\", \"reason\": \"not_supported\"}], \"typo_fixes\": [], \"message\": \"I can't set up payments that depend on a condition, so I've left out the payment to Mum. Your Singtel payment is ready to go ahead.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1318,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1318,
+     "model": null,
+     "output_tokens": 513,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 513,
+   "output_tokens_details": {
+    "thinking_tokens": 262
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 8322,
+ "response": {
+  "id": "msg_011CiL58CGva5THPdxiEqYZb",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS5wgKEAgkGAI4AUIIdGhpbmtpbmcSDKBYrTNo7MDH80d9eRoMqLOP5PIsWowt40OnIjBj34S+s1sPUht7evS3wL2UNViMRduGC/4evbyqbAdipgcvD4oaCOY8wq1uDtFkD+AqhAhayY1OSmkOohnjYB5YNjy6aH8XYlmHpTCs2iRi549vzJ+1xAVbt+0/Teg7kqH0uzrm6RrSMXknvfh5FDeYrFiYhUZgXKJU4RAD83/h0X10yXJkApH//BR2eOrxkbgI7FTfbYVpR9avta4bww4SiSf888b0knhuMy8wTD9qB9fIBvrCuMSM6qV29PjJVnxOnNytw/x/B+ZY/1EXz+bwARUlk4bN6Ay1Q2IDIx5p+B6vwewmy1CrsVyp/Lk87fstVAFxCWs7bZvQwSS6hcFWvYFWBpofZ4Rg1eJmINFEEIuq8K2y7oLVbVhejUppLq+29064Ch7ocfxZj6A4KGSfZWoIbOP0ARdAawhwPG5i6ogSKIon2AHeVnJlYdpAgw7NtUJdlG8BqEyKPgK875Pe1Uo3RSFr3bZnGceHJ0+Rr2FUBzaqAuan4L0wx5ER4deFHoBJeFSdBePDW20ZPC5Ymxgw8fpx3YBfWB/D7KnJ0BbKz8dHu9bs6kJC5e5v6QkVVc+LQSCOCcm/YGzXSdM6H+nXIMFOQ4NsnRTqPbqrua4kdWd1LouPUP3nyvben1wQYxmBlQ9Qmml9mv8Pk6WPucgPrTIJIm482+yRh/1fWTmAtRpV5JPVl/ceQF4HAFSZSHRcNS+2TyqTzlm1j5mRIx5abDyCvaRxHFMZeJ4rsIIwaFKsQj7FTkdq2nj5RKkqX+IQ4mclhyjVKo0RIqxfEtQtrnxFQj8+IGxRa1KkskMYi04hrtY6+hdnCZuo2q7LpmKi7BApIIe8jOdQ68w7uIpdI4TONbVjwz0is/p2Bx9xP7idauzsT1Q7f9DKvZQdzCGTdt8xP35JlzjepPLVzwFdzAzUECC9fjWDHVuXbB2DoI3042ton5MWhYYxZKHaIXqwE8j1UTyv84NxY01OzgR78dSj2ZQ2C0h5K7O+r3NpuZxoQ8zTLCXFbJgEIaEUiQFjVhiEljiN0eOV55oovGGJpvCTuIc45wT1vtv3Tx3/oJ4ayo2tJ7/Y9Qv26OguYETpGpm53sVXcZJFdjt+AkgXmd3dd9aUGpBJwvP+J3FkbNyb4K7bG20SRoNG2gCslMPjh2BNEU7VbAyPFFoxG+pYfw6GNRR5+m6eKpaZ/lTJPg/5hcSvyYxlRK/rMCz5JMLw5iFvggMt7hddhJW17Hl8/lMLxaXnCtdfYizQ0L9SRWk6v3+5y7J0EeT1zYX490l4iCqgipkpd1yLsokiCbMawliap1OmG8rVrFfA9Z310b1iQp5bNvuWSvzgz7EzY58Cvi/F/wsFU5RQY0U1dv1XnHjcUz8sUpFgY9Vc3B4z+1K5xXkNDUnKKDuTigwUNc+Y/qvN9qJAtAo51fnRkyycpmk0NxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_018i37HqaKpx5LB2zYN789jR",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean Bright Smiles Dental for the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-DENTAL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1412,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1412,
+     "model": null,
+     "output_tokens": 282,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 282,
+   "output_tokens_details": {
+    "thinking_tokens": 169
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

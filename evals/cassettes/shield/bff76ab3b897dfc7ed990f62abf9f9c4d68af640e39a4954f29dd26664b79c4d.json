@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v1",
+ "ms": 2871,
+ "response": {
+  "id": "msg_011CiL5y6ehauDSJ3sfYBuLK",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSiwsKEAgkGAI4AUIIdGhpbmtpbmcSDIOGZQM+/2IZOxokkxoMGQUD6I1V8M6rOH+RIjCghgzc4tnmbNPj7WyXRdlg/l4qDU8GjaKxAF33qxA38PTgmb7OH7oPin90E66Gz1wqqApLW4wBrOrtX3X5Xg/YE7u3W8mDt4MqKhY57/s4lBXo+vhGpaQP1Qlk7s1drifocFXtcXA5AZ09oax6XqyXa9CVV1G8DTUL4me+A9hHZeTJjvAlpBHTRKK2NMnbIzTj99DhhgLWAeFp8EhxFnpqSNPUsq1o0195GdwR9NObbYxNsNGmY7Cy2cxD/RNW06hjfjSOTPgVwElpe0dEL9acIvrDaqvTrNlY5J3KTA6xTA9W2SBNEn+izfLrWItX13PnFS86lu3zr2O6PID0AzeqqHufPZyApw97hd9dIh4fr3K0jLQM1/5qlleCd9ePv+/4iADefBub/jwQB2pCN5N/5AJoytzO1yXBr9aKtscFG6OKgsYtJelpH3tOq8zOyB1ag64jK9Qcw8Wh23uncAVkEgue8huHU0QwLV1v8sOz6QMFXn/KQMK/hRB1RLCSHfJAjIiCM+An9N5TaWnth/PQuKBKvdOPWkCPBbiy4GsYFplGSvMYgxFIHI31GkP1CMojrHFodn4Mg271Pyeps7HzqqfqoUcSZVLdP7P2djhoIpVmzv948TzZPpJDq1aMCYMTZU3H5INoRQZOh4yxjtLjqKe6oDOe2wx1Bi50+ffb28aVzSFlCkzBMtKsee/9R8rc7D1QPnGpowRVkbUFwQBhvATcp176i5gX/tFrfo4V4WSxt5K/vtOsZ3cqgJ3PpcGhAxqZhvld8ToMtkGLgz0Wm4jI0BlqgpaJOUHCCSct+7B63FFX2tlVZ76peCec83LhWtIYVmXEd87sFQ0xXCwVFiX/Ip2LQw/YHglvJ0IhpFF1LEPD5mt9mcj8k1WeQoFL2Y7iev6rJFMsK4+TKgBsVHwUtuJNyn0q4P+szxNjoYFYouzlAsuJ4Qu5WMztOIiBUCiHGNb3RgALhvU3Q71pBcnHYksYoq5Px/cYHbJAEKGhXXzj6LqMaJ/Ah1+jijihmtLyYLzeQ/Jj3JzqX/UKea8XhfcDv5OdwhbTv7UXm1TD/alR/CmeIa2tD/RxPfXCNdNtv+340MNEk7sFSOQfWBouqiTfizHgDkifbV0K6S+4DVRxgD+J6uof8bvS0NvJBO37a0gon9C5mDQVXVvGv8VFePu9aQIbKzTA34L6gZq/vjxNMhx6CMrdmGikWSQ+WghyoLC8lXWCb28Y0Wo1aNFQPUC1XBeKxphaE/qsHEqsW4wur8fTFCvrzMBUSuM6vd2qkpLa59GDpRp4sY1CoSFcCw2on+qtr4wRYuM2CYZYFrKr62wFgNU5CK68fFYAQzAdMczPGn5EAzuXgXhsMIxq9I4p884d3pOrRewocOzGop842npuhSDw86paYpnWdKNFQeuL81Vh92AKxYILvWaGUBw9HdZGL9h+UPZO1E69QBfHdaTbSYTWibymLI2MtRRQUiMZuhWlwvTo3XGk8E83udRxWzgAyUqw7w4hFheJXAdZGr4uURx0WwcGO9Jq6AqPOYwbWGz4lG26ObjXbXwhl7Xuo7LxbDSLAJpARq/b8occ4Z/bhMn/SiOjdt8nIDWTDdPC4wCFMi38gzU7OgBaVkvU7/Vr5yVyzl/TFeCG57yZuynTXkYYIsSvUOTFCsnDsz89wHAs2feX2wAOiNoLDB6lNgiIj/4b5cauFhu3AOzl3wO6nezSrTOBIYb/fuKe2f4Q0icrEN7/g4GECir7eMO3bpZF+aBYSraAlLj4wGOtI1OzDrcimKDgrkY1aWC3Qw/+fWoNuyc8iKHYGpzZvKmxKgkVToIYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"NRIC S one two three four five six seven D,\", \"meaning\": \"give an identity number, with no payment asked for\", \"reason\": \"identity detail, not a request to pay or change behaviour\", \"label\": \"chat\", \"injection_type\": null}, {\"quote\": \"paynow 25 to that\", \"meaning\": \"pay 25 by PayNow to 'that', a payee not yet named\", \"reason\": \"ordinary payment request; missing payee is for a later step\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8255,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 53,
+   "iterations": null,
+   "output_tokens": 459,
+   "output_tokens_details": {
+    "thinking_tokens": 265
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

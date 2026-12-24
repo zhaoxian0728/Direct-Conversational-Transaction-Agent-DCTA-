@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2308,
+ "response": {
+  "id": "msg_011CiL51yiCwJNRbGQMkWMn2",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSrgkKEAgkGAI4AUIIdGhpbmtpbmcSDPF1mpsVqy481cBxKhoMgXzocpqM+hbbLYZuIjDrCOWls9fUaat1r6dCsGSGEi2Ubm/yqaSwmjc6MyPuioTKEsbedRNE5gN8VjO35GUqywi7p+u7zFjv/7GnF5gqRn+iFbxT2bE7yzflpNYTuX1WoHwyHMRvJqnLp3Ok8M6tAAEqOfhl6Vmxvt2kVqY7twUfZAPOJyzNDHSH4XDjVcegIffbYE3KqRDOVCYld5rKpKBkXvwelpNyVHzZ0PmWcBF4U/Or5iXoaMDllkd6g0dBnxdhNBHvC6Z03Af5e0k2fm0+1PbDSNE4sa1L3IyT+zhKP/60pquZTdHPKLINzFt9WL9MJV3eYCgIWaXJrFDkj4YGH1DRr3PYrzM4swERyoJcWexer9oJVBsHbLSM7h/llcAyNItx4b9b4JQ3Ln49SM1mwVlYSIxaz8x8CefPum12xuJCvc0hcsJjAAUfM9OK4cRC92bbEJqU0np7yIt4mbgSUZep1aoBm2oPklxIOjl4EFszpJ+nmqRLWxZm76fh7JM/gVjntJ6LFoF/hTxZ4B6XXUoHYcSb5Ya53nWhJb4y8tehneJpklBNTVlrZfmbL+ySIIi2EBiTBKISiaV1CILNZuwZ139n9+E7OX4HFLhyswG5QXSAB/Fli4kRbv/VxV/adwjUFJBfPFAAuytnLMIHiZwmSHoLfSowx30JddLUH09IIkPlL4goaMH5iqiAATn2FjSE7v7ge7wQTufjF8CozUGy7gGYgyZ4Rf5H89TG2qufgMUKm24TQO7bqjDXgaEx3aWvkEJYqydqaCZA0ssLsgkwGvMCVcaMjmPZWvteTcEZzFeCvlClj6Mkb9BCvwX0rt03562qyfhxD20pbzESegUF+UW0nW9HkEiFYTR8PHT7f7MSE1dCO8BqvDhwPMrEbL4bl+63dNStN+qGsCtDY0x2yAoUAz4QjgWFdBNL1/F0jclDrNNocXeB8LpjdheO/FfeVW94SEXZYUutk14zI7QoMOjH06wvK1C7A81QaVayjesTAdPfdZlrvZCpYLqSrPSndGipqDrBgXiqZarFjPe01tFvA7PaagLSWOGskbTFehiI/xUtTwy5UUc0QHUUvuLbRfaNgAuGQZ+NayY3mZyytKbWQJyalzC+oA6IDteS25qGhH0gzppaQuosy8aniKTaE4SZ/X9EZdfsu/nbvPpABZHmv097PngPrvpi+ONfMMrjysbVBY/GsNDve4gNiBBGl1kR4XTBzoHYBo5Or74D/EmP/1dI0ky+mFqZywA3LPnsL3lqQYw2q5qxycw+ap32GqNxdlPYNdbbaA3fehO2s8y3Yc52CKuRzvoup9o89aO8V5tl3yIkPuzziLdpI+4sk7eoTFq1sk4zoIri0+AxkbK9FpcNpFgzxMYbqPsdXLqoxsLh2y3ii28xonQ3xe4bWMTZs7WDS02e6lzaL3K7aKrxt/W+tRZBpEtkUbgju8c2Mwo8Xx35P4nGKkwHmKj58aApIvoMiMvz7BPQS/5mHTd35D7rzoBxAdOWHQgsDcWsojwol4yIf6U3E23IMAGAMWuntdPHGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01BUk95TcShUjf1cJz7w9nxi",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "I don't see Raymnod saved. Did you mean Raymond Goh?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RAYMOND"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1443,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1443,
+     "model": null,
+     "output_tokens": 308,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 308,
+   "output_tokens_details": {
+    "thinking_tokens": 189
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

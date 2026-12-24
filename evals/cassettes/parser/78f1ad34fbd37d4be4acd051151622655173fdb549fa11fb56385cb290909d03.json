@@ -1,0 +1,93 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2965,
+ "response": {
+  "id": "msg_011CiL5rpDa38jEex2QTMSLQ",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01G8BJrMif9Gh14kowGiqL77",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Do you mean John Tan, the saved John who banks with VoicePay, for the $60?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-JOHN-TAN"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   },
+   {
+    "id": "toolu_01X4SQafL4DHVJU7QMkkWBor",
+    "input": {
+     "questions": []
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1221,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1221,
+     "model": null,
+     "output_tokens": 463,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 463,
+   "output_tokens_details": {
+    "thinking_tokens": 290
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1599,
+ "response": {
+  "id": "msg_011CiL5dT5U3H3HQYr9iRpv8",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSqAcKEAgkGAI4AUIIdGhpbmtpbmcSDMECif+VoF1MwtGEshoMR65nHrzvOkyTdHuuIjDz06o5dIjHaCvuxTl8M7jgFYyJWqHSToIp40TDzbOdAJA04oVwf+aFcmfYGNFEN/cqxQYr0vl/0GLSde6SsMzPhb7Bf25OU1DgDV+C9mEIq27npMVknUrXIoCa/qE5DfYL8AUnqTumBAO+3/puUsSdxk1tA41QBM+tTU/S3DefoE5cWeJd45WcleHG9tLllHk5FEqp27SNLe02VFqms/OdpG7Lwu8Pi/pFNF2FD+RbUCNppY6sgze/JIxBaAT0cp+zk3tyQjFyCLVsIBT60G11odlTtEhjz5AR0jIJ/wk6czaa5Urm8cIqcUszyHxrDcYjDyNnW3u+7nRoM10IodCgDUBCvITPKT6zG/eWSXlLr4+/3pfy2Cc1sENiImAySsC4M5/RpLEfdeTA2DosNeLaC4Ig0kTJJMahp4XAYCW/glRdO/X11Ls2QKLDZ4tN9NeEHReg8JU9V0xtacwPw6EFxQjPCb+3Q/P/mMn99Wleej9oSLuWlzc4YrThfuFr0XewW7g3sa+aiW7tULsH3TF3XayFCXl2Z/sYzAgkMmhACkiLCah1n8qVnVk8fhcLZLApl220d9FSx4xKrjtoBe5i/vo05+9A72tyIeuaiBBXw0Y0cuIHqhX9JrskC5N6vpgb3nR/LOUMgpkhI1TIi+BHqQZJ8ZsD54YSSEGI3JWuxne9qHJzl/lF7jINHEI0cpDOLjDMoAr9EcnZMzYP4kE4jD+hQiIGYL8L9jD21f9ushHmmbr2/6oCcLj5pFAQVaCinKJhCw+rwnBQj/OOPKe3KhS/3ue0a3D/h819GuA5wog7RfT6tFGhyEg/XqRs5GHlUmPcLiisfWaqInO3QWu5rpFTqDHQoUfzTjCDpOyo9Er84wdVTZPouAxSpdEDI/BI+sW5P/6dk2t8ittQ6L2ZsJN+qMSpiHW5cKPRVeLErA3Y301U86P0iWUsK1Cvse6BeLiU37CdhjD+R61CdzJphA7tvS8vkmdolTwOgp1OW+BD9qQoJACXm+fah/yU4ruQtm2x1uN1FTQr7zfA4YBgXgInBpQ/d/5tETROwgPrf4YZPad3oPliv48PW66RiJajwXcXWHhJBrwHQRr5MfO83Xjm07VTavTjuFGpBYFopAH261QAEOBxFnXfi3G4FHXrNs8LVENBSHBd8y387XBSaLXu4i4a3ekYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [], \"left_out\": [{\"said\": \"did my last transfer to sarah go through\", \"reason\": \"not_a_payment\"}], \"typo_fixes\": [], \"message\": \"I can't check whether a past transfer went through in this chat. You can see your payment history on your overview page. If you'd like to make a new payment, just tell me.\"}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 99,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 99,
+     "model": null,
+     "output_tokens": 204,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 204,
+   "output_tokens_details": {
+    "thinking_tokens": 94
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

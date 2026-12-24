@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2082,
+ "response": {
+  "id": "msg_011CiL59EsUJ8fesNffgEsCG",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQStAgKEAgkGAI4AUIIdGhpbmtpbmcSDJTdT6Nc4jwNALw/pBoM1+dQIl+3fvpuLKFzIjAwhqs+tlTXuEzGGMjoHbPmwYRLXBH32AsJFDmjyDRoYMDdtOb5woU+zNF0fEYO9G0q0QdrbnClbkIetHZVBXJVUu8Op96kCFGwBYOewJ/uEM1yFiM5puho7pbimi9eD5tCBc1Wok9T+lu+Y2P98bVvBiHfCIsOaoVuR5/y9ANs3EHqjuFh9qYfJWV+UcmCOCvwWf793uW4q7WRVZl3l2uQh9bUa0YrMTpIZpwJBIV3ruc2NOv7pkJM0gK5/mP5DpktP46X5MnRkpVMH5MuZ7GjPsRpH2ezDtHN4R5A/Ai1flwrpxZkDZYFhEoIp+bCi72EnDHYRny6sK55R2f+cWAgwyyxUNtpNSiG/5pj/dfV7jJ3NuaKLTiTGu8jcsGtVEwffZr6wvvTnI1CL55ozW02oX2xXBUhyvNk80/ClEqorVHN9LsCZV6t8tZQRVdXdp5Sp/h+0CJtS5iT5ODqqT88ey3ntytjne+yUWTcKz1iofmNsyCBYsIHhVS6QDF0/FYnyIT1MyriBPdAVxRivy5ert6G4jAUuspA1rNPuQOQ52nmRjWf9EMvFa1CHL54XeRz+W7c85WKx/rGRz2+UWXI+/+JKHgDFEf5XQz5sw6cGwNkPxegaGeuRH5gzRaIqX7p+c9vaunWBF8zPUCO5wX/sd2TOp98UZVPsDMNMSGNrmh0MOkWPOBPuI+A+ZO/DFPk+aLA27wD12S+lqibuoWLVUOgsCMCyv7rYY/+6BAMLBYhVxjeSI/qFW6H71c/Fkjlhl/SOVDCWnarLC/4UWCgbEViz0aU52BwgNwOpfLK9trg/k3wVO3PgTE2FD+yuDtRX3Sb8MrXEol/7A4x8mKD70jxYt67Xb9AXQQ0Cxv4A9PiKJFfUZfhqIWJRilGuGBk4UkzBFAiwqgM2Q86R/rVC3614DIhHPRETP66LJTYaxYOqluKHm2t16AHXXjLNx3tW4LHKMHbZIkX/9BEybmMdO7E+wHBgb0e3sckLgf2V0337iUcnPXSpC0YYoHbKUYsfuLc92RVLYyRt8XCkKmamz6Fl+AViQ+m2CZS7Vq+IQglUxn17oCqivql6PS3oTjfdXZ2le7qmm7vAGOHUIRcn5nrk5nbtsxU6w7LvmKpbBdJb2VYaxgJYhWNoWhaUTj3pGeFUBSpRax/7aX8V5UDWrEnx/HeyvTpv14fSm0KjghQ7+Mt+duQ5EaLU5E7qQplHNeD0OjTTSDTpGE8s/HPYtES/cj+T0S46Kzca0PIuPVb7rtr5C55XAao02cIRdNqeP/p0GCMJiMMlTSzljqjwC/j41JTutDUBHZ5qA2lanhJym0egPdT56aHnBBSgaINkcscE/g3t3eFcUANPKCw65xHwRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01BzozoEbmnaUacdGSbp5mRc",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean José Santos, your saved payee?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-JOSE"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1424,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1424,
+     "model": null,
+     "output_tokens": 240,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 240,
+   "output_tokens_details": {
+    "thinking_tokens": 132
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

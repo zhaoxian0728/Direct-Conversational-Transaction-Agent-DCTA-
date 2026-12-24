@@ -1,0 +1,89 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1833,
+ "response": {
+  "id": "msg_011CiL63JhrTEiqyoNUjpapL",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS5AcKEAgkGAI4AUIIdGhpbmtpbmcSDP1vzT83lUk2YzQXZxoMMQQkyKN0qkJdJSy4IjDKWOysvmtFLlme62Oum+2qR981YKZEPE3Zu5AtNryWy7IPsusejS7Ouh+iF1TuiQoqgQfRKCRczK5Jv0XMwRx5jinKyxM47uPBbAaXVABaXhqViIJ1RL0zAvEwW2wO5W3wBPa4RcGxAsw6U7qmV2U4iUFMPfKhlYoA76yjRR/75TPJnOkxbb4R8fwOEtoZ4NvKUpcBgv1/g2P8FdzXMQdUtT/22F0kkIh0KZEWFIeLxuTkK6hNaGQWtxE+OJzXV4XOCSuaVYt9pXbvgEpe7j6rNy9WrRplXslPhsF3rthTBUFoCsbXbs6QCs84NyK9xTTZ6ac75i9DCHj25hJ3pN/ef4/r6i2shdlhgosT+Cb+PNuTRz+SrQb6GZLcIFLcE/MTwTXfQoKXw270Xi5Z6uT3ZxORvRvZaKfYDVlOB5Pmw3qIfZyVEbnukB9ajGAYIbl8X4Bjt/+A4YFQ/q+DNTXbCA2BDIr0tjusGcDfFqmwZFkBs2h/D1Q+QprA3mDlXPsbK4RhXJCcC2qysmoGep5aOf1B5r3dMPSGyCjx5N8PiAPW5+3LNrJasPHgtU5w4upN51SEgA/XJaR4Zrp1JFCeFic/VEvzmU5VPU1Z7S/S++9gi1MS1OqMVHSvrS/yPhe91XT/theftiSBgMwLk30QW/uUNDdm5umYw0o4Pa+JQZKqlfx/jEJTNJL9uhg9JZEjQyR9r2cmIUBevSD/uD3+QL2S+1dHJBELMUH3Mp6J2ttKm5p/KfOnjjctQM5o7Ar4RpI6x/n6Xr78a8eZEr0oSyac/G2JP//gM/YntvMn6ZHior4cb9+PUyRXenv/EUKC4bAFZ/Ie2vdoXn1zswTkj+AcNwnPYkaNWMuHnJsNB33hkAg9cMmIzqlafcs9eeKJMf8ECA1q+TeyPSx56xSLwiXGyu9sOiaai4zpgPl3xUO09s9AHiBJ7Z+XFMzThH42khX4EEin7hGdndCqEtFbDfn3XVEqSsNkWvV1CcY72uvTDyqcFpSr5HYrbC+HCa7NfcTfpL6ii+A/aclPpVf1WJuPBY+EjymktOOeKWfEUhVwU+gnnLIXoaIi+SRoNnSKga6FywJwD7rV0g1PoBtTx9havbzmuKIM9W1ThXs+G/rzNc2hsjUMY3tXUZH7xixR+NOMkK+spTpWtnJk24mIrr4m8Cb+OZfU3q3Syaf4nA8dL3W0vlPGYjA4GxouxJKnd9EW7rFGeLxHLNslQTbSTCpfrVvT5lfT4ismEkijAofsgLsYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_014VXtbqAuNsVsbL5JHmepPZ",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Which bill should get the $120?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-SP"
+        },
+        {
+         "kind": "payee",
+         "value": "B-TOWNCOUNCIL"
+        },
+        {
+         "kind": "payee",
+         "value": "B-SINGTEL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1219,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1219,
+     "model": null,
+     "output_tokens": 277,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 277,
+   "output_tokens_details": {
+    "thinking_tokens": 124
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

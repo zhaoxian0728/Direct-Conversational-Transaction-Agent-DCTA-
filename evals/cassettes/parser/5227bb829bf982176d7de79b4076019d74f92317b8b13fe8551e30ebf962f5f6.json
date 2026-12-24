@@ -1,0 +1,76 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2928,
+ "response": {
+  "id": "msg_011CiL5ytgu4JM8GTxax7Cuo",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_017F3EDkHEyo9iTVsY2x4MAY",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Who should receive the 120 dollars for this UEN? Please tell me the name of the company or person.",
+       "options": []
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 665,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 665,
+     "model": null,
+     "output_tokens": 430,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 430,
+   "output_tokens_details": {
+    "thinking_tokens": 329
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

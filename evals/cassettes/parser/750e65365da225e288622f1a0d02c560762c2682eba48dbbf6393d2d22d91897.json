@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3426,
+ "response": {
+  "id": "msg_011CiL5xqXryu2PEpoSpjArB",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"Paynow forty to alice dot wong at vpay.\"], \"payee\": {\"said\": \"alice dot wong at vpay\", \"kind\": \"person\", \"ref\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"forty\", \"value\": \"40.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1292,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1292,
+     "model": null,
+     "output_tokens": 635,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 635,
+   "output_tokens_details": {
+    "thinking_tokens": 452
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

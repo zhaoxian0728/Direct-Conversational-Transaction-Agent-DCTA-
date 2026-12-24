@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1847,
+ "response": {
+  "id": "msg_011CiL5CxkiifdNdKsCg5afP",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSwwgKEAgkGAI4AUIIdGhpbmtpbmcSDMAz7KSnwXw9qI9jjRoM8Fn8scpQSuO4FXpIIjDQ3mc4mlNlpo0WmgZIm3fautq1uviThuvVOcXKuDxUFXSI2U/BlYYVEBk1BsTSk4kq4Ad/p0U8A+Q8GBgP9Xnak6vb7SQw0KK0MoDsPPTyCCzUbar7bzQdGlvmd/ZVxuU5u8pLgCLVQKw+WfMK9bDimsVIBG/P1thnznh20SlEUQcnY7RRc8JxsN8E/H/BXNrs4cSG7Lyl+aGJUJh/eGbBgcHNt203ltwyAuPh8F2TEOme9ZvxML+s7PKLXpcJY8ooSGRZ7cdgrg83HbZNZGQ/NK9XUYdpbzkguHQTtwJZKtgPy9vVDxLo5zx1X+/hZlkhZe564r+5DTWlTNwBWxlaXcdG0V5XzZEwJYEvb7uikg53IpNe2Mw1I+YBlTMxIkhQq5R1NHXlqWA698GBgvU6lDYnjlqwp18ziXan0XgN2ne7jpUPdb/rGiOuox7ORPGZjeNcc0kDybndcPZsFYna3zAOBaoJH6HNesdJ2dRR2I3d+RJ892MN+6K4Mgu0MDBPvh4uLDNwdKZF+oaj45rZQoqMiyZDOXRl8vv2g/dfFKKAFoyGnAzY94bdxNyDaK3a7+TtAijW/3ahqKk/XjB+d3uqxYAdXNXa/ilyw40ztOtMHwvx26HARnfAob5WSClMPtRG9zKbe6iMbhWBnaA202FIyrja0PbtBl7kcLs6Wn4x5ry2k/GVqgcexxgg1E9h7oqKvvOXfUZN3UorKtE8gpd9kJYrGLmQ0rrxjKmwrI6JimfPzp1MOXha4cI7ODaS/mrov6+hdxEqEKGaZJJknZFDuNmqEDEdJ60fExr7qJpf8bCTAi0hD8rZlgJCe9BiwizaWEzppAPM+fARX13QLHSCvdJdXZuH59kOwXDYHZZUOFRnCGl7gQXa+uJcfmyikVPe0z6ulfwD4oiW242vKX7kgYrf7fDyps1Enf1FHAriWAK35hfvRWnppX/bE6++lMucyTKCSz6eNTYSXWUljWcguPDffhUijDp3kRAt7ZlK2QJD3mzHAR0PFQnrPKRUx7tUlRk6ojXOji8wjgQoMsn1ehe62hDd1KAPyUVlu1z2eRKKinmmV9i4PxeHG+dhQL/ked4CifPrP3xN1ThZqELvCyjomxLO4W2VF9K9rDgiYT2vm9CDiZVfOyJE6CCJyic8QCyFakAqoE9pwsZuMtGGg0Bi5s6t1hnk5ynnNdRsQY6CYxcPPazEW3sYasaMkqMf/J5tpuDWt4Q7t9GVK+zQQI/nIFKfx2ua5o2Q4rG8R6Bnz6Oc1GYCmjcmyNmtQ+ulUXwJv2gzZQfbr1Hmfz6XgCh5Nh5C0mfRXPDWMTs5wqZN/srihwBYiIV4z1z4ridLWM9Lx+2w1T+KJJulrxAXDs6pZ57+GBHVTaZ/lDI5XBgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_016eANUYzHJgmgRnKXHJRFbc",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "I don't see a travel pot saved. Did you mean your Holiday Fund for the $20?",
+       "options": [
+        {
+         "kind": "account",
+         "value": "A-HOL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 2076,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 2076,
+     "model": null,
+     "output_tokens": 238,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 238,
+   "output_tokens_details": {
+    "thinking_tokens": 118
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2338,
+ "response": {
+  "id": "msg_011CiL52QH5AfRrBqJu296DY",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS8wgKEAgkGAI4AUIIdGhpbmtpbmcSDEJNPzy8JI9fponRKhoMRsC3js8in0+sQzphIjBLwc2b4GGwc6PiqfpLFpawJZTJ2DpBONnZF3T8sF9WsRq/XdNkXEDPAkgY8xf9aBwqkAidgpeExwPVDdxK5HFIVgsoCQyHf7Xg68VVXj3g2ec/z853EBgfOtOAdvyb5M9WxaOsanvY0FLbgyBUiMD2Apy2D3XQYJmsP0uGcZDFrNbc53tcTGrS/pqs+K/qMrawMMwL8/spoA2v7+pvOQ3XHYPz6nSgf9kc2TNPPLBgCEVlR4PSqRRrJyKS2lC3nWW+Ke+TAIt5HwA8m219LkP+vLT80vxIeczv7jhC7sKZw5i2lvyBjnoQjr+nniscqFReKIm3NyzV9bGGFYCkn0ujBgX3/NpXRHVtwtdfnL57wUZqntIPeyPP5fTVXrXkize3dFyUqQc3t48OcKXJUSgqCB0/1VYg34kBLmQXL54ESk8mLKGSgg/O7UGQkCzTy7kQdRGbhYbWzMr5P7G/C1/u0hixW60c3YKdJg8VaOnJKoiXDBBqHhcwlYQ2KwKxkOr7S9RPemU1s3E5y70j6D94xVU1t9geOlEOt3ED9c9PgobIPLDqNyGiGbKJ1uermpSLqO+kOBrSwK9vfqGKUQiPloRsc+jHMbqCiINAizlJm22/IlDoo1djBVPTzfKjvRy9C3l+20JlxYiEqB8AtNR9C8WK3WqXRWZ6C0/fpWdy+0kV4sWCWVb59KZhO1B+lCvVk8qJwjatQ9/CQ8NrEhLQhFdiboOv709skUkLBMzXjNpZ5b2buzE4IswNXTs44LWQHG9OEQkMQ7PWuYbqyUxs7igC8dwHN/D2IaEmwi9vN8UAL09jnr118GApAl67jVDUv2w/JwQGi1Lcj7yk683R9UOdIKm6O2DrCcS8cvNPwH9Gg+NC6MaOIJDINrwOt0ER8TBPnqehsXG8Q0bP4FuzRLcPSX6OzLbEvmLc4YNF24+SMkMid5tcqvpfkhXz9tM0yNtgm+XQ15PKA9V4Gnc9oO0k9MmAKsqHA74zvtKhC46PIFPBZJScp9QhurCovVXPGRu7/kXe7LSfHsg3+Icl0Aso/xl/iisn8b4AKSKkAAM+zuSFbZWHOCKv1HztxD4N87PHXzpvbKVGw1FCjhw6s/LhH9J7XnCw2sQGG0FkJb0GnyZdpJsOjPkU6o3A05AIdG6gG4g2WQwQ/xPWbJ8K39U6pbCAOmiRuCeXF6KuFpdSxumj3TOn7mdxRsCTXj5pr92e+lkhknGC2lDnUS9nnFNKKVCV8N4IvTTzyCpGCAhHP7R55tIJyoUgLIvB2jU9P2XU3skgafIKa3j4yiN0MS/cRDDNfmzzWWgKxzHD/5rCKCTyGZvtUMQ5iMhq00iWaR7ywLE6ZN3ogxB4ZLiRgQVifCGdrtzilSxm5DXe81M4iZL+Qz3yh4hZICQcYFg89hBl0J8IleZJGf/Dsnwp2qszYmee0mC40TJ1vtslRi8O4hgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_019Q2mkoQbDvLuP7xHvoRNwT",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is this Muhammad Faizal you want to pay the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-FAIZAL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1466,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1466,
+     "model": null,
+     "output_tokens": 299,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 299,
+   "output_tokens_details": {
+    "thinking_tokens": 184
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

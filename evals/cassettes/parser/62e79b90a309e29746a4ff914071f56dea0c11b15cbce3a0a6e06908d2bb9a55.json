@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2022,
+ "response": {
+  "id": "msg_011CiL5CSAhxSoA96CC7iiKj",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS/QcKEAgkGAI4AUIIdGhpbmtpbmcSDGD3GsbV8Yfad/PBhRoMRFOyoaFlH8eqHp9mIjD8acgrV/dGLHYMD+RqvYe4uOwXvg8pUVGffVvvTI13yBxd1wZpJ5VtEUfpeYZ1yL8qmgfNjD6XheJjygc9sxzEG7wiQ/2roOESWsvFHuKG1ZhMY62FCfnL1Bv19OpEtXZ5zQRUfBj3pf50kfI8ZjIJMgDhZCtGkIMJOZSvSgYYh/vup+otYryqkVjw7Ux6kFnFH3sOIo4u4H/PgDVK0Yrb0+5N4mGCy55gdCSkJOQ+nqyOd/FVUvRnlLBkEyn6LhOb9TPZuxtP2YpGoy6NDbjc6dwNFrRJ9WV77IdFZylR/AF1Nung3IUga36LZrwbKCLgxe0Mz+dCPWpA5cd/LMXe1/Y9qEqNpcsJGKIy2kXOKSn+GLISqud0S+a+Yn+skeqBh0iqDY9r1n2Fg9q99eHlGTwq05oC0OK2Bjaw4t41+g5d5Ni6VqcTTFJqDwJXc7o3DSH3NdTcnpOCvfghTx/E9LaY1TJG4ReIaaZgyOgiNjkznDyTsJ5plI/q7siK4q9jwTtY6X7R5bdYo2XaiXR7jXA+9W/tkaciBWf4BrJkkb75fuXoBlDue271gULd6kuNUyev1KFUAwIIbRJjOoyRLs3mMCJnr0TqOXOGBYquFWpKxgnQt56bLQ+y6F6X+CCHWMDXJ+udzHTPrbjWshZFsJknickg2RfedStrt3rllejCQiHMtCfUWMfSKxtRtJB06fKsrCchdWnUA4isYMUNfCOsONhQticIcvq80rU1clRUbSa5k9wuwghnL5fhwoRE2qQ9oBnj5v5rWM3fjfbUgKa4kbBFdQZqwy3VcEoJUhH3KjAufMIjDf0oi1so6hS3pyO+9W62+ezU8Kpd7TXOMsQEO9Lt2Q+s96o+Er5LXf65WibovOTYZmtkZCwjgdhRRr220RrykABGNzWvFqnzovrlpT7Rq+ApF34uZuESTqu6t9Dx9oawhU7bpp8hqdwGaHt2WB7TNCFiy1yzlLnRv4VkqqvLS3qhAXERmMTMHKUyGqS9bYpFk71wlRogC5pju/9q8ETdTXbawcIcrTUK5Jeg3v0Mk/Gd6Iuf7U8rxQ5EbvBcjc0acUsH6hPU2/i1VUTZYY6BzDg18Q8yDImW8YiTUYCwL92U3YG7Ea6wdovopvvpfwGrXQZTAjBanbJ+cOE1QzD9KUGzFHv0OG0nh8sh9+iFW9mRM4thCpF6GTgc5mt5B0qslgQ743EYrqXCw0hJ1lTwEbbesQpitFsOHI9tRUlotZ4eQbNUqjKJImlJNm4oSRqcTZLaO1B1Jef2Ac+n80K/N4Vq0tjvGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01DxpYAkj5ycKjWFNgpgZvP8",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is the teeth place your Bright Smiles Dental payee? Should I send $20 there?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-DENTAL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1417,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1417,
+     "model": null,
+     "output_tokens": 241,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 241,
+   "output_tokens_details": {
+    "thinking_tokens": 118
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

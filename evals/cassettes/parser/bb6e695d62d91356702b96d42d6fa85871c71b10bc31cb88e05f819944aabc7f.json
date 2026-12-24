@@ -1,0 +1,90 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3062,
+ "response": {
+  "id": "msg_011CiL5TP6L1aC7cB3wnz28T",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_015fhUtNQvUFc3yxeq6Rb4GR",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Which utilities payee should get the $105?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-SP"
+        },
+        {
+         "kind": "payee",
+         "value": "B-SINGTEL"
+        }
+       ]
+      },
+      {
+       "payment": 1,
+       "question": "How much should go to that payee?",
+       "options": []
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1260,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1260,
+     "model": null,
+     "output_tokens": 514,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 514,
+   "output_tokens_details": {
+    "thinking_tokens": 359
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1661,
+ "response": {
+  "id": "msg_011CiL5DRWYegF6hNeJGmE2L",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS5wcKEAgkGAI4AUIIdGhpbmtpbmcSDMxA0SZt640ufwphRxoMtOQKOwM9PMYACHNoIjBm7xu4FLnOtaMHunpdz+T2ZUSt8bE4FdoTo6RT2BOAAzSuHrqBLaHXMqrrsM7GR8gqhAeDzgcG4I2xV1vo486AajOTnpq6KrfV4dFroQcu2tyZPCT2UEMuVSsRdvx/AfW19S+v0duEOCmdTg0AihrfUAU0xqoE1Ojb0pLU6HX/70Arhti4vnpavFb2GRGfIHyHmU8CUEhxaHXlwNiVq7ekbj2QBQz/sN1uuI34Dj3cU1H5W/bQq+w6mFoP6K5iHHBxS62UdlPN04w3JP9MODEHl1+8rSz4/Y9r/6edyFVGDFVF11DO8yyCWLwQu+DtCGmtGbXRqU59i45UG0DuOINYbuu5TYcWjUAHM2rCLXmjTSKRoMe777zcpLRH8090J+KdDUqS5EBdPfOkHstk0inKB9HL8b0+/h98jZtpxtLiQhw7q9ZlfWP53gRYPcKbHV/foJAyg3rD6Kz/4rP2be8APO8pKjlKGdEr/JTWDc5u6FG/qhYKU8iO5xSTNX8R/SDPrGYbZ3zpVUA+eFN8k5Cy+rHXW9D5VC/qdOexXBW5q6bY4mEO3Jbc0Fm7dHBbf0BkHFihD4VwMiRyhoSOio6OY4GqY8+GodnLq1e6n/Nh+2huvAn6ZYJPVneqD1Se4wuKDlcX000VV1tXjgItMbiymU15KIIam5PYxac4us4cqdn4aTnT8jzSLHR7AO9FD1Xe0PVcU7pXDO5S4tLl+XCURTIVSUq7G1eD11JZWMIXuKtvmtiqGif09bLaWvQ40YKUzwCoOnAn90t+pAqIcfk8kiGBE9zs0YOiuNQX9gtglyLS0hu9WEfPiiWMFqCs/ivghCS4ic0wU1qB2+bT0GRXpqcxvFlp8AdIgH8PBGR+nnVP2f1Rty8LXzWSq3noMILO049PWN7Z0Jp5j6eWFrgcU5LgX2u2UAtLpulMll2JlYYgZIi920f8kBob4SD3rcbFNmfa2a/T9ACANzStEVa2b+x6/gCRX7xDulNstm674YUGviPOTCUFIB1I2qf/tFurO7sXyQ5iC3uS4hWaUwcdgu+ykmYURQRygK1vMT1+2rdboRaQBh75Cu+CGLVKWRnp9Erpw5JCX6kZVwAnlP5Xms0K7nkzBziyeNFq8Ra+sZKoZiCodLxs+IL75ETXvi2T+lT1125/FzcnfnRYADI2EkI0ILgTcywMnAImD9gKlv5lPJcEZYBjfmMyyxRzHnquViZW/AxoqmfsFUDaOi2y8s1dfxf7DjY1smBxm4dY9vFefwxUgnkYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Q5fS2rzx9r6Ebabw7nbKyf",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is the water bill you mean AquaFlow Water, for $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-WATER"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1538,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1538,
+     "model": null,
+     "output_tokens": 210,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 210,
+   "output_tokens_details": {
+    "thinking_tokens": 97
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

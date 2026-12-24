@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1435,
+ "response": {
+  "id": "msg_011CiL5rPTYV9u6yBa8auEWg",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS+gYKEAgkGAI4AUIIdGhpbmtpbmcSDGwvKsuojlaX4hd19RoM9OQ3qCuNKT9nV3N7IjBdY0KsCTKyebVBg71Bx/Hwc0bO8Wnx510TCmpnrLmqgSollwDUbAovJ/nACZjPt7IqlwaShsoPRa2l7d3Res4JrjuP/zMjIioxKFVroi06CjOlev8wOivZic8KS98mFslvJap47lBI6Pu8UHL0eOugarOJQoPRlPdpTyArpbWSUT/dHOItnzH59YF2ZjGfJuOUp/HC3yEB1H5qKtdMTCa03nIyL4cqiV7f6WnW1PYFVMnw4y/brRQFo7LYpPyMUqeEZOh6wZXXuJyg9xbrgjyNqGdnCoyZOcAHirKYZ7yy/oEbucAbDZ67azhd75kEXHUZC+xss1W+qatAWMMGHV1qa8PCPaU0OlMfmBtCgTk42ELDFuGJf+gRIy6etY/NrM3ENDNrZC/0OMU6qbNqR8CgJHKt3s3+ewyW4HB60gvWqw6ht2GmcUxH79Onef1OdZAibbB8LV762tet65AxhU4c7XATuQf6in0tu4DLYrjq2Ohmm5pJKJuj5NwrGk//X9SchStT8hMGzQ0ESPQmvFr0c3Ntz5RRGjcpBUIdaT26T13HWIUW0v8mXSrMAE3OhVyKKPZKhBFG3dhatXkj4MVQXYfUzSFVjjwwqyHxAnqH4NnmsOiskYqVmVSX+ihmObkvPBzY+tNe0eYmJreXGX41Xh9dszr7kvgW7fPW12yGzefUNKidstYfvIALhZ0Txt3i2ikJzGo55W8DAQcwqeZJj77plykiX9UTnWSzZDN17B3SWv5WJgIkubATNtiJ/ZIy3PkzV9Mal6aeHY2K6s6M771vnhq4/LROzUFEldmKMjDWkYemkCP+DYPTRB9PmWx9cKzGubKG8g0v9WMs8fdL073jFnMsaVGeCGL5BgJmbKOjNYYgtRu03xPR1b+jANqdeio4Ux1EJC5/OznnHqxOy7xkDTn7E0FbvqQs8Dg4FXaZUvnzADxerTOxki4Y4L/A0frzSBqjfa0MOWSdBPqkKEamqQ+fSpY/MooSr1KbIruZexpv93JkpLDqA/YGt+N6fJ+SnrKZZFXqwTFRGYh71Vc5WvXm0OlV8YDGWMUFbHHVNc84UCZg7jV3iiiEnGhCoTEkwXxJVjI0YVG7mqmEvtOma4rn51oCEBgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01JBW16rLewiivTzgfhyN7kP",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Just to be sure of the amount for John Tan, which did you mean?",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "250.00"
+        },
+        {
+         "kind": "amount",
+         "value": "2.50"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1673,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1673,
+     "model": null,
+     "output_tokens": 192,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 192,
+   "output_tokens_details": {
+    "thinking_tokens": 62
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

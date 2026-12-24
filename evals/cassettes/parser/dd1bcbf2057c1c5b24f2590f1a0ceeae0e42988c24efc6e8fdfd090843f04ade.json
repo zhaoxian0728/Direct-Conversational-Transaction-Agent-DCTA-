@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1934,
+ "response": {
+  "id": "msg_011CiL5ifh8fUVBjiMYgnzqM",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS+ggKEAgkGAI4AUIIdGhpbmtpbmcSDGIafhD6Sd8paoRmPxoMfyROmCtd+ZddM/pdIjAj7gq1ID/qSfzRhCaUNMfApxtGVrUxRRcUaW7W1d2XwrSwvuBXSjTUjaSINB7/HA0qlwiaWpnKw1t5OLD2r9R0wymQ0sWvMelLaV8fDhMfgE3+B8siPdih6czO3zjQWQFWkYKqKEXCgKP8crgVabP+mdrdOk/MqFZP1KoAgOMA0IWuzHU3Cm5KH+SfE8Ed496b4LgCs4DcpZBk1CwD/o0tb0CeorCTfy2us7q/JHfp5bbaAmwOyLvH96BmlzPLtkK9XnKFKMbah3H8K0CH7C90AzlYWRITkBDV/HECXzmrmaArooDrIb+CTnY0QyBSZ0+52053QfOWNzNOZYktyaoD/LEAVsSzQDajbh1idoiIiiVtW1D5Rx3eGfHMSTF4g0P4ySfCB0v+6UjSugk0Yey7z9IECAPMKUo50cp2gBh8ge3dDmHsxpNhfTxNCvEcuUNyqaJaoqhgdpamhCTGwnN8NEgGvfkl/Qt8EjTXL8u8SxP5gYv8DmK3SejlhQYqPcbA9J/ChFaZbt3K8sNJ0zsJ9ELL94Hh4/2QsVzdH+sNqT8ePZMgsJcNEdvEGvR5vzzQUUikDPm8s9INj5LJEmzV3+yOOkRZ3IwNFP4qv2laXntKf+gkzdBeOuyzEEd4kk7kAhNlhcjgCQZ9dudthoOcaFKXxcjtxFsx1YvX1jOSXaNDhEqQZfZaiN3XODU6i6U8ftRwjXoUrBwf1RmlrZZJkt9NDeX+ABvozT2pAl9cIGCen+c0tNkdy+Zi3r00lnkjiXCSRkazOsGL19TorWLxSRJg+6pDYPc6ut/Qhlfwsv4MjgwfIN+7ZaemeAaY0x/Vzkxp+Wq96kBiuWBOxS12ic0OzJ6ZzuxnHa1w9j9q+Xz4QtzKR8dnncfCQPJHO08UJQqzJcacaL4b+B/Ww8Q7T2FsqkdpBY64h9L8M6PNp5qpYn1U667FIP3eXgi6MV93JJxpXukx1CVwPfmFaQsuB/F3d50AmSdQfTP2M57V38YBHj2wALL7AGb9pFkGNUS//WN3KzXea8oaYjPTgrimJPBhMZSZJPEdaOxJikJpU2Ax15m0DRfuIQ3GhcoYeZ/Mq2+roHBx0ngiys2KTlQpovB+gTXMTMNyBz01V3ISml+jEE2GPxsEBuFn0BCkqpG4X+NrBuEM3vniIQX5UHEynOt+CufyFpJUNc96IgpspiAav2F+qZ7RYNdj6hmJ8cKK2NFcVPlHM0l+xEVIeH2GqWoJQQ56r6d6fNEFHWRvg7NkWYDpQ+xFk0/TS1ds2WoOtcT6XyE8bM+7W0btRZ6e1PSvOjMBccTM0W7052iIr309UQ51pjJ83NQe1QsWFAD1H0nFm4voIPdBejqkOFPlZqTOVGEIMGSTqrlaXBRA8aFOdL2J6DazHoeDRVupZnGaoVWNoeyb94ksLUzybGl90HI3/9HsLSnNazqoysug4aSk+uiXQTHwX8MYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01GZquFXJ3LNVYXVeYUnAST4",
+    "input": {
+     "questions": [
+      {
+       "payment": 3,
+       "question": "When you say the rest to mum, which amount did you mean?",
+       "options": [
+        {
+         "kind": "meaning",
+         "value": "The rest of 2k after 1,200"
+        },
+        {
+         "kind": "meaning",
+         "value": "The whole 2k to mum"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 3805,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 3805,
+     "model": null,
+     "output_tokens": 268,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 268,
+   "output_tokens_details": {
+    "thinking_tokens": 125
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

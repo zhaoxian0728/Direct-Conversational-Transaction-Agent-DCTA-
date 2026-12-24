@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2125,
+ "response": {
+  "id": "msg_011CiL52nAhkFbztiCdFEWeW",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSywgKEAgkGAI4AUIIdGhpbmtpbmcSDLzXfuUmCYpPqSHQeBoMNysSJ+0WtembPyMVIjBO+Li8KaboaYNrT1bZqBT83zQUpqMCRYXy7ji7zooXGbzVKqqYtsysFTt8dInnrXUq6AdxsNYSFM4NLdjDU78b5dXVtoEHHqqmcunpvVV8PZvqmXuNghIK457mFTy90tgcFwMVsEpKlf6E6wnzW1V3q+k20ihYrCwVJxTh7z94kxEGbJ1mJz5zthGPV4g5oW0Z+JcaLp+V1AFUfEu/YIBVUAuc5voFspFCf5ku/ZNk5KXKNbK4Z+y7o8zokV8tjJJ6CudQu5g+I8K0daXKYZYcBDd+Jn6flModvPLvIxakELjd03DaZPG4Nr4cTq7HOjCytT2KcIewaBhoC2O84J3AaXKjKBfUE+XpHHp4nhJnlQTOhvwd9k8mm4xdxDQw1oXwhPDsw3jM9rDfEo3s/xU0VRBlsbS2zoCVzgW8GfAsktwRBYCa9XPrLlJ9mTNRbGFG7I4bdno/zgokyDYAjSdsu+m000ZTlHdnVRNgOWvbxBeg1vwXqQlHWCjvUoPJat+xs8yy5Aue5UMbpuPep3zPpIyL4JkjidO5YG5UHkP5ainAZKtuvsSJSlMbDeQORuWNENTilNo6ywF25P3OV8vmXyYJJuBGICbZZ0kXRquOhji6eEmF3gcb98j5NAkHFxFKjd15c29WojM3AGXJAcwMotA9HxbRYSW4W1XrhuzFL4g2T+bxcqBxJWCwIvvSgb17LDiUghGltZLjN3q2SBNsHOQg/+k3x1UuDrUOvJqTlXPWAa94rTwFvIJOYtco+ZWc7gKXaRVgmBMQ/sNKXRu9OGKPlPQNAlWHnMdwLfbStKewnTb0dp5upvZfHhS1VaqOIs6OT1Qx3by2m+w1AXee6c/M9ROMy+tklsl8tk411+vEg1RNftBKO5bCGpVZcfddRLRcCwqsmQpSzpobyDm3VWwDb+qZ60dolcR8nhz2GIG28049TAkmynCslNIp/aW9ZWs4o5Jv/SRTb8knWGCF4A2YNKcJXXcKlKQN8OG13PUQpvTjyRvsBEgKaYh6xdrabnW6Sao5OjT7Ef7ni9aq9j/bWGTToyUdOMEJ1ujVuVA2OS9xMomA+JucKbmXJKLu2pxQE2CXSG4CInoptWpXqza3IDZ4BcatsHVoKWiskcBSKEm2VA9eDNXIBOeGWiSiLE8HPMSc5VNg49B0O4/YajHi7UEr0Mqndyg2Awsip7Ds334yMEUAMiF55BDvPMCmeeBWVkbB/4zuWY61nuAuYq7khYcA+qg3bCrunimcbinmu1AF4AC6yga6YsT/5WE+GSi3zwOxWCFfmoyt1cBA2nQnY9NxWHZTZ74hjk+kBiG6qhUj186XJ8ec/SMob1mj1Ct1YfbOaVU1amgz1fendgPllUd2d1iSEe6sxdMIYV6LHLtXHMVEBCM0GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01WZHLLGZhboNsaGnAqnVyp7",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean Garden Gas for the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-GAS"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1434,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1434,
+     "model": null,
+     "output_tokens": 280,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 280,
+   "output_tokens_details": {
+    "thinking_tokens": 173
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

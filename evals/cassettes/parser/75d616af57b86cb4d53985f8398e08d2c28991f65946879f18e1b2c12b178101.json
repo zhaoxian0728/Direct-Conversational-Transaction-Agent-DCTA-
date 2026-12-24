@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1302,
+ "response": {
+  "id": "msg_011CiL5s2qqTrhqKgf4nH6La",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSoQYKEAgkGAI4AUIIdGhpbmtpbmcSDELoIHEOxKGX0XPxkBoMp6vZB036rxdu3hHbIjA8+wGgu6wWv+MK43WmP91NxF8OLjECqLbNwVX5Vz8YPMv9wPyT4WPSnrCiMzVR97QqvgWSom0jg701EgHy9cMpWOcXbndBiO333EGyFP4vsh/fimd2Tl42znYsgEZZ2H1vY0nLD7tseummQBD5PcF+oFSSQtmlfcsEqjC0FA/O1XEsJ/uj3FjmK9HY4Bpfq4gC2LFvHMn/QLpyydBqpYzcq8DbaTsTg8dvYw6vqYVK4NY6KcdBxCDdx82ZyzipJQAtEVCyBN/MWHT0ZybBrDkZYoN2QkVUahZ1RrelEiyVu8ph9QRdmijCuek4AVzrjDqHG9HG0C4bGarquD78St6n7rQzpmnKyMfgcpMJXWNd/zrd/zwuilHFN3bo3cl+WBKZQSbWzBVrf0dzHPZmZJXW/KvixKRPoQPPW3xUHX3xTYvt3ESSwddqp1e0vsYCgoq8VQKto3kobEFfD/ZG5GuIu7jDguSNy2DWL3SphO4p/HeG1LM1HVuUYcIEqkik1MZsrOvMGBxYWxps6qfo7UmTRmrsBTyWpNrs4+HAMeroLZUxcbtgDEZMG22PLh0A8YBnVEVHS5yYNF0zcYf48pnMZYvJU6r6y8V9VSbT12wttJMJVvUnlxsOQim3Yu7kJYRTty9/goj81NFvyx6RNf9QFX5hWiJ4wom8EZOxK6tYZtk7oFdicHuYv2sr7UA9d1/YUv+jN5PbdEwC62DZUz6ZkEDKp/FG8XamLZN0S+THY5D75wplEdh7g0zsFNrVloY6y5Ijpjv9lIOqkP3rPnNdxbE2qhf5I3zUpNfeuEhbobeia4mQSLSAID7A1/4CkWrxlGPsukoaWfvzM8l8CuKLQmegWkEGOnWsprBdrOkkaIFVHA+jOKyYyG8otYf6/vVLyyodXQdQLsIHrRsAvU1Ncic1wmV6XtmzMo2XQSur7wViQgiCl6kfOIm2/UygIqTiG3ORlbH9nEaXUARZK3zTa8IncfARv9S2+9gC2lo/siwYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01BHUMjcbzy5h4FHVyDodUYZ",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Do you mean John Tan, the saved John who banks with VoicePay, for the $60?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-JOHN-TAN"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1788,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1788,
+     "model": null,
+     "output_tokens": 152,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 152,
+   "output_tokens_details": {
+    "thinking_tokens": 27
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2194,
+ "response": {
+  "id": "msg_011CiL5K8ps69TyRscHXDQoy",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSqgkKEAgkGAI4AUIIdGhpbmtpbmcSDFYY2Jvw7m8uT4P0ZxoMBkz+EUZq4EsvoefVIjAohPu+bAtZGebKSNz0o2+VSjERlUAPOnLXWwIM2ZuY9BtoEgylqLx4xWsB3zeBWbcqxwhfquGs59UXne2HGZW+84LxVUYu3fpi6DjrW8VxkyC5tjJ+BWauw+d7R/ZIGCeGlajpF3JMdRs841oTr1BY96faPLT6xD2oscZFZoN0kqL/6DGCgCE2L9L4DJc0iNlfgtTPwe3lFiVVpF4H0R8QDP9GNsF+A/Y8xbbZpKTkIP2JkeJenJWquAHP3l0BtcljHkrTrmzsuaKE9JB3uNcv5KQ43sxTuj/LQ685bn8x9owqiWunLN9FasRCKy7o3+li3GVw3iN0SwjnO39zNpIwC6YHA7u8xe7IJb/HSwBGyEH27xaPBfmxtafLMFD5lPB2M6MB3w5L3oHLedUEW5LVAlflPDPYNzkGyNS5nWcrEDbXdZiZB6WQtrsWiVmgBS7Pt/tzS9L1/qR1iB9+rn9bV9bsPSOgZHgTZZ9KfA29Fg5BvZH+phBaXrdp7BbgQr52S9I0XbhioheHq4xX4Ll05MUI8G2maL9gJo0cLtAYn6ANMoyFKBuHiOu48qufhiJq1cq5qiRwRPhlNZiY7/5RfO/FNQwIENjKRrQZNyX9UnFmQXiys0Wvd4muwZuCDnsMQnZFzC4slrsMsN505X2lccilIr+vqTOz8TU5e8LFFVVDJtj2Z+tIGplQAqBLegmzG5ob2AYgEzd0eICHNgGQUkkZZeBocJwmTl0M8nGh56tIZXjfxg+VPelyGcqt/DG3+M3s6bNsHqVKh+aXOFbV/MSniB0nCqEK5kVed02F4W7sefk0F1LQkeouORUAMrajgb1tGjMqvQIaG5tvzTszqneiGJBp3z2w9NWJnGsRxcIWbEwNBQQYDd+HCFhHn8tyszXKwrQSvFhZSv9Un3uYQyj2+KA9Ac2ugkSqmJBF2Kt725nEkqb25m6IuT8T367JBh7c3gqfAXxshGk/pm6PwtSghs/Ra7HtauJcmrioyi+Pa5Ht5tt8NEDFpbXjuxU1VIdsiJjkttfdgK+XGQSqyakkeEBWNydeFoBfQs9ebN/1wjOuWcrMNfQyAqh1xnVVn6zruX3wqdJr4qpP9objW5Hyet4pa9A13DsDCxJIU4pUlh0MvyW1FlrTbDfZFCxPc6dnFq/xEubkMghL6uViAfjolykAsnp65XY215BmPxGyrbJadx2K0cv4dPgbkdy8P7MRgDVQG0VoaH0CLfoN+2CGXzYlgFJBlC7xeo8EX49diSX/yIUy44SHY1RuijzUqpLEUczKfcZqROgjECdoUC/EDbHXJpC+/xQ33SDY2fc/0e1/yf+v+imNYz1g1tIx1sQ+wel8PhZ1Y2oeUd1/ebx7ok3PfnlokFAhORKU/CiBHDt9r2y37GLQCTprMxE2V2cRx+Ivh9vXWu+WZZ9t0h9FQ7khfoHb0DoJlQadXM3SELmPUaj74Pcigldf6y/vbaohmjq3oMYkggjG5DFVVghkj610m9qoQlVjBkUiBShW21uyGKu3MpQYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"Pay gym membership 20 dollars\"], \"payee\": {\"said\": \"gym membership\", \"kind\": \"unknown\", \"ref\": null}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"20 dollars\", \"value\": \"20.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1419,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1419,
+     "model": null,
+     "output_tokens": 376,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 376,
+   "output_tokens_details": {
+    "thinking_tokens": 198
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

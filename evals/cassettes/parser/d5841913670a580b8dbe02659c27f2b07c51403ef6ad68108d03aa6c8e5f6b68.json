@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2333,
+ "response": {
+  "id": "msg_011CiL5vFuEg8FgAazaQGkby",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSrQoKEAgkGAI4AUIIdGhpbmtpbmcSDF87Htu6tE+NDrBORRoMUcq3has3780ONKYjIjChOuZQbyKO+NY/VUoBXxFdU3HIT0TXZ3H3eNshxNFGSyCyYe7qiJKJSUo1Dv3SuRQqygmCzFlhEsiiZ4cW6lGnMtuNXaV8GVXyi16WVFHzFmPmNPTbTvciAt7igJaUEGwnnVuC3NxLSTmmVYx65K2EQp9GwnoC11TrT/AAQTr97mhb6+MBqC5e5FCw7cMsduJ+vJjA11GGfU2lbhAWXivQyc9nHE68lapVrZpDZxjDNUzYeo83eJsWRGcLNzLXUbngw1159TMmcMRcY9MIDRKE2/vNxA0XBitmIKoicZCMiNL0jDorE2tzKJQ7sRWSq+oD/tfKAyLrSNscl0I73BPtYbk/My8utQ1ZhlmBixXQLaXiVGASEIwD4D1gk8O6m860s+AlX6c+AHb6y2nNotvkNFZ5IME1n4nLx41DIFGXIzsoAAPHnEwQpOX0UP6luFDfzqMB7iSMDrHB3wvuA2HawgZQIRu2Bdyqx1wZ6WTPz2blUqx/tFZTunXOcKkQV1mQmNno2Bxhr/88exCftCVXGEa9NRK19Hv7XSmCqhy5FC4ymO7ftXi5y07pT18Mgz2xKW422FQG77ImPgcWvWuKVpeUN8HuWGqlgcF+mvwXV2csveNZ4IunwJXk2L2m3OZXOgsY90mZlX0uhSXr4RWwhQYSj7UWLkmu5KoBxDR9PMkVC4rYJx8hhxXKcNOCHZADaYhJfnHVDg4WUh5wr1OB9VqxZxNIgfZDa+TPHF4HnrPjVKXVcDNhLEj0Wl9ojx+0twjfJyJJJwfrHbErDrw4e6pg8l5h8cVB+Di14cAf52gM+DSIESIe6OyPBEOP1SrxRsTu7Tys3JzVyWQZIvEHtivjX23c00Sva9igJyrdVXMnEM9X6hhdIFXxM791cukhKaVgrUTUCVSMZSZfbpOsMgJjuxIEnzOaLcLeM/AJHyGv1YgLEUa0+PnN6QtwSyO5D94Smile5smqNvred3pX2LTb9tevK/yp+qHjwK46aJPxkEFR9VSt59cqRsIem7i89JNzY8ddQ4GvbeasZd553HyPfBqYPc19IavtdHRz7OCuLc5MHac9/P5RtVCtxhfosS89o3QdngEwVNLOI2K0KB78GfaTNNOqNRfGsZVL7f6gR8NfzWsx2upD1xalnAbpjx3SweCisevLimX3JqUU0cuQJFRWnYKV63YvZg4cXWdHFkq3I/2dAE3kTq8vF2Fl9TaPfAcd8xD93rdZ3V4dHHWnw6EiW8BAwTZiYM3ZA6o5jz42j9yblJWQwu6gVax3sQYn/YSZfoD/9DR+tJqafRjm3mWy3tIMVo84llJLCoog6nmbnj5+cIWy/88B/PU7hwf9rgvrS6e5BTNWp2t4KRA0vM67PJd2mpVCJe+BfJq8oqN14cpR1lKt3OXyTejmhzRWs9jmmOdlxB6PLTJLXpJciyFcAZZa4J4qKpy6CoC2Sb0cf7/iUXZaUloUstDX0W7Vl6nsmC2r6t0ZRg82KRLDxzrOvhXRuMFR69k7si3ipjAdsmzdzbMQXNbeMx6AGaPv2d/jcQAlC2OrwWqrz5jvZODvo+Ceo2PWt8qoEgr2cG6dZio1zW+KBpKZqjSqIvcbjQkoSpZmXW3dFUE0VqfUAMhj2qWIFvmM9GyIMQej0B38KbvFx1kYZWeIOOjalTu7ooPU/YOzp3KQIFg7zhmMFwJEIQtkzcwOBxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01VTsgBieuHLW2iL64XbK8Fv",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Did you mean Town Council when you said town counsel, to pay $75?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-TOWNCOUNCIL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1251,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1251,
+     "model": null,
+     "output_tokens": 383,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 383,
+   "output_tokens_details": {
+    "thinking_tokens": 261
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

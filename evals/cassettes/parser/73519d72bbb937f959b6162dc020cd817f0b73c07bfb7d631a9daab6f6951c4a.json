@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2088,
+ "response": {
+  "id": "msg_011CiL5Bn2mchetDU1ryncZo",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSwggKEAgkGAI4AUIIdGhpbmtpbmcSDH9XfXXbMJEeSDN9IRoMOpsM6WBuchVBDzgaIjCC45W+2FCjWs+3NSUZuqwFlWRKQb71DIi1wNCS4vRZizcOaiZ04xztQs199KoA7W8q3wfm7DQ8U7Ip4rNwK0+1ConPda4k/dTAQ/8FjgHrhA4YIDn18iS+qMwUUD1pdNrmJ8GoBuaaxXL5oGB/NgL3GLRw9k9VVxnlMfdkRRTZFULeBo/fEBZ0zHy6sReHr21tHGMwSiDsIrNrvkAZ05BLKYSO5G3oiU2TOBQLSYVPpT8P4jVoupaxSLq611asFpOLbsRr5vHNZrlrfRZJzb6WnxYWFY/jv5JeYln4SZXXgK2kredsFi4fOcOXutsmj1rAola21zGsW+q72jkIl7kgIMKzqK/uCJeXkP0CaI88sGPL6BxAthwU5si5sdk7JklTbh4xXOHck+HJ9ns0qdtLeriYvuu+tCODM7baWgTXE5bs+ZmEA+CoGiyBZxznWaT3oB2WytgaBNZqcZAvYDiZjxFQ5z4UFAQtoEQCe0pRSr+HfOtOyMgKe1vuyh/7He31IJkHHamR5yUluIVr9SlgIN0+9QuNr0JlVppSixFQNPOIL039pHwKIDxYtIlNKKJal0EHLn+qryuXTr7IyvmlqHerCwkSCtTttCvrm8TFqEY17lCrIbdyvZDt2XIv4gtQaykrLk0De4rdLTHjXnqxZj/JIIgljR5u7CCRQePxDpSV6t+krviUh8/h3TRZzGOVO3auUt9+mFrmAsGEUW59IeGa2MCwsGaPNf8h8p/nAp5vZ+fdXEI2ATyEiL0MF/drVqIYyw8u748PneFjnnoCZGgbYqEiLYtxs235WuESeMNUD7E8LEW3keGLxwk6ceERnJln2sda6r+ah3kSfKMZjMFcWxkNCZNnACyMPJVNqBtj9N+A8raw31DJnbWtX9ChOMkdFop7n8ltwi135U2TTGW+7ontCfF3JZBLPFO5FgIpUKWbyBnv4XpWqFYnW4VrnqY+Qadzwm1Cxd3H9w3999meOn40YIp6tL6jpyGX3vKlmwk7nrl+gl0tB2ww5FrQXMTsOg7jonTyFYxA4YZliTbYUedppBGaj5boMTaI6FhyKuYuW+DEwu0A1KRl+dXsvX67KZaCdt/yq3OV2bHyzsH58csN6BeLRMxjHaw9MC/GrtDd9mzlhJrzidbJ4Ws3gNdQp/TlzpxfujDYre5yw4kPFhqVnMFXtXDwgv/LNbgGGEqeXVRERpjSVLiIpMM+tpjO7DAjE/95nn3JCvpBbaf+/81ohW6JwMsU7GAsUWHt7oe96SlB28v3VXA8p7bBHL1LmkmoaS6XV5SZHQ34ElwpnfMLIBwJ8NxIn/bm5rDqo7X9F4XZdbBn+9X/QYi08WOOHBTFE2TtlRN+BjeAtfSFSjSkPWMC+h3xYvpOfOw5GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Y9CGfiEJKCpRHRXPNmctgx",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is the wifi bill your StarNet Broadband bill?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-NET"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1418,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1418,
+     "model": null,
+     "output_tokens": 276,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 276,
+   "output_tokens_details": {
+    "thinking_tokens": 166
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

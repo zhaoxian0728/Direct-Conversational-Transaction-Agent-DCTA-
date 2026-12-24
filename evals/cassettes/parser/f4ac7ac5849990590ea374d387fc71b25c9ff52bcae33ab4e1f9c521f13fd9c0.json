@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1529,
+ "response": {
+  "id": "msg_011CiL5E3fv6BmvvL5rAbqTi",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSzAYKEAgkGAI4AUIIdGhpbmtpbmcSDICXwhvwATVlfleuHhoM2VkMsXnVCgtmEbbrIjDUxRS+gjCcOMmTCcagKb4jp73198gh5ApUqesifg1qQwlSC24daYL6K+5RJCG/Qiwq6QX7qrWtIs/uMRA2qOShKbYF3H7eMXT3pBGIqK5qmHVjDrvT5dZlWLB/aorqGpOsAWLIlfi5yG1a35bcZzYeyV9v+QGtX9Ww0FpVwgxT2OR9NBvWsnZTyFXfmJpd42nCWbiXIcRlSGhpZOLmXpwCDm0d5HRgXt8OZ6dU4QbR9M6CMb48CQsQZ65SSJdpfHRj+0CdgcCA8PdTtiqEqJHOUrjHm3nuHRg5G4NDjBFbhTj+YtP6Awj8t6WNpgMylZOVMSDqTFQ5bjNeicCay4q1Ubvn5569YobhPfAiHLrrIGT+sCPh5jZ0vfEaBt0LcPrNR8/dS5N6VttEbweEupXIWcs3ZIF4Zeog7DLyAglIhIsdjChfE+B0HKUY2e9JoHyiWiUAzK3cCa1lGWJg1kdfRCxshbOlFEwEtMKohgWnL3FdSJT5KjvgEDWydLVH6W8TKYl06yillRMGNYp/3Waxc4pVZel/qwnJsjc5smlZHm50wgkb3U3Tvk5fxukWfat6rjyIhHZSPAqYUPZyuKMdGeZ2QS6TNynabYCZlbyCyTnfilR1jLrYgcxJtygCZIbHtPocLBZwnKn6piB7Aiv1iZq/XCbVAb2QccjIaGcIHuoBzXbVc2Hb9aYY/GYB+KsugBWKi+etygvPaDBBrx+xU1ifwvXkJhmvc4KdI/eYctSLcC1TAwuTNvz36LUO6Sae8dxXos/lU/o1lTtC+OrxK1nfX7fzKaUtc4C2e3WZzCnCKH4Rh36NP2wYkXh8P0O7QWrCUVM0DJ3g//BYHgY81cslTU8Howj2MNHm/pGn2cW4IL35Fmne5vZePSMqXS95Cfd2x6FCWFmlLRHpgiDpUjfuw24GCSDBFsOh4toL/QdwUrQM5IPbkAaVIv2+6dVQ0M88AdVDKD6z0EEd9mzJG2d9x+VoWyPhb8i0gCjqp9W1x84l00LjKjW2wewb4WYe094xDnEAtKPtAWNmuTIDVj4ZEZCTW65fI5PAGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01PaoRhe5oRGPu12wf5fp66f",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "You have two Gohs saved. Which one should get the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RACHEL"
+        },
+        {
+         "kind": "payee",
+         "value": "P-RAYMOND"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1406,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1406,
+     "model": null,
+     "output_tokens": 195,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 195,
+   "output_tokens_details": {
+    "thinking_tokens": 59
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

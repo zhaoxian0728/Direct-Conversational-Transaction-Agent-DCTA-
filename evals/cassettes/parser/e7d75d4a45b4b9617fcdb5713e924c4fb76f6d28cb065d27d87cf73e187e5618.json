@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1814,
+ "response": {
+  "id": "msg_011CiL5ENK634ChmgjjfHNcE",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSvgcKEAgkGAI4AUIIdGhpbmtpbmcSDHOrEOs7aaXbJbamZhoMPMJubd+gFF80H1fVIjCUcXsVX9zo0GcDT+WpLLNDxQ6SAvXEOQei7hmCFlo7VgQUXdxphX7UmL/6N8duzy4q2waxVWOM7pa10WmyRMJ5cP/HBpaV4YGucotylHbd82Yw5c4s7ZiWwG8FEjnn/Sqpv6ibF80M9n8fS+mJPB4qqUMABdc/8i0PSTwHKpl5N4V7H9Z2GyHfGnMLrv3P739NQGVYV8QwjgRtq2301HHnRoKphOK4Frt7hjq0W+WCX+Ejtdm9YYYs0g60HJo/qljePqLeJ+2KfJDUEUOuLQaJbfpsnOdDUCVnd7t3eTWnfnrStPbb9eXe8j2QdS8q4WATh9nSWaIbrtkoykwqgjLCb42ypNVtrXoerHvlRi0ib9ZgClUAxKRsP+qW7Unu/yQSo+9O5bTUw1wgfd/U8iXXMIRH38LDtD78we3WA0uRLD0LknKc8waOFrGA+UBNGGVIGeYKDqYxiaDJ28SF2vjVylD316AHRkfY5Q6iZFBMRQZB38j8YK/Y3PYRIInFd2zyU/FDHu3MQ1Qk/MwSHJuppXLXb9ZppQRnPA1HGvtZ8Ai1Ong9cT4MPPa8plDM3jMVss1iVCh7A4iuJAsjTja5nStDlQgu0ffzje4cJsJlKV1aeSZERX00LnZKAzLBv9JUKOoEmbYc/qG4Jp5Y4AvDSSWH/Tl62UfKGmyyzBoF4mZpLcCS+z3/n802FKRBt56mySPFzTMoa4lTsueCJ6IoKW7kxGOKP8uphsMuttE9J+/vk1GMLibwcZVLxptOraBCZ6fel1O73IbECv5fOMxuNJpD9yNuARDQbfrB8rbRXb6AXTKHr4OYlEeQCQU8OSmOdoN4AkEd5BMkJ865sao8rIkaJaGsI1krhIRMuBmbIj+xVZ5XbUsqwQFZ93sDyi3Up4u9CClwWT2KXLzFhOQ9+IeTv3vEH4JYT1sbMmM5/3nkW+AM2HYe6UgRxbJpKyJ4YxW4iLFfZheNv5jHSp7yZp8plxORuq9zPSNorDNr1+xqgbgFfTjjtXPAYgexLdEWXf0yKkjPmPKezcwQ3gQMOrHEBtPcMPmDtDiqWDNCupZzso6n9IXLNAaTKRvSZj5bKzZSNAWJ4Ke350qkY8AbBhxMNU8vvOHk3F6ukqxPv6lx9SsfLoz+zqgK5VFrrM038Vdrdp1eBl9qR/ILQ3Ox/BV0GGsUjLtGff2BWFtKmQxROevDtja1si2Bgtw9GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01CmtMUEJEvySFcRyKMP2XUS",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "You have two Kelvins saved. Which one should get the $20?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-KELVIN"
+        },
+        {
+         "kind": "payee",
+         "value": "P-KELVINJJ"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1428,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1428,
+     "model": null,
+     "output_tokens": 257,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 257,
+   "output_tokens_details": {
+    "thinking_tokens": 119
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

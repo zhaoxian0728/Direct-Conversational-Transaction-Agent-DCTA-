@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2094,
+ "response": {
+  "id": "msg_011CiL5taKTM9ozPGFL6oLJ3",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSiAgKEAgkGAI4AUIIdGhpbmtpbmcSDPU6LHMETDalnpNfRBoMVtEjAKOR2P0eMDdpIjAZ0+gA7c9by+lqi4vXApug4AsG+8wcrgyMCC50osW8jcrTMSiV1QtVmeqvHjUjh2UqpQdqCE96e9F4P8KQxuGqCnXF0aw94efmtoKEBfXn8AzgoQ4Sz07eH4rTMsI8xUK43WZsASOcyGwL5Qx3uzvMLlc6xl2rVlXRoDCPZ/18RND9OocB1BeP8GeZqQA5rwagFviumeBmkfhtx1hM1VFUXCOvVaKojfuu3GxCyB8UtL//7UbUIC/ymLEz/3rC0MW6rGFnRcH7B9M9BRjUOUq5p6GHeTc0xP1/0bSAUbrFVZ7E4r/sJt1EHRo/9GV7h0iiUc6gEemQlrU14gjzxAMVfgckP7OQ3WxRngiNHarePH1F7pXVtmgx6+QimYzxTXdUp2S2TjgXjLWYBnmLBmUc9N6gOzLdB/TnlsQX58eg6UZS1hjUzmpwmTAALZWIOyTKh9qzan5eRV1+8Qq2qX+k28UKO/CahH9m5i3nE5ixz4uJ/uoNxdzYegvh6Mgl3ow+f342pj71bkuPwC8WHPDiGoKKGE0Skcm0SYHZuz4r4ufCjsXqHy1Bj878EQoZXy+vwZkHeXWcJ0IX/c7l9CcsrDITW/pQYZ4qi5LhOD66dfNZSX64kSUf15R9F/YOzupczjNVjX9oe5X+xyTLUAFk99dYXBc69VJmIxvLI77GrZPR2LgOFJkA8apRn/D+prXzFuXoOT9PTb0TWow6x0fAPxOewCoTWy4rIn4+pu0Ma82uMDUNvU+vjacFNPgperyAUBUOPJFhYFktV3ORv6VK/mqnt6B6AiI+/AJ51z/8pbqvoIVaoR6iCrrezGBRVG2WAijKyB7Ku/i7NPBOww5UMed4djj18I+WJ4DcbajezMznRxD9s5/naIvLZzz9ChdRXlhlXMaJ0qm2TV/HlTBb/Ib+R8Na7ACtpmw9V/paoFUwtqmUfFTNr6o2ITlDZRlOhQqnl8U8gV+E/tcuwrSb7hFStbWBThwANBvrBIX5fGKArh7lrgFf439kj0zP9RXhtmsDNLWccMjVrjOvjBw04vIBPHraJzQinlV2AGqqenMJekvJkDua/1feZJW5+lCRWvTsYBjgiCSXfBeaL6wFNlSkNoGaBG+ymlbYEoKp5csdZ7LvpSOz2WI29ubk5hTdNe/sDl0OT7hFLF0x+vmWJ6OpCVkehHTPgyXVKHCIbm/2unzBgxZtOMnDBVG59/Ocgcj6qbR1VjgVvXZYtAn0IvnkhomWcVFjdNi3reGDGu+UCc774xBR+S8/FHdDLkddD/0uhjxMVJzO5ZMFSrkG7u6mYoItSDEYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"pay SP 120\"], \"payee\": {\"said\": \"SP\", \"kind\": \"bill\", \"ref\": \"B-SP\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"120\", \"value\": \"120.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [{\"said\": \"singtel 65\", \"reason\": \"cancelled\"}], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1232,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1232,
+     "model": null,
+     "output_tokens": 322,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 322,
+   "output_tokens_details": {
+    "thinking_tokens": 131
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

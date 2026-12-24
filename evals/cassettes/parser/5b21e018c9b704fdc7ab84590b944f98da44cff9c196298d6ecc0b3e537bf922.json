@@ -1,0 +1,91 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2425,
+ "response": {
+  "id": "msg_011CiL5pEDs6wJAnpPcQbbz7",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSuwoKEAgkGAI4AUIIdGhpbmtpbmcSDCLHJT6Oq0wAUSWxrhoM23NLSGl8ngQNuLPJIjAyd+8QpwPffo5di81VW/OZdp8zk2UWOxAi6ZNiTxDlDabz8dFFMDp+AAYsGIYYui0q2AlWk8MQnHwtODZjjB1L6CjkuQkfiubNRRx/c4nuQEjhZgqsh2H8enALjiMR9LUDuG32S5OSqiltwQlRKvY4+n0LExL3aNG6CO356KcpHWgZhBrlAQQKS0QvPbslJP2fj7CyxlN8hEGFjSZz1chTJDqCBFvQF5X1WYhfvA5687klxFMakrMHuSHJ8j+0Xv6dWjCTv1l1g4TfJvaey3q8aopWmBViv0vQ+P1C1D0HiJ9E3RdtdKzQDmKhDP/V86dIqGtTSlJ38duFvJkx59SaxPJ0S6gV/BBO4wz83sfupz2kiZT5OTaC8m7dDWrNpivJPvRPK7n0EMYza1tAq9FUoHwlUW77R4hOkuwbqgajuzsuDaeJIiswp4sn0wqpSNyLgYJ/ivURI8fHlBPXyqr2C1/kf35mXolhahFZ0wwTg0vRO2jU2H/NCCqOaAOf+fBfz7b7McMLWZqcB3K8Yqzvz9oo3embQS2vaniH4zXgLWReyeDQyHdmVT5xbI+ZNDs1dd0s7ZzSlciI0U/O0M4XP/Fkr19JT4n3nZMiQU+TgEcAPSYhWGhqxwi1DdTWuj21IIUO1CeHwn8cCLgoUHiJ1X+SYKq/ybGS7/V6O18HTDbmSmnunBUc9vVeVAIBFyOdbyr2MnVTLj4v7sMOxgCnocoxnlcNR7TujTU6LUzkZf+cmy7P04pP5JJzI1dHxGxG4r13Xe+b8pUGynzivd7xX84aXFpD4O2N93z5aSMt/0AYMldHz7IotsYJWFDqrHM4KOpDGURiPL6yvVMi4W4rwT1C5GcPJLbGOFzoGCsB7fMqdT7HEgArVi2lU/XRJkcFyk11JOcWkHzZguTJhmVLMKbFqsy46IWO+SK8JMSSALts9ZmryvDjvjJFvNy/pzCxnu0/oG3wjOFyM9nCgoo2lp3d5gW+1b64MmcMyFwhFtgUb6nqvNKho3WMK715upHA17UUbOomHoE/+Pgk7FR4NPpOr22nc6Zb2rMpoOY+Ji/j+56ixD5MDTeWhCwhmcIeO4DEkzTn5Xy5wjIfKvGDezqdtdATS5B/79Llm5/HyUvtTCUbyqMiJP4sF584rc13Gr9YtRdcEDqybymkErs3R31KOUPlCfdsBaCyFi/I89nCL2FA7XlpbbYk2V4TsWaVNXznknw1C3LOW7YKgzyyBAqF0Eh1ypIvxIsgbzxo2d1hzmcGVJzmaw2pid11Q7ILBcElEQwSy39fNFybK0PfkaBq3SfSf3GlkrCKxhzt8yzzidKQwApbbF4umMqdR8GsntM7UtayoCfaNyB0KgFT4XpG/Of5beDM72HIt/vmZPlijJHC81RWtptFCR8LtTLBK6M4nYD7rRHCX2JkBTI4sKZH4Hs89RI5tSm7DM7Cnkkqa6PTNFBE3jgPIk7NGCaeZ+G9dbEX0kfX1A5utQTjMC1NiPkp5lR/vXyy0ja5WVVABNwE2NGoMwjc1koCCSUiPTSJ6dSrj9oDoBKSxtUJXuc/4DTifIcCGXpiNdayipr/b6iahCLvzehrX8ryaPwzWzIPWcUCBro8qcupu5bereVCwIZwmbqqGpYAhiKdDmpkZq2e6cgfwhh5bqtvc+ECa3Wvu+karyvx70Ypa7oMlRLNwxBblSM+s8l9vnsr7olK/H2TiMxpof6PGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01YMdqeCcjGcGbjdMNKYau2U",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is your power bill the SP Group bill?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-SP"
+        }
+       ]
+      },
+      {
+       "payment": 2,
+       "question": "Is the S&CC the Town Council bill?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-TOWNCOUNCIL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1250,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1250,
+     "model": null,
+     "output_tokens": 438,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 438,
+   "output_tokens_details": {
+    "thinking_tokens": 271
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

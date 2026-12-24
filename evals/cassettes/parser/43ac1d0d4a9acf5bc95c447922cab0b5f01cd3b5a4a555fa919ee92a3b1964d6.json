@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1381,
+ "response": {
+  "id": "msg_011CiL5DKeKicf4K7aQGd8DR",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSzwYKEAgkGAI4AUIIdGhpbmtpbmcSDLAGSoGQDCracoAzuxoMU3tjyKiqAV0PoqkgIjBEjswdmXEv0tBR3KTVCF7fvsO6R7cCvbYwgvvelZvYyg9ISr2sXVbKtPn74IQMM+oq7AV2XZAwJQr1jK3UkQBzZ6FHxbo+qXeRzTnRzoEB+zIBxxHs3FMpDTiaX4qRSyv9cCK6DRRvztk/8vpqHdegHTU4vW+ogaEJQmrzpHF7qTUvQ2wxgMd/dbc/lMjGlJCW1H4Piql+7K1ZWz76BuovYPaW3suUEq57cijyLDkJ9h5MBXIupzyThZU4bHYOq7tDfLZI+j1B6xJBKwwcSYWza1IGTFZk97bNwSZP3rreEmgZ2hUGSqeHYhpgDRduFnX5borjRnygmONEXJ3mtfIepmso4t3Di21I2tR4BcsN1re0phh12So7ONKmfi+XGpaWNnnH9wW9ia94JGXI0ZSj+j+rEQvwf/NQnH8xyLMi4K9MOZLKRQHNVOikpPCgk3UfrNkr25JSvWTbujlGtdDuXSYuecv54uG2bUbgf/DGVDoV/5l2HXrlHHWunE/7/hfRm+USOpQC0enNJaD20gHhXK87RkC6+NYY2HmyCJLaPf50PhQhEzpqasSQ8Pa/G9HK2BoD0pfAiJj+J08AlOlKf78qprMGEAG5FWf4gjTQU6qkDsOTZIB9zmUitfsVMkjy5StdzzFkHSTk+WrZpYegIV1mMJteFB97rVsg3p2/3wCKQUMrKTbdFyvpDchrUjYAZSNJlPpvH9Z6RBqCAAt8kZKwx76VLE4j3l5QnnnX8ytWc33N5BYXwBu3SgxZzueeQLdOd9ZaHZuQc9mBVOC5rtSkTWK5GuHEfwiM0ALY3F2NyE/nrHupkYVHa5+XN24EbC1uLzE9b/vdvA6N8u64XrFwGw9fm5is+Yd8YARn5xa4gQbypbpvvK1ovQLHssXloJPvAx1AfbG6Antcq4uC+V6w3+5ngUHANLpx2VZ3NFnd2uYR+R+Luw0gZgb9ptlCEu53xeqWh0N5CG3ZxFoeH7qyUYJtt5rNazybsNsLl9L30rPyeEYy8BOACjAuUoX9BqbD/TDfkYlwfolj+DIbSH9WHQzQ42uFF+p8JH6jGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1421,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1421,
+     "model": null,
+     "output_tokens": 87,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 87,
+   "output_tokens_details": {
+    "thinking_tokens": 56
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

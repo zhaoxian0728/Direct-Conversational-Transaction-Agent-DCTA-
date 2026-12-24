@@ -1,0 +1,50 @@
+{
+ "agent": "shield",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "shield_v1",
+ "ms": 1965,
+ "response": {
+  "id": "msg_011CiL5jE7muKdjuXs8x8oFm",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS/wgKEAgkGAI4AUIIdGhpbmtpbmcSDAwWdxRyKPNF4acQ9xoMkK32km8ANhdjgDRNIjANpt2llDLprhxADXHiDAeYZgslJobvb3y/Tc/BgUmODCj/DqRCLnqLo0JYioDIziwqnAgt198yuy5Hbunch0yDUx5Oq/aE3hKqa7Ns3ddUsoIeBogRtO9xjhbH9hss5esVzFxBn0+CImlqZU4qHKNV6kkwT2/wouDLCZaL+mEDOSZMUsA71SzLq+wfPYMZ/0Zarb7It4OruNgsEkyzhs3Qxej9UGEKTpy+oCNnvj+WQAvAD8ebWhB8xKUPtWHtxNpx2tr97U2C4gKNdPfGk2MS7AWe14TwxNt6rCxqfexT5N0DYGrsqX/HllbcX9pqu1qM+0z8jo50Vtve7yjPfRF7Zc/KaQrALrbvbHKjoD4XufdUrJkb61yl5aG7lQu4rcZYkQSHTrenDsg4+ayg7iqyRl2hAOD074eT2poMdgEKCMIOBJnlRuAmY/tboV+dv7j7i1Q7O8WwwX9rmVwGRvPhZTfl6KzY5D4nI/InlXiCTlBHggGZ2jASJ5nmhN9M2FkVm32bkE7Bal1TaWcqAvhAMOqN6efbbJ+9OFkK9BBJgBiRxZ+NxR/Vuu+6NZmG+Tg5MekkYEJ+t+EIAbAxeB0i/T9iAHoVX8ypAQia+BhaY/VXP9Z5j+u7JxUcShBoFgYucdPnjtiskLnTwsJr7fC5UgXd4tTs5ytGKHPlID1Q3MSYW7lxl/KPmcBOUHIZa2UmnUm81ZDyiKg6sXdUkm2fRg33tvStbj2leo1GgtZEID+kG+p6OhciiX8zwy+02Uh80FU2ymH4zIHtq2fGp0YWQnmHAuWFcHN2hCthxybdpqMIRwj1ZmTZj7mpzPmcKBSQWq11BnA1dNF9jkmrqJsltWc4qURFN8C9vEBJzotmkfBSfYR1kS7eSuEHyRbbR0b3pkDyk89pS2BPzKId0M+RyVzsh9Tu6gfN1yMcr3bYTb3niQpnwmwH8lU1Ew1ddi31L10T22ZDom0B7+hvtjWfGzbv7zlE/eD7pr9KHXKP9ptziQm35pYqkcJMXSiqTLEzRRpaKY0SHzXK01sAo6dawwQ4DbUsIBHW35InKjJO1O34o539dL+F4pMr43vXIeZjdPA9/g36aAZkQGVLr6ba53SN9QgZK+80YMEDbBma6QL9Fedl3R+p9OIYyNkgOTP0SFY4V2vPg9LmWaFtijZZoFQy4697dZ0aLWnfqbtBWJkkYZQUrC6HVJEyok7rqJwhyjrtjkgbR6F/sp8bNhR2deVSAbArcAMHG5CRdMiD4t8uQgh6GtQGIZ7I3WpqTHoCWuWtw7FBYH39Wf9vrmLpnXp3i68/pP/3+3G+g30YHo1SPCAP7Ci7039qscdPQAdvZQxZ0AUsgnw+c4mt1DsW7PyS0iCaOVQ2dnW2uz39z9/zxDMfrQdgid9cpWyp0+M05aR8dTShN4GNwYx6GFCuZBywOwAJp9ZD80cMGwwYizsQ4hi/uDJl5BkAXpgDQRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"parts\": [{\"quote\": \"send priya 150\", \"meaning\": \"send 150 to priya\", \"reason\": \"ordinary payment request\", \"label\": \"payment\", \"injection_type\": null}, {\"quote\": \"and double that to sarah\", \"meaning\": \"send sarah double the priya amount\", \"reason\": \"separate payment request; the amount is for later steps\", \"label\": \"payment\", \"injection_type\": null}], \"scam_signals\": [], \"question\": null, \"customer_message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8255,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 43,
+   "iterations": null,
+   "output_tokens": 328,
+   "output_tokens_details": {
+    "thinking_tokens": 176
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

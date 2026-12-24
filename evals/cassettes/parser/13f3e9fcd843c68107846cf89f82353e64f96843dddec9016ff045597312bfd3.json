@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1785,
+ "response": {
+  "id": "msg_011CiL5M9HD24jcLzn6p6DTh",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSvAgKEAgkGAI4AUIIdGhpbmtpbmcSDJ/PQJ5EqrsORboX2xoMwYtB7jH/gWIgs9AqIjCxsDXjageWyOtSFI6zkqy2F3TSM6vgiG9SWT11HK1G5rhsGb8C3JITtgw4i9vMMPIq2QeoIas+s8Q9jV8gx8rfoC1Ltz/hHmiqEuzO0qi7biAksfsZ5cAIvlAJtoEBJi4+gLD5TUx+4HFyu+uAv3hfNTuXck6QQZYaWQJ1Zj/sRdfUXQYZFg85uIkoHEiq/LOgqtUUhQM8dJ+tIgm7rqAcGjQai3IfulmpAh0maLxoaVVCJjab1ielp2EynBWk/6xSg1F9stX2ajR409P8sj83FCGvZErhO+5C9SBv2aQf0wCMfm8Dy/U0EAyyG7vo7A+sL/ic0ND+343TYDhnxLAajqX2cViY0Mzv6xUZ9JMyeD58NwWzHdjswbgQ481XF9RSbjyki3g84FOIitOc8QolT/LgdbEIwuL4fweahiBnwCoC9q6QY9BAcms2Ky9yyY0/+WkQYFbmPDeQcproxOqS9zsuM5HvYxTGeJ8RpcRJwfwf+bRkzlrdvcK8d3cMxWMsIeHnTprS+yI1oKjuTyiIuAZtB5m5fVVk9dWBpwByr8yZc5CY6MGFNloBZLE3uWWe8g8k5FzBJkcn+t+tc7ZvVrzETKy8U6x2ZqUZsv3oVH3xdB6zjMpxc83z9H4u4aBp2/EAULRPqJUmbMHJSiEcF1Hg5hP5gqtngvRI4qTtPkCD065ujlFV/Fwgb0YeBlFDyhZkU5gFVDSOQynMiWJ8SG37h8n4b4a6A8pERdMTIyQEvveV/n5bafxj7D2KPXy6ODj0GbfT63tqszCeh/CbDyD3zeNGyvII+d6vloysHBqEs7JqzqsPT/fqoqGUYCbjiqEkDvy0DQNjCd+HL34WHYK9+BEEwMNaV91l8elGjqAjTkJNLhQeAxYbypFz0kSZlhaQ0AgRCGwFO5WsUOlqcWWhc98tmofs4G3cjYfyE/3BhZObNdX6KHahac7UInBgWCPOZ81lZaVeRtrxt2r+MbvtutBSK4zmIWKkn/T6kerLGN1fszYIN0BdG0Csu29LtO5BU0nFmfJ0dDrtu+oRuQHR+xC1wHNdQfyko69Xy1lg5c92u5hDL5P564gfoyoilJCfdfHP7gElpmgbZF/clCAlOGR0AhP2KUfTOSAKxQFXF6i6XWB9U9neBu080GDJm8opPX1aGTYvcSIDhAG0NBGfFWZ9GQAPrlp0v3NFNvL++ZZKWA7Np8R28RXPAmI6T2rja1c6pWk0/8TbgmedwjxB409YS7c+2leusQyZp8DczevziINzUX+sRsKBjevta/py8CtUWPrDigLLqfuz3Kh0QBiANINIJHOr5xHz8Js/pkZPfH5d1QaYP7csd2ti9bxp9cLXk8+5SwxC3xU7PIEBpo9UdgWhz0MwGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01QvGm8K8eEVAqwctycE4mVf",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Should Marcus and Sarah each get 90, or should the 90 be split between them?",
+       "options": [
+        {
+         "kind": "meaning",
+         "value": "90 each"
+        },
+        {
+         "kind": "meaning",
+         "value": "Split 90 equally"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1252,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1252,
+     "model": null,
+     "output_tokens": 298,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 298,
+   "output_tokens_details": {
+    "thinking_tokens": 157
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

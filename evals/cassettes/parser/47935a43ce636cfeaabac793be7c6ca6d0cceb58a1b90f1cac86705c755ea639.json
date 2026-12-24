@@ -1,0 +1,76 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1595,
+ "response": {
+  "id": "msg_011CiL5xWGV7hxULxToaRETn",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSkgcKEAgkGAI4AUIIdGhpbmtpbmcSDNzDZytED5/tARKI4RoMigvzPKw7ePr0Uu2JIjByu5pnyhyqqzGYMg0Jz4NA/gf0pgvaOG0CHJHXvAuWOyys6GBNNcfJ1JJ8mGxFTKIqrwZu6cL2PPvKhPVpWv1kfcxgEqMN2QkVlzVmSHTUwY2RFotxFDTwZnqefp8Pdwnf15pP110P3J/V7DD4/Q1LCBJ44VKKv7jNnS7GruPNNxMfZuiprtcXqDa1w9Qny+XotMyH9o88fJYPp4lOKe3a1LBjc4E1bf3iX+BcrfKzQST74lopafDG5bgS0+BGUP801hzsnC096omXoJocA771CxTErp1AlYQOtU2updCOn0eDMl9Z+4ZlZdoJ7cvXceoYjddWuOQrCT3ogecukHEF1q6nxV5tcszLy3dGp6+kho0ijgQj7Iw8G9WX6AdyARF9b0rk8mr9XYZgCixCrxtmcPKy9d4uoM2wAFbKeVvUM6aHTI3MpKXnojVW/R1oM7vbqsr4nwiY4gAXoD/6vq/ECjgZ3PqyGYJ2AGfjYeabITEfN8Adbfdtm1kH+kN6fxrtU0bvcNUZGmm3Bl6xqJ/U5ybN13CPANuaPMSizxstmzSKZHLPmNQavEJLklJ7HQ6VB/RN9ABebZJ9qHrSIWNBDfweVS53CSWWVRaLHzq+oxX2lbrx0Oq36p0TgipucKUKILntUf51MKMZF3BSRb+sTLvEMtyJ1UxJ5WBdl9RN305zZ5WSUxGf1JA/lcJRslXbXu2KRAaLiraz5kOGJHeWbnsb4gKFu7004wcMiuVoOHI9svlW5XsLzkF4MSYhbDpDbZSmkRGRdeflLqFyYBxoUGZ21VDhzqgiDamZV+oE4ITF00tryQiPDr2VeOupSzh6u56AtQF6KNhL7N7JM+Te6AKPNMamEvEK50KizvJ+oea0DJcpXu5ev+ZEnZw4cXwJZ+UxXvRVl3z8A+zVsTKGIG1E0rm8xe7asgUj3lQaVLGOsWXN8KL9ckO+g5X1A/hv2zz1kHh+EbxEfnqeqAs1kKPgZ8pKVg7flzHEYc4wDrwZwBGdfcZNYFLe25iEZ6Wy+LmXSEs0V19sAGeAedn4GVr+qDtSjqnKxrMxkKLB4pbS2yKh9POEw+6en+HTT/JPmdUFbJh5fHaWeqwJptLeaNpC2oNlOEYjsbhsBwmQH2bp+KCiK9nLSclGOzkxbBXRaxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01QjzngQCapmhAHxuthtQ1ie",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Who should get the eighty dollars? Tell me their name, or I can send it to the number you gave.",
+       "options": []
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1026,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1026,
+     "model": null,
+     "output_tokens": 169,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 169,
+   "output_tokens_details": {
+    "thinking_tokens": 68
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

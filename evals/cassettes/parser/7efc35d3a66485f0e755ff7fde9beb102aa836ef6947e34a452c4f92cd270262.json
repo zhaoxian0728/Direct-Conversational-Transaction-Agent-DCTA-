@@ -1,0 +1,76 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2161,
+ "response": {
+  "id": "msg_011CiL5xLxu5B5svutHFLnd2",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS7QkKEAgkGAI4AUIIdGhpbmtpbmcSDGXPajItt03Eujz+oBoMAIte+mvRqGRmN0GoIjDYHLK2sOEK7bIq4VKL91L0NG0TW1gxmRawuoGn5WugFAz5u5kNUJval2Sjr8zSxuQqigkfU0R9HP7fKPL2ccaNYQT7Vf6Gl3RYntsDxMCjRJKRnBZUJv37bdjiG3dLK8BTnb8LhiSVJRuCSf/LYP5Rx+z7XCtH5HnUzrnygeWCE+0OPHGiyq9I5FrCais/SG3WX6BYE02t+CZ49u1uNSpm82Mw7zGscCLZPEkQBFLFT9fOzNYQCQR/gbNHJCFFa3m/G7ZJQ3v22hUKF3pCRwN4qTst72w5v814YRnWrtUXqionyUN2k4DgyQOwK36NteShs76maAUxt5JodjAPgFHTVqzV/eXMXMamAuy1lgZ5LtBtCF6JlzuM4CNey7bu80hadZ2vJ73QFJeZ/wanDIlTe+uoi5CMYzc7EKI8eBkzaJLYBHlDu5MMKnSi+lEpU+EFfZnTe4rns9pictOVRJwhP/XPBbOKXzr9IFJ04luCm5lPh5PBI/w6DMfLQov/bCZSzxRvOAiB0Wp3Cpk1SZ4gjrEgA7CBlr4BrBCS7xXTyd4d2JcZOl/oNT/n+AEuhvAhC3PXCgnZR7p/nCMHdCSzHAh4puTWdCXLYE7i2xVrVGT54jCzrdzKpR/hnYarZdfEZkS/+Frnci2k/kYWgPX+r7OfyDIrbMEKdym3svEiZcMB4yFnlIxNBwfNLTtntAwfx7kbq/OXZnmJMgbmUOT/lyfz1VgVNmPn5Z63nkc40q8K5JfxQJHL9btFjVIWIxpKKFnrhMBoBJS9ZWnfW5ccpj7ALf7K5bTaSHtvO7EN/XxXAFjbd+cz+sW5FCjMC31iDa6nTVwFVjApCnsN1Hc3h3il73YFvBpvCz3HE/mwyRU+jLanLB6Pb7nfETp9DPzBHirCrh9wMwILEwunQigPts+7f9F/zaF3iBSDLJ6dqhEANh8LDJ57CRuQcQyrvdDcrTik00+Qpzj272EBMVAx1N3Uh/mHfmY4m0s7FG79bOurwr4LTnoCZTJ72ePKgQlKOar2922P4jBxAOeRtzHkXnbi1KZbAfymiuXOw2d6BGXj7+p2TOe8dMKMSjhcf/tkt+L5cAYGBRtnR+VgRn6TlHuwns6KT+aoPyJE2K1pwvG2CKI2BxRJAZJ6bFg+XIDs/+pHVWO2q0e0ymMPETyXF3TYJB303U5AMZCtAKoYYK1wCWNY5pF/g0TGKu2s96c/OhLRANxIAVqsKsarJG+mgqq6pkjKi+hgvHReRb5iXb3afHRFHTW3YWdam008yckluwiaxTWFeWnrI8iXbtk0oSD62+iWjw8cyP0H1zvyAF7woIecyPj9V0/u7ALQSREXTFnj1i7F8ZKWIfgrGgtcMtNM+qYm7QVIcNGSJLk4FJ/UsMx+ZebGuX7uIyLIkiDkO6VMFMsWDKjZLMywcObMaqusg3JJrkWWsVrTXRZYyV1pfzLFZbVQYfPsZCmNnLG3X5Aya/e6cBwwHWYEHz6HfGcJlhwde1cgivTPb40vbh8F7aVMSzzZXtIqCp+Y9Y/nmGMGwaO798ue5n91P8kna9WTMH0czCmbYkeIoJEuQjIErE4InvslwNqCkENjWZhH38L2Z1ArwrxJ+G6IGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01ECEDXzRN5XhrakBfUVgB5W",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Who should get the $80? Tell me their name, or I can send it to the number you gave.",
+       "options": []
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 713,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 713,
+     "model": null,
+     "output_tokens": 278,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 278,
+   "output_tokens_details": {
+    "thinking_tokens": 182
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

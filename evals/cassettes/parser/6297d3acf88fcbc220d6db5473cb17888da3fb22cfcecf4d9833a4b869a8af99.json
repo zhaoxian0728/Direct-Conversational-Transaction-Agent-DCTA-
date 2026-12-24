@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1988,
+ "response": {
+  "id": "msg_011CiL5GchaHAESMAFzxSGB8",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSkwgKEAgkGAI4AUIIdGhpbmtpbmcSDAsxGGdokj2A2lV9BhoMsC/CIV/AQCRyO6jIIjCPtNvJRX0+BNHRQ2KtbMTiu34V2ryXDdUSWDME0+bCansbvDG6ue/zr3Bk6zCcbf4qsAe+B+Pwq/SHbSRmbA5Ds9rLd70XOTBIeEcThygRJ296vdnbI+sRH9S9iNbHi56xCzZuhl69BQCgyvHOJ9i152MvlGP8xHy5UIGZ1oe+JUiuMZzsNAxBGL6ci+62UE+YkUZeLEVwohg6htrkDURsGQLMx9dZQYRxdBrtAwn39rOU0Mtc+kvWxyiQD8rGHsg/y3hH2kSwL2wtWQ4YB4T6ypsiVLyoPRILUAnHkcknlkzBIHdZyvNLEJf7ja0F++TrB8J2HcF0z8H5gpN76Yu7LumqMrY8AFmk85STgyRGYl7lZL0XrmPdcsIXmwN0D2CQq5qgD0kx7sz3m/WtPqMB1zLWjYMfq+Z4owJ3v1FN4PZV594E17zKE2KmwSeAAqBGVAdLjF+tjDgPVZmd7hBa7614tNHJi/7EG6mzPqohCY93xxhfx1Is/+0zQPOnMSI6UYUBybg1yKAm80rpoOaamuW1c3CF1iq/ShADxuUIAfTQed3jlaP+lePxhRYaYbnXL7fXT9pDExcCR7UdqTzH8PTulyxZBhNX5cAOFofQc6JoWURRy8zHinmNdhDQ7B+6FIO4AWGmehzTYsq4lB130JRX6AmwzPHD+UrGbvhGzUHSXFefrnILJ2X1+hfV0Vrkkya2R7QhyyHsAfQsdXgNsTEN1x3SARg3pDMuEmQ4gHXEkWTZBWs+GxhZQbB07WxS/ndIvN2MvqQ1xQsoynk+j4kxMtezWxLSwIxRcbvy+y/Y584d68voTOnIfLGUU1robE5c0LEIIaqEkpNx7B3WIrdlLhbC+1OWYJcTdtgv6okdNeFoDbSXiqhElybuk+2XKMnctBxay5eeRn+a03wqd/s4fOPw5IKJ9bQA5StMNAnkl/ArYRiLNKTd8FIScPEfMfipax6395gZgTpuV3CAXyzp61i5iDLaGeScxnnv41U94ObBn9tQaqnzkDxV0eufJ8aaSLvfzzOT1pOASckos+/OTy1IV9friCjEgJEF+aUHYddF8Pv43RE9hIIIcKLCc4vXYT51dFvD9OY74VOLXBVlifhVHk5tW0ODIXBxPbMjRn/6BE/GC83hDdDLRQDdTUXIYlBKfck5jWrYJtPXrk3CN7VU/qYcne0+FTHG0t8n2pEqQfIAYe+5gH/fqBHVZaKB67fGg2aHNJm1ucqjWdF99Hm1jZcfPe2PKS5RhPd+KxUyGEc1QSazCDQixcVvrkTnBwfT4jLUgvMt1OfdDhI6B7BmCKrXOgFjMcvZfmXaSRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_018NG7cMap7yYZFd14eayoiv",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "I don't see a Ronald Goh saved. Did you mean Raymond Goh?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RAYMOND"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1442,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1442,
+     "model": null,
+     "output_tokens": 260,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 260,
+   "output_tokens_details": {
+    "thinking_tokens": 138
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

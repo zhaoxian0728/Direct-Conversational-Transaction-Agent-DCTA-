@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2139,
+ "response": {
+  "id": "msg_011CiL4xL9AtJ362d232EB1d",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSswkKEAgkGAI4AUIIdGhpbmtpbmcSDBqcTywhlBpDA4R1VBoM4yHgHnJ/UoNVSN5eIjCO8QbIJiSv1BTNDCxKSFgJtEzOf5WhnN4dt0XOKbZeuN8WRAw6+xt0BRzwFiInkTUq0AjCD3QZaCn/MzZax9jkHbw/V6dQtAwnoAAKXCnsGi46xMgM/zZGaJvbfDtrKI2D+xE6Q4g5isae8E5pPQRzrcVHjpXr9tzATrLD3Su19N+RLMB+lblQ54isCLISzlm0FcBv7F6a03VbQbZUmtnjGXW54RUmDbFw9cLrvMuIIMXrX2xZUOTbqU5Hk3msu84xwob+MctX1RVedlgEj3PudUoGXaAMiTBlzrs9sd/ASVa9wXA5JJUdlWgL1lDS8x/CP3B7va6OJEv7Khy/xgThJwOfoZYVfmRlKaqoKSp4EmYGcJxUTnSGC9KzvtW/jXtLmE9m1LzQcQGNEP8cIXxVYltyMU4ifYAGuwBE86m92nqSvElChK2CHZ4zueyC2SVRQo94DCH4GQ61kIdgPPlXO9FZFxCAyfKrp05EwjYHUyqDVMox4+GFoJWR99jc+1caDv7OwRvBD96FPPUoUAHVOHSpvweWNvVZ2H8TcLJeOkCeMuhx17PHNrLdIHAJWrbZvpeHcTSWmxff4hj+wbRd+K9CmPg9Q1OhxfWwhPtGflYjfXo5ZCvkYHZ1j1rmOxuBNNgCNk0NcPohx0KNbqNsJlWAyGwT3MpMOx3s3hvLL3lsrMsLnS2FvauZ1yRfP1Y2T0/AhniB9F4WbXIdel+nCo+rPGENURElURcP364uZhNfl0o3URuOCfnJXAAp9AjG406YDHaHlEeIeSi71+SG73K6im23mYGB3GUBMhFJ0MjYEyIHKwy6l9VgQ6oJBgueJQI9U01rIuFLPOOQR08JttdTmUsBwrF17tsbq8m0d95xvIheWiZPUJqD/j7rpIKUraJRmRWH9+KY51eRMum4sf2r5kB+n5zgWdBack1s9e0/w4PN2ghw03cQZ9rl2vJ5C6VoMERR3L8iXqmY2QIwmbsLKO08w+ACLqikrReOVt7IaUwSUzXOv7xAlEGZjsvFptwZonXCtH2HXoxskWyz7QLy74+FgXEsz8OuwtiwtuZ24xdgicCCaPvX1O1BtW5+gLbx+oKa1gHf6v43VyfmqsX3uZyVO4lU27egkm21+QoNyjfIUsn1BZbkb06a59xu7rxJ2OoNEW3IloN0ofjPmJD0g2Pq6cBoURIiwF/bItZDlVocbLSGbMLefdXZtrHczH7jXXNbd4xR/ztw+tRg/jRh5yEaJBdWvKRgA2SXgV12H/B6R9R/Z/x6BHaQniw7g4YE2l4FsqrLkfRmjSrDXoIh2vGI89VcCfG0DHTWdDkGeh2F0kP4DgdSmGFVvVGN8hyGVGooUPgqhqEd3lc483UvXXEQUJNIC6U7gTCTscVUv+j6QcZCuDogBjsLtNZejgi23ohNTz6TRUJyLhi/t4whOEXjg/3x/P2HSIH6W03m7NAksd+u1D0M4vFL/a3508205Ot6ftUbUTwtH5dlMJcUo+sN65+V+Lw07kTEMVkXI60b1aaAXRPUoTic3LrJvLQYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"Pay mary ann 20 dollars\"], \"payee\": {\"said\": \"mary ann\", \"kind\": \"person\", \"ref\": \"P-MARYANN\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"20 dollars\", \"value\": \"20.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1439,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1439,
+     "model": null,
+     "output_tokens": 397,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 397,
+   "output_tokens_details": {
+    "thinking_tokens": 213
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

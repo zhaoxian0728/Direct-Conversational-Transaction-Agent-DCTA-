@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2870,
+ "response": {
+  "id": "msg_011CiL5XgUTLRPoV2Sp5aTQH",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS0woKEAgkGAI4AUIIdGhpbmtpbmcSDF/tcD9lDkbxfHpozhoMppRlkRVaawQ+sNLVIjD5RSYTbGfKec17+4XhDxNwUsEq8OlYQszX+9ahLIXcS2pZsnjvmhsqYG9WxRKukU4q8AlXJuIqWZwXrubILbV0yeRa21zDlT3p+p+Ae33O+6Wy2WUGJ5X66fH9o1CSxS5ME2sRNMUhgFe7QS6K+QY29KPBmzOMq1fFjGuQmaCWuvydYL90mSFQVpQU33x3fi4CepkKaJf0rP2zsWecD1lPzTv8QjnBHfBbJ51S+MdnsNJ/VDtHQNYNpN/XNgcpm7E2r92ynQcStJbyqc7nL7IYLBHyK9tTD6BRxEJTBa2Pbof8fbqPv9AbgeAa6EiOE0Ej+twO6w3TkMJjRpRQhH8sCiLCcE4418+vhfWwtg9S0BFysuky8nkvshJqvSW2qPVhx47kjujum5L+idSBVvHY9aQf5h57FUxIzx62mRd/6WFCRM/GkSSePig02iM5XYfTTXqF2eM3VIjqwA3+p9xLvS3D2JU7gQFKAs5gvk91x9m5SM4lHBATNl8usbg9QffmxwCGt34A+0sviOxrbpDvmwtAscl7YWjdCZP2OE1+h9TcGomT4Dt9tX6g0bzYgXE+s6xBoxKQiSrvf74JjKdqWnFnSEpvYeM7AXH1WsIzIkTzzrJIG1B+2hycVzYyaF4FvJZzgkOObqV1vHGBL7W3S6OW7Z7bCV5ly2M4biOue/6Fa+EC/9od21oakru+TNt71qlpPV2BAyEqSIDERkOeBogiJXaFc+86aWlJ0sO2pqM5SmYA4brRuXfPMIK/dYguO/g8zPkGoa0HnKOy497LW/IiO7tmEEbRpoXYLqWtpaU2FuDgRSyLBtA9Xi4KKC+U+BrOm2F0sh22QUExjXMlrwp15+0+Dg4lvWaM2FRg70Irqr1/PS4haGkDi6Z1zv6+WbxfVv4DSjzfQJPP78qcx04yy5FlnleE/J5KTDIOyY0JlY7M9auR4L+iyBpiH8WAYf2MNOeD1RhZQwkla9LIQjV/EcANShI19YzZBy5kN9+iYFex+KoMLYPAD2jsL0KfklhJXz0SRPab3JDp5UdyH1vaJhMDC2k31FfCa/PIvRX1mdA7dpAwN3IzD2U5UVayCIMIBnbP4VKEWxTQkoR87wkQDkEnvGgrKX9Dtq0n++wt/x/Bso5mUeizOV7YGH217rZbPhLBiHjgoL3qidxtWXFjopsxBJXwbyHKiRj+OkMZ59yB/9Y3f1dyM0DcD9y52LG5C1fYnZoDVyYvhkuG9Jt8I29f1atYL/QWtGavHRwpzuzJihGbVW+p+2mxCbpd4elqVEc8pxODcAx093Q0QwqX9PGU2XUppSmiOF6KcKNQ7kc7c/d8ZbnfU2pToA5KimDW9HXat89FS1xDoqh1VllzuWA+cLJ2fVzMRNJEfnmM5ZZw9o5D1Rsq2OueLfgYhZBhSb5EuVL8H+bI/s8oZ4eb3DxyeYhI/sTVeeaZ031VtHtdJfDTpx8n3Za5Bir5/QselMS/oNQY44hwZFisXKwfjXCDdETW0H0OxgAmKLxjn07D9FwVPPjVeIMrSMCwBSsogWJcykZw1pOY56nx0vsBYyrETaBxQvYqyi2IRgxT/HyG6yuXCQs9EMDivNDUg1RzRg9SLGBIL28m32AwUyftnK+vHeq36sSI39EPUy787DX+pGOyern0ZZAfgbujAtfRW/rd8Abqm85CZAN8UQl/oiB1HqAMUKOb4X61K72Xmdkp7TOW9hfhHe050a7oTMUjGkIwTlJ9daG0+7/z4PFKGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"180 to the plumber\"], \"payee\": {\"said\": \"the plumber\", \"kind\": \"person\", \"ref\": \"P-KUMAR\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"180\", \"value\": \"180.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 2, \"action\": \"pay\", \"words\": [\"I have 500\", \"the remainder to mum\"], \"payee\": {\"said\": \"mum\", \"kind\": \"person\", \"ref\": \"P-MUM\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"the remainder\", \"value\": \"500.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": [1]}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1229,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1229,
+     "model": null,
+     "output_tokens": 609,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 609,
+   "output_tokens_details": {
+    "thinking_tokens": 284
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

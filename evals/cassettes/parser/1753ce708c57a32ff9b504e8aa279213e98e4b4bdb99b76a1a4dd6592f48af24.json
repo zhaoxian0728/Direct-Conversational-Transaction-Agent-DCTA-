@@ -1,0 +1,81 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 3693,
+ "response": {
+  "id": "msg_011CiL5BKg17ELxzoSq1GQRS",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS8A4KEAgkGAI4AUIIdGhpbmtpbmcSDDtInBTZv9TFdJDAdRoMoPafKwKZw8Q7pW5FIjBkxLCxf4d/FGqbub9CK3EI17mzj8UNLRln5RPJADtVvrIGs84zO4Lz+BhYrtPxv6QqjQ7XyoJzEI1F+5Bb/rHkq6/bOM26VKChiSjtn07++mg9qcgFlnR1tWnhn++/n5cZAGGfwrmS10xmOJbvCP0foBWJ+upvOZmNujRWSjFlP3aI/4z/vYcX+2dzEBTxE+nsJ+ACa58rJhzBXdezP67OdE1j77U3w52REynJ67hUD5YHebR/ah6T4PWvMdux9iAxHUt4J2iPrqYoXFkx9NTUnX7D4cNjmqDWb/V8ox498qqVkAUd7pbZWba8WLr3IZe+WM468kXzFFrt/tyHdfP94+qQAMb22Hk+P1WyxJqRh0sftkkJIo8XZRH/s4ptoHnf3Fg+Dltaz5cx3+oMdy0drCF7/bD1/GnrFILmnUDwnYPFnPwAsPHa3seW2jXtSCNDiWKvF3MVWRajFtwVzTm4Bx4KU41eSR5sAu+0hs6wvVHXr2XlpXO+J3J4GoLcjQdlQFZh32WYMCjYi71d8BVhj2KZYZL0iwX4QgCFmJuCEJBYF3QLg9tOFK6YXbZ+MubpopD8PSgw4dUqls3VaDmrx3bs0sDEnTL70gISOXXLpa/KpqM72VAnq5Zlfbg+c2W8NvGHgRGZpSuy1c6hnbDh7Jm6+J21yP6Wysa1TRvYA6mD1bwjQD3Xw8/ixTo8GFVZBLlFx4rd05cKRJIB6u2mBuscmtjbpw7G0lb84qLQsguSgqHaqqiJ41f17cR4t7pOP8XzHJDBUPer/0ELAQSuFho2LjfDiKJugYlSQyjVHXFl5SJcoYkQZIEfXNfRhTheG1N8WT+5Z2Abtr5vt9JGf7Vlo8EtMYs4xdsHRnV4KwrxGwmBkXsGosUD+aWfwjylewyA5WXxWcr12lzp1SPHq/EwtunytwHONKIP6OwADRGS86BvuWD10XIpI0qV5Qif++FuwIkwrDUrX4rB1scmL9SNrpJ0671SflWPHBqjrqid3mbNpLl18tXQBUMm0MQagS89+Gla3E4noljFL661HuWny+p2XqJMHVxCrVva/q26PswM/vJODr05MJo7EUCtAzYFzo4EVzJRibRIQMVvuyr1g8bdu3jwPwZ8dNGdi1rCDz1BL8e4FUJ8gAN2QztXyxvT4V/+/B/NpAQFzOUYzLg8q09hAbrFdpqhG5M/HF+G92ObHUoymiFNnvxV+E8WbImh/XDKcnUydTRnGvN2stYP67Q0/1y/Ly3BTVfhxjXuzqmxVfwRD3Q2MFkY0MUUyHeed8JWMaaG4nybda1980vpUIgR9ZWffmXeommzx24m9WmL4psVne2zwy31BcBltGip9SY5veVMYQdLzE8iTtFF7pEIimx4JggkMmghcLDAzr9mUSlqVWZPQCMkG1k0fhcIEM/TOFQXQsHYdMzahV8zb1q/+j7IwdSiWpHKdf42/yGoJOM0aVvAoJ8qbA/ymM3hkx6Sa+qtBNkvn6lmRd2HxAoRj6Uc+oFmGs91LCny/tYSJu5Z8d50iJSVUJubiiEOusrhTW6fg4sfTcL80t7DbnXdziVdDhG5EB/cUESZsJIMl+aTDxzdyxnpePqfuMfG52gL90teDOdX+2OjzqD9H9QFK+76ougah6hQz5lVWr/giTfVI1vPvoOWhWVw/LwbFVZAyqgmHfwVy5WWk2EXgu78s1aI+d6YlEcSHU00jVvBQnxJhcp+TZcfINVoq1xI0ZEeHjkgJBU3GpAJQ0yN/wIJiHncgZh7EP0truOR8CJXRpaGGg5XjJHJISevLnop7F9wjwU97/GAd878UJ1YyLWEFBLtDapytj7NjX5sXBvzBpLiuAUybspJyvA5yA5nVny3mx3bRqZBuZYHqSMZq8qZIT12byrrtBdkqF8xAtjphaX+PlYg+ngif2vf+wSOF/g7r3rrYOZwgEG1VYkLGneVav0UILau+yPUNougr25mK65ZxQ8w915ArZHK4xNH/6FG228LQ+SXQX/4UjOq016yav7R+IKKqM8k1jcrr3y3Fd971pPO1Ziz8n/ujMEC+GlUWvXXuHXvK8GsoJTg3XwlmFaVBQOVa7RUfWKfwNoq+m3JiUMtCNaqRGXlIxqWRl3mYChN9KMdUlC1OeHcgyX1dCH+11sOZTvjgzrJBnluy+QSOtllAFCxzUJsp5+tlhSYAmYbpEH05s59+zCjcltaydOlq4+WQA8ANUHAZdT4PRMYxeqyy32Jdrzos5bIHt1fFWH5xocidpdTxbiXwEckt+eZgp97Tb43lVc+vabbjOqU+sY5QtPYqnZ+d+uD8Q9JkfU5IWrClB7+QlNg5LoJA6NRThaMnfaG8ojivm9PAsM0vmSF/ptcd9+ooAM7zlR5bfP5dRczyU+WCUWjQv7ai+x95ucW+gxqu8NW24HaBE3xZiTPvxzevdUre9+5F7q70fKudz4n419TZqcJKR4tuvIx48fXN8/qwRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Daj76SxHm8acirix3CM7Lh",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Is Rachel's brother your saved Raymond Goh? I don't have a brother listed for Rachel.",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-RAYMOND"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1428,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1428,
+     "model": null,
+     "output_tokens": 600,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 600,
+   "output_tokens_details": {
+    "thinking_tokens": 471
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

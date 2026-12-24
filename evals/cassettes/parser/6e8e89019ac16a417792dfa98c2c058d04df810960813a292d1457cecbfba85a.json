@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1693,
+ "response": {
+  "id": "msg_011CiL5fLYsRgBbjYiin2Ggz",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSmgcKEAgkGAI4AUIIdGhpbmtpbmcSDCIpPR6U0jSeSjcWNhoM2tnrqdU4BArzjl6QIjCGGdauhf49LaRS5FVFbp7qDi6OvBY9jMxSL/TqoFFoFjUWBLb974mC2O9s4x5vB44qtwaIdXi3mKCjG1Xgz+V4jrbVDFKFa3+C2HTpxQHDwsaBK9RCqNro9C6aiihV/2Ute3hCrU+piHKZY41+7XMmqtQbJp05Euw17xyWcbKt1viClpd0587grJOXOZuKEV6IBHwQM9lKXtPE6I8Ueo0KWcBDK+KWMuOtgbknWBbL/vgHB4HfLPhTEuLeji3vxEodA2rLNXj4x4u3mqVmgd4e23/c/vLLr0VI94/SojNt4jV4QvpaECKx1nupEdm5tG2MpOCQeTIL+wZgZArphGGwC8YVUAapVXB2hs86MfmeqnPxZ1f/E8+sI05WBr5ehsbfs9CrrlyRVKioZFpUOagZw8ER6ZDsnNVoeEuxkb2Qk/a8K4CX3lUrCEozwGSNYME4r+1pIh6ase1pg6z9RQVYLCvS+kK8pXaNRVvrccaDpRLPu+/EOjBx8SLEZUpF042QwqVESAHZ061omZnTiWJ7/UeHVL7P0B3rwPHcisPxiE/FpAQcKDkVFXmSR53udsSzlZseejupjZM6bDpNUBSf65rMbR+AztCSh/1Kb5GB9nET91o45KDgz7V//MiB2ISJ+jO9hrRZ9nzgA4/+lF9DXRhgiOCyQZ2sdVt2n+dHDfhge2k70Gv9GBoMSNacFFIq8Ph+0lh2UeXOE5obFHeys4Bs2cEWrcpn/yvJDcXRxBgau+QLjicxV05Lk+0K6u4SXhsoNkWTSQeVJqMlDklbRncsMke9HPAaNJdtAMuLKSvQAM1RUYEA/jZ2EpClswXpMwre9HVwEcVl0I5755/ACS2PAQB7dO0cnIH9poMxT+Cz5ittvA3K/97K6CT96XwSuL2sIDGi9aBVKNj550pYmHpaDF9edJZrhfiyTlr5HlyxvYnu3ICkcAfFeJtTTG7OVDkioY9BEnzKFNyUZ1tuluwyDAMR/G6V6D7CDP8tIUKrAN9quYIwZCBOXZQl2EQ5HCXdpR03Sjm8OJSGKvzdUQ42Zu0CadZ/CfbaMHFh/cr3nm9Gb39nJW3FlQwk6zYGl0arskxf2PV5Pse79KpJd4VtpfipJdO6jpFlMGADLjqtoFxzbgwPdxxzsHJEkCxsPX7NvWsQ+L/HGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"pay my landlord 3,100\"], \"payee\": {\"said\": \"my landlord\", \"kind\": \"person\", \"ref\": \"P-LANDLORD\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"3,100\", \"value\": \"3100.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1215,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1215,
+     "model": null,
+     "output_tokens": 273,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 273,
+   "output_tokens_details": {
+    "thinking_tokens": 92
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

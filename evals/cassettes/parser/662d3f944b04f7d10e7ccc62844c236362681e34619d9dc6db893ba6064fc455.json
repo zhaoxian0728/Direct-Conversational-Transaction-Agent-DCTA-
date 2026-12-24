@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 2019,
+ "response": {
+  "id": "msg_011CiL5vgtQUiurjW8kMmysA",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSiQkKEAgkGAI4AUIIdGhpbmtpbmcSDDx5FsJzjzBNb2hH8xoMyMVkyhVUcYSFuqS3IjCgYG78fHWtsr+S5whQ39XBYwouDpP39Y9H/9WLvzBXUioWJSberDmNGLTfoXzFrusqpggxj30Or4SOuU+QmoGqZiPehikzOfoMqWy7jf+PhZ5UJHUtQXoH1idxzFc/zl0a+RNKRUv03V0jD7NZz7T0Vvmf2WyK6SZdIIz+DPfW/Y+9KbU96GTqnwSFL9qrG/KpHJlTGzRvi+jpH3734dUS+88b/pyzqgb5PNR2Ha4TApMLHFI5iVz1d/V2FLYX9a/ox8b2L8QcEPUMNUIngYqL+8BdX5ZALFvVyUlV5Wfa4xxfrkd/B5MNihq5hgO7XTPjmkfNXFmEG0YrUZOTzzuOLffLPN0dixGodlP84OEADnVp+2gxh6eoElcYU/29zMok373q8hfsvp6HJbwHNVc5e9Y1THX3JHgxTNbUMEB3x14koHeDooktff7YaBMna+t96olJTVZXLrXkSosyoUNbEOM4tmPo1BYJfB0hTUOhblGqCBZwdBJlEYDAEugtEP5fi7f9jjFPXE/T82lTK/s8ggnPP9C20WWqYPRRl/BIlnDKoGNhbritv+agtcU4j6SulriO4ijildmT26mBvUg/gxpUkOZnw3CnfC56Gt73rQzv2KMD5qbLSBDoXrXUoIyIlSmCFHqP5ZtjmEGypaPcNbeLmCwZGuV+06LedgVz/6buTrAiTfKAyuN8H0hAThjUcBaWaiajK9eR56dAJTI3Wpp4IRtrv6eWUmopd25qHH+EdR42NbYbnwirXFgLSpXdjfNWB4qprTdkRQlhbpqwyhcEf4rBzBfuhQfpntcCcLqMVu226XTUz3F/n8rYl3KvT+zE7ive3Fbg7a6kKHyj5XlzpHJKq49amGD+1GnKDB66aW5s6alcVUPA530keyHvAMN9y9HVlH5GnYkinrMyJM1uESXjoFHNaPTV77+VwGNXm+dQ95NSVL1OrkE8jyBq2QFJ8cj0/2MH0iQwKWoOKZcYSnubdwHtKfmgiRjPfGRCro4CM+lTwetTiAFunnVuRPtZonJrQMrN/wpCYs0MVrob/x18v486AORveSl5xqCAHDo2Y+2I0gdlSbiZ6sgq8RXG3oE82D0tOgoC5RTWX4rFBxptGTFWRYr7PjdQTW1XAKk1NsWWoWpJZV5+wSOglwmQBlfVaAreAYB4ruiRY1OazdWg4IDVp++HNo1fcTSCgGancAQ6Wr7fVwFeGruHlNlmr8R3bdxvZ3CgTrTEmiH/ZEf+V3cPdA4iMeFbPITFDm3AJBLvOhhLreOmQGBV5ie4VYVHTgE4hrTvwJ1XF9pYasg7411nYF6/M67xedVLbe+FaG9kC3tQ7rJDpEGix/wgkes9UhXaB6+XdP6KL/4idvOMUIvmnmJEWV9mOaRG9T1umidoQN9EJsy/7sbqcdvp86BWyLl01Dw04uRMd6JBJLLumjPYRrR4mVOVytBTxuXuvgRtyySdE20jK4lnydZB/d1siG0YAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01Fui52H4CmHstb4BVkTrbG2",
+    "input": {
+     "questions": [
+      {
+       "payment": 2,
+       "question": "Just to be sure of the amount for SP Group, which did you mean?",
+       "options": [
+        {
+         "kind": "amount",
+         "value": "120.00"
+        },
+        {
+         "kind": "amount",
+         "value": "1.20"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 2276,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 2276,
+     "model": null,
+     "output_tokens": 290,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 290,
+   "output_tokens_details": {
+    "thinking_tokens": 160
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

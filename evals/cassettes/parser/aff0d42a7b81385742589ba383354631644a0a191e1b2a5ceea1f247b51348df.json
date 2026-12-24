@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1770,
+ "response": {
+  "id": "msg_011CiL5N1mnUyVEJgpNTrpDR",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSowgKEAgkGAI4AUIIdGhpbmtpbmcSDA91q3f+FHa+2qo8+BoMeAYLA5+af58lXFQwIjC9q5HDvPpOp9SVMFnymtfZUMCJIHZ7K/oqRrAc47IJmV4tqGohRqTVcxLFGZ1iMOQqwAfg8m9aL3LwpG6f5Ibr5uHU+MOtd9M4SGr2ayFFSVi0dm+eiZ9AOpA3bpRMEfqjSjMbL3kPgi1DwupKiEpyuw1aDeRb6A+L0+GYQa3gUG1kmQbwEQgdRSueIDg1tIXKeiwLrOd7zJ1qBXvI6fXztMHRESSn1S/XBG+y7acxZVaMXxoZtWF3RerHNJgM2s2UZo/zy9pmLGf9KPCav92dE+c53mjHcFOyRiYs4NG89CbeJnt+ixtNoOUR0XNikmhTWH1ASgu28Gp3DE0J1itNP10sRvsSl4Oks+Des3qQjYM3sXYt7Upah0Stp/HGbNKvS76PuXC1o5esAzx3181LP5hHLKJlz/JaEymxsDwLklcWdI2fQqfES0PQ4dlunnDGo5Gx+5l99X9Auo+qnnn33MaHEWJAvZNyfU5/BY3lD/SgoKANtrCYN2o2mEPpVXVDtjy3+PrjWgRPkbMfam4K13pohY5MDDGbgk1yO5QukJjW5uWhUOa/klpsS8NfilgLpR1/GpbntK3zntOA6jbCXf4cZqEfRYQQbcyjvLHuvXp31OwNpAvurYX73VgwqkX+3AOJ1BP9LUq/NoDeyrxTKOE1kP4JFmDZZske631erZOF8/mP3OUhhjQOybhJ6TgvgoTdlICvB4TpKCc/YQ80q0TPWgD/UB/9ZSX7BQmezLv/gr0nJ2m+yec8cc5t2gpkPUCPG4nIcj3MrNuXz+bfmrjsEK8C2+JOzUqfN7bgfOGTDQNTM+LrmcqCrCkyCvbS5FEZC6KpYL3sE31HzjdpBScrnCfgb0RWZqllCy+0fBM3z7upg0HjBH5m9GlafFXpPf416d4I6IbJEzSnTyK13N/6mftWtde2iJaoIo7JoaokLx/mI+A4D0FsO8lEKVGjngqJoj7eSDGmLgy2pKOtnTLed54GC8l5lzco9sfl5F1zkOSKmWPYW1lCVvmHf6buk6zlSGZph0PR4opsz/Qytnd+9n58iTlqVbzIesfFCuR1vUZQglaQ0jJ9fngMzveY5zEG9WNWMqEKabkdc0slnWIt1am6adePhTjY5/GugEodHvcWwABdrmApupJxiyhotkoHaCMt4pdNobA7G5tUfhYHD5h4HjL8I6YNpw1ODhSndrrwjLQvOlnZO7XBPB1Av+hD7bNTqZik8yVUnrpC5EtD4AD7aNXetINfgi0pQsTXhqFjSlcJGfvWdU1M4/cEjNQon9CcnEwbtF3isW0/MhfBKtFKu4x/HToFa8omdGEi8+6Rn71MKfrwXtZY67vSR9sYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01LAimBovuYNFFbEm6uM3dQf",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "You have two Johns saved. Which one should get the $70?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "P-JOHN-TAN"
+        },
+        {
+         "kind": "payee",
+         "value": "P-JOHN-LIM"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1323,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1323,
+     "model": null,
+     "output_tokens": 238,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 238,
+   "output_tokens_details": {
+    "thinking_tokens": 98
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

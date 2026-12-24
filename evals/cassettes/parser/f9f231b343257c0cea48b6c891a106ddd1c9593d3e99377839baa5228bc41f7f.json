@@ -1,0 +1,63 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 5997,
+ "response": {
+  "id": "msg_011CiL5hsxYatFp5uqMPDNAZ",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS5RUKEAgkGAI4AUIIdGhpbmtpbmcSDLh2r6FzdxRnlKYVrxoMAB+LFtRfrgFWRvv0IjBgMns/wpwZ2GuGQ8WNqZsO+gdYJHZJ8zJerL015OddWn/k4V/02hHcEpf5s3zwCowqghUCofyp2a/GdFA0XUOuoWrIBf+D8u1/De9RIHk8UI6pmm12X3NuEQ0Caj0aU1qaarNWCLBalOnnlI3wf4+fbSOgHydr6BXIRYdmRwFPLUTgQUARBzcIy1FRV4D/+sGONIvYuNCKt74FpHRjK8tZlUCY3WV5DkPvdvpsxQJgPsJuGe3i2KG6/hlGcftdwJylrUjtWa6MInOvlOODZ/nwnV1aE1oyarlaCw2sel5NWLGzfLPX67cWiQMjRHbrdE/8HZYO31jZX3r3HnKbwM17ISwebmoRo3NZzPXjyljx7rWQijeArcvrKrBZUS794Iw/ndO9q0xhKvMrV8KaMbP1yjYIIU8kDlwqVLj02E1wfxlqRcSgKRv5jUq2TSquLAlLllCyNs95dC/DQ4/qHU0HiN8uVIHuBf7dpzgRq/n1XNwxkUZZuI05PWwsOm4Hxz4vKLcTQs+I3HVQVTrEaZN8rkeg8L3kda+d95EWD8d/MyRmgOcDTKm7AiuIxCPIEmolHTGmeXS4QUC/sPfSVckVUHZVs0YrW/D+4zIZqJckn5Jndp/whKrREdwjLC8+JFc2e3sMmsKUjaVDh4AhMq0MIH1eg7bomI+l5iKR6WnMOs8XTlGFdhar/MwLIVxvdyLGgSwt4svxJbRVOAIJzNEp97W+Cc/ZBt18r+S3DVLTIGZ/WvRdkmmkAjH/8AnRjwduyDXXaB+9CuR/j9J/pf7k+Mnoy1qigts8TcZC/iloU2O6YKLU7hpnA990LJGAdOgysbnpzsifRedh7SrTVa49X/xXR1S//c9SEF8IgBtQLzdNVcV58dwZLEV+w8fTJR2wE99GYQADhEvr3k0erEZww6mjl5rZCDqc1HtGq8ONqrkkwQOG5KD+L5kDMbAhW/uG2iWb+KUgKLMSinTkUnpcQoGLaKNzu8XbrqeC/KmRc9HvECNf5tueH6c+DJGK9bXh5YHeYUzzVD3g5RtOtUd17Q96ifR1j1HwBomtft9ROpCrpnuj0XIuwlYD9XjNHP6OtnvS5viqIAN8LjxKG4IhKMdFUo1MZKCPnQ3MHgmI0fZyeUV7Zo/PGt7lwHn33jftSmGv13NrJWsUe1xM9m2ijGZ5ttOkjz5ZT0RRB/UM9jkD/zWzd0t/aBhHHZ2JATly+TeBPtOwcnnZ4tIECdrMzwUdyn3HDa7/6FMnvzWiLKQMi3yl0I7TGTiREacQv0kXU1FX/OAok/k+hB+aXEXAntGfvNjETNMymYCcpl6ZSCIigmnT4MJZtM3L3560vbywqPDAkiaROU7pO1CURpt3lK5kfHos0IlSXyEPYWL+I2ApDGdJnArVkSkNYjUG/CE2lMyqnWrzD1p+l+eXbLcsBz++e4LNtJ8pjNcf8o7xQ1r2RbB+YJwJ30goRvxGEdOkb6klBOx/G8fOTb3CEyg8avkNZ3Cci68cuwjbrS8txQ49iSIbU9eKPccQ6AY1NZmaPAOOHhB/dt/kA0LC8JYN5W9Ow81/Wc6H7Ygy4oya42eveLzTY1xaUCBugJy0T7gJZ8REHyw9LAIjskHepBxF/pmhIGqXXoXGXbI5mkbg4wnSkNcrf6zexSMcNFzJ13Gv+i/hEYv5gpFqgxIjvfnmZ8w5ozLzZNYjI+D7cRfw24eW16AVcJu9oiWrtS9OHE1w25JT8GG60fZO5+L3+A5ek6pQ6V+v9k+RpN1nxoyDUNrbmp0LSzjAcP0pL4Dy3EuNmLON1GAcIWl9SztiyaUslhcb/UMprNrMkCGEoPHuOLNT29ucqWKGU4Vp8Lh5Xe7+OszoiAgXei0o/mNccVWWf3rc3mu4foGxFXsCux6v2gBpqQ9FS0U7qAAMmDfnZKBNt1j+ea9a6EojSIdYiqSl3YK6X9niTzRxOBmx5ij84Qmp9p0mKOFCC04Gp2E6WSPUNOe/hVnn1AoxKdpC+f5/IeyWg3COG/nac3WYC7n2gvK90YPeS/dzMMtjGn0xvt7MHnnyB4OkcLPSzrxIPT1BKal6MJTbBYV+U4/O9oN6oMYKbNZM2OVekZmllWTM334yiPwGIALpX/jGtFPyqQo194sCYaHZBgb2nWvgINwnCTLAAmzU0yNIsFb3mhFP0MuMLyBEhqZWJzId1SDGiI1+7tI7NaucRxc6FaYZqE2KzX+rYtPL7bYbKHaDW9Ubesdba1hPDmEW9WUWfekTOUZxc4M4X+A34knuja/ubnTkE4IvUfULBTU84UmP4Nl60ghmZRnmY09MCpLEOzAKaPNvQdqaL88M6aTnrsfy2f2+0eDgbzdBg1a4dQFYALgsiY++w1xlV0z95iBMz/LMNX+DFvSpFebXSZBkIM2cSrZWW8LD6/52os+GAZLucSFHP85q3YhVTZOKIyn/477WURpe2tU/wcLsBZf8d0NyU/UtR0JkNesBIKsHuSd4/zgsXQbvzEpEqHq7exVsUGDZ2DQHiCO9+5iA+pyHVQPkL6y+FPlTBbhJnRFa5yYw+Wvghy20FHtzol3rXJc3EwAMraNKQj8YjjQtX+Iv5CW9qJ3BpxbTf7qRgSkdCEe82PbhcGd+c4WfcGKVXvVfdHfGkSTIPA8EUxsNhH/tHXO6URDkWhSxBg0x4bG/gZclX3W/A2gNehLjghcXO3aDmC79fQ58DcFQ2e8MlDt8mLlNUbz5aQbGmAp7wtmUe2M/pLr/ljvMBf7X94MSqTZDrymaTxP0XUuYNlaPMeMbin6POt7x6XUspw1/Gk5Gid4IPd1SPQ/7IcAmzOp4sifPm8VwEDFqTCtOg4K7CMcDZKEIpzyibw+l66r26ophyTNLZ9I/hCtdriUolK73Akab6U2VF4iN4M6Q1/FYI1XUcT/cRicU1KgAsUbkt9upn9No+t5Sf7QBim5V/7kutivUfGeeDujooBvhscqyrf+hFACryYDgK31Dij/3aM56agdZ6pZ+n5a6XfhLNY1YP9fa6A7Acj2Xf4zNUX0jFs/yweA+zioaXY+A8aFDQ7TwYB1wjwFvUbUvSmep5KssEHWBc4LK65AndfpDptUwtVIenoi0LeF39BUa2CR5t8qwKubZWPpwfqh/qebjTSDg24lSamIcpPCDV17mmzrfhMuo/cVGu7lONjlSFbqzw1FHJ/vflvC1RRcD4Gdq7f4fkXFwLZg0A3fnvNaPO8xbt75gJxfpgiFJtEvl5jzWhyFGEYQopBjmCHjd2OU9bBv1RvKAYLxcyl9dQN/oUXyZxeuPQTSehGMjFfX54aZWQQ7MK51a9fElrrEF7uoCcDbe7GlRvHzLe+a71VxkMEcyKca1L9t4SupMSLfwQIQyIpWz9NbGbOgHdrl1CXKccxrtWRmQyNT/PrcowXCpXbM5VDdoSYYdwQXCG/8wTfItWDnD3AhCY1kaL0s5QNalgy1NAPbUJNwP1+kAPgWM9rt2MY5eDteIQX4c+gnKhBDQ4zppfxQXzW4eyRg6AvBaz5IFvKX+IdmwxczaMaOhGvpZbR2cZ9O1blCemOzuyC1dQ2d8AVMk8fyGRiyEvOTYrra4eV+YK83UDTmA1M8uBt0vzEc0rj/ZEIYYTi12oy1vlpR6t1KQADqqiRgeXBZDCRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"payments\": [{\"n\": 1, \"action\": \"pay\", \"words\": [\"transfer 2k to savings\"], \"payee\": {\"said\": \"savings\", \"kind\": \"own_account\", \"ref\": \"A-SAVE\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"2k\", \"value\": \"2000.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": null, \"ref\": null}, \"reference_said\": null}, {\"n\": 2, \"action\": \"pay\", \"words\": [\"from there pay my landlord 1,200\"], \"payee\": {\"said\": \"my landlord\", \"kind\": \"person\", \"ref\": \"P-LANDLORD\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"1,200\", \"value\": \"1200.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": []}, \"source\": {\"said\": \"from there\", \"ref\": \"A-SAVE\"}, \"reference_said\": null}, {\"n\": 3, \"action\": \"pay\", \"words\": [\"give the rest to mum\"], \"payee\": {\"said\": \"mum\", \"kind\": \"person\", \"ref\": \"P-MUM\"}, \"number_said\": null, \"bank_said\": null, \"amount\": {\"said\": \"the rest\", \"value\": \"2000.00\", \"of_payment\": null, \"times\": \"1\", \"minus\": [2]}, \"source\": {\"said\": \"from there\", \"ref\": \"A-SAVE\"}, \"reference_said\": null}], \"left_out\": [], \"typo_fixes\": [], \"message\": null}",
+    "type": "text"
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1556,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1556,
+     "model": null,
+     "output_tokens": 1355,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 1355,
+   "output_tokens_details": {
+    "thinking_tokens": 862
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1768,
+ "response": {
+  "id": "msg_011CiL5WiVUcy8Li1Y74HyGQ",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSqwgKEAgkGAI4AUIIdGhpbmtpbmcSDGDhHQTpBbXKIkY9OBoMyAnelHqAEnRjNhl9IjAPHZgnbj79f9MxbeVi2dZhkUt2nN01Q4tfXRdU6HqtiI2KQ+Ww7QqV3w4Y5seB/RkqyAeUdvjpGrVkXforash0lU14PG1Tl6E+VYo4JfrfQRhFyKyv1w7NgHp9EmNKvxyJWt3CfqcwWmvz7j7vZX23eyThbfpbxe8Tq0alhaS44it2pQXDNppohFRtxZ4iCU8ST2+ZloZAfmEY6vx+W5PNKtz/6MojrwHzFcTALtaTDYoWDO8LUZBWRDqWJCXyiMgullPUOhBsoWoPcMa4jHEegkdTnRyC4jcryiLQNSMfCOv11Hq0Jw3ofStRhAKuGv0NZHuB6c0QAtM3Au1GOFbFuxhUecbPvvoV5WrT67CZewgzEO7CdkBOesyB8eRmdAEyG6kiIkxS+RVjw+ZN0IJ+cgALCxsNMM6f0sU5p7INLqsdThc7riOU3a2YoaQ7ecowReHhr7SuDnKE5qiPN53TlHjOjE3EW9A991EJz/ZnNGoVSZllyBF/lN7PArdF7qf2mcJMW1LPFFG80uReUncTUl+ir5OVqPdN8/TMRdX4FT3UymtieNzs0j5p2nT4YPd7JAUAcvJaa6eFrV3usZ8+aY6Ug9Nh20G9rOqTxefEDflQgiwTh3F6zTR2/w9OzLG8YVXwIwr5ScGHlfYAXcScTVVKxeIbdUmbzIxvEMb07ixdN3lHkccYWpra0ZHMs3KOouJX5Xwqv71pT5QYbgAK1XeA6zSHqvTNJ6t09ncmllg5xKS4oWTgs+hMvJnw2mBOE4277VyVx2zvsLYqJ67qWgk3fSCvf5AjNrOVw10jDnzQ0/6+WXdlGzCFjA6wUjt/FJQBm2615pGGjca9gywQXaz3o9MImi+Bdq8C5E35l8YN59cMITTey4oAlRwjLjmJrdeSIj4PuspA/8KrB0ao7LoAO+7SlTThgKsi3wYW888Intfe2XkMPz41K3CRbKRugiokto6H0zUJ4xjhFxu+eUXwyWG/Kw3PeMC1GmzLi+RIJGP/8lsHhG0RCBc+2gpqZRs3T5Eg3w13dWcfMZQvpOEbTyQHvujPHpVnEgxCMLS3BEYU2DO4x9Q5Xw7nIF4VBM/1yQ5/Oaow8Ons/Qq4Xg6TftgNSNOeiY5FPo1FtpQsCNwr9S+jwoikVFEgHoX49zIoqB78NB2lyfGDCYA8x66jFe54bu5ibUZCkcMdiM0JMUJUvCecJ/DJPapt8+ez4UBzxXo3AgiS8tGBmwx7HpUqfURiLeCOps2DBYrxyD9BsUV6XKqbBS8AWZUF6tPSegEB6bRa0knbXr5qKzbT6RIjkYGHXarkLU9fzeU6bbcmgwGI6Rpy4isfGVJlrlkwYcQ45niyhgxlaRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01TmSEZC3gndf2jhmEdYcyo7",
+    "input": {
+     "questions": [
+      {
+       "payment": 3,
+       "question": "Do you want the 80 to SP paid now, or not at all?",
+       "options": [
+        {
+         "kind": "meaning",
+         "value": "Pay SP 80 now"
+        },
+        {
+         "kind": "meaning",
+         "value": "Leave out the SP payment"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1889,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1889,
+     "model": null,
+     "output_tokens": 269,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 269,
+   "output_tokens_details": {
+    "thinking_tokens": 127
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}

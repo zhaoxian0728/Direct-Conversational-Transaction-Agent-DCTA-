@@ -1,0 +1,89 @@
+{
+ "agent": "parser",
+ "model": "claude-haiku-5-5",
+ "prompt_version": "parser_v4",
+ "ms": 1554,
+ "response": {
+  "id": "msg_011CiL5RZA1XR94jGsWPPqGt",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQStgcKEAgkGAI4AUIIdGhpbmtpbmcSDJ2rP49rt2Y03ZbVABoMctXti57CUzJLHgGiIjDB8pSEVwFw5KNr2Xouj0gUwTYhCsk7YifYB5JAbdqCqI+6XeD9Yoqs0JJcazdBKIUq0wYo3i9Y551HM54rxMhqrvXPRGHr8s9Q5M1q3vAzSKO+uC5b/cpnF+/FiwFumYMRwlLMXXW53NUUlMXfz4w6b9SJWMZLwn56vOaxFbGEb3Z5mRxR6EkOdoqIAr/wl3CKUCG8f+fAHpTovrzrcPUHvSnlRCO94KYl0qD33zY3pI/8mu3T/vQHw1cPWjJOFVNBuPBgePq982/mRiXfmLQMeGPPkStZROGgdpwX1x4ZJ4t9DIikxB7s2iJYeLa0uN0cR1qUz+6gwPwkjkwSNzWw/23n2Z7SzMB5vHrmmt9cUIGXo690uhldquIRhDIuVH4SO7XgJrBcxdTfbl9FixHmhV01JTwog+vet28Gui4KNrZa4W9M0mnc/k7AebpSRH4O4cX3Vlk6BGuAmvWKRpZjkkWDVYUzzR0L0JW1dfYjKbjDmUxg2eWawi1jDhn1IyocGcyfvOSlOtXnd//3WUW9mFeuz46dhU7pE6FXWP6S8nJh8fk3Oh9HDGWJFWfzG+iaZVVyq2sqAekQU8TgQh1gFAf0x4AwUxqdstZZe836vvw0ZBkXIUmC/TpuXto7PonPGIv7GtKnKAbyuG3/yS49mrCMfJo+4nZdrT7gM8BvmrcF+AKgtmAep6vkdm8v0V+bkle/ucfO6GpsE56Q9LX7AeW0t7J6cBRcgLKDjksHAAiWiDLJ1o/jhPfs/REmIxJMV24xAr8uq/KKfseQsYrcyxahsQAtHnD1jCdySM6XJBT2lj2E+JyZ7ib2ivNCIIhDRst1jUab7qfbg2iIcuzA4rq7kbMJc8rQGKIZWtA4+NwsHRPVGiVVfa0yujINahCJEllb6cczs1k4jWw6/mQgpvJdM2HLsOymGbMXKTHLMeIbn8fzbQp/vHdG+r7XMF++ZZUSwPEYYukuGSAthS21OAmgI4k49J15SI4DS3kBmORWf6SX3UydlGsOdKGG482T+JRC/NohGXXUAt4V4RGfOjnHm4sQ08DQR8i6jQ2D40D+jeswzFNsZJrUuWGHENpFDavXLNvqX5/MA+FmK9bRtkECQuJflI9pxU9OYnCLGSsE/1L8VRLIm33FWb73vJg8lPstL9wgn04TJC2MhGx44IYl7i3SXnAiJU90oF5vXdFZyVahxRgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_018zmJDi6pSHPGtC4LPfG3un",
+    "input": {
+     "questions": [
+      {
+       "payment": 1,
+       "question": "Which bill should get the 110?",
+       "options": [
+        {
+         "kind": "payee",
+         "value": "B-SP"
+        },
+        {
+         "kind": "payee",
+         "value": "B-TOWNCOUNCIL"
+        },
+        {
+         "kind": "payee",
+         "value": "B-SINGTEL"
+        }
+       ]
+      }
+     ]
+    },
+    "name": "ask_customer",
+    "type": "tool_use",
+    "caller": {
+     "type": "direct"
+    },
+    "toolset_name": null
+   }
+  ],
+  "context_management": null,
+  "diagnostics": null,
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 15595,
+   "fallback_credit": null,
+   "inference_geo": "global",
+   "input_tokens": 1510,
+   "iterations": [
+    {
+     "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+     },
+     "cache_creation_input_tokens": 0,
+     "cache_read_input_tokens": 15595,
+     "input_tokens": 1510,
+     "model": null,
+     "output_tokens": 231,
+     "type": "message"
+    }
+   ],
+   "output_tokens": 231,
+   "output_tokens_details": {
+    "thinking_tokens": 78
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  },
+  "input_transformations": null
+ }
+}
