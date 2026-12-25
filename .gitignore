@@ -24,3 +24,6 @@ CLAUDE.local.md
 Thumbs.db
 .vscode/
 .idea/
+
+# Private planning notes, kept only on your own computer
+/notes/

@@ -45,7 +45,7 @@ Read: 03 (Validation Agent), 04.
 Read: 06, 05 (SSE events).
 - `dcta/events.py` + `GET /api/sessions/{id}/events` (SSE). Panel checklist ticks live.
 - Implement every state in 06: draft card, confirmation modal, biometric, step-up, success/frozen/blocked/ignored,
-  presenter drawer additions, audit timeline. Blue branding (docs/06, `docs/mockups/`) and banner. Page refresh restores state.
+  presenter drawer additions, audit timeline. Blue branding (docs/06) and banner. Page refresh restores state.
 **Done when:** demo scripts 1-5 work by hand in the browser; double-click Confirm shows the first result.
 
 ## M5. Speech (1 day; needs a free Deepgram account and key)
@@ -67,7 +67,7 @@ Read: 07 (B), 08.
 - Run all tests, push to GitHub.
 
 ## F0-F5. Payee and biometric flows
-F0-F5 payee and biometric flows: done (mock-ups a1-a8, b1-b8 in `docs/mockups/payee-biometric/`; decisions in docs/10).
+F0-F5 payee and biometric flows: done (decisions in docs/10).
 
 ## Later (not part of the first build)
 - **Live Claude:** buy Console API credits, set `ANTHROPIC_API_KEY`, `DCTA_PARSER=claude`, run `python -m evals.run --live`,

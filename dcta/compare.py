@@ -4,7 +4,7 @@ Plain code, no AI, no list of phrases. It returns the differences; an empty list
 It compares MEANING after code has worked it out (which entry a name points to, the final cents), not wording.
 
 parser: {"payments": [...], "left_out": [...]}   as in parser_v4.md
-blind:  {"payments": [...]}                      as in blind_v5.md
+blind:  {"payments": [...]}                      as in blind_v6.md
 entries / accounts: ref -> [name, other names...];  options: (question, option) -> ref or text shown on the button.
          Option 0 means the customer said none of these.
 settled: {(n, field)}: points the customer TAPPED in the confirm round; the caller has already checked that the

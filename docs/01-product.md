@@ -23,7 +23,7 @@ Biometrics and the payment API may be mocked.
 - 3 switchable demo customers (normal, KYC pending, high risk) in the presenter drawer.
 
 ## Branding
-- Working name **"VoicePay demo"** (final name still open). Primary blue `#2A78D6`, font Inter; see docs/06 and `docs/mockups/`.
+- Working name **"VoicePay demo"** (final name still open). Primary blue `#2A78D6`, font Inter; see docs/06.
 - Banner on every page: "Demo, play money. Not a bank and not affiliated with any bank."
 - No DBS/POSB/digibank or any real bank name, logo or brand colour anywhere.
 

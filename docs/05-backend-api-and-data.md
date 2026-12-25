@@ -87,7 +87,7 @@ dcta/
   compare.py, differences.py    the two answers compared; what to ask about a difference
   name_rule.py, sums.py         when a name may be used without asking; "half of it", "the rest"
   message_check.py, provenance.py, proof.py    text an agent wrote; who said what; proof rules of the validator
-  prompts/              shield_v3.md, parser_v4.md, parser_tools_v4.json, blind_v6.md (older versions stay)
+  prompts/              shield_v3.md, parser_v4.md, parser_tools_v4.json, blind_v6.md
   -- offline mode --
   shield.py             injection screen, drop-and-show (scam phrases too)
   parser.py             RuleParser, parser errors, fallback helpers that the parser agent uses

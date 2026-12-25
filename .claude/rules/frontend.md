@@ -14,11 +14,8 @@ paths:
   in the backend); other currencies "USD 1,234.56"; limits whole ("S$10,000"). Payload amounts stay "106.43".
 - Accessibility (UI P4): text at least 4.5:1 (a test computes it); visible `:focus-visible` ring; the chat is an
   `aria-live="polite"` log; loading areas show skeletons with `aria-busy`, then an empty or error state (Try again).
-- Visual reference: `docs/mockups/*.png` (14 states) and `docs/mockups/payee-biometric/` (payee and biometric
-  flows a1-a8, b1-b8, owner-approved 20 Dec; the rule and decision still win on colour and wording, e.g. button text
-  `#1B5BAE`); the redesign in `docs/ui-proposal/` (mockups 02-05) wins for
-  the shell and layout. Where a mock-up's text differs from a decision
-  (banner wording, freeze message wording), the decision wins.
+- Visual reference: the running app, `docs/06-frontend.md` (every screen and state in words) and the pictures in
+  `docs/readme/`. Mock-up numbers in comments and docs are early designs that are no longer in the repo.
 - Persistent play-money notice: a thin amber strip (UI P1, owner) reading "Demo, play money. Not a bank and not affiliated
   with any bank." No bank names, logos or red brand colour.
 - Logo: `static/logo.svg` (mark + outlined "VoicePay demo" wordmark) in `#logoSlot`, 32 px tall; `logo-on-dark.svg`
