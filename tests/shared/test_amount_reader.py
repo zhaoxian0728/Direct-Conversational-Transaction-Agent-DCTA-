@@ -1,4 +1,4 @@
-"""The number reader reads a whole amount or none (docs/10). Found with "send ashleigh 5.30dollars": it read 5, so the
+"""The number reader reads a whole amount or none. Found with "send ashleigh 5.30dollars": it read 5, so the
 customer was asked if they meant S$5.30 or S$530.00. All offline; the agents are fakes."""
 import pytest
 

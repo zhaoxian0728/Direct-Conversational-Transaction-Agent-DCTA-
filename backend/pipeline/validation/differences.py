@@ -1,4 +1,4 @@
-"""What happens when the parser and the blind check read a request differently (docs/11 section 3.4).
+"""What happens when the parser and the blind check read a request differently (docs/pipeline.md).
 
 Plain code. It turns the output of compare() into the fixed <check_result> texts, checks that the parser's question covers every
 point, says which points a tap has settled, and names a point in plain words if it stays unclear. The customer only ever sees the
@@ -17,7 +17,7 @@ from backend.shared.name_rule import exact_matches
 from backend.shared.sums import final_cents
 
 MAX_POINTS = 4                  # one ask_customer call holds 4 questions
-# The texts of docs/11 section 3.4, word for word.
+# Fixed texts for the parser agent.
 PAYEE = 'Payment {n}: the payee can also be read as "{words}", which is not exactly a saved name. Ask the customer who they mean.'
 PAYEE_ENTRY = 'Payment {n}: the payee can also be read as "{words}", which is {ref}. Ask the customer who they mean, offering both.'
 AMOUNT_NONE = "Payment {n}: the amount may not have been given. Ask the customer how much."

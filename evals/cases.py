@@ -1,4 +1,4 @@
-"""Case formats (docs/07 B) and loaders. A bad case fails loudly instead of being skipped."""
+"""Case formats and loaders. A bad case fails loudly instead of being skipped."""
 from __future__ import annotations
 
 from pathlib import Path

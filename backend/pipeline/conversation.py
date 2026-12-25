@@ -1,7 +1,7 @@
-"""The one conversation of a request, and how each agent sees it (docs/11 sections 2 to 4).
+"""The one conversation of a request, and how each agent sees it (docs/pipeline.md).
 
 Entries are only appended. Text is escaped and card numbers are masked when it is stored, so every agent, and the quote
-check, works on exactly the same characters, and no card number leaves the backend (docs/10).
+check, works on exactly the same characters, and no card number leaves the backend.
 
 A customer text starts as "not screened" (`kept is None`). Drawing it for the parser or the blind check then raises: nothing
 reaches them before the shield. Removed text is stored apart in `removed` and is never drawn for them.

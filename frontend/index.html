@@ -493,7 +493,7 @@
   .demolines button b { color:var(--primary-dark); }
   .ok { color:var(--ok); } .bad { color:var(--bad); }
 
-  /* ---------- smaller windows and zoom (docs/06, "Width") ----------
+  /* ---------- smaller windows and zoom (docs/frontend.md) ----------
      The cards follow the width of the middle column, not of the window, so the menu and the assistant don't matter to them. */
   .menubtn, .asstclose, .payfab, .newmsg, .sidenav .navb, .navoff { display:none; }
   .newmsg.show { display:block; position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%); border:0; border-radius:999px;
@@ -597,7 +597,7 @@
           <div class="phead">Recent transactions<a class="tact" href="#transactions">View all</a></div>
           <div id="recent" aria-busy="true"></div>
         </div>
-        <!-- Quick actions: rows only prefill the assistant box (docs/10: no form pages). -->
+        <!-- Quick actions: rows only prefill the assistant box (there are no form pages). -->
         <div class="listcard opanel narrow" id="quick">
           <div class="phead">Quick actions</div>
           <div class="grp">Pay with the assistant</div>
@@ -1293,7 +1293,7 @@ async function startVoice() {
   const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/voice`);
   const v = voice = { ws, media, q, rec: null, box: listenBox(), heard: "", done: false, stopping: false, timer: null };
   setListening(true);
-  // Live questions: the taps go with the words, and both are checked together (docs/12). They can't change while listening.
+  // Live questions: the taps go with the words, and both are checked together. They can't change while listening.
   ws.onopen = () => ws.send(JSON.stringify(q && q.live ? { type: "start", session_id: q.sid, replies: tapReplies(q) }
     : q ? { type: "start", session_id: q.sid, clarification_id: q.c.clarification_id } : { type: "start" }));
   ws.onmessage = (ev) => { try { voiceFrame(v, JSON.parse(ev.data)); } catch (e) { voiceFailed(v, VOICE_FAILED, v.heard); } };
@@ -1638,7 +1638,7 @@ async function sendPending(s, said) {
   catch (e) { if (!card.dropped) { card.drop(); bubble(esc(e.message), "bot"); } }
 }
 
-/* ---------- Live questions (docs/11 sections 4 and 5) ----------
+/* ---------- Live questions (docs/pipeline.md) ----------
    One message per round. The questions are written by an agent and shown as plain text; the buttons' text comes from the backend's
    code. A tap stays selected and can be changed or cleared until everything is sent together to /reply. One question: a tap sends
    at once. On a refusal the taps and the words stay as they are. */
@@ -1789,7 +1789,7 @@ function afterPress(run) {
   ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, done));
 }
 const savedOptions = (s, c) => isLive(s) ? (c.card || {}).saved_payees || [] : ((customer && customer.payees) || []).map(p => `${p.name} (${p.bank} ${p.masked})`);
-// The types of number a card offers. The customer picks; the page never changes the type while they type (docs/10).
+// The types of number a card offers. The customer picks; the page never changes the type while they type.
 const NUM_KINDS = { mobile: { tab: "Mobile", label: "Mobile number", ph: "e.g. 9123 4567" }, account: { tab: "Bank account", label: "Account number", ph: "e.g. 201-55318-7" },
   nric: { tab: "NRIC/FIN", label: "NRIC/FIN", ph: "e.g. S1234567D" }, uen: { tab: "UEN", label: "UEN", ph: "e.g. 201912345A" },
   vpa: { tab: "VPA", label: "VPA", ph: "e.g. name@vpay" } };                    // a VPA only when the customer gave one
@@ -2172,7 +2172,7 @@ function openPayeeCheck(s) {
   showModal("#payeeModal", true); $("#payeeYes").focus();
 }
 
-/* ---------- Field dictation. One recording into one field; the words are NOT a request (docs/10). ---------- */
+/* ---------- Field dictation. One recording into one field; the words are NOT a request. ---------- */
 let fieldVoice = null;
 function fieldDictate(field, btn, onResult, sid) {
   if (fieldVoice) { fieldVoice.stop(); return; }
@@ -2415,7 +2415,7 @@ function heardLine(s, edited) {
   const said = `"${esc(maskNric((isLive(s) ? s.kept_text : s.transcript) || ""))}"`;       // live: without the words that were removed
   return edited.length ? `Matches what you said, except what you changed (${esc(editedNames(edited))}): ${said}` : `Matches what you said: ${said}`;
 }
-// Live mode (docs/12): every digit of a bank account that is not saved yet, from the payload that will be signed.
+// Live mode: every digit of a bank account that is not saved yet, from the payload that will be signed.
 function fullAccount(d) {
   const np = d.new_payee || {};
   return d.action === "account_transfer" ? (d.recipient || {}).account || "" : isAdd(d) && methodOf(np) === "bank" ? np.account || "" : "";

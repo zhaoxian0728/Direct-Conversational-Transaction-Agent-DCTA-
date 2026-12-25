@@ -1,7 +1,7 @@
 """Mock payment API gateway. It is the only component that moves money, and it trusts no one:
 not the browser, not the agent backend.
 
-Checks, in order (docs/04):
+Checks, in order (docs/security.md):
   1. payload present, JSON, canonical form, amounts as 2-decimal strings -> else MALFORMED
   2. signature present            -> else UNSIGNED
   3. device enrolled              -> else UNKNOWN_DEVICE
@@ -9,18 +9,20 @@ Checks, in order (docs/04):
   5. not expired                  -> else EXPIRED
   6. nonce unused                 -> else REPLAY
   7. payload is exactly a draft set that passed validation -> else NOT_VALIDATED
-  8. risk re-assessed here: blocked -> BLOCKED
-  9. step-up needs a valid approval token for this payload -> STEP_UP_REQUIRED
+  8. a payment to a payee that isn't saved follows that payee's add_payee draft in this same payload -> BAD_PAYEE
+  9. risk re-assessed here: blocked -> BLOCKED
+ 10. step-up needs a valid approval token for this payload -> STEP_UP_REQUIRED
      (when the risk worked out here says so, or the validated payload's own step_up_required flag: the shield's
      findings are visible only through that flag)
- 10. a new payee (add_payee) is well formed, unused and not a saved name -> BAD_PAYEE
-     A payment to a payee that isn't saved yet must follow that payee's add_payee draft in this same payload
- 11. balances still cover the payments -> INSUFFICIENT_FUNDS
+ 11. a new payee (add_payee) is well formed, unused and not a saved name -> BAD_PAYEE
+ 12. a one-time recipient matches its number, and every PayNow number is in the directory -> BAD_RECIPIENT
+     (BAD_PAYEE for a new payee)
+ 13. balances still cover the payments -> INSUFFICIENT_FUNDS
 
 An add_payee draft moves no money (amount "0.00"); the gateway inserts the payee row in the same transaction.
 Risk always steps it up, so a payee is only ever saved with a signature and a one-time code.
 
-Checks 1-2 only look at the request. Checks 3-10 and every ledger write run in **one** SQLite
+Checks 1-2 only look at the request. Checks 3-13 and every ledger write run in **one** SQLite
 `BEGIN IMMEDIATE` transaction (`write_session("gateway")`): risk, balances and the approval token are read
 through that same session, so nothing can change between a check and the write, and two submissions of the
 same payload cannot both pass. Any reject rolls the whole transaction back.
@@ -126,7 +128,7 @@ class MockGateway:
         pc = request["payload_canonical"]
         if not request.get("signature"):
             raise GatewayRejected("UNSIGNED", "missing client signature")
-        with write_session("gateway", self.db_path) as s:     # BEGIN IMMEDIATE: checks 3-10 and the writes
+        with write_session("gateway", self.db_path) as s:     # BEGIN IMMEDIATE: checks 3-13 and the writes
             device = s.get(DeviceRow, request.get("device_id") or "")
             if device is None:
                 raise GatewayRejected("UNKNOWN_DEVICE", f"device {request.get('device_id')!r} is not enrolled")
@@ -248,7 +250,7 @@ class MockGateway:
 
     @staticmethod
     def _check_directory(drafts: list[TransactionDraft], view) -> None:
-        """Every PayNow number this payload pays or saves is in the PayNow directory (docs/10)."""
+        """Every PayNow number this payload pays or saves is in the PayNow directory."""
         saved = {p.payee_id: p.paynow_proxy for p in view.payees}
         for d in drafts:
             np = d.new_payee or {}
@@ -278,7 +280,7 @@ class MockGateway:
 
     @staticmethod
     def _check_funds(s: Session, customer_id: str, drafts: list[TransactionDraft], cents: list[int]) -> None:
-        """Payment by payment, in the order they will be executed (docs/11): money that an earlier own transfer moved into
+        """Payment by payment, in the order they will be executed (docs/pipeline.md): money that an earlier own transfer moved into
         an account may be used by a later payment. The first payment that does not fit rejects the whole payload.
         Deliberately not shared with the validator: the gateway trusts no backend code. Nothing is written here."""
         out: dict[str, int] = defaultdict(int)

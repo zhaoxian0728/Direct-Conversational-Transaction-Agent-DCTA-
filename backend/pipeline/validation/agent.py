@@ -1,4 +1,4 @@
-"""The blind check agent (docs/11 section 3.4). One Haiku call, no tools, one retry. A second, separate reader.
+"""The blind check agent (docs/pipeline.md). One Haiku call, no tools, one retry. A second, separate reader.
 
 It is given the blind drawing of the conversation and nothing else: no draft, no parser answer, no tool or check result, no
 card value. Its answer is only used after the code check here. None means it failed: the request stops, it never passes.

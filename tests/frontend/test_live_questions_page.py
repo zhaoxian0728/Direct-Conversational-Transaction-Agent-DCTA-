@@ -1,5 +1,5 @@
 """The live screens. The session view's new fields, and page-text checks like the other files here. The behaviour in a
-real browser is checked by hand (docs/12)."""
+real browser is checked by hand."""
 import json
 import re
 import shutil

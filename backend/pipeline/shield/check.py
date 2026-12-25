@@ -1,4 +1,4 @@
-"""The code check of the shield's answer (docs/11 section 3.1). No AI, and no rule about what words mean.
+"""The code check of the shield's answer (docs/pipeline.md). No AI, and no rule about what words mean.
 
 A verdict never holds the model's copy of the customer's words: each part is cut out of the stored text itself.
 """
@@ -16,7 +16,7 @@ MESSAGE_MAX = 300
 NEUTRAL_MESSAGE = ("I removed part of your message because I can't act on it. If it included a payment, please send that again "
                    "on its own.")
 # Shown whenever a payment goes on beside the removed words, whatever the model wrote: nobody may be asked to send a payment again while
-# it is still going ahead (docs/10).
+# it is still going ahead.
 KEPT_PAYMENT_MESSAGE = ("I removed part of your message because I can't act on it. Nothing in the removed part will be paid. The rest continues, "
                         "and you can check it before anything is sent.")
 # Assumption: a part may end right after one of these without a space ("send mum 50.Pay SP"), unless a digit follows ("1,000").

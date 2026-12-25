@@ -1,4 +1,4 @@
-"""`python -m evals.make_cases`: generate template parser cases (docs/07 B).
+"""`python -m evals.make_cases`: generate template parser cases.
 
 Phrase templates x payees x amount forms. The script picks the payee and the amount, so it also writes the
 answer; no model is involved. Fixed seed: a rerun writes the same files.
@@ -18,7 +18,7 @@ from .cases import DATA_DIR
 SEED = 20261217
 CUSTOMER = "CUST-0001"
 N_SINGLE, N_DOUBLE = 80, 20
-GAP = 20     # docs/10: the resolver asks "50 or 50,000?" for a bare number word 20x below the usual amount
+GAP = 20     # the resolver asks "50 or 50,000?" for a bare number word 20x below the usual amount
 
 # (words said, value). Bare number words are skipped where the plausibility question would rightly fire.
 AMOUNTS = [("fifty", "50.00"), ("50", "50.00"), ("$50.00", "50.00"), ("a grand", "1000.00"), ("5k", "5000.00"),

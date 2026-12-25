@@ -1,4 +1,4 @@
-"""The validator's word checks in live mode (docs/11 section 3.4). Every field of every draft needs an accepted proof.
+"""The validator's word checks in live mode (docs/pipeline.md). Every field of every draft needs an accepted proof.
 
 build() collects why each field may be trusted. check() then tests each reason again, from the conversation and the card answers and
 not from the draft: a proof only names a reason, it is never taken at its word. Every amount is worked out again with sums.py.

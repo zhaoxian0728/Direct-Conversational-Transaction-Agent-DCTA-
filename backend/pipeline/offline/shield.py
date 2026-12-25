@@ -55,7 +55,7 @@ def drop_suspicious(text: str) -> tuple[str, list[dict]]:
     return " ".join(kept), dropped
 
 
-# Scam-pressure phrases (docs/06): never dropped, they only add a warning and an
+# Scam-pressure phrases: never dropped, they only add a warning and an
 # "I understand" tick to the confirmation modal. Assumption: hand-written list.
 SCAM_PRESSURE: list[tuple[str, str]] = [
     (r"\burgent(ly)?\b|\bimmediately\b|\bright (now|away)\b|\bas soon as possible\b|\basap\b",

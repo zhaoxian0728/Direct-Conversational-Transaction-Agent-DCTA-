@@ -249,7 +249,7 @@ def test_the_client_never_retries_by_itself(monkeypatch):
     seen = {}
     monkeypatch.setattr(anthropic, "Anthropic", lambda **kw: seen.update(kw))
     parser_agent.make_client()
-    assert seen == {"timeout": 20, "max_retries": 0}                         # the agent does the one retry (docs/11)
+    assert seen == {"timeout": 20, "max_retries": 0}                         # the agent does the one retry (docs/pipeline.md)
 
 
 def test_the_second_failed_check_in_a_row_stops(view):

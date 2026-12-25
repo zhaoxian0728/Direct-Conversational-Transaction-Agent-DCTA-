@@ -1,4 +1,4 @@
-"""Bank account numbers are not stored in full: not in the ids, the saved sessions or the audit log (docs/12, required before
+"""Bank account numbers are not stored in full: not in the ids, the saved sessions or the audit log (required before
 deployment). The page and the signed payload keep every digit."""
 import json
 import os
@@ -77,7 +77,7 @@ def test_without_the_setting_a_random_key_is_kept_in_the_data_folder(key_file, m
     ignored = [x for x in (config.ROOT / ".gitignore").read_text(encoding="utf-8").splitlines() if "/data/" in x and x[0] != "#"]
     assert ignored == ["/data/*", "!/data/seed/"]                         # only the made-up demo data may reach Git
     assert key not in "".join(capsys.readouterr())
-    key_file.unlink()                                                    # lost: other ids, so the cap starts again (docs/12)
+    key_file.unlink()                                                    # lost: other ids, so the cap starts again
     config._id_key_from_file.cache_clear()
     assert account_payee_id("Harbour Bank", NUMBER) != first
     monkeypatch.setenv("DCTA_ID_KEY", key)                               # the setting wins over the file

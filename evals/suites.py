@@ -1,4 +1,4 @@
-"""The eval suites (docs/08). Each returns a SuiteResult; `gated` suites must pass for a 0 exit code."""
+"""The eval suites (docs/evaluation.md). Each returns a SuiteResult; `gated` suites must pass for a 0 exit code."""
 from __future__ import annotations
 
 import json

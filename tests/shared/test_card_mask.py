@@ -83,7 +83,7 @@ def test_left_alone(text):
     ("41111111 11111111 50", "41111111 11111111 50"), ("4111111111111111" + "50", "411111111111111150"),
     ("30569309025904 50", "30569309025904 50"), ("4222222222222 50", "4222222222222 50")])       # left alone, as before
 def test_what_cannot_be_told_apart(text, masked):
-    """A known limit (docs/10)."""
+    """A known limit."""
     if masked is None:
         last = next(f"{x}" for x in range(3510, 3520) if luhn_ok(f"408322228255{x}"))
         text, masked = f"50 4083 2222 8255 {last}", f"50 ****{last}"

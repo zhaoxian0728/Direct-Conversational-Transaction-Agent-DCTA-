@@ -78,7 +78,7 @@ START_AGAIN = "Let's start again. Nothing was sent."
 CANCELLED = "Cancelled. Nothing was sent."
 SUPERSEDED = "Replaced by a newer request. Nothing was sent."
 BIO_CANCELLED = "We couldn't verify it's you after 3 tries, so we cancelled this payment. Nothing was sent."
-# Live mode (docs/11, "How a request ends without a payment"): what the customer reads. Code fills in the braces.
+# Live mode (docs/pipeline.md): what the customer reads. Code fills in the braces.
 STOP_TEXT = {
     "shield_failed": "I couldn't check that safely. Nothing was sent. Please try again.",
     "shield_gave_up": "I can't do this safely. Please rephrase, or choose a payee from the list.",
@@ -96,7 +96,7 @@ UNREGISTERED_EXAMPLE = "89990000"                       # for the presenter: a n
 OPEN_STATES = (SessionState.CHECKING, SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
 # The blind check runs beside the parser. The orchestrator and the Anthropic client are synchronous, so a
-# small thread pool gives the parallelism docs/03 asks for.
+# small thread pool runs them at the same time.
 _BLIND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="blind")
 # `wait=False` runs (the browser listens on the SSE stream meanwhile) go here.
 _RUN_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="run")
@@ -171,7 +171,7 @@ class Session(BaseModel):
 
     def confirmation(self) -> list[dict]:
         """The rows of the confirmation screen. Live mode adds the full number the customer gave for a bank account that is not
-        saved, so they can check every digit (docs/12). For the page only: the audit log gets the rows without it."""
+        saved, so they can check every digit. For the page only: the audit log gets the rows without it."""
         rows = confirmation_rows(self.drafts)
         if self.flow is None:
             return rows
@@ -235,7 +235,7 @@ class Orchestrator:
                                    on_decision=self._on_gateway_decision, db_path=self.db_path)
         self._cache: dict[str, Session] = {}
         self.events = EventHub()
-        self._locks: dict[str, threading.RLock] = {}      # per-session lock (docs/05)
+        self._locks: dict[str, threading.RLock] = {}      # per-session lock (docs/api-and-data.md)
         self._locks_guard = threading.Lock()
         self._own: dict[str, frozenset[str]] = {}
         self._superseded: set[str] = set()                 # replaced while a run was in progress
@@ -490,7 +490,7 @@ class Orchestrator:
 
     def reply(self, session_id: str, replies: list[ReplyItem], text: str | None = None, wait: bool = True,
               voice: dict | None = None) -> Session:
-        """All answers of one round of live questions (docs/11, "Answering questions"). ReplyRejected = nothing changed.
+        """All answers of one round of live questions (docs/pipeline.md). ReplyRejected = nothing changed.
         `voice` = the recording's audit data when `text` was spoken (logged as `audio_received`)."""
         with self._lock(session_id):
             s = self._get(session_id, SessionState.NEEDS_CLARIFICATION)
@@ -544,7 +544,7 @@ class Orchestrator:
         self._advance_live(s, self.bank(s.customer_id))
 
     def _advance_live(self, s: Session, bank: BankView) -> None:
-        """After both readers agree (docs/11 section 3.4): new-person card, resolve(), validator, risk, confirmation."""
+        """After both readers agree (docs/pipeline.md): new-person card, resolve(), validator, risk, confirmation."""
         intents, owners = to_intents(s.flow, bank), {}
         s.parse = ParseResult(intents=intents)
         s.validation = s.blind = s.risk = None
@@ -609,7 +609,7 @@ class Orchestrator:
         return self.risk.assess(drafts, bank, **flags)
 
     def _apply_flow_result(self, s: Session, result: FlowResult) -> None:
-        """FlowResult -> session state, with one audit event (docs/11, "How a request ends without a payment")."""
+        """FlowResult -> session state, with one audit event (docs/pipeline.md)."""
         s.drafts, s.payload_canonical, s.validation, s.blind = [], None, None, None
         if result.kind == "ask":
             s.state, s.message = SessionState.NEEDS_CLARIFICATION, "Before I prepare this, I need to check:"
@@ -835,7 +835,7 @@ class Orchestrator:
     def edit_draft(self, session_id: str, draft_index: int, source_account: str | None = None, amount: str | None = None,
                    note: str | None = None, note_given: bool = False, recipient: str | None = None,
                    recipient_bank: str | None = None, name_ok: str | None = None) -> Session:
-        """The customer changed From, Amount or Note in the fixed edit form (docs/10).
+        """The customer changed From, Amount or Note in the fixed edit form.
 
         All or nothing. The new drafts are built on copies and every check runs before the session is touched:
         fixed-code input checks, the full Validation Agent (an edited field is grounded by the edit, the rest by the
@@ -1086,7 +1086,7 @@ class Orchestrator:
         self._record_llm_calls(s, getattr(self.parser, "last_calls", []) or [])
 
     def _record_llm_calls(self, s: Session, calls: list[dict]) -> None:
-        """One `llm_calls` row per Claude call (docs/05), plus the `llm_call` audit event (tamper-evident copy).
+        """One `llm_calls` row per Claude call (docs/api-and-data.md), plus the `llm_call` audit event (tamper-evident copy).
 
         Assumption: a failed stats-row write is audited and ignored; it moves no money and the audit event
         already holds the same numbers.
@@ -1146,7 +1146,7 @@ class Orchestrator:
             return
         self._log(s, "drafts_resolved", {"drafts": [d.model_dump() for d in s.drafts]})
 
-        # Validation Agent: two independent checks, both must pass (docs/03).
+        # Validation Agent: two independent checks, both must pass (docs/pipeline.md).
         self._step(s, "checked", "running")
         s.validation = validate(s.user_words, s.drafts, bank)
         s.blind = self._collect_blind(s, bank)
