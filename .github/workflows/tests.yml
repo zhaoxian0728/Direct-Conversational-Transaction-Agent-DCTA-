@@ -28,9 +28,9 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt pytest-xdist     # xdist: runs the tests on every processor core
       - name: All tests
-        run: python -m pytest -q
+        run: python -m pytest -q -n auto --durations=10 -o faulthandler_timeout=240
       - name: Offline scores
         run: python -m evals.run --no-write
       - name: Agent scores from recorded answers
