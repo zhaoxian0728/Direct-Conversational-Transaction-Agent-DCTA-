@@ -42,17 +42,17 @@ from backend.shared.numbers import extract_amounts, extract_proxies, is_bare_sma
 from backend.shared.paynow import classify, display_proxy, format_problem
 
 # If a bare spoken amount ("fifty") is this many times smaller than what the customer usually
-# sends that payee, ask whether they meant thousands. Open (docs/10): illustrative threshold.
+# sends that payee, ask whether they meant thousands. Assumption: illustrative threshold.
 # "Usually" = median of the payee's last HISTORY_N payments.
 MAGNITUDE_GAP = 20
 KIND_FOR_ACTION = {"payee_transfer": "person", "bill_payment": "biller", "card_payment": "card"}
 ACTION_FOR_KIND = {"person": "payee_transfer", "biller": "bill_payment", "card": "card_payment"}
-# Fixed options for a payee name that isn't saved (owner decision). Picking "Add as new payee" turns that payment
+# Fixed options for a payee name that isn't saved. Picking "Add as new payee" turns that payment
 # into an add_payee draft only; the customer asks again to pay once the payee is saved.
 ADD_PAYEE_OPTION = "Add as new payee"
 PAYNOW_OPTION = "Pay by PayNow"
 NEAR_MAX_OPTIONS = 3
-# F3 (docs/10, 2026-12-20): "Save <Name> for next time?" answers. Fixed text; the page adds the sub-lines.
+# "Save <Name> for next time?" answers. Fixed text; the page adds the sub-lines.
 SAVE_YES_PREFIX = "Yes, save "
 SAVE_NO = "No, just this once"
 SKIP_OPTION = "Drop this payment"          # the answer; the button's own text is written per payment
@@ -119,7 +119,7 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
     """`answers`: click answers by clarification_id. `typed_answers`: ids the customer answered by typing
     (those answers are already in the re-parsed intents). A typed reply to the amount question counts as
     the customer's confirmation, so the 50 vs 50,000 question is not asked again for that intent.
-    `owners` (pipeline v3) is filled in for the caller: draft_id -> the payment number it belongs to."""
+    `owners` is filled in for the caller: draft_id -> the payment number it belongs to."""
     accounts, payees, paynow = bank.accounts, bank.payees, bank.paynow
     drafts: list[TransactionDraft] = []
     questions: list[Clarification] = []
@@ -134,7 +134,7 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
         if answers.get(f"c{i}-other") == SKIP_OPTION:
             continue
 
-        if isinstance(intent, CheckedIntent):          # pipeline v3: the parser check has settled names and amounts
+        if isinstance(intent, CheckedIntent):          # The parser check has settled names and amounts
             made = _checked_payment(i, intents, answers, bank, ask)
             drafts += made
             if owners is not None:
@@ -145,8 +145,8 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
         dest_payee: Payee | None = None
         dest_account: Account | None = None
         proxy: str | None = None
-        one_time: dict | None = None          # F3: pay someone who isn't saved, once
-        pending_add: TransactionDraft | None = None   # F4: add_payee draft that goes before this payment
+        one_time: dict | None = None          # Pay someone who isn't saved, once
+        pending_add: TransactionDraft | None = None   # The add_payee draft that goes before this payment
         action = intent.action
         picked = answers.get(f"c{i}-payee")
         unsaved = (picked is None and not intent.payee_ref and _person_name(intent, action)
@@ -159,7 +159,7 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
         unsaved = unsaved or number_only
         if unsaved:
             step = _unsaved(i, intent, answers, bank, ask)
-            if step and step.get("new"):                # F4: saved on the Save payee card; the payment follows in the same payload
+            if step and step.get("new"):                # Saved on the Save payee card; the payment follows in the same payload
                 pending_add = _add_draft(step["new"], bank, intent.payee_name or "")
                 dest_payee = bank.with_new_payees([pending_add]).payee_by_id(pending_add.payee_id)
                 action = ACTION_FOR_KIND[dest_payee.kind]
@@ -179,7 +179,7 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
             continue
 
         if pending_add is not None:
-            pass                                       # F4: the destination is the payee this payload saves
+            pass                                       # The destination is the payee this payload saves
         elif unsaved:
             pass                                       # settled above, or a question about the number, the bank or saving is open
         elif action == "paynow":
@@ -331,7 +331,7 @@ def _build(action: str, common: dict, bank: BankView, dest_payee: Payee | None =
     return [pending_add, *pay] if pending_add is not None else pay
 
 
-# ---------- pipeline v3: payments the parser check has passed ----------
+# ---------- Payments the parser check has passed ----------
 
 def _checked_payment(i: int, intents: list[ParsedIntent], answers: dict[str, str], bank: BankView, ask) -> list[TransactionDraft]:
     """No name matching, near miss, amount or magnitude question: the parser asked those. Only the cards are left, for a payee
@@ -345,7 +345,7 @@ def _checked_payment(i: int, intents: list[ParsedIntent], answers: dict[str, str
         dest_payee = next((p for p in bank.payees if p.payee_id == intent.payee_ref), None)
         dest_account = next((a for a in bank.accounts if a.account_id == intent.payee_ref), None)
     if dest_payee is None and dest_account is None:
-        if intent.kind == "own_account":                                       # parser_check drops these
+        if intent.kind == "own_account":                                       # parser/check.py drops these
             raise ValueError("an own account without a ref can't be paid")
         if intent.action == "add_payee" or intent.kind in ("bill", "card") and not intent.paynow_proxy:
             new = _checked_new_payee(i, intent, answers, bank, ask, live)
@@ -452,7 +452,7 @@ def _ask_card(i: int, ask, name: str, values: dict, origins: dict, problems: dic
 def _save_card_step(i: int, name: str, values: dict, origins: dict, answers: dict[str, str], bank: BankView, ask,
                     with_payment: bool, alert: str | None = None, problems: dict | None = None,
                     live: dict | None = None) -> dict[str, str] | None:
-    """F4: the Save payee card. Its answer (`c<i>-savecard`, JSON of the visible fields) comes from fixed UI. Everything is
+    """The Save payee card. Its answer (`c<i>-savecard`, JSON of the visible fields) comes from fixed UI. Everything is
     re-checked here with the same functions the gateway uses; a problem asks the card again with the messages.
     Returns the `new_payee` dict, or None after asking."""
     raw = answers.get(f"c{i}-savecard")
@@ -495,8 +495,8 @@ def _prefill(intent: ParsedIntent, name: str) -> tuple[dict, dict]:
 def _new_payee(i: int, intent: ParsedIntent, answers: dict[str, str], bank: BankView, ask, with_payment: bool = False,
                live: dict | None = None) -> dict[str, str] | None:
     """An explicit "add X as a payee" request (no payment). If the request itself gave a valid name and a registered PayNow
-    number or a demo bank + account number, that is the new payee. Anything missing or wrong shows the Save payee card
-    (F4), pre-filled with what was said. A scam-flagged proxy is not refused here: risk blocks it, so the reason is shown."""
+    number or a demo bank + account number, that is the new payee. Anything missing or wrong shows the Save payee card,
+    pre-filled with what was said. A scam-flagged proxy is not refused here: risk blocks it, so the reason is shown."""
     name = clean_name(intent.payee_name)
     values, origins = _prefill(intent, name)
     if f"c{i}-savecard" in answers:
@@ -528,7 +528,7 @@ def _new_payee(i: int, intent: ParsedIntent, answers: dict[str, str], bank: Bank
 
 
 def _unsaved(i: int, intent: ParsedIntent, answers: dict[str, str], bank: BankView, ask, live: dict | None = None) -> dict | None:
-    """A person's name that isn't a saved payee (docs/10, 2026-12-20), or a number without a name. One step at a time:
+    """A person's name that isn't a saved payee (docs/10), or a number without a name. One step at a time:
 
     1. the number card (the customer picks the type first) unless the request already gave a number that can be used. It also comes
        back with a warning to tick when the PayNow name isn't the name the customer gave (`c<i>-nameok` holds the ticked number);
@@ -538,7 +538,7 @@ def _unsaved(i: int, intent: ParsedIntent, answers: dict[str, str], bank: BankVi
     or None after asking. The number, its type and the bank come from fixed UI (`c<i>-number`, `c<i>-kind`, `c<i>-bank`) or from
     the request.
 
-    `live` (pipeline v3, checked payments): the card also offers the full saved list and "Skip this payment", and no near misses.
+    `live` (checked payments): the card also offers the full saved list and "Skip this payment", and no near misses.
     There may be no name. Without a name, or when the name is exactly a saved one, saving is not offered.
     """
     name = clean_name(intent.payee_name)
@@ -601,7 +601,7 @@ def _unsaved(i: int, intent: ParsedIntent, answers: dict[str, str], bank: BankVi
         # Offline, a saved name with a new number is shown under the number's own registered name, as before.
         rec = {"name": "" if known and live is None else name, "registered": registered}
         return {"pay": {**rec, "proxy": value} if registered else {**rec, "bank": bank_name, "account": value}}
-    # "Yes": the Save payee card (F4), pre-filled with the number just given; the payment follows in the same payload
+    # "Yes": the Save payee card, pre-filled with the number just given; the payment follows in the same payload
     values: dict = ({"name": name, "method": "paynow", "proxy": value, "proxy_kind": classify(value) or "mobile"} if registered
                     else {"name": name, "method": "bank", "bank": bank_name, "account": value})
     origins = {k: ("typed" if k in ("proxy", "account") and typed is not None else "said") for k in values}

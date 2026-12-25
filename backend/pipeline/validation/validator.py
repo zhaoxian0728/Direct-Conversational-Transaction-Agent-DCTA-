@@ -51,7 +51,7 @@ def payee_names(d: TransactionDraft, bank: BankView) -> list[str]:
         return [d.payee_id.removeprefix("PN-")]
     if d.one_time and d.payee_display == d.payee_account_masked:       # no name was given: the account number says who it is
         return [account_digits((d.recipient or {}).get("account"))]
-    if d.one_time:                       # F3: not a saved payee; the customer's name for them
+    if d.one_time:                       # Not a saved payee; the customer's name for them
         return [d.payee_display]
     if d.action == "own_transfer":
         a = bank.account_by_id(d.payee_id)
@@ -74,7 +74,7 @@ def _name_spans(segment: str, d: TransactionDraft, bank: BankView) -> list[tuple
 
 
 def _pairing(user_words: list[str], drafts: list[TransactionDraft], bank: BankView) -> list[tuple[bool, str]]:
-    # add_payee moves no money: no amount to pair. An amount typed in the edit form (F2) is not in the words.
+    # add_payee moves no money: no amount to pair. An amount typed in the edit form is not in the words.
     drafts = [d for d in drafts if d.action != "add_payee" and "amount" not in d.edited]
     return _pair_payments(user_words, drafts, bank)
 
@@ -125,7 +125,7 @@ def _check_new_payee(d: TransactionDraft, text: str, low: str, bank: BankView, a
 
 
 def _check_one_time(d: TransactionDraft, tag: str, text: str, low: str, add) -> None:
-    """F3: a payment to someone who isn't a saved payee (PayNow number or bank account typed or said by the customer).
+    """A payment to someone who isn't a saved payee (PayNow number or bank account typed or said by the customer).
     The name, the number and (for an account) the bank must all come from the customer's words; a value changed in the
     edit form (`recipient` in `d.edited`) is grounded by the edit instead."""
     rec = d.recipient or {}
@@ -243,7 +243,7 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
     KYC, action, rail, currency, format and balance are checked the same way in both modes."""
     if proof_checks is not None:
         user_words = []
-    real_bank, bank = bank, bank.with_new_payees(drafts)         # F4: a payment may be to a payee this payload saves
+    real_bank, bank = bank, bank.with_new_payees(drafts)         # A payment may be to a payee this payload saves
     text = "\n".join(user_words)
     low = " " + re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", " ", text.lower())) + " "
     stated = Counter(round(v, 2) for v, _ in extract_amounts(text))
@@ -272,7 +272,7 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
             earlier = any(x.action == "add_payee" and x.payee_id == d.payee_id for x in drafts[:drafts.index(d)])
             add("pay_to_new_payee_has_add", earlier, f"{tag}: the payee is saved by an earlier step in this payload" if earlier
                 else f"Payment to {d.payee_display} comes before (or without) the step that saves them.")
-        # F2: a field in `d.edited` was typed by the customer in the fixed edit form (set only by editing.apply_edit,
+        # A field in `d.edited` was typed by the customer in the fixed edit form (set only by editing.apply_edit,
         # never by the parser), so that field is grounded by the edit. Every other field keeps its grounding in the words.
         amount_edited = "amount" in d.edited
         n = stated[round(d.amount, 2)] > 0
@@ -285,7 +285,7 @@ def validate(user_words: list[str], drafts: list[TransactionDraft], bank: BankVi
 
         if d.action == "paynow":
             proxy = d.payee_id.removeprefix("PN-")
-            if "recipient" in d.edited and d.one_time:     # F3: the number was typed in the edit form
+            if "recipient" in d.edited and d.one_time:     # The number was typed in the edit form
                 ok = proxy in bank.paynow and (d.recipient or {}).get("proxy") == proxy
                 add("payee_grounded", ok, f"{tag}: PayNow number typed by you in the edit form (source: edit)" if ok
                     else f"PayNow number in draft ({d.payee_account_masked}) isn't a registered PayNow number.", "edit")

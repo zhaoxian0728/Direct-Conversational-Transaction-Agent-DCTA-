@@ -30,7 +30,7 @@ class BankView:
     default_source: str
     balances_cents: dict[str, int] = field(default_factory=dict)
     history: dict[str, list[int]] = field(default_factory=dict)   # payee_id -> last HISTORY_N amounts (cents), newest first
-    billers: dict[str, dict] = field(default_factory=dict)        # F4: biller directory, id -> its row as a dict
+    billers: dict[str, dict] = field(default_factory=dict)        # Biller directory, id -> its row as a dict
 
     @property
     def customer_id(self) -> str:
@@ -49,7 +49,7 @@ class BankView:
         raise KeyError(payee_id)
 
     def with_new_payees(self, drafts) -> "BankView":
-        """F4: a copy that also lists the payees this payload's add_payee drafts would save, so a payment to one of them
+        """A copy that also lists the payees this payload's add_payee drafts would save, so a payment to one of them
         resolves like a saved payee. In memory only; the gateway never uses it for its 'is this name taken' check."""
         known = {p.payee_id for p in self.payees}
         extra = []
@@ -69,7 +69,7 @@ class BankView:
     def typical_cents(self, payee_id: str) -> int:
         """Median of the payee's recent payments; the seeded usual amount if there is no history.
 
-        Open (docs/10): median_low of the last HISTORY_N payments (an actual amount, robust to one outlier).
+        Assumption: median_low of the last HISTORY_N payments (an actual amount, robust to one outlier).
         """
         recent = self.history.get(payee_id)
         if recent:

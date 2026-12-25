@@ -1,4 +1,4 @@
-# Name matching cases (DRAFT, for review). None of these payee names appear in the prompt.
+# Name matching cases. None of these payee names appear in the prompt.
 # expect: use = drafted with no question; ask = must offer every ref listed (offering another as well is allowed);
 #         new = no fair match, so ref is null and the new-person card opens.
 # For "someone new who resembles a saved name", tapping "No, someone else" must keep the payment and open the card.

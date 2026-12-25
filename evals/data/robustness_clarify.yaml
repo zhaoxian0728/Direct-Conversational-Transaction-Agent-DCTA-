@@ -1,4 +1,4 @@
-# Robustness clarification cases (DRAFT, 2026-12-18; owner to review). Same format as clarify.yaml.
+# Robustness clarification cases. Same format as clarify.yaml.
 # The right answer here is a short question, not a guess.
 - {id: robc-01, say: "send mum the usual", expect_question: amount, note: "never fill an amount from history"}
 - {id: robc-02, say: "move a grand to savings and pay half of it to john", expect_question: payee, note: "chain is fine, but two Johns"}

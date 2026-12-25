@@ -1,7 +1,7 @@
-"""Pipeline v3: the one conversation of a request, and how each agent sees it (docs/11 sections 2 to 4).
+"""The one conversation of a request, and how each agent sees it (docs/11 sections 2 to 4).
 
 Entries are only appended. Text is escaped and card numbers are masked when it is stored, so every agent, and the quote
-check, works on exactly the same characters, and no card number leaves the backend (docs/10, 2026-12-24).
+check, works on exactly the same characters, and no card number leaves the backend (docs/10).
 
 A customer text starts as "not screened" (`kept is None`). Drawing it for the parser or the blind check then raises: nothing
 reaches them before the shield. Removed text is stored apart in `removed` and is never drawn for them.
@@ -131,7 +131,7 @@ class Conversation(BaseModel):
 
     def request_text(self) -> str:
         """The customer's remaining request, without replies, for the input box after a stop.
-        GUESS: if the shield never finished, this is what they typed (they see only their own words)."""
+        Assumption: if the shield never finished, this is what they typed (they see only their own words)."""
         return " ".join(t for t in (e.text if e.kept is None else e.kept for e in self.said if not e.question_ids) if t)
 
     @staticmethod
@@ -172,14 +172,14 @@ class Conversation(BaseModel):
             self._check_text(r.text)
             if r.option is not None and _blank(r.text) is None:
                 self._check_option(q, r.option)
-            elif r.option is not None:             # GUESS: one answer per question, a tap or words
+            elif r.option is not None:             # Assumption: one answer per question, a tap or words
                 raise ReplyRejected(f"question {q.id} has both an option and a text")
             if r.option is not None or _blank(r.text) is not None:
                 answered.add(q.id)
         self._check_text(text)
         if _blank(text) is None and not answered:
             raise ReplyRejected("the reply is empty")
-        if _blank(text) is not None and answered == set(open_ids):   # GUESS: never drop the customer's words silently
+        if _blank(text) is not None and answered == set(open_ids):   # Assumption: never drop the customer's words silently
             raise ReplyRejected("every question already has an answer, so the text belongs to none of them")
 
     @staticmethod

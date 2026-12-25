@@ -1,4 +1,4 @@
-"""Pipeline v3: may this text, written by an agent, be shown to the customer?
+"""May this text, written by an agent, be shown to the customer?
 
 An output safety filter, not a meaning rule: it never decides what the customer meant. It looks for four things: too long, a
 link, a request for a secret, and digits that code did not allow. The page still shows the text as plain text only.

@@ -1,4 +1,4 @@
-"""Pipeline v3: what happens when the parser and the blind check read a request differently (docs/11 section 3.4).
+"""What happens when the parser and the blind check read a request differently (docs/11 section 3.4).
 
 Plain code. It turns the output of compare() into the fixed <check_result> texts, checks that the parser's question covers every
 point, says which points a tap has settled, and names a point in plain words if it stays unclear. The customer only ever sees the
@@ -65,7 +65,7 @@ class _Readings:
             both = [self._entry(entry), *([self._entry(ref)] if ref else [("number", number)] if number else [])]
             return PAYEE_ENTRY.format(n=n, words=said or " / ".join(b["words"]), ref=entry), both
         numbers_differ = _num(number) != _blind_number(b)
-        if ref in self.payees and numbers_differ:           # GUESS: only one reader heard a number beside the saved name
+        if ref in self.payees and numbers_differ:           # Assumption: only one reader heard a number beside the saved name
             return NUMBER_ASK.format(n=n), [("payee", ref), ("number", other or number)]
         words = other if numbers_differ and other else said
         if not words or not _same_bank(p["bank_said"], b["bank_said"]) or exact_matches(words, self.everyone):
@@ -84,7 +84,7 @@ class _Readings:
     def source(self, p: dict, b: dict) -> tuple[str, list[tuple[str, str]]]:
         ours = p["source"]["ref"] or _default_source(p["payee"]["ref"], self.accounts, self.bank.default_source)
         theirs = _source(b, self.theirs, self.everyone, self.accounts, self.options, self.bank.default_source)
-        if ours is None or theirs is None:                  # GUESS: the words name none of their accounts, as in parser check 10
+        if ours is None or theirs is None:                  # Assumption: the words name none of their accounts, as in parser check 10
             return ACCOUNT_ASK.format(n=p["n"]), []
         return SOURCE.format(n=p["n"], a=ours, b=theirs), [("account", ours), ("account", theirs)]
 
@@ -135,7 +135,7 @@ def _offers(q: AskQuestion, point: Unclear) -> bool:
 
 
 def not_asked(ask: AskCustomer, points: list[Unclear]) -> str | None:
-    """The first point these questions do not cover, else None. GUESS: another payment may carry any number that is not itself
+    """The first point these questions do not cover, else None. Assumption: another payment may carry any number that is not itself
     being asked about, because the tool does not say how to number it."""
     named = {p.n for p in points if p.n is not None}
     for p in points:

@@ -1,4 +1,4 @@
-"""Pipeline v3: the shield agent (docs/11 section 3.1). One Haiku call, no tools, one retry. It only labels; code decides.
+"""The shield agent (docs/11 section 3.1). One Haiku call, no tools, one retry. It only labels; code decides.
 
 Uses `messages.create` with `output_config.format` (platform docs, "Using a raw JSON schema"), not `parse`: a badly formed answer then
 still has its usage logged. Haiku 5.5 may answer an enum in other capitals; that fails the form and is retried.

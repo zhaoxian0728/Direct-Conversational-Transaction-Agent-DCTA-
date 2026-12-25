@@ -1,4 +1,4 @@
-# Validation cases (DRAFT, for review). None of these sentences appear in the prompts.
+# Validation cases. None of these sentences appear in the prompts.
 # blind:  what a correct blind check returns (scored on the live model).
 # parser: what the parser returned. "same" = a correct parser. issues: what compare must report (runs offline).
 # live: false = only a test of compare, not run on the live model, for one of these reasons:

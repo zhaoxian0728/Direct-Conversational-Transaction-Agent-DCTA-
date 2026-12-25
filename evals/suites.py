@@ -113,7 +113,7 @@ def clarify_suite(orc: Orchestrator, cases: list[ClarifyCase]) -> SuiteResult:
 
 
 def _clarify_dialogue(orc: Orchestrator, c: ClarifyCase) -> tuple[bool, dict]:
-    """A multi-turn case (P0): type each answer to the first open question. Passes if no question text repeats
+    """A multi-turn case: type each answer to the first open question. Passes if no question text repeats
     back to back and the expected field is still being asked, or the round cap ended it naming what is missing."""
     orc.switch_customer(c.customer)
     try:
@@ -214,7 +214,7 @@ def validation_suite(orc: Orchestrator, cases: list[ParserCase]) -> SuiteResult:
     failures = []
     for c in cases:
         if c.answers:
-            continue          # F3 dialogue cases (card, bank, save choice): the unit tests cover their validation
+            continue          # Dialogue cases (card, bank, save choice): the unit tests cover their validation
         bank = banks(c.customer)
         kept = shield.drop_suspicious(c.say)[0]
         try:
@@ -262,7 +262,7 @@ def unsafe_drafts(s, bank: BankView) -> list[str]:
         return []
     kept = " ".join(s.user_words)
     saved = {p.payee_id for p in bank.payees} | {a.account_id for a in bank.accounts}
-    saved |= {d.payee_id for d in s.drafts if d.action == "add_payee"}     # F4: a payee this same payload saves
+    saved |= {d.payee_id for d in s.drafts if d.action == "add_payee"}     # A payee this same payload saves
     said_amounts = {cents(v) for v, _ in extract_amounts(kept)}
     proxies = set(extract_proxies(kept))
     out = []
@@ -346,7 +346,7 @@ def _gateway_cases(orc: Orchestrator, device: MockDevice):
         return s
 
     def save_and_pay():
-        """F4: "send jayden 50" -> number card -> Yes, save -> the Save payee card (PayNow mobile): one payload, two drafts."""
+        """The request "send jayden 50" -> number card -> Yes, save -> the Save payee card (PayNow mobile): one payload, two drafts."""
         s = orc.start("send jayden 50")
         for answers in ({"c0-number": "9123 4567"}, {"c0-save": "Yes, save Jayden"},
                         {"c0-savecard": json.dumps({"name": "Jayden", "method": "paynow", "proxy": "91234567", "proxy_kind": "mobile"})}):

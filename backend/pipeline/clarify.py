@@ -1,4 +1,4 @@
-"""Clarification wording and the "Payment in progress" rows (UI proposal P0).
+"""Clarification wording and the "Payment in progress" rows.
 
 Pure functions over the resolver's questions and the parsed intents: no database, no LLM. The orchestrator
 calls them and stores the results on the session. Question ids and options are never changed here, so click
@@ -21,7 +21,7 @@ STRIP_FIELD = {"payee": "to", "new_payee": "to", "pay_number": "to", "save_choic
 
 
 def is_card_step(c: Clarification) -> bool:
-    """F3: questions of the unsaved-payee steps (number card, bank for that number, save choice). They are fixed UI
+    """Questions of the unsaved-payee steps (number card, bank for that number, save choice). They are fixed UI
     steps with their own round cap (`config.MAX_CARD_ROUNDS`), so they don't use up the ambiguity questions."""
     return c.field in ("pay_number", "save_choice", "save_card") or c.clarification_id.endswith("-bank")
 

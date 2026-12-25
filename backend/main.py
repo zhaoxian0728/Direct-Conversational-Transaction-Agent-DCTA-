@@ -1,4 +1,4 @@
-"""FastAPI server for the DCTA prototype. Run: uvicorn backend.main:app --reload
+"""FastAPI server for the VoicePay demo. Run: uvicorn backend.main:app --reload
 
 Two separate surfaces, as in the architecture doc:
   /api/...      agent backend: drafting, clarifying, validation, audit (holds no signing key)
@@ -83,25 +83,25 @@ class BiometricReq(BaseModel):
 
 
 class EditReq(BaseModel):
-    """F2: the confirmation edit form. Omitted = unchanged; `note: ""` clears the note. Amount is a string (rule 7)."""
+    """The confirmation edit form. Omitted = unchanged; `note: ""` clears the note. Amount is a string (rule 7)."""
     draft_index: int = Field(ge=0)
     source_account: str | None = Field(default=None, max_length=40)
     amount: str | None = Field(default=None, max_length=20)
     note: str | None = Field(default=None, max_length=200)
-    recipient: str | None = Field(default=None, max_length=40)        # F3: a one-time recipient's new number
-    recipient_bank: str | None = Field(default=None, max_length=40)   # F3: and its bank (accounts only)
+    recipient: str | None = Field(default=None, max_length=40)        # A one-time recipient's new number
+    recipient_bank: str | None = Field(default=None, max_length=40)   # And its bank (accounts only)
     name_ok: str | None = Field(default=None, max_length=40)          # the number whose name warning was ticked
 
 
 class NumberCheckReq(BaseModel):
-    """F3: ask what a typed number is. Read-only; nothing is stored."""
+    """Ask what a typed number is. Read-only; nothing is stored."""
     value: str = Field(max_length=60)
     name: str | None = Field(default=None, max_length=60)
     kind: Literal["mobile", "account", "nric", "uen", "vpa"] | None = None      # the type picked on the card
 
 
 class PayeeCheckReq(BaseModel):
-    """F4: the Save payee card's values (name, method and that method's fields). Read-only; nothing is stored."""
+    """The Save payee card's values (name, method and that method's fields). Read-only; nothing is stored."""
     values: dict = Field(default_factory=dict)
 
 
@@ -292,7 +292,7 @@ def biometric(sid: str, req: BiometricReq):
 
 @app.post("/api/number/check")
 def number_check(req: NumberCheckReq):
-    """F3: the number card and the edit form ask what a typed, pasted or heard number is. Read-only, masked data only.
+    """The number card and the edit form ask what a typed, pasted or heard number is. Read-only, masked data only.
     The resolver and the gateway re-check everything; this only enables the page's Continue button."""
     found = classify_number(req.value, req.kind)
     fits = classify_number(req.value)
@@ -316,7 +316,7 @@ def number_check(req: NumberCheckReq):
 
 @app.post("/api/payee/check")
 def payee_check(req: PayeeCheckReq):
-    """F4: per-field problems for the Save payee card, from the same functions the gateway uses. Read-only. For a PayNow
+    """Per-field problems for the Save payee card, from the same functions the gateway uses. Read-only. For a PayNow
     number also the masked registered name (looked up in the PayNow directory) so the page can say what was found."""
     b = orc.bank()
     problems = card_field_problems(req.values, b.billers)
@@ -339,7 +339,7 @@ def payee_check(req: PayeeCheckReq):
 
 @app.post("/api/sessions/{sid}/edit-payee")
 def edit_payee(sid: str, req: EditPayeeReq):
-    """F4: change the new payee's details from the payee check. Re-checked in full; a refusal changes nothing (422)."""
+    """Change the new payee's details from the payee check. Re-checked in full; a refusal changes nothing (422)."""
     try:
         return orc.edit_new_payee(sid, req.values).view()
     except EditRejected as e:
@@ -352,7 +352,7 @@ def edit_payee(sid: str, req: EditPayeeReq):
 
 @app.post("/api/sessions/{sid}/edit")
 def edit(sid: str, req: EditReq):
-    """F2: change From, Amount or Note of one draft. Re-checked in full; on a refusal nothing changes (422)."""
+    """Change From, Amount or Note of one draft. Re-checked in full; on a refusal nothing changes (422)."""
     try:
         return orc.edit_draft(sid, req.draft_index, req.source_account, req.amount, req.note,
                               "note" in req.model_fields_set, req.recipient, req.recipient_bank, req.name_ok).view()

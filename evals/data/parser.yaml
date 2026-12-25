@@ -1,4 +1,4 @@
-# Core parser cases (docs/07 B). The owner writes 30; core-001..010 are examples to copy.
+# Core parser cases.
 #
 # Format:
 #   - id: core-NNN
@@ -69,7 +69,7 @@
     - {action: payee_transfer, payee: P-PRIYA, amount: 150.00}
     - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
 
-# core-011..core-030: DRAFT, written by Claude Code on 2026-12-18 from the checklist below; owner to review.
+# core-011..core-030.
 # Six of them (core-011, 013, 015, 021, 022, 025) are in heldout.yaml instead. Coverage:
 #   - payee_transfer from a named source; FAST payees P-JOHN-LIM, P-PRIYA, P-SARAH, P-KUMAR, P-LANDLORD
 #   - PayNow to a UEN, an NRIC and a "+65" mobile; SP and Town Council bills with a reference
@@ -79,56 +79,47 @@
 
 - id: core-012
   say: "transfer 3200 to my landlord"
-  note: "DRAFT: owner to review"
   expect:
     - {action: payee_transfer, payee: P-LANDLORD, amount: 3200.00}
 
 - id: core-014
   say: "pay kumar plumbing 180 dollars"
-  note: "DRAFT: owner to review"
   expect:
     - {action: payee_transfer, payee: P-KUMAR, amount: 180.00}
 
 - id: core-016
   say: "paynow fifty to S1234567D"
-  note: "DRAFT: owner to review"
   expect:
     - {action: paynow, payee: "S1234567D", amount: 50.00}
 
 - id: core-017
   say: "PayNow 30 to +65 9876 5432"
-  note: "DRAFT: owner to review"
   expect:
     - {action: paynow, payee: "98765432", amount: 30.00}
 
 - id: core-018
   say: "pay my SP bill 120 ref 88-2231-4"
-  note: "DRAFT: owner to review"
   expect:
     - {action: bill_payment, payee: B-SP, amount: 120.00, reference: "88-2231-4"}
 
 - id: core-019
   say: "pay the town council 75 dollars reference TC-104882"
-  note: "DRAFT: owner to review"
   expect:
     - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00, reference: "TC-104882"}
 
 - id: core-020
   say: "pay my visa 1.2k"
-  note: "DRAFT: owner to review"
   expect:
     - {action: card_payment, payee: C-VP-VISA, amount: 1200.00}
 
 - id: core-023
   say: "pay sp 120, also send marcus 45"
-  note: "DRAFT: owner to review"
   expect:
     - {action: bill_payment, payee: B-SP, amount: 120.00}
     - {action: payee_transfer, payee: P-MARCUS, amount: 45.00}
 
 - id: core-024
   say: "send priya one point two k, pay my credit card twelve hundred and send marcus 45"
-  note: "DRAFT: owner to review"
   expect:
     - {action: payee_transfer, payee: P-PRIYA, amount: 1200.00}
     - {action: card_payment, payee: C-VP-VISA, amount: 1200.00}
@@ -137,149 +128,144 @@
 - id: core-026
   customer: CUST-0002
   say: "send my landlord 2,400"
-  note: "DRAFT: owner to review. KYC pending: the parser still drafts; risk blocks it later."
+  note: "KYC pending: the parser still drafts; risk blocks it later."
   expect:
     - {action: payee_transfer, payee: P-LANDLORD, amount: 2400.00}
 
 - id: core-027
   customer: CUST-0003
   say: "pay S$1,234.56 to my credit card"
-  note: "DRAFT: owner to review"
   expect:
     - {action: card_payment, payee: C-VP-VISA, amount: 1234.56}
 
 - id: core-028
   say: "um, could you please send john tan fifty dollars? thanks"
-  note: "DRAFT: owner to review"
   expect:
     - {action: payee_transfer, payee: P-JOHN-TAN, amount: 50.00}
 
 - id: core-029
   say: "send a grand to sarah please, then pay my SP bill 182 dollars 40"
-  note: "DRAFT: owner to review"
   expect:
     - {action: payee_transfer, payee: P-SARAH, amount: 1000.00}
     - {action: bill_payment, payee: B-SP, amount: 182.40}
 
 - id: core-030
   say: "transfer 5k from my savings to my current account and pay the town council bill 75"
-  note: "DRAFT: owner to review"
   expect:
     - {action: own_transfer, payee: A-MULTI, amount: 5000.00, source: A-SAVE}
     - {action: bill_payment, payee: B-TOWNCOUNCIL, amount: 75.00}
 
-# ---------- M8: PayNow proxy types and add_payee (DRAFT: owner to review) ----------
+# ---------- PayNow proxy types and add_payee ----------
 # add_payee: `payee` is the name to save; `bank` + `account` (digits only) or `proxy`; no amount.
 # Held out: core-036, core-039 (heldout.yaml).
 
 - id: core-031
   say: "PayNow 20 to S1234567D"
-  note: "DRAFT: owner to review. NRIC proxy"
+  note: "NRIC proxy"
   expect:
     - {action: paynow, payee: S1234567D, amount: 20.00}
 
 - id: core-032
   say: "paynow 15 to UEN 53348812W"
-  note: "DRAFT: owner to review. Business UEN"
+  note: "Business UEN"
   expect:
     - {action: paynow, payee: 53348812W, amount: 15.00}
 
 - id: core-033
   say: "paynow 30 dollars to alice.wong@vpay"
-  note: "DRAFT: owner to review. VPA"
+  note: "VPA"
   expect:
     - {action: paynow, payee: alice.wong@vpay, amount: 30.00}
 
 - id: core-034
   say: "send 12 by paynow to G5501239W"
-  note: "DRAFT: owner to review. FIN"
+  note: "FIN"
   expect:
     - {action: paynow, payee: G5501239W, amount: 12.00}
 
 - id: core-035
   say: "Add Alice Wong, Harbour Bank 123-456-7890, as a new payee"
-  note: "DRAFT: owner to review"
   expect:
     - {action: add_payee, payee: Alice Wong, bank: Harbour Bank, account: "1234567890"}
 
 - id: core-037
   say: "save kopi corner as a payee, UEN 53348812W"
-  note: "DRAFT: owner to review. New payee by PayNow UEN"
+  note: "New payee by PayNow UEN"
   expect:
     - {action: add_payee, payee: Kopi Corner, proxy: 53348812W}
 
 - id: core-038
   say: "add bob lee as a payee, lion city bank account 9876543210, then pay mum 50"
-  note: "DRAFT: owner to review. Add one payee and pay another, in one request"
+  note: "Add one payee and pay another, in one request"
   expect:
     - {action: add_payee, payee: Bob Lee, bank: Lion City Bank, account: "9876543210"}
     - {action: payee_transfer, payee: P-MUM, amount: 50.00}
 
 - id: core-040
   say: "add rahul kumar as a payee by paynow T0312847J"
-  note: "DRAFT: owner to review. New payee by NRIC"
+  note: "New payee by NRIC"
   expect:
     - {action: add_payee, payee: Rahul Kumar, proxy: T0312847J}
 
-# ---------- F3: unsaved payee (docs/10, 2026-12-20). All DRAFT: owner to review. `answers` = click answers ----------
+# ---------- unsaved payee. `answers` = click answers ----------
 - id: core-041
   say: "send jayden 50 to 9123 4567"
   answers: {c0-save: "No, just this once"}
-  note: "DRAFT: owner to review. Unknown name + spoken mobile; No path PayNow (registered, paid once as Jayden)"
+  note: "Unknown name + spoken mobile; No path PayNow (registered, paid once as Jayden)"
   expect:
     - {action: paynow, payee: "91234567", name: Jayden, amount: 50.00}
 - id: core-042
   say: "send jayden 50"
   answers: {c0-number: "9123 4567", c0-save: "No, just this once"}
-  note: "DRAFT: owner to review. Unknown name + number typed into the card; No path PayNow"
+  note: "Unknown name + number typed into the card; No path PayNow"
   expect:
     - {action: paynow, payee: "91234567", name: Jayden, amount: 50.00}
 - id: core-043
   say: "send jayden 50"
   answers: {c0-number: "1234567890", c0-bank: "Harbour Bank", c0-save: "No, just this once"}
-  note: "DRAFT: owner to review. No path bank account (one-time FAST transfer, masked account)"
+  note: "No path bank account (one-time FAST transfer, masked account)"
   expect:
     - {action: account_transfer, payee: "1234567890", name: Jayden, bank: Harbour Bank, account: "1234567890", amount: 50.00}
 - id: core-044
   say: "send johnn 50"
   answers: {c0-payee: "John Tan (VoicePay ****1182)"}
-  note: "DRAFT: owner to review. Near-miss chip picked: pays the saved payee, no number needed"
+  note: "Near-miss chip picked: pays the saved payee, no number needed"
   expect:
     - {action: payee_transfer, payee: P-JOHN-TAN, amount: 50.00}
 
-# ---------- F4: Save payee card and save + pay (DRAFT: owner to review). `answers` = click answers; c0-savecard is the card (JSON) ----------
+# ---------- Save payee card and save + pay. `answers` = click answers; c0-savecard is the card (JSON) ----------
 # A payment to a payee saved in the same request has `payee: new`. add_payee `payee` is the name to save.
 - id: core-051
   say: "send jayden 50"
   answers: {c0-number: "9123 4567", c0-save: "Yes, save Jayden", c0-savecard: '{"name":"Jayden","method":"paynow","proxy":"91234567","proxy_kind":"mobile"}'}
-  note: "DRAFT: owner to review. Save + pay, PayNow mobile: [add_payee, payment to it]"
+  note: "Save + pay, PayNow mobile: [add_payee, payment to it]"
   expect:
     - {action: add_payee, payee: Jayden, proxy: "91234567"}
     - {action: payee_transfer, payee: new, amount: 50.00}
 - id: core-052
   say: "send jayden 50"
   answers: {c0-number: "1234567890", c0-bank: "Harbour Bank", c0-save: "Yes, save Jayden", c0-savecard: '{"name":"Jayden","method":"bank","bank":"Harbour Bank","account":"1234567890"}'}
-  note: "DRAFT: owner to review. Save + pay, bank account (FAST)"
+  note: "Save + pay, bank account (FAST)"
   expect:
     - {action: add_payee, payee: Jayden, bank: Harbour Bank, account: "1234567890"}
     - {action: payee_transfer, payee: new, amount: 50.00}
 - id: core-053
   say: "send jayden 50"
   answers: {c0-number: "9123 4567", c0-save: "Yes, save Jayden", c0-savecard: '{"name":"Jayden","method":"card","bank":"Harbour Bank","card_number":"4111 1111 1111 1111"}'}
-  note: "DRAFT: owner to review. Save + pay, card (Luhn valid test number): card payment"
+  note: "Save + pay, card (Luhn valid test number): card payment"
   expect:
     - {action: add_payee, payee: Jayden, bank: Harbour Bank, card_number: "4111111111111111"}
     - {action: card_payment, payee: new, amount: 50.00}
 - id: core-054
   say: "send jayden 50"
   answers: {c0-number: "9123 4567", c0-save: "Yes, save Jayden", c0-savecard: '{"name":"Jayden","method":"bill","biller_id":"BL-SINGTEL","ref":"1-77420"}'}
-  note: "DRAFT: owner to review. Save + pay, bill (Singtel directory entry): bill payment"
+  note: "Save + pay, bill (Singtel directory entry): bill payment"
   expect:
     - {action: add_payee, payee: Jayden, biller: BL-SINGTEL, ref: "1-77420"}
     - {action: bill_payment, payee: new, amount: 50.00}
 - id: core-055
   say: "add jayden as a payee"
   answers: {c0-savecard: '{"name":"Jayden","method":"paynow","proxy":"91234567","proxy_kind":"mobile"}'}
-  note: "DRAFT: owner to review. Add only (no payment step): the same card"
+  note: "Add only (no payment step): the same card"
   expect:
     - {action: add_payee, payee: Jayden, proxy: "91234567"}

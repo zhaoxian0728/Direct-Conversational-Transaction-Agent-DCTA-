@@ -21,7 +21,7 @@ ID_KEY_MIN = 32         # characters
 
 
 def id_key() -> bytes:
-    """The secret behind the ids of unsaved bank accounts (newpayee.account_payee_id). `DCTA_ID_KEY`, else a random one kept in the
+    """The secret behind the ids of unsaved bank accounts (new_payee.account_payee_id). `DCTA_ID_KEY`, else a random one kept in the
     gitignored data folder. Another key gives other ids, and the S$500 cap per account starts at 0. Never log, print or show it."""
     key = (os.environ.get("DCTA_ID_KEY") or "").strip() or _id_key_from_file(DATA_DIR / "id_key")
     if len(key) < ID_KEY_MIN:
@@ -95,7 +95,7 @@ BLIND_TIMEOUT_S = 8           # whole blind check, from the moment it starts (ru
 BLIND_EFFORT = "low"
 BLIND_MAX_TOKENS = 2048
 
-# Pipeline v3 agents (docs/11 section 3). The parser and the blind check reuse the model, effort, token and timeout settings
+# The three agents (docs/11 section 3). The parser and the blind check reuse the model, effort, token and timeout settings
 # above.
 SHIELD_MODEL = _env_str("SHIELD_MODEL", "claude-haiku-5-5")
 SHIELD_EFFORT = _env_str("SHIELD_EFFORT", "low")
@@ -112,7 +112,7 @@ VALIDATION_ASK_ROUNDS = _env_int("VALIDATION_ASK_ROUNDS", 1)            # reserv
 AGENT_PARSER_DEADLINE_S = _env_int("AGENT_PARSER_DEADLINE_S", 60)       # model time, without the customer's reply time
 AGENT_BLIND_PROMPT = _env_str("AGENT_BLIND_PROMPT", "blind_v6")
 BLIND_TRIES = _env_int("BLIND_TRIES", 2)
-REPLY_MAX_CHARS = 500                                                   # each text sent to /reply (docs/10, 2026-12-24)
+REPLY_MAX_CHARS = 500                                                   # each text sent to /reply (docs/10)
 CASSETTE_DIR = ROOT / "evals" / "cassettes"
 
 # US$ per million tokens, for /api/stats "cost today" (docs/05). Cache reads for Haiku and cache writes
@@ -124,11 +124,11 @@ PRICES_PER_MTOK = {
 
 # Clarifications
 MAX_CLARIFY_ROUNDS = 3
-MAX_CARD_ROUNDS = 6            # F3: number card, bank and save steps for an unsaved payee (GUESS, open: docs/10)
+MAX_CARD_ROUNDS = 6            # Number card, bank and save steps for an unsaved payee (an assumption)
 IDLE_TIMEOUT_S = 300
-BIO_MAX_TRIES = 3              # biometric tries per canonical payload (docs/10, 2026-12-20)
-EDIT_NOTE_MAX = 35             # F2: longest note typed in the edit form
-# GUESS (open, docs/10): each edit resets the biometric tries, so cap edits per session to stop unlimited tries.
+BIO_MAX_TRIES = 3              # biometric tries per canonical payload (docs/10)
+EDIT_NOTE_MAX = 35             # Longest note typed in the edit form
+# Assumption: each edit resets the biometric tries, so cap edits per session to stop unlimited tries.
 MAX_EDITS_PER_SESSION = 5
 HISTORY_N = 5                 # payments per payee that the plausibility rule looks at
 PROMPTS_DIR = ROOT / "backend" / "pipeline" / "prompts"
@@ -145,13 +145,13 @@ LIMITS_CENTS = {
     "step_up_daily": 1_000_000,
     "new_payee_amount": 100_000,
     # Payees added through the assistant (add_payee): hard cap on what they can receive in their first
-    # NEW_PAYEE_HOURS (owner decision). Above it the payment is BLOCKED, not stepped up.
+    # NEW_PAYEE_HOURS. Above it the payment is BLOCKED, not stepped up.
     "new_payee_cap": 50_000,
 }
 MAX_PAYMENTS_PER_10_MIN = 5
 NEW_PAYEE_HOURS = 24
 
-# Speech (M5): Deepgram Nova-3 streaming. Tests replace the client with a fake; the key never leaves the backend.
+# Speech: Deepgram Nova-3 streaming. Tests replace the client with a fake; the key never leaves the backend.
 DEEPGRAM_URL = "wss://api.deepgram.com/v1/listen"
 DEEPGRAM_MODEL = "nova-3"
 DEEPGRAM_ENDPOINTING_MS = 300

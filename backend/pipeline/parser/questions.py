@@ -1,4 +1,4 @@
-"""Pipeline v3: the parser's questions (docs/11 section 3.2). Code checks each one, writes every button, and reads what was chosen.
+"""The parser's questions (docs/11 section 3.2). Code checks each one, writes every button, and reads what was chosen.
 
 The parser writes the question's text and names the options. It never writes the text of a payee, account, amount or number button.
 """
@@ -35,7 +35,7 @@ class QuestionRefused(ValueError):
 
 def in_words(phrase: str, texts: Iterable[str]) -> bool:
     """The phrase is in ONE of the texts, lower-cased and with whitespace collapsed, as whole words.
-    GUESS: whole words, so "5" is not a quote from "50", nor "1" from "1,000"."""
+    Assumption: whole words, so "5" is not a quote from "50", nor "1" from "1,000"."""
     p = _flat(escape(phrase))
     if not p:
         return False
@@ -61,7 +61,7 @@ class NumberRead:
 
 
 def is_card_number(raw: str) -> bool:
-    """A card number, masked when it was stored (docs/10, 2026-12-24) or not: never used as a payee's number."""
+    """A card number, masked when it was stored (docs/10) or not: never used as a payee's number."""
     return "*" in raw or mask_card(raw) != raw
 
 
@@ -100,7 +100,7 @@ def _number_option(raw: str, texts: list[str], bank: BankView) -> Option:
         text = f"PayNow {display_proxy(read.value)}"
         page = text if problem else f"{text} (registered to {bank.paynow[read.value][0]})"      # the name is for the page only
     elif read.type == "account" and not read.problem:
-        # GUESS: name a bank only if the customer named exactly one, else the button could show the wrong one.
+        # Assumption: name a bank only if the customer named exactly one, else the button could show the wrong one.
         said = [b for b, words in BANKS.items() if any(f" {w} " in _low(t) for w in words for t in texts)]
         text = page = f"{said[0] if len(said) == 1 else 'Bank account'} {read.value if read.spoken else escape(raw).strip()}"
     else:
@@ -114,7 +114,7 @@ class Answered(NamedTuple):
     question: Question
     tap: int | None             # option number, 0 = none of these
     typed: bool
-    loose: bool                 # GUESS: typed words in the same or a later round may have changed what was tapped
+    loose: bool                 # Assumption: typed words in the same or a later round may have changed what was tapped
 
 
 def answered(state: FlowState) -> list[Answered]:

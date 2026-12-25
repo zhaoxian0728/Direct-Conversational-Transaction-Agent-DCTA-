@@ -1,8 +1,8 @@
-# Robustness cases (DRAFT, written 2026-12-18 in the planning thread; owner to review).
+# Robustness cases.
 # Goal: colloquial words, Singlish, mishears, corrections, and multi-step requests whose amounts or
 # source accounts depend on an earlier step ("half of it", "the rest", "same amount", "from there").
 #
-# Same format as parser.yaml, plus two optional fields (read by the v3 runner, Phase E):
+# Same format as parser.yaml, plus two optional fields:
 #   tags: [chain, synonym, singlish, mishear, correction, order, amount_words, proxy_spoken, split,
 #          disambiguation, unsupported, multi]
 #   expect_unsupported: ["buy DBS shares"]   # each text must appear (case-insensitive substring) in what
@@ -15,7 +15,7 @@
 #       the later payment is paid FROM that account. "same amount / a quarter of that" copies the amount only.
 #   R4  Unsupported parts (shares, recurring) are dropped and listed; the supported parts are still drafted.
 #
-# Updated 24 Dec for pipeline v3. A name that is not exactly a saved name is always asked about, so three fields say what
+# A name that is not exactly a saved name is always asked about, so three fields say what
 # must be asked first. The runner answers with the right option, then compares the final drafts with `expect`:
 #   asks_payee: {"customer's words": id}     # must be asked, and this id must be one of the options
 #   asks_amount: {"customer's words": id}    # numbers.py and the LLM read this amount differently, so it is confirmed

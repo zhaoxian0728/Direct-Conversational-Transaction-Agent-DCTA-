@@ -28,7 +28,7 @@ S and P can run at the same time because Phase 0 creates everything they share. 
 | `backend/shared/sums.py` | Works out "half of it", "the rest" |
 | `backend/pipeline/validation/compare.py` | Compares the parser's answer with the blind check's answer |
 | `evals/data/name_matching.yaml`, `validation_cases.yaml`, `robustness.yaml`, `robustness_clarify.yaml` | Test cases (DRAFT, for the owner to review) |
-| `tests/test_v3_rules.py` | Tests for the code above, and that prompts, tools and cases fit together |
+| `tests/pipeline/test_prompts_and_rules.py` | Tests for the code above, and that prompts, tools and cases fit together |
 
 Changing one of these needs the owner's OK, because they were checked against each other.
 
@@ -80,10 +80,10 @@ blocks) stays in memory only.
 **Phase V, done**
 - Live mode runs the three agents whenever `use_claude()` is true. A parser or blind check passed in by a test takes
   the offline path.
-- New files beside the plan: `backend/pipeline/validation/differences.py` (the fixed texts, what a question must offer, what a tap settles) and `tests/v3_live_helpers.py`
+- New files beside the plan: `backend/pipeline/validation/differences.py` (the fixed texts, what a question must offer, what a tap settles) and `tests/helpers/live.py`
   (fakes for whole live requests, also useful for Phase E).
 - The texts, the tests and the settings have only run with fake clients. No live call was made.
-- Bank account numbers are masked in ids, saved sessions and the audit log (`tests/test_account_mask.py`). Rows a local database already
+- Bank account numbers are masked in ids, saved sessions and the audit log (`tests/shared/test_account_mask.py`). Rows a local database already
   has keep their full numbers, and their old ids don't count for the cap, until `python -m backend.seed` rebuilds it.
 
 **Required before deployment**

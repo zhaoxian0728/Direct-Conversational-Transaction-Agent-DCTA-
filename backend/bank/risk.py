@@ -22,7 +22,7 @@ from backend.shared.money import display, to_cents
 
 LIMITS = config.LIMITS_CENTS
 
-# Pipeline v3: fixed texts for the confirmation screen, one per scam signal of the shield. Wording: owner, docs/10.
+# Fixed texts for the confirmation screen, one per scam signal of the shield.
 SIGNAL_WARNINGS = {
     "authority_claim": "Someone who says they are from the police, a bank, the government or a company told you to pay. "
                        "Scammers often pretend to be them. Call them on their official number first.",
@@ -82,7 +82,7 @@ class RiskEngine:
             proxy = (d.new_payee or {}).get("proxy")
             if proxy and bank.paynow.get(proxy, ("", False))[1]:
                 blocked.append(f"{d.payee_account_masked} is flagged in scam reports. I can't save it as a payee.")
-        new_ids = {d.payee_id for d in adds}           # F4: payees this same payload saves
+        new_ids = {d.payee_id for d in adds}           # Payees this same payload saves
         self._new_payee_cap(drafts, bank, ledger, now, blocked, new_ids)
         self._one_time_account_cap(drafts, ledger, now, blocked)
         for d in drafts:
@@ -115,9 +115,9 @@ class RiskEngine:
         return RiskReport(level="step_up" if step_up else "low", reasons=step_up)
 
     def cap_headroom(self, draft: TransactionDraft, drafts: list[TransactionDraft], bank: BankView) -> dict | None:
-        """F2: for the edit form's message. If `draft` pays an assistant-added payee still inside its first
+        """For the edit form's message. If `draft` pays an assistant-added payee still inside its first
         NEW_PAYEE_HOURS, what is left under the cap for it (cents) and when the window ends. Read-only; else None."""
-        if draft.action == "account_transfer":       # F3: a one-time account, rolling window per account number
+        if draft.action == "account_transfer":       # A one-time account, rolling window per account number
             now = utcnow()
             ledger = transactions(bank.customer_id, since=now - timedelta(hours=config.NEW_PAYEE_HOURS), path=self.db_path)
             paid = sum(t["amount_cents"] for t in ledger if t["payee_id"] == draft.payee_id)
@@ -126,7 +126,7 @@ class RiskEngine:
             return {"payee": draft.payee_display, "left_cents": LIMITS["new_payee_cap"] - paid - others,
                     "ends_at": oldest + timedelta(hours=config.NEW_PAYEE_HOURS)}
         if draft.action != "add_payee" and any(d.action == "add_payee" and d.payee_id == draft.payee_id for d in drafts):
-            # F4: saved by this same payload. GUESS: the window really starts when it is saved; shown as now + 24 h.
+            # Saved by this same payload. Assumption: the window really starts when it is saved; shown as now + 24 h.
             others = sum(to_cents(d.amount) for d in drafts if d is not draft and d.action != "add_payee" and d.payee_id == draft.payee_id)
             return {"payee": draft.payee_display, "left_cents": LIMITS["new_payee_cap"] - others,
                     "ends_at": utcnow() + timedelta(hours=config.NEW_PAYEE_HOURS)}
@@ -143,7 +143,7 @@ class RiskEngine:
 
     @staticmethod
     def _one_time_account_cap(drafts: list[TransactionDraft], ledger: list[dict], now: datetime, blocked: list[str]) -> None:
-        """F3 (owner, docs/10 2026-12-20): one-time payments to a bank account the customer typed get the same cap as a
+        """One-time payments to a bank account the customer typed get the same cap as a
         payee added through the assistant, counted per account number over a rolling NEW_PAYEE_HOURS. Above it: blocked."""
         cap = LIMITS["new_payee_cap"]
         since = now - timedelta(hours=config.NEW_PAYEE_HOURS)
@@ -163,7 +163,7 @@ class RiskEngine:
         (already paid since they were added plus this payload). Above it: blocked."""
         cap = LIMITS["new_payee_cap"]
         for pid in dict.fromkeys(d.payee_id for d in drafts):
-            if pid in new_ids:              # F4: saved by this payload, so nothing has been paid to it yet
+            if pid in new_ids:              # Saved by this payload, so nothing has been paid to it yet
                 total = sum(to_cents(d.amount) for d in drafts if d.payee_id == pid)
                 if total > cap:
                     name = next(d.payee_display for d in drafts if d.payee_id == pid)

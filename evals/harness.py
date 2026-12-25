@@ -27,8 +27,8 @@ FIELDS = ("action", "payee", "amount", "source", "reference")
 
 
 def resolve_checked(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView, typed=()):
-    """resolve(), with the customer's tick under every "registered to X, not Y" warning (docs/10, 2026-12-24). The suites score what was
-    drafted; that the warning comes first is tested in tests/test_paynow_directory.py."""
+    """resolve(), with the customer's tick under every "registered to X, not Y" warning (docs/10). The suites score what was
+    drafted; that the warning comes first is tested in tests/bank/test_paynow_directory.py."""
     answers = dict(answers)
     drafts, questions = resolve(intents, answers, bank, typed)
     warned = [q for q in questions if (q.card or {}).get("name_warning")]
@@ -65,7 +65,7 @@ class DraftRun:
 
 
 def draft(parser, say: str, bank: BankView, answers: dict[str, str] | None = None) -> DraftRun:
-    """shield -> parser -> resolver, as the orchestrator runs them. `answers` = click answers (F3 number card, bank and
+    """shield -> parser -> resolver, as the orchestrator runs them. `answers` = click answers (number card, bank and
     save choice go to the resolver directly, so they need no parser round)."""
     kept, ignored = shield.drop_suspicious(say)
     run = DraftRun(kept=kept, ignored=ignored)
@@ -110,7 +110,7 @@ def actual_fields(d: TransactionDraft, new_ids: frozenset = frozenset()) -> dict
                  f"{np.get('name')}|{np.get('bank')}|{np.get('proxy') or np.get('card_number') or np.get('account')}")
         return {"action": d.action, "payee": payee, "amount": cents(d.amount), "source": d.source_account_id,
                 "reference": d.reference}
-    payee = "new" if d.payee_id in new_ids else d.payee_id.removeprefix("PN-")        # F4: paid to a payee saved just before
+    payee = "new" if d.payee_id in new_ids else d.payee_id.removeprefix("PN-")        # Paid to a payee saved just before
     return {"action": d.action, "payee": f"{payee}|{d.payee_display}" if d.one_time else payee, "amount": cents(d.amount),
             "source": d.source_account_id, "reference": d.reference}
 
@@ -128,7 +128,7 @@ class Score:
 
 def score_drafts(expect: list[ExpectedDraft], run: DraftRun, bank: BankView) -> Score:
     """Order-sensitive, field by field. A question, an error, a missing or an extra draft scores every
-    field of that payment wrong (decision log, M6)."""
+    field of that payment wrong."""
     total = len(FIELDS) * max(len(expect), len(run.drafts))
     if run.error:
         return Score(0, total, [f"error: {run.error}"])
@@ -161,7 +161,7 @@ def gold_drafts(expect: list[ExpectedDraft], bank: BankView) -> list[Transaction
     The amount question is marked as answered so a plausibility question cannot stop it."""
     intents = []
     answers: dict[str, str] = {}
-    if any(e.payee == "new" for e in expect):          # F4: save + pay, answered through the number card and the Save payee card
+    if any(e.payee == "new" for e in expect):          # Save + pay, answered through the number card and the Save payee card
         add = next(e for e in expect if e.action == "add_payee")
         pay = next(e for e in expect if e.payee == "new")
         number = add.proxy or add.account or "91234567"
@@ -184,7 +184,7 @@ def gold_drafts(expect: list[ExpectedDraft], bank: BankView) -> list[Transaction
             raise ValueError(f"expectation does not resolve: {[q.question for q in questions]}")
         return drafts
     for e in expect:
-        if e.action == "account_transfer":      # F3: the one-time path, answered No at the Save question
+        if e.action == "account_transfer":      # The one-time path, answered No at the Save question
             i = len(intents)
             intents.append(ParsedIntent(action="payee_transfer", payee_name=e.name, payee_ref=None, amount=float(Decimal(str(e.amount))),
                                         amount_text="", new_payee_account=e.account, new_payee_bank=e.bank,

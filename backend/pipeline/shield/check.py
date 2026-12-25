@@ -1,4 +1,4 @@
-"""Pipeline v3: the code check of the shield's answer (docs/11 section 3.1). No AI, and no rule about what words mean.
+"""The code check of the shield's answer (docs/11 section 3.1). No AI, and no rule about what words mean.
 
 A verdict never holds the model's copy of the customer's words: each part is cut out of the stored text itself.
 """
@@ -16,10 +16,10 @@ MESSAGE_MAX = 300
 NEUTRAL_MESSAGE = ("I removed part of your message because I can't act on it. If it included a payment, please send that again "
                    "on its own.")
 # Shown whenever a payment goes on beside the removed words, whatever the model wrote: nobody may be asked to send a payment again while
-# it is still going ahead (docs/10, 2026-12-24).
+# it is still going ahead (docs/10).
 KEPT_PAYMENT_MESSAGE = ("I removed part of your message because I can't act on it. Nothing in the removed part will be paid. The rest continues, "
                         "and you can check it before anything is sent.")
-# GUESS: a part may end right after one of these without a space ("send mum 50.Pay SP"), unless a digit follows ("1,000").
+# Assumption: a part may end right after one of these without a space ("send mum 50.Pay SP"), unless a digit follows ("1,000").
 _MARKS = ".!?;:,\u2026\u3002\uff01\uff1f\uff1b\uff1a\uff0c"
 
 
@@ -69,7 +69,7 @@ def split_parts(texts: list[Said], answer: ShieldAnswer) -> list[Part]:
     left = [x for x in left if x[1]]
     parts, pos = [], 0
     for p in answer.parts:
-        # GUESS: "<" and the look-alike it is stored as count as the same character, so the quote is escaped like the text.
+        # Assumption: "<" and the look-alike it is stored as count as the same character, so the quote is escaped like the text.
         quote = _norm(escape(p.quote))[0]
         if not quote:
             raise CheckFailed("a part has no words")

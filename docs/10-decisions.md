@@ -280,7 +280,7 @@ mode by docs/11)"; offline mode (`DCTA_PARSER=rules`) keeps them.
   amount stays readable. Beside other digits it goes by the card's shape: one unbroken group of 15 to 19 digits, or the usual 4-4-4-4,
   4-6-5, 4-6-4 or 4-4-4-4-3 groups with one kind of separator, a known network's first digits and length, and the checksum. Everything masked before
   still is.
-- (Owner, 2026-12-24) Settled: what `mask_card()` does when a text can't be told apart. Pinned in `tests/test_card_mask.py`.
+- (Owner, 2026-12-24) Settled: what `mask_card()` does when a text can't be told apart. Pinned in `tests/shared/test_card_mask.py`.
   - All masked, so the amount is lost and has to be asked again: `4111 1111 1111 1111 110` (a card and 110, or a 19 digit card) and
     `5104 4111 1111 1111 1111` (5104 and a card, or a card and 1111).
   - Masked as a card: `50 4083 2222 8255 3512` (50 and a card, or 50, a 12 digit account and 3512).

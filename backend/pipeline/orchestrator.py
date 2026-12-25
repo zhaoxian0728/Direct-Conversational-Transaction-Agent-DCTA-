@@ -68,7 +68,7 @@ from backend.shared.paynow import classify, display_proxy, mask_accounts, mask_a
 from backend.shared.sums import BadSum
 
 # Parser failure -> what the customer is told. Nothing is drafted in any of these cases.
-# Open (docs/10): the session ends CANCELLED; docs/05's TRANSCRIBED state and retry come with M4/M5.
+# Assumption: the session ends CANCELLED; the customer types or says it again.
 PARSER_FAILURE_MESSAGE = {
     ParserRefused: "Sorry, I can't help with that request.",
     ParserNoOutput: "Could you say that another way?",
@@ -78,7 +78,7 @@ START_AGAIN = "Let's start again. Nothing was sent."
 CANCELLED = "Cancelled. Nothing was sent."
 SUPERSEDED = "Replaced by a newer request. Nothing was sent."
 BIO_CANCELLED = "We couldn't verify it's you after 3 tries, so we cancelled this payment. Nothing was sent."
-# Pipeline v3 (docs/11, "How a request ends without a payment"): what the customer reads. Code fills in the braces.
+# Live mode (docs/11, "How a request ends without a payment"): what the customer reads. Code fills in the braces.
 STOP_TEXT = {
     "shield_failed": "I couldn't check that safely. Nothing was sent. Please try again.",
     "shield_gave_up": "I can't do this safely. Please rephrase, or choose a payee from the list.",
@@ -96,7 +96,7 @@ UNREGISTERED_EXAMPLE = "89990000"                       # for the presenter: a n
 OPEN_STATES = (SessionState.CHECKING, SessionState.NEEDS_CLARIFICATION, SessionState.AWAITING_CONFIRMATION)
 
 # The blind check runs beside the parser. The orchestrator and the Anthropic client are synchronous, so a
-# small thread pool gives the parallelism docs/03 asks for (decision log, M3).
+# small thread pool gives the parallelism docs/03 asks for.
 _BLIND_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="blind")
 # `wait=False` runs (the browser listens on the SSE stream meanwhile) go here.
 _RUN_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="run")
@@ -116,7 +116,7 @@ class Session(BaseModel):
     answers: dict[str, str] = Field(default_factory=dict)          # click answers: clarification_id -> option
     turns: list[AnswerTurn] = Field(default_factory=list)          # typed answers, re-parsed by the parser
     clarify_rounds: int = 0
-    card_rounds: int = 0                                           # F3: number card / bank / save steps (own cap)
+    card_rounds: int = 0                                           # Number card / bank / save steps (own cap)
     asked: dict[str, list[str]] = Field(default_factory=dict)      # clarification_id -> question texts shown (no-repeat rule)
     progress: list[dict] = Field(default_factory=list)             # "Payment in progress" rows while clarifying
     drafts: list[TransactionDraft] = Field(default_factory=list)
@@ -136,13 +136,13 @@ class Session(BaseModel):
     step_up_token: str | None = None
     demo_otp: str | None = None
     bio_failures: int = 0                                         # failed biometric tries for the current payload
-    original_drafts: list[TransactionDraft] = Field(default_factory=list)   # drafts as first confirmed (F2 blind guard)
-    edits: list[dict] = Field(default_factory=list)               # F2: fields the customer edited (presenter drawer)
-    edit_count: int = 0                                           # F2: successful edits (capped per session)
+    original_drafts: list[TransactionDraft] = Field(default_factory=list)   # drafts as first confirmed (what the validation agent agreed to)
+    edits: list[dict] = Field(default_factory=list)               # Fields the customer edited (presenter drawer)
+    edit_count: int = 0                                           # Successful edits (capped per session)
     receipts: list[dict] = Field(default_factory=list)
     run_ms: list[int] = Field(default_factory=list)               # each pipeline run's duration (for /api/stats)
-    flow: FlowState | None = None                                 # pipeline v3: set only for a live-mode request
-    stop_reason: str | None = None                                # pipeline v3: why a live request stopped
+    flow: FlowState | None = None                                 # Set only for a live-mode request
+    stop_reason: str | None = None                                # Why a live request stopped
     message: str = ""
     created_at: datetime = Field(default_factory=utcnow)
     last_activity: datetime = Field(default_factory=utcnow)
@@ -156,7 +156,7 @@ class Session(BaseModel):
         return out
 
     def live_view(self) -> dict:
-        """Pipeline v3 fields. Empty for an offline session, so its view is the same as before v3."""
+        """Live mode fields. Empty for an offline session."""
         if self.flow is None:
             return {}
         conversation, answer = self.flow.conversation, self.flow.parser_answer
@@ -218,7 +218,7 @@ class Orchestrator:
         init_db(self.db_path)
         ensure_seeded(self.db_path)
         self.audit = AuditLog(self.db_path)
-        # Live mode is chosen once, here. flow None = the path below, as before v3.
+        # Live mode is chosen once, here. flow None = offline mode, the path below.
         # A parser or blind check that is passed in (tests, evals) is used on that path.
         live = config.use_claude() and parser is None and blind is None
         self.flow = flow or (agent_flow.run if live else None)
@@ -226,9 +226,9 @@ class Orchestrator:
         self.blind = blind or (None if live else OfflineBlindChecker())
         self.flow_clients = clients or agent_flow.Clients()
         self._blind_runs: dict[str, tuple[Future, float]] = {}   # session_id -> (running check, deadline); memory only
-        # Presenter toggle "simulate parser error 50 -> 500". Open (docs/10): in memory, stays on until turned off.
+        # Presenter toggle "simulate parser error 50 -> 500". Assumption: in memory, stays on until turned off.
         self.simulate_parser_error = False
-        self.customer_id = config.DEFAULT_CUSTOMER   # open (docs/10): active demo customer is in memory; resets on restart
+        self.customer_id = config.DEFAULT_CUSTOMER   # assumption: active demo customer is in memory; resets on restart
         self.otp = OtpService()                      # pending codes in memory: a restart fails closed; tokens live in the gateway's table
         self.risk = RiskEngine(self.db_path)
         self.gateway = MockGateway(self.otp, self.risk, is_validated=self._is_validated,
@@ -282,7 +282,7 @@ class Orchestrator:
                             "new": p.added_by == "assistant" and p.added_days_ago * 24 < config.NEW_PAYEE_HOURS}
                            for p in b.payees],
                 "new_payee_cap": float(from_cents(config.LIMITS_CENTS["new_payee_cap"])),
-                # F4: choices for the Save payee card (read-only directory data)
+                # Choices for the Save payee card (read-only directory data)
                 "banks": list(BANKS),
                 "billers": [{"id": x["id"], "name": x["name"], "hint": x["ref_hint"], "example": x["example"]}
                             for x in b.billers.values()],
@@ -406,7 +406,7 @@ class Orchestrator:
                 del s.user_words[s.user_words.index(words, 1)]
 
     def _card_words(self, s: Session, value: str) -> str:
-        """F4: the Save payee card answer (JSON from fixed UI) as words for the checks. "" when it can't be read: the
+        """The Save payee card answer (JSON from fixed UI) as words for the checks. "" when it can't be read: the
         resolver then asks the card again, and nothing is added to what the customer said."""
         try:
             got = json.loads(value)
@@ -469,7 +469,7 @@ class Orchestrator:
         if len(s.parse.intents) < before:
             s.dropped += before - len(s.parse.intents)   # e.g. "never mind John": the blind list may still hold it
         if len(s.parse.intents) != before and s.answers:
-            # Open (docs/10): click answers are keyed by intent position; if the re-draft changed the number of
+            # Assumption: click answers are keyed by intent position; if the re-draft changed the number of
             # payments they may point at the wrong one, so drop them (fail closed: we ask again).
             self._log(s, "click_answers_dropped", {"answers": s.answers})
             s.answers = {}
@@ -480,7 +480,7 @@ class Orchestrator:
             return
         self._advance(s, bank)
 
-    # ---------- pipeline v3 (live mode) ----------
+    # ---------- live mode ----------
 
     @staticmethod
     def _refuse_live_question(s: Session) -> None:
@@ -570,7 +570,7 @@ class Orchestrator:
         elif failed - {"kyc", "within_balance"}:
             self._step(s, "checked", "failed", ", ".join(sorted(failed)))
             self._freeze(s, [c.detail for c in s.validation.checks if not c.passed], sorted(failed))
-        else:                                       # GUESS: KYC decides first, so that customer gets no question about money
+        else:                                       # Assumption: KYC decides first, so that customer gets no question about money
             self._step(s, "checked", "done", "kyc" if failed else None)
             self._to_confirmation(s, bank, bool(failed))
             if s.state == SessionState.AWAITING_CONFIRMATION and s.flow.parser_message:
@@ -629,7 +629,7 @@ class Orchestrator:
         """A live question can't continue after a restart: the parser's messages were only in memory. In both modes, nor can a request
         with a bank account number in it, because that is saved masked (_without_accounts). Done once at start-up,
         not in get_session(), because the gateway calls that inside its own transaction and a write there would lock.
-        GUESS: a live request that was still being checked ends the same way. An offline session is left as it is when the app
+        Assumption: a live request that was still being checked ends the same way. An offline session is left as it is when the app
         starts offline again. In live mode it ends too, also while it waits for confirmation: the offline path can't go on there."""
         q = select(SessionRow).where(col(SessionRow.state).in_([st.value for st in OPEN_STATES]))
         with read_session(self.db_path) as db:
@@ -666,7 +666,7 @@ class Orchestrator:
     def _cancel_now(self, s: Session) -> Session:
         if s.state not in (SessionState.EXECUTED, SessionState.CANCELLED):
             s.state, s.message = SessionState.CANCELLED, CANCELLED
-            # GUESS: a cancelled session keeps no signable payload (the gateway refuses it anyway).
+            # Assumption: a cancelled session keeps no signable payload (the gateway refuses it anyway).
             s.payload_canonical, s.step_up_token, s.demo_otp = None, None, None
             self._log(s, "cancelled", {})
         return self._save(s)
@@ -793,12 +793,12 @@ class Orchestrator:
             return self._save(s)
 
     def log_field_dictated(self, session_id: str | None, field: str, words: str) -> None:
-        """F3: a field was filled by voice (the transcript went to the page, not to the pipeline). Audit only;
+        """A field was filled by voice (the transcript went to the page, not to the pipeline). Audit only;
         `AuditLog.write` masks any NRIC/FIN. Nothing else changes. No session: logged under "FIELD" (no audio kept)."""
         self.audit.write(session_id or "FIELD", "field_dictated", {"field": field, "words": mask_deep(words)})
 
     def edit_new_payee(self, session_id: str, values: dict, wait: bool = True) -> Session:
-        """F4: "Edit" on the payee check (b5): back to the Save payee card with the values kept. The new card values are
+        """The "Edit" button on the payee check: back to the Save payee card with the values kept. The new card values are
         checked with the same functions as the gateway, then the whole request is resolved, validated, blind-checked and
         risk-checked again: a fresh pair of drafts, a new canonical payload and 3 fresh biometric tries. The old signed
         payload fails the gateway's NOT_VALIDATED check. A problem raises EditRejected and changes nothing."""
@@ -835,7 +835,7 @@ class Orchestrator:
     def edit_draft(self, session_id: str, draft_index: int, source_account: str | None = None, amount: str | None = None,
                    note: str | None = None, note_given: bool = False, recipient: str | None = None,
                    recipient_bank: str | None = None, name_ok: str | None = None) -> Session:
-        """F2: the customer changed From, Amount or Note in the fixed edit form (docs/10, 2026-12-20).
+        """The customer changed From, Amount or Note in the fixed edit form (docs/10).
 
         All or nothing. The new drafts are built on copies and every check runs before the session is touched:
         fixed-code input checks, the full Validation Agent (an edited field is grounded by the edit, the rest by the
@@ -1088,7 +1088,7 @@ class Orchestrator:
     def _record_llm_calls(self, s: Session, calls: list[dict]) -> None:
         """One `llm_calls` row per Claude call (docs/05), plus the `llm_call` audit event (tamper-evident copy).
 
-        Open (docs/10): a failed stats-row write is audited and ignored; it moves no money and the audit event
+        Assumption: a failed stats-row write is audited and ignored; it moves no money and the audit event
         already holds the same numbers.
         """
         if not calls:
@@ -1152,7 +1152,7 @@ class Orchestrator:
         s.blind = self._collect_blind(s, bank)
         self._log(s, "validation_report", {**s.validation.model_dump(), "blind": s.blind.model_dump()})
         failed = [c for c in s.validation.checks if not c.passed]
-        # Decision (M4): a draft that only fails KYC is right but not allowed, so it is BLOCKED, not FROZEN;
+        # Decision: a draft that only fails KYC is right but not allowed, so it is BLOCKED, not FROZEN;
         # risk still runs so every reason the payment is refused is shown together.
         kyc_only = s.blind.passed and failed and all(c.name == "kyc" for c in failed)
         if failed and not kyc_only or not s.blind.passed:
@@ -1194,19 +1194,19 @@ class Orchestrator:
             s.card_rounds += 1
         if (s.card_rounds > config.MAX_CARD_ROUNDS) if card_only else (s.clarify_rounds >= config.MAX_CLARIFY_ROUNDS):
             self._discard_blind(s)
-            # Open (docs/10): the cap counts rounds of questions (one round may ask about several payments).
-            # The message says what was still missing (UI proposal P0), not only "start again".
+            # Assumption: the cap counts rounds of questions (one round may ask about several payments).
+            # The message says what was still missing, not only "start again".
             missing = missing_summary(s.clarifications, s.parse.intents)
             fields = sorted({c.field for c in s.clarifications})
             s.message = START_AGAIN.replace(" Nothing was sent.", f" {missing} Nothing was sent.") if missing else START_AGAIN
             s.state, s.clarifications, s.drafts, s.progress = SessionState.CANCELLED, [], [], []
-            if s.flow is not None:              # v3: a stop, so the customer's words go back into the input box
+            if s.flow is not None:              # A stop, so the customer's words go back into the input box
                 s.error, s.stop_reason = True, "clarification_limit"
             self._log(s, "clarification_limit", {"rounds": s.clarify_rounds + s.card_rounds, "missing": fields})
             return
         if not card_only:
             s.clarify_rounds += 1
-        # No-repeat rule (UI proposal P0): a question already shown for the same id is reworded.
+        # No-repeat rule: a question already shown for the same id is reworded.
         s.clarifications = avoid_repeat(s.clarifications, s.asked, self._heard(s), s.parse.intents)
         for c in s.clarifications:
             s.asked.setdefault(c.clarification_id, []).append(c.question)
@@ -1216,7 +1216,7 @@ class Orchestrator:
 
     @staticmethod
     def _new_payload(s: Session, payload_canonical: str) -> None:
-        """The only place a canonical payload is set. A new payload (first draft, or an F2 edit) gets 3 fresh tries."""
+        """The only place a canonical payload is set. A new payload (first draft, or an edit) gets 3 fresh tries."""
         s.payload_canonical, s.bio_failures = payload_canonical, 0
 
     @staticmethod
@@ -1281,9 +1281,9 @@ class Orchestrator:
     def _save(self, s: Session) -> Session:
         """Persist the session row and its current drafts (one transaction)."""
         now = utcnow()
-        snapshot = mask_cards_deep(s.model_dump(mode="json"))      # F4: a card number is never persisted
+        snapshot = mask_cards_deep(s.model_dump(mode="json"))      # A card number is never persisted
         if s.flow is not None:
-            snapshot["flow"] = mask_deep(snapshot["flow"])         # v3: the saved conversation holds no NRIC/FIN either
+            snapshot["flow"] = mask_deep(snapshot["flow"])         # The saved conversation holds no NRIC/FIN either
         own = self._own_numbers(s.customer_id)
         snapshot = _without_accounts(snapshot, own)
         with write_session("orchestrator", self.db_path) as db:

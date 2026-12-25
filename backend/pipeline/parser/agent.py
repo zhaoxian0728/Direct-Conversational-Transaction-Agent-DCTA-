@@ -1,10 +1,10 @@
-"""Pipeline v3: the parser agent (docs/11 section 3.2). A tool loop on Opus 5.5 that can pause for the customer.
+"""The parser agent (docs/11 section 3.2). A tool loop on Opus 5.5 that can pause for the customer.
 
-The model only names things and asks. Code runs the two list tools, checks each question (parser_questions) and the answer
-(parser_check). The message list is only ever appended to: with preserved thinking, a changed earlier message can be refused by the
+The model only names things and asks. Code runs the two list tools, checks each question (questions.py) and the answer
+(check.py). The message list is only ever appended to: with preserved thinking, a changed earlier message can be refused by the
 API. It lives in memory on the state and is never saved.
 
-step() returns None when a checked answer is on the state (parser_check.to_intents hands it to resolve()), else how the run ends.
+step() returns None when a checked answer is on the state (check.to_intents hands it to resolve()), else how the run ends.
 """
 from __future__ import annotations
 
@@ -315,7 +315,7 @@ def step(state: FlowState, bank: BankView, client: Any) -> FlowResult | None:
 
 def ask_about(state: FlowState, points: list[Unclear], bank: BankView, client: Any) -> FlowResult:
     """The one reserved round (docs/11 section 3.4): the parser must ask the customer about these points. Until its question is
-    shown no answer is taken, so it can't switch silently. GUESS: refusing to ask twice stops with parser_failed."""
+    shown no answer is taken, so it can't switch silently. Assumption: refusing to ask twice stops with parser_failed."""
     state.unclear, state.must_ask = points, True
     _forget_answer(state)
     _send_back(state, [p.text for p in points])
