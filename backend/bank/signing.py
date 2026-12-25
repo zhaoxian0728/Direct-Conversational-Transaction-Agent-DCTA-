@@ -33,7 +33,7 @@ def payload_hash(payload_canonical: str) -> str:
 
 def build_payload(session_id: str, customer_id: str, drafts: list[dict], step_up: bool,
                   ttl_seconds: int = PAYLOAD_TTL_S) -> dict:
-    """Amounts go in as strings with 2 decimals ("50.00"), never floats (docs/04)."""
+    """Amounts go in as strings with 2 decimals ("50.00"), never floats (docs/security.md)."""
     now = int(time.time())
     drafts = [{**d, "amount": fmt(to_cents(d["amount"]))} for d in drafts]
     return {"session_id": session_id, "customer_id": customer_id, "drafts": drafts, "step_up_required": step_up,

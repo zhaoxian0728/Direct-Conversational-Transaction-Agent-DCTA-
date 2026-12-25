@@ -1,4 +1,4 @@
-"""The one wrapper around every new model call: record, replay, usage (docs/11 section 2, rules 9 and 10).
+"""The one wrapper around every new model call: record, replay, usage (docs/pipeline.md).
 
     reply = call("shield", LlmRequest("shield_v3", {...SDK arguments...}), lambda body: client.beta.messages.create(**body))
 

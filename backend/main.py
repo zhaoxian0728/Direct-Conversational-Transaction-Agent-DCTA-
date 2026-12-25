@@ -69,7 +69,7 @@ class AnswerReq(BaseModel):
 
 
 class ReplyReq(BaseModel):
-    """Live mode (docs/11): all answers of a round together. The outer `text` is the main input box or the mic: it answers
+    """Live mode (docs/pipeline.md): all answers of a round together. The outer `text` is the main input box or the mic: it answers
     every question of the round that was not tapped."""
     model_config = ConfigDict(extra="forbid")
     replies: list[ReplyItemReq] = Field(default_factory=list, max_length=MAX_REPLIES)
@@ -211,7 +211,7 @@ def _frame(event: str, data: dict, seq: int | None = None) -> str:
 @app.get("/api/sessions/{sid}/events")
 async def session_events(sid: str, request: Request, after: int = 0,
                          last_event_id: str | None = Header(default=None)):
-    """Server-sent progress events (docs/05). Replays everything after `after` / Last-Event-ID, then follows
+    """Server-sent progress events (docs/api-and-data.md). Replays everything after `after` / Last-Event-ID, then follows
     the run live. Closes after an event that waits for the customer, or with `done` if nothing is running."""
     if orc.get_session(sid) is None:
         raise HTTPException(404, "unknown session")

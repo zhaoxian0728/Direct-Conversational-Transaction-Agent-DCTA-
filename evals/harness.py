@@ -27,7 +27,7 @@ FIELDS = ("action", "payee", "amount", "source", "reference")
 
 
 def resolve_checked(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView, typed=()):
-    """resolve(), with the customer's tick under every "registered to X, not Y" warning (docs/10). The suites score what was
+    """resolve(), with the customer's tick under every "registered to X, not Y" warning. The suites score what was
     drafted; that the warning comes first is tested in tests/bank/test_paynow_directory.py."""
     answers = dict(answers)
     drafts, questions = resolve(intents, answers, bank, typed)

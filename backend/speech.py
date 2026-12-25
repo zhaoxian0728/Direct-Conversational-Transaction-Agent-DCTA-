@@ -232,7 +232,7 @@ class _BrowserGone(Exception):
 
 def same_origin(headers) -> bool:
     """Browsers always send Origin; it must be this host (stops another site using the mic socket).
-    No Origin = not a browser (tests, scripts): allowed. Open (docs/10)."""
+    No Origin = not a browser (tests, scripts): allowed (an assumption)."""
     origin = headers.get("origin")
     return origin is None or urlsplit(origin).netloc == headers.get("host")
 

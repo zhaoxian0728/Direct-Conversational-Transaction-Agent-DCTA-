@@ -76,7 +76,7 @@ def _env_int(name: str, default: int) -> int:
 
 
 def claude_mode() -> str:
-    """CLAUDE_MODE: live (default) | record | record-missing | replay (docs/11 section 2). An unknown value raises.
+    """CLAUDE_MODE: live (default) | record | record-missing | replay (docs/pipeline.md). An unknown value raises.
     Read at call time. pytest and evals set `replay`, which never calls the API."""
     mode = _env_str("CLAUDE_MODE", "live").lower()
     if mode not in ("live", "record", "record-missing", "replay"):
@@ -95,7 +95,7 @@ BLIND_TIMEOUT_S = 8           # whole blind check, from the moment it starts (ru
 BLIND_EFFORT = "low"
 BLIND_MAX_TOKENS = 2048
 
-# The three agents (docs/11 section 3). The parser and the blind check reuse the model, effort, token and timeout settings
+# The three agents (docs/pipeline.md). The parser and the blind check reuse the model, effort, token and timeout settings
 # above.
 SHIELD_MODEL = _env_str("SHIELD_MODEL", "claude-haiku-5-5")
 SHIELD_EFFORT = _env_str("SHIELD_EFFORT", "low")
@@ -112,11 +112,11 @@ VALIDATION_ASK_ROUNDS = _env_int("VALIDATION_ASK_ROUNDS", 1)            # reserv
 AGENT_PARSER_DEADLINE_S = _env_int("AGENT_PARSER_DEADLINE_S", 60)       # model time, without the customer's reply time
 AGENT_BLIND_PROMPT = _env_str("AGENT_BLIND_PROMPT", "blind_v6")
 BLIND_TRIES = _env_int("BLIND_TRIES", 2)
-REPLY_MAX_CHARS = 500                                                   # each text sent to /reply (docs/10)
+REPLY_MAX_CHARS = 500                                                   # each text sent to /reply
 CASSETTE_DIR = ROOT / "evals" / "cassettes"
 
-# US$ per million tokens, for /api/stats "cost today" (docs/05). Cache reads for Haiku and cache writes
-# (1.25x input, 5-minute cache) are open (docs/10); docs/05 gives only Opus in/out/cache-read and Haiku in/out.
+# US$ per million tokens, for /api/stats "cost today" (docs/api-and-data.md). Cache reads for Haiku and cache writes
+# (1.25x input, 5-minute cache) are assumptions.
 PRICES_PER_MTOK = {
     PARSER_MODEL: {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00},
     BLIND_MODEL: {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
@@ -126,7 +126,7 @@ PRICES_PER_MTOK = {
 MAX_CLARIFY_ROUNDS = 3
 MAX_CARD_ROUNDS = 6            # Number card, bank and save steps for an unsaved payee (an assumption)
 IDLE_TIMEOUT_S = 300
-BIO_MAX_TRIES = 3              # biometric tries per canonical payload (docs/10)
+BIO_MAX_TRIES = 3              # biometric tries per canonical payload
 EDIT_NOTE_MAX = 35             # Longest note typed in the edit form
 # Assumption: each edit resets the biometric tries, so cap edits per session to stop unlimited tries.
 MAX_EDITS_PER_SESSION = 5
@@ -134,7 +134,7 @@ HISTORY_N = 5                 # payments per payee that the plausibility rule lo
 PROMPTS_DIR = ROOT / "backend" / "pipeline" / "prompts"
 
 PAYLOAD_TTL_S = 120
-APPROVAL_TTL_S = 120           # step-up approval token, bound to one payload hash (docs/04: valid 2 minutes)
+APPROVAL_TTL_S = 120           # step-up approval token, bound to one payload hash (valid 2 minutes)
 
 # Singapore has no daylight saving, so a fixed +08:00 offset is exact and needs no tzdata package on Windows.
 SG_TZ = timezone(timedelta(hours=8))

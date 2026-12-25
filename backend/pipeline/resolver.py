@@ -295,7 +295,7 @@ def resolve(intents: list[ParsedIntent], answers: dict[str, str], bank: BankView
 
 
 def _with_name(pay: dict) -> dict | None:
-    """A one-time payment needs something to show as the name. Without one a bank account shows as itself, masked (docs/10), and a
+    """A one-time payment needs something to show as the name. Without one a bank account shows as itself, masked, and a
     PayNow number is an ordinary PayNow payment to its registered name (None)."""
     if pay["name"]:
         return pay
@@ -424,7 +424,7 @@ def _add_draft(np: dict[str, str], bank: BankView, heard: str) -> TransactionDra
 def number_warning(name: str | None, value: str, bank: BankView) -> str | None:
     """The one rule for the name warning and its tick, for the cards, the edit form and the page's check. `value` is a registered PayNow
     number. Only for someone who isn't a saved payee: a saved name with a different number has its own question, which shows the registered
-    name, and choosing the new number adds no warning (docs/10, docs/11 check 11). A flagged number is blocked by the risk rules, tick or not."""
+    name, and choosing the new number adds no warning. A flagged number is blocked by the risk rules, tick or not."""
     registered, scam = bank.paynow[value]
     if scam or not name or "*" in name:                    # "AS****** TA* (PayNow)": no name was given, so the registered one is shown
         return None
@@ -528,7 +528,7 @@ def _new_payee(i: int, intent: ParsedIntent, answers: dict[str, str], bank: Bank
 
 
 def _unsaved(i: int, intent: ParsedIntent, answers: dict[str, str], bank: BankView, ask, live: dict | None = None) -> dict | None:
-    """A person's name that isn't a saved payee (docs/10), or a number without a name. One step at a time:
+    """A person's name that isn't a saved payee, or a number without a name. One step at a time:
 
     1. the number card (the customer picks the type first) unless the request already gave a number that can be used. It also comes
        back with a warning to tick when the PayNow name isn't the name the customer gave (`c<i>-nameok` holds the ticked number);

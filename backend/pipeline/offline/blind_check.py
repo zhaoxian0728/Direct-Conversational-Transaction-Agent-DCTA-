@@ -1,4 +1,4 @@
-"""The offline blind check: the second half of the Validation Agent (docs/03) when no key is used.
+"""The offline blind check: the second half of the Validation Agent (docs/pipeline.md) when no key is used.
 
 `OfflineBlindChecker` is a deterministic stand-in that re-reads **only the customer's words** and lists the payments it hears.
 Code then compares that list with the drafts. It shares no code with the parser, never sees the parser's output, is labelled
@@ -27,7 +27,7 @@ FAIL_MESSAGE = "I couldn't double-check this; please try again."
 class BlindItem(BaseModel):
     payee_words: str = Field(description="The customer's words for who or what receives the money")
     amount: Optional[str] = Field(description="Amount as a decimal string with 2 decimals, e.g. '50.00'; null if none was given")
-    # Assumption: not in docs/03's schema; holds what the customer said so the freeze message can quote it.
+    # Assumption: holds what the customer said so the freeze message can quote it.
     amount_words: str = Field(description="The exact words the customer used for the amount; empty if none")
     source_words: Optional[str] = Field(description="The customer's words for the account to pay from, or null if none was named")
     kind: Literal["payment", "add_payee"] = Field(default="payment", description=(

@@ -1,6 +1,6 @@
 """PayNow proxy types, format checks and NRIC/FIN masking. Pure functions: no I/O, no database.
 
-Proxy types (docs/03): Singapore mobile, NRIC/FIN, UEN, VPA. A proxy that fails its format check is never
+Proxy types (docs/pipeline.md): Singapore mobile, NRIC/FIN, UEN, VPA. A proxy that fails its format check is never
 resolved; the customer is asked to say it again (fail closed).
 """
 from __future__ import annotations
@@ -182,8 +182,7 @@ _LONG_NUMBER = re.compile(r"(?<![\w.])\d(?:[ -]?\d){6,}(?!\w|\.\d)")
 
 
 def mask_long_numbers(obj: Any) -> Any:
-    """Every account and phone number (7 digits or more) in any string keeps its last 4 digits. For the agents' audit entries
-    (docs/10)."""
+    """Every account and phone number (7 digits or more) in any string keeps its last 4 digits. For the agents' audit entries."""
     if isinstance(obj, str):
         return _LONG_NUMBER.sub(lambda m: "****" + re.sub(r"\D", "", m.group(0))[-4:], obj)
     if isinstance(obj, dict):

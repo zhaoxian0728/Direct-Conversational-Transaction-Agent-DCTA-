@@ -1,4 +1,4 @@
-"""The code check of the parser's answer (docs/11 section 3.2, checks 1 to 11). A fake client plays the model."""
+"""The code check of the parser's answer (docs/pipeline.md). A fake client plays the model."""
 import json
 import re
 from pathlib import Path

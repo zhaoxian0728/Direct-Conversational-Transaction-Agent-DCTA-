@@ -1,4 +1,4 @@
-"""The live-mode flow (docs/11 section 1). Plain functions over one state object. No database access.
+"""The live-mode flow (docs/pipeline.md). Plain functions over one state object. No database access.
 
     shield -> parser, with the blind check beside it -> compare -> agreed, or one question to the customer
 
@@ -156,7 +156,7 @@ def _something_left(conversation: Conversation) -> bool:
 
 def _removed_replies(state: FlowState, new: list[Said]) -> FlowResult | None:
     """A reply of this turn that was removed whole: the parser's question stays open and no round is counted; the shield's own
-    question is settled by its verdict (docs/10). Assumption: a question from an earlier turn is closed as well, because
+    question is settled by its verdict. Assumption: a question from an earlier turn is closed as well, because
     the parser starts again."""
     whole = [e for e in new if e.question_ids and e.text and not e.kept]
     answered_now = {q for e in whole for q in e.question_ids}

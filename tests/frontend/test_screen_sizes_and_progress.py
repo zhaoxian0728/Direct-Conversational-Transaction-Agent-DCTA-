@@ -1,4 +1,4 @@
-"""UI fixes (docs/10): layout at every width, scrolling, the unsaved-payee card and the progress steps. The page's own functions
+"""Layout at every width, scrolling, the unsaved-payee card and the progress steps. The page's own functions
 run in Node; how it looks was checked in a browser."""
 import json
 import re

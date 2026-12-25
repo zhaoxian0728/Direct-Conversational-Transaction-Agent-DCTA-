@@ -601,7 +601,7 @@ def table(results: list[AgentSuite]) -> str:
 
 
 def marks_table(results: list[AgentSuite]) -> str:
-    """The pass marks of docs/12. Held-out cases apart. '-' = no scored case says anything about it."""
+    """The targets in docs/evaluation.md. Held-out cases apart. '-' = no scored case says anything about it."""
     rows = ["| Pass mark | Target | Result | Held out |", "|---|---|---|---|"]
 
     def both(cell: Callable[[bool], str]) -> str:

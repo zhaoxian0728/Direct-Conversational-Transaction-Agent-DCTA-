@@ -1,4 +1,4 @@
-"""In-memory progress events per session, for the SSE stream (docs/05).
+"""In-memory progress events per session, for the SSE stream (docs/api-and-data.md).
 
 The orchestrator publishes; `GET /api/sessions/{id}/events` replays everything after the client's last
 seen sequence number. Nothing is persisted: after a restart the page uses the session snapshot instead.

@@ -1,4 +1,4 @@
-"""SSE progress events (docs/05), the CHECKING/BLOCKED states, background runs and scam-pressure warnings."""
+"""SSE progress events (docs/api-and-data.md), the CHECKING/BLOCKED states, background runs and scam-pressure warnings."""
 from __future__ import annotations
 
 import importlib

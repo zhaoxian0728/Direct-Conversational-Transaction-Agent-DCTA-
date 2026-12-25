@@ -1,4 +1,4 @@
-"""Presenter stats for `GET /api/stats` (docs/05): request latency and Claude usage and cost for today.
+"""Presenter stats for `GET /api/stats` (docs/api-and-data.md): request latency and Claude usage and cost for today.
 
 Read-only: it only uses `read_session()`. "Today" is the Singapore calendar day.
 Request latency = the duration of each pipeline run (a new request or a re-run after an answer), from the

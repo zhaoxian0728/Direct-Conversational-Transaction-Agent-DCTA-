@@ -1,4 +1,4 @@
-"""The code check of the parser's answer (docs/11 section 3.2, checks 1 to 11), and its handover to resolve().
+"""The code check of the parser's answer (docs/pipeline.md), and its handover to resolve().
 
 No AI, and no rule about what words mean: name_rule, sums and numbers decide, or the customer does. A field is recorded with its
 proof while it is checked. Nothing here changes the parser's answer.
@@ -28,7 +28,7 @@ from backend.shared.sums import BadSum, final_cents
 MESSAGE_MAX = 300
 READ_AS_MAX = 60
 KIND_OF_PAYEE = {"person": "person", "biller": "bill", "card": "card"}
-# The texts of docs/11 section 3.2, word for word.
+# Fixed texts for the parser agent.
 AMOUNT_UNSURE = "Payment {n}: the amount could be read in more than one way. Confirm it with the customer."
 AMOUNT_TWO = "Payment {n}: the amount can be read as {a} or {b}. Ask the customer which, offering both."
 ACCOUNT_ASK = "Payment {n}: that is not one of the customer's accounts. Ask which account they mean, offering their accounts."

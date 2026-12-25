@@ -157,7 +157,7 @@ def _check_one_time(d: TransactionDraft, tag: str, text: str, low: str, add) -> 
 
 
 def _check_balances(drafts: list[TransactionDraft], bank: BankView, add) -> None:
-    """`within_balance`: payment by payment, in order (docs/11). Each payment leaves its source account, and a transfer
+    """`within_balance`: payment by payment, in order (docs/pipeline.md). Each payment leaves its source account, and a transfer
     between own accounts reaches the other one, so a later payment may use money an earlier one moved in. Stops at the
     first payment that does not fit. "Balance" in the text = starting balance plus what earlier payments moved in."""
     out, into = defaultdict(int), defaultdict(int)

@@ -14,7 +14,7 @@ from backend.shared.name_rule import _words
 from backend.shared.numbers import blank_proxies, extract_proxies, normalise_proxy
 from backend.shared.paynow import classify, display_proxy, format_problem, luhn_ok
 
-# Demo banks only (neutral names, docs/01). Bank name -> words a customer may use for it.
+# Demo banks only (made-up names). Bank name -> words a customer may use for it.
 BANKS: dict[str, list[str]] = {
     "VoicePay": ["voicepay", "voice pay"],
     "Harbour Bank": ["harbour bank", "harbor bank", "harbour"],
@@ -58,7 +58,7 @@ def account_digits(account: str | None) -> str:
 
 
 def account_problem(account: str | None) -> str | None:
-    """A mobile number is never a bank account number (docs/10)."""
+    """A mobile number is never a bank account number."""
     d = account_digits(account)
     if classify(normalise_proxy(account or "")) == "mobile":
         return MOBILE_AS_ACCOUNT

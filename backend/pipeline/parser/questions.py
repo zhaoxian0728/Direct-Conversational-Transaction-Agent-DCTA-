@@ -1,4 +1,4 @@
-"""The parser's questions (docs/11 section 3.2). Code checks each one, writes every button, and reads what was chosen.
+"""The parser's questions (docs/pipeline.md). Code checks each one, writes every button, and reads what was chosen.
 
 The parser writes the question's text and names the options. It never writes the text of a payee, account, amount or number button.
 """
@@ -61,7 +61,7 @@ class NumberRead:
 
 
 def is_card_number(raw: str) -> bool:
-    """A card number, masked when it was stored (docs/10) or not: never used as a payee's number."""
+    """A card number, masked when it was stored or not: never used as a payee's number."""
     return "*" in raw or mask_card(raw) != raw
 
 

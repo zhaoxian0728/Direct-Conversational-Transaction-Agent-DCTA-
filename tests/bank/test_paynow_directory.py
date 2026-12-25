@@ -1,4 +1,4 @@
-"""Paying someone who isn't a saved payee (docs/10): a mobile number is never called a bank account number, the customer
+"""Paying someone who isn't a saved payee: a mobile number is never called a bank account number, the customer
 picks the type, the PayNow directory says who a number belongs to, and the gateway refuses a number that is not in it."""
 import importlib
 import json
@@ -294,7 +294,7 @@ def test_the_tick_does_not_stay_for_another_number(orc):  # noqa: F811
 
 
 def test_live_a_saved_name_with_a_new_number_has_no_second_warning(view):
-    """The question already shows who the number is registered to (docs/11 check 11). On it, typed in the reply, or on the card after "Neither"."""
+    """The question already shows who the number is registered to. On it, typed in the reply, or on the card after "Neither"."""
     text = "john tan 50 to 9123 4567"
     ask = lambda: Talk(text, view, BOTH, asks(q(1, "Where should it go?", ("payee", "P-JOHN-TAN"), ("number", "9123 4567"))))      # noqa: E731
     chosen = lambda **kw: [final(pay(1, text, "john tan", None, "50", **kw))]      # noqa: E731

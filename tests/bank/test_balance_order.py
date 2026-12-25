@@ -1,4 +1,4 @@
-"""Balances are counted payment by payment, in order, in the validator and in the gateway (both modes; docs/11)."""
+"""Balances are counted payment by payment, in order, in the validator and in the gateway (both modes)."""
 import pytest
 
 from backend.bank.gateway import GatewayRejected, MockGateway

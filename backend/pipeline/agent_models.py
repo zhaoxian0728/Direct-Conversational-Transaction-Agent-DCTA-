@@ -155,7 +155,7 @@ class BlindAnswer(_Form):
 # ---------- proof ----------
 
 class FieldProof(BaseModel):
-    """Why one field of a draft may be trusted (docs/11 section 3.4). Set by code only."""
+    """Why one field of a draft may be trusted (docs/pipeline.md). Set by code only."""
     field: Literal["payee", "amount", "source", "number", "bank", "reference", "new_payee"]
     source: Literal["words", "tap", "reply", "card", "calculated", "default", "edit"]
     spans: list[Span] = Field(default_factory=list)      # may be empty only for "default"
@@ -212,7 +212,7 @@ class FlowState(BaseModel):
     failed_checks: int = 0               # in a row; a question that is shown starts the count again
     told: list[str] = Field(default_factory=list)                     # what the parser was told to ask since the last question
     message_told: bool = False           # told once to write the message about a missing account
-    # The reserved round (docs/11 section 3.4)
+    # The reserved round (docs/pipeline.md)
     unclear: list[Unclear] = Field(default_factory=list)              # what it is about
     must_ask: bool = False               # set until the parser's question about it is shown: no answer is taken before that
     validation_questions: list[int] = Field(default_factory=list)     # conversation ids of its questions

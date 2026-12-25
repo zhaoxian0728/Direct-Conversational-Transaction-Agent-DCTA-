@@ -204,7 +204,7 @@ def is_bare_small_word_amount(amount_text: str) -> bool:
 # Shape only: backend.shared.paynow checks NRIC/FIN check letters, UEN years and VPA bank codes. A malformed proxy is
 # still extracted so the resolver can ask for it again.
 
-# A mobile number has 8 digits and starts with 8 or 9, with or without +65 (docs/10). It is never part of a longer number that
+# A mobile number has 8 digits and starts with 8 or 9, with or without +65. It is never part of a longer number that
 # is joined with dashes ("123-81234-000"). Written the normal way (81234000, 8123 4000, 8123-4000), a separate number may stand beside it:
 # "8123 4000 50" is a mobile and an amount. Any other grouping ("81 23 40 00") counts only when no other digits stand beside it.
 _DASHES = "\u2010-\u2015\u2212-"                      # the hyphen last: this goes inside [...]

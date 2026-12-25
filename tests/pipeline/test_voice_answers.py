@@ -1,4 +1,4 @@
-"""The answers tapped before the mic was used go with the spoken words, and are checked like `POST /reply` (docs/12)."""
+"""The answers tapped before the mic was used go with the spoken words, and are checked like `POST /reply`."""
 import json
 
 import pytest

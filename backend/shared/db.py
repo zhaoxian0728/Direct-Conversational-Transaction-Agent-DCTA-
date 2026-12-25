@@ -204,7 +204,7 @@ class AuditHeadRow(SQLModel, table=True):
 
 ALL_TABLES = frozenset(SQLModel.metadata.tables)
 
-# Who may write what (CLAUDE.md rule 2, docs/05). Column sets limit UPDATEs; None = any column.
+# Who may write what (CLAUDE.md rule 2, docs/architecture.md). Column sets limit UPDATEs; None = any column.
 WRITE_SCOPES: dict[str, dict[str, dict[str, Optional[frozenset[str]]]]] = {
     "orchestrator": {"insert": {t: None for t in ("sessions", "drafts", "llm_calls")},
                      "update": {t: None for t in ("sessions", "drafts", "llm_calls")},
