@@ -4,10 +4,10 @@ import time
 
 import pytest
 
-from dcta import agent_flow
-from dcta.models import SessionState
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared.models import SessionState
 from tests.test_m4_events import GatedParser, wait_until
 from tests.v3_live_helpers import BOTH, Live, blind, heard
 from tests.v3_parser_helpers import asks, final, pay, q

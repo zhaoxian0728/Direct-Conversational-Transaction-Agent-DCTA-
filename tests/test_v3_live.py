@@ -4,15 +4,16 @@ import json
 import pytest
 from sqlmodel import select
 
-from dcta import agent_flow, config
-from dcta.audit import AuditLog
-from dcta.conversation import CardOpen
-from dcta.db import AuditEventRow, LlmCallRow, read_session
-from dcta.models import SessionState
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.resolver import payee_option
-from dcta.signing import MockDevice
+from backend.bank.signing import MockDevice
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.conversation import CardOpen
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.resolver import payee_option
+from backend.shared import config
+from backend.shared.audit import AuditLog
+from backend.shared.db import AuditEventRow, LlmCallRow, read_session
+from backend.shared.models import SessionState
 from tests.test_m3_gateway import ledger_state, rejects, set_balance, signed
 from tests.test_m5_speech import FakeStt, env, factory, record  # noqa: F401 - env is a fixture
 from tests.v3_live_helpers import BOTH, Live, blind, heard
@@ -243,7 +244,7 @@ def test_text_and_speech_at_a_card_over_http(env, tmp_path):  # noqa: F811
 
 
 def test_the_page_keeps_the_words_in_the_box():
-    page = (config.ROOT / "static" / "index.html").read_text(encoding="utf-8")
+    page = (config.ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     typed = page.split("async function answerTyped")[1].split("\n}")[0]
     assert typed.index(CARD_TEXT) < typed.index('$("#text").value = ""')              # it returns before the box is emptied
     cancel = page.split("async function newRequest")[1].split("function foldCancelled")[0]

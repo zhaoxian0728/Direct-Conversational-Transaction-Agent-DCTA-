@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from dcta.agent_models import AskCustomer, BlindAnswer, FlowResult, FlowState, ParserAnswer, ShieldAnswer
+from backend.pipeline.agent_models import AskCustomer, BlindAnswer, FlowResult, FlowState, ParserAnswer, ShieldAnswer
 
-PROMPTS = Path(__file__).resolve().parent.parent / "dcta" / "prompts"
+PROMPTS = Path(__file__).resolve().parent.parent / "backend" / "pipeline" / "prompts"
 
 
 def _lines(name: str, start: str) -> list[str]:

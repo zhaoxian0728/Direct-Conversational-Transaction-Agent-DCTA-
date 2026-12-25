@@ -3,11 +3,11 @@ import sqlite3
 
 import pytest
 
-from dcta.gateway import GatewayRejected
-from dcta.models import ParsedIntent, ParseResult, SessionState
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.signing import MockDevice, canonical
+from backend.bank.gateway import GatewayRejected
+from backend.bank.signing import MockDevice, canonical
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared.models import ParsedIntent, ParseResult, SessionState
 
 
 class FakeParser:

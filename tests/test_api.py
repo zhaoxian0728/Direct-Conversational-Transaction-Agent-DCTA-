@@ -7,11 +7,11 @@ def test_api_flow(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "t.db"))
     import importlib
 
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
 
-    from dcta.signing import MockDevice
+    from backend.bank.signing import MockDevice
 
     c = TestClient(app_module.app)
     assert c.get("/").status_code == 200

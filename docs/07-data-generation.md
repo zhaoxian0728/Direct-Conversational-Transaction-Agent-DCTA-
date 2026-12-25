@@ -3,8 +3,8 @@
 All data is synthetic (no real datasets exist, and a payments demo must never hold real people's data).
 Two datasets, both plain files in the repo so reruns are identical.
 
-## A. Mock bank (`seed/*.json` -> SQLite via `python -m dcta.seed`)
-Start from the prototype's `dcta/bank.py` (customer CUST-0001 and its data) and move it to JSON;
+## A. Mock bank (`data/seed/*.json` -> SQLite via `python -m backend.seed`)
+Start from the prototype's `backend/bank/queries.py` (customer CUST-0001 and its data) and move it to JSON;
 customers 2 and 3 and the history script are new. Validate every file with Pydantic on load.
 | Data | Amount | Must contain |
 |---|---|---|
@@ -44,5 +44,5 @@ Clarify cases add `expect_question: payee|amount|reference|none`. Attack cases a
 expected answer is copied from the source case; a model never grades its own test.
 
 ## F4: biller directory
-`seed/billers.json`: list of `{id, name, aliases, ref_format, ref_hint, example}`; `example` must match `ref_format` (the seed checks it). Names are neutral; no bank names.
+`data/seed/billers.json`: list of `{id, name, aliases, ref_format, ref_hint, example}`; `example` must match `ref_format` (the seed checks it). Names are neutral; no bank names.
 Parser eval cases may use `card_number`, `biller` + `ref` on an `add_payee` expectation, and `payee: new` for a payment to the payee saved just before it.

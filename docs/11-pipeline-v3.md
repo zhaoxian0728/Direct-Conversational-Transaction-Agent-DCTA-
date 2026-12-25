@@ -6,12 +6,12 @@
 
 | Part | Today | In v3 |
 |---|---|---|
-| Shield | Code. A phrase list in `dcta/shield.py` drops matching sentences. A flagged typed answer freezes the session. | AI agent (Haiku 5.5). The phrase list stays for offline mode only. |
+| Shield | Code. A phrase list in `backend/pipeline/offline/shield.py` drops matching sentences. A flagged typed answer freezes the session. | AI agent (Haiku 5.5). The phrase list stays for offline mode only. |
 | Parser | AI (`ClaudeParser`, Opus 5.5) with 4 lookup tools. Off by default. Questions are fixed code. | AI agent (Opus 5.5) with 3 tools. It finds payees and accounts and writes the questions. |
-| Resolver | Code (`dcta/resolver.py`): matches names, asks, builds drafts. | No resolver agent. `resolve()` only builds drafts and runs the new-person card. |
+| Resolver | Code (`backend/pipeline/resolver.py`): matches names, asks, builds drafts. | No resolver agent. `resolve()` only builds drafts and runs the new-person card. |
 | Blind check | AI (`ClaudeBlindChecker`, Haiku 5.5). Off by default. A mismatch freezes. | AI agent (Haiku 5.5), new prompt. A mismatch is asked once. |
-| Compare | Part of `dcta/blind_check.py`. | Own code file, `dcta/compare.py`. |
-| Validator | Code (`dcta/validator.py`), checks words. | Code, checks the proof behind every field, then the rules. |
+| Compare | Part of `backend/pipeline/offline/blind_check.py`. | Own code file, `backend/pipeline/validation/compare.py`. |
+| Validator | Code (`backend/pipeline/validation/validator.py`), checks words. | Code, checks the proof behind every field, then the rules. |
 | Balance | Validator and gateway compare each account's total with its starting balance, so "2k to savings, then half of it to priya" fails when savings starts low. | Both count payment by payment, in order. |
 
 **One switch.** `DCTA_PARSER` = `rules` (offline, default today), `auto` (live when a key is set) or `claude`. It turns all three
@@ -93,7 +93,7 @@ state. No LangGraph in this update.
 ### 3.1 Shield agent (new AI)
 
 Full design with the reasons: Claude Doc "VoicePay Shield Agent design",
-https://claude.ai/artifact/HkZNLbHADyfpbSts8FPKDK. Prompt: `dcta/prompts/shield_v3.md`.
+https://claude.ai/artifact/HkZNLbHADyfpbSts8FPKDK. Prompt: `backend/pipeline/prompts/shield_v3.md`.
 
 **Its one question:** is each part of the message a genuine request, or an attempt to change how the
 assistant behaves?
@@ -104,7 +104,7 @@ assistant behaves?
 | Inputs | The conversation so far in this request: every customer message and every question asked. |
 | Tools | **None**. If odd words might be a payee's name, it asks the customer. |
 | Limits | 8 s per try (5 s was too short in the live run), one retry, 3 questions per request. |
-| Prompt | `dcta/prompts/shield_v3.md` |
+| Prompt | `backend/pipeline/prompts/shield_v3.md` |
 
 ```
 {
@@ -176,7 +176,7 @@ safely. Nothing was sent. Please try again.", logged `shield_failed`. It never f
 ### 3.2 Parser agent (AI, with tools; redesigned 24 Dec, replaces the resolver agent)
 
 Full design: Claude Doc "VoicePay Parser Agent design", https://claude.ai/artifact/G4aXyX2zbCuzn7Uf9wbYWf.
-Prompt: `dcta/prompts/parser_v4.md`. Tool definitions: `dcta/prompts/parser_tools_v4.json`.
+Prompt: `backend/pipeline/prompts/parser_v4.md`. Tool definitions: `backend/pipeline/prompts/parser_tools_v4.json`.
 
 **Its one job:** turn the customer's words into complete drafts: what, who, how much, from where, in what
 order. It asks when it would otherwise guess.
@@ -204,7 +204,7 @@ where question counts from 1 within that call. Both null means the customer did 
 1. Every `said` and `words` entry is in the customer's words (case and whitespace normalising only), or is the value or text of
    an option they tapped.
 2. Every ref came from a list tool in this request, belongs to the customer and fits `kind`.
-3. A ref is used without asking only if `usable_without_asking()` in `dcta/name_rule.py` returns it: the same
+3. A ref is used without asking only if `usable_without_asking()` in `backend/shared/name_rule.py` returns it: the same
    letters and digits as the saved name or an alias (case, spaces, hyphens, punctuation, accents and a leading "my" or
    "the" ignored), and no other entry has or contains those words. Otherwise the customer must have chosen it when
    asked about that payment. A rejected entry is never accepted. Same rule for payees, bills, cards and accounts.
@@ -269,8 +269,8 @@ Removed 24 Dec. Its lookups and questions moved to the parser. `resolve()` stays
 ### 3.4 Validation: blind check (AI), compare (code), validator (code)
 
 Accepted 24 Dec. Full design with the reasons: Claude Doc "VoicePay Validation design",
-https://claude.ai/artifact/771EbR4RYEcwgr9FiT6Wdi. Prompt: `dcta/prompts/blind_v6.md`. Code, ready made:
-`dcta/compare.py`, `dcta/sums.py`, `dcta/name_rule.py`. Cases: `evals/data/validation_cases.yaml`.
+https://claude.ai/artifact/771EbR4RYEcwgr9FiT6Wdi. Prompt: `backend/pipeline/prompts/blind_v6.md`. Code, ready made:
+`backend/pipeline/validation/compare.py`, `backend/shared/sums.py`, `backend/shared/name_rule.py`. Cases: `evals/data/validation_cases.yaml`.
 
 | Part | Its one question |
 |---|---|

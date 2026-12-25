@@ -6,13 +6,13 @@ from datetime import timedelta
 import pytest
 from sqlmodel import col, select
 
-from dcta import gateway as gateway_module
-from dcta.db import AccountRow, ApprovalRow, NonceRow, PaynowRow, TransactionRow, read_session, utcnow, write_session
-from dcta.gateway import GatewayRejected
-from dcta.models import SessionState
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.signing import MockDevice, canonical
+from backend.bank import gateway as gateway_module
+from backend.bank.gateway import GatewayRejected
+from backend.bank.signing import MockDevice, canonical
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared.db import AccountRow, ApprovalRow, NonceRow, PaynowRow, TransactionRow, read_session, utcnow, write_session
+from backend.shared.models import SessionState
 
 
 @pytest.fixture
@@ -292,7 +292,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_PARSER", "rules")
     import importlib
 
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
     return TestClient(app_module.app), app_module

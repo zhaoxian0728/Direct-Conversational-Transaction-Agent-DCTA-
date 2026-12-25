@@ -3,10 +3,10 @@ import json
 
 import pytest
 
-from dcta.models import CheckedIntent, ParsedIntent, ParseResult
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.resolver import SAVE_NO, SKIP_OPTION, resolve, save_yes
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.resolver import SAVE_NO, SKIP_OPTION, resolve, save_yes
+from backend.shared.models import CheckedIntent, ParsedIntent, ParseResult
 from tests.v3_parser_helpers import ACCOUNTS, PAYEES, Talk, asks, final, intents, pay, q, tools
 
 BOTH = tools(PAYEES, ACCOUNTS)

@@ -4,9 +4,9 @@ import re
 
 import pytest
 
-from dcta import paynow
-from dcta.conversation import Conversation
-from dcta.paynow import luhn_ok, mask_card, mask_cards_deep, mask_deep
+from backend.pipeline.conversation import Conversation
+from backend.shared import paynow
+from backend.shared.paynow import luhn_ok, mask_card, mask_cards_deep, mask_deep
 
 CARDS = {"4111 1111 1111 1111": "****1111", "5555 5555 5555 4444": "****4444", "2223 0031 2200 3222": "****3222", "3782 822463 10005": "****0005",
          "3056 930902 5904": "****5904", "6011 1111 1111 1117": "****1117", "3530 1113 3330 0000": "****0000"}

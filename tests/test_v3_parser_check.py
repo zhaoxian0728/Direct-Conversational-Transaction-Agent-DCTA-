@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.parser_check import (ACCOUNT_ASK, ACCOUNT_STOP, AMOUNT_TWO, AMOUNT_UNSURE, NO_ACCOUNT_MESSAGE, NUMBER_ASK)
-from dcta.parser_questions import in_words
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.parser.check import ACCOUNT_ASK, ACCOUNT_STOP, AMOUNT_TWO, AMOUNT_UNSURE, NO_ACCOUNT_MESSAGE, NUMBER_ASK
+from backend.pipeline.parser.questions import in_words
 from tests.v3_parser_helpers import ACCOUNTS, PAYEES, Talk, asks, final, intents, pay, q, small_bank, tools
 
 NAMES = yaml.safe_load((Path(__file__).parents[1] / "evals/data/name_matching.yaml").read_text(encoding="utf-8"))

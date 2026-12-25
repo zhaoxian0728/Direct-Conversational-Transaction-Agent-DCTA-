@@ -3,9 +3,10 @@ import json
 
 import pytest
 
-from dcta import agent_flow, differences
-from dcta.agent_models import BlindAnswer, FlowState, ParserAnswer
-from dcta.conversation import Option, ReplyItem
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import BlindAnswer, FlowState, ParserAnswer
+from backend.pipeline.conversation import Option, ReplyItem
+from backend.pipeline.validation import differences
 from tests.test_v3_rules import VAL, _rows
 from tests.v3_live_helpers import BOTH, blind, heard
 from tests.v3_parser_helpers import FakeParser, asks, final, pay, q, small_bank

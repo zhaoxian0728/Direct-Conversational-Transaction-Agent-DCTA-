@@ -47,7 +47,7 @@ One step-up threshold: **S$10,000** (single payment or daily total). Full rule l
 ## Demo scripts (each must end on a visible outcome)
 Mock data (customer CUST-0001): Everyday account `A-MULTI` (default) and Savings `A-SAVE`;
 payees John Tan (usually ~S$60) and John Lim (usually ~S$2,500), Mum, Landlord (added 12 h ago);
-billers SP Group, Singtel; card VoicePay Credit Card. IDs come from the prototype's `dcta/bank.py`.
+billers SP Group, Singtel; card VoicePay Credit Card. IDs come from the prototype's `backend/bank/queries.py`.
 
 1. **Multi-intent happy path.** "Move a grand to my savings and then pay my SP bill, 182 dollars 40."
    Two drafts (1,000.00 own transfer; 182.40 bill), all checks pass, modal shows 2 steps and total

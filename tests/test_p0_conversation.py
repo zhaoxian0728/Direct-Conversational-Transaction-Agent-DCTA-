@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from dcta import config
-from dcta.clarify import ONE_MORE_TRY, avoid_repeat, missing_summary, progress_rows, rephrase
-from dcta.models import Clarification, ParsedIntent, SessionState
-from dcta.orchestrator import Orchestrator, Session
-from dcta.parser import RuleParser
-from dcta.resolver import ADD_PAYEE_OPTION, PAYNOW_OPTION
+from backend.pipeline.clarify import ONE_MORE_TRY, avoid_repeat, missing_summary, progress_rows, rephrase
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator, Session
+from backend.pipeline.resolver import ADD_PAYEE_OPTION, PAYNOW_OPTION
+from backend.shared import config
+from backend.shared.models import Clarification, ParsedIntent, SessionState
 
-PAGE = Path(__file__).resolve().parents[1] / "static" / "index.html"
+PAGE = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 
 
 @pytest.fixture

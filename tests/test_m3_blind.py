@@ -7,11 +7,11 @@ import time
 
 import pytest
 
-from dcta import config
-from dcta.blind_check import FAIL_MESSAGE, BlindItem, BlindResult, BlindRun, BlindUnavailable, OfflineBlindChecker, compare
-from dcta.models import ParsedIntent, ParseResult, SessionState, TransactionDraft
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
+from backend.pipeline.offline.blind_check import FAIL_MESSAGE, BlindItem, BlindResult, BlindRun, BlindUnavailable, OfflineBlindChecker, compare
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared import config
+from backend.shared.models import ParsedIntent, ParseResult, SessionState, TransactionDraft
 
 CALL = {"model": "claude-haiku-5-5", "purpose": "blind", "prompt_version": "x", "stop_reason": "refusal", "input_tokens": 50, "output_tokens": 10,
         "cache_read_tokens": 0, "ms": 1}
@@ -180,7 +180,7 @@ def test_reruns_on_all_words_after_each_answer(tmp_path):
 
 
 def test_parser_failure_discards_the_blind_run(tmp_path):
-    from dcta.parser import ParserUnavailable
+    from backend.pipeline.offline.parser import ParserUnavailable
 
     class Down:
         name, prompt_version = "down", "x"
@@ -282,6 +282,6 @@ def test_offline_amount_answer_with_several_items_fails_closed():
 def test_offline_stub_does_not_import_the_parser():
     import ast
     from pathlib import Path
-    tree = ast.parse((Path(config.ROOT) / "dcta" / "blind_check.py").read_text(encoding="utf-8"))
+    tree = ast.parse((Path(config.ROOT) / "backend" / "pipeline" / "offline" / "blind_check.py").read_text(encoding="utf-8"))
     mods = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     assert "parser" not in mods and "resolver" not in mods

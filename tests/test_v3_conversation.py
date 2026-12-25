@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from dcta.conversation import Conversation, NotScreened, Option, ReplyItem, ReplyRejected
+from backend.pipeline.conversation import Conversation, NotScreened, Option, ReplyItem, ReplyRejected
 
-PROMPTS = Path(__file__).resolve().parent.parent / "dcta" / "prompts"
+PROMPTS = Path(__file__).resolve().parent.parent / "backend" / "pipeline" / "prompts"
 VISA = "4111 1111 1111 1111"
 
 

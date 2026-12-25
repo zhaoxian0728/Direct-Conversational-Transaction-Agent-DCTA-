@@ -1,7 +1,6 @@
 ---
 paths:
-  - "app.py"
-  - "dcta/**/*.py"
+  - "backend/**/*.py"
 ---
 # Backend rules
 - Respect the write rules in CLAUDE.md. Database write helpers may only be imported by
@@ -11,7 +10,7 @@ paths:
 - Every session state change writes exactly one audit event (see docs/02-architecture.md).
 - Pipeline v3 agents: settings, limits and failure rules are in docs/11 section 3.
 - Log one `llm_calls` row per Claude call (model, purpose, tokens incl. cache reads, ms, stop_reason).
-- Prompts are versioned files in `dcta/prompts/`; log the prompt version with each draft.
+- Prompts are versioned files in `backend/pipeline/prompts/`; log the prompt version with each draft.
 - Money: integer cents internally; `Decimal` when parsing; never float.
 - Gateway: all checks + ledger writes inside one SQLite `BEGIN IMMEDIATE` transaction.
-- Config (model ids, limits, timeouts, env vars) lives in `dcta/config.py`, not scattered.
+- Config (model ids, limits, timeouts, env vars) lives in `backend/shared/config.py`, not scattered.

@@ -1,4 +1,4 @@
-"""M5: speech relay (dcta/speech.py, WS /api/voice). Deepgram is always mocked: a fake STT stream for the
+"""M5: speech relay (backend/speech.py, WS /api/voice). Deepgram is always mocked: a fake STT stream for the
 relay, and a fake `websockets` connection for the Deepgram client. No test opens a network connection."""
 from __future__ import annotations
 
@@ -13,10 +13,11 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from dcta import config, speech
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.speech import Caption, DeepgramStt, SpeechError, Transcript, keyterms_for, listen_url
+from backend import speech
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared import config
+from backend.speech import Caption, DeepgramStt, SpeechError, Transcript, keyterms_for, listen_url
 
 SCRIPT_1_TYPED = "Move a grand to my savings and then pay my SP bill, 182 dollars 40."
 # What Deepgram (smart_format) returns for the same words, in two final segments.
@@ -87,7 +88,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "t.db"))
     monkeypatch.setenv("DCTA_AUDIO_DIR", str(tmp_path / "audio"))
     monkeypatch.setenv("DEEPGRAM_API_KEY", FAKE_KEY)      # set before app loads .env (override=False keeps it)
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     return TestClient(app_module.app), app_module, tmp_path / "audio"
 

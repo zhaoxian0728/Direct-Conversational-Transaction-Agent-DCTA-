@@ -43,7 +43,7 @@ Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ
 
 Every frame has `id:` = the session's event sequence number. The stream closes after `question`,
 `drafts_ready`, `frozen`, `blocked`, `error` or `done` (the session then waits for the customer); a client
-reconnects with `?after=<last id>`. Events are kept in memory only (`dcta/events.py`, 200 per session,
+reconnects with `?after=<last id>`. Events are kept in memory only (`backend/shared/events.py`, 200 per session,
 500 sessions); after a restart the page restores from `GET /api/sessions/{id}`.
 
 ## Data schema (SQLModel, `data/dcta.db`; money in integer cents)
@@ -51,7 +51,7 @@ reconnects with `?after=<last id>`. Events are kept in memory only (`dcta/events
 |---|---|
 | `customers` | `id`, `name`, `preferred_name` (greeting), `kyc_status` (Verified/Pending/Expired), `risk_rating` (Low/High) |
 | `accounts` | `id`, `customer_id`, `name`, `aliases` JSON, `number_masked`, `balance_cents`, `is_default` |
-| `payees` | `id`, `customer_id`, `kind` (person/biller/card), `display_name`, `aliases` JSON, `bank`, `account_masked`, `bill_ref`, `added_at`, `added_by` (seed/assistant), `paynow_proxy` (M8). Gateway inserts only |
+| `payees` | `id`, `customer_id`, `kind` (person/biller/card), `display_name`, `aliases` JSON, `bank`, `account_masked`, `bill_ref`, `added_at`, `added_by` (data/seed/assistant), `paynow_proxy` (M8). Gateway inserts only |
 | `paynow_directory` | `proxy`, `masked_name`, `scam_flag`, `name` (full, made up; for the presenter's list only) |
 | `transactions` | `id`, `customer_id`, `source_account_id`, `payee_id`, `amount_cents`, `currency`, `rail`, `reference`, `session_id`, `created_at` |
 | `sessions` | `id`, `customer_id`, `state`, `transcript`, `answers` JSON, `ignored` JSON, `created_at`, `updated_at` |
@@ -60,50 +60,46 @@ reconnects with `?after=<last id>`. Events are kept in memory only (`dcta/events
 | `nonces` | `nonce`, `session_id`, `expires_at`, `used_at` |
 | `audit_events` | `seq`, `session_id`, `type`, `data` JSON, `prev_hash`, `hash`, `created_at` |
 | `llm_calls` | `id`, `session_id`, `model`, `purpose` (shield/parser/blind), `input_tokens`, `output_tokens`, `cache_read_tokens`, `ms`, `stop_reason` |
-Audio: `data/audio/<sha256>.webm`. `data/` is gitignored. `python -m dcta.seed` rebuilds the DB from `seed/*.json`.
+Audio: `data/audio/<sha256>.webm`. Everything in `data/` except `data/seed/` is gitignored. `python -m backend.seed` rebuilds the DB from `data/seed/*.json`.
 
 ## Code layout
 ```
-app.py                  FastAPI routes for /api and /gateway
-dcta/
-  config.py             model ids, limits, timeouts, env vars
-  models.py             Pydantic models: intents, drafts, session states
-  db.py                 SQLModel tables, engine, read-only session helper
-  seed.py               rebuild DB from seed/*.json
-  bank.py               read-only queries over bank tables
-  orchestrator.py       session state machine, offline and live
-  events.py             per-session SSE queue
+backend/
+  main.py               FastAPI routes for /api and /gateway
   speech.py             Deepgram relay
-  audit.py              hash-chained audit log
-  stats.py              latency and cost for the drawer
-  -- live mode (docs/11) --
-  agent_flow.py         shield -> parser + blind check -> compare -> drafts. No database writes
-  agent_models.py       forms of the agents' answers, FlowState, FlowResult
-  conversation.py       one conversation per request; draws it for each agent
-  llm_client.py         one wrapper for every model call: record, replay, usage
-  shield_agent.py       shield call          shield_check.py    its code check
-  parser_agent.py       parser loop, tools   parser_check.py, parser_questions.py    its code checks, its questions
-  blind_agent.py        blind check call and its code check
-  compare.py, differences.py    the two answers compared; what to ask about a difference
-  name_rule.py, sums.py         when a name may be used without asking; "half of it", "the rest"
-  message_check.py, provenance.py, proof.py    text an agent wrote; who said what; proof rules of the validator
-  prompts/              shield_v3.md, parser_v4.md, parser_tools_v4.json, blind_v6.md
-  -- offline mode --
-  shield.py             injection screen, drop-and-show (scam phrases too)
-  parser.py             RuleParser, parser errors, fallback helpers that the parser agent uses
-  lookup.py             the 3 read-only lookups of RuleParser
-  blind_check.py        OfflineBlindChecker + its comparison
-  -- both --
-  resolver.py, clarify.py    intents -> drafts or questions; how a question is worded
-  numbers.py, money.py       spoken amounts -> numbers; cents
-  newpayee.py, paynow.py     new payees; PayNow formats and masking
-  validator.py          rule checks
-  editing.py            the edit form of the confirmation
-  risk.py               KYC, limits, velocity, scam list
-  signing.py            canonical JSON, payload, OTP service
-  gateway.py            gateway checks + ledger writes
-seed/                   customers, accounts, payees, billers, paynow JSON; history script
-static/index.html       the page
+  seed.py               rebuild DB from data/seed/*.json
+  pipeline/             the AI side: drafts only
+    orchestrator.py     session state machine, offline and live
+    flow.py             shield -> parser + validation agent -> compare -> drafts. No database writes
+    agent_models.py     forms of the agents' answers, FlowState, FlowResult
+    conversation.py     one conversation per request; draws it for each agent
+    llm_client.py       one wrapper for every model call: record, replay, usage
+    message_check.py    may this text, written by an agent, be shown?
+    provenance.py       who wrote a piece of text; the quote check
+    resolver.py         intents -> drafts or questions
+    clarify.py          how a question is worded
+    editing.py          the edit form of the confirmation
+    shield/             agent.py (the call), check.py (its code check)
+    parser/             agent.py (the loop and its tools), check.py, questions.py
+    validation/         agent.py (the call), compare.py, differences.py (what to ask), proof.py, validator.py (rule checks)
+    offline/            shield.py, parser.py (RuleParser), lookup.py, blind_check.py
+    prompts/            shield_v3.md, parser_v4.md, parser_tools_v4.json, blind_v6.md
+  bank/                 the bank side; imports nothing from pipeline/ (a test checks it)
+    gateway.py          gateway checks + ledger writes
+    risk.py             KYC, limits, velocity, scam list
+    signing.py          canonical JSON, payload, OTP service
+    queries.py          read-only queries over bank tables
+    new_payee.py        formats of new payees
+  shared/               used by both sides; imports nothing from them
+    config.py           model ids, limits, timeouts, env vars
+    db.py               SQLModel tables, engine, read-only session helper
+    models.py           Pydantic models: intents, drafts, session states
+    money.py, numbers.py, sums.py    cents; spoken amounts -> numbers; "half of it", "the rest"
+    name_rule.py        when a name may be used without asking
+    paynow.py           PayNow formats and masking
+    audit.py, events.py, stats.py    hash-chained log; live progress; latency and cost
+frontend/index.html     the page (served at /static, with the logos)
+data/seed/              customers, accounts, payees, billers, paynow JSON; history script
 evals/                  run.py, suites.py (offline), agents.py (live agents), budget.py, cases.py, harness.py, make_cases.py
                         data/*.yaml, cassettes/ (recordings), live_costs.jsonl (cost of every live eval call), results/ (gitignored)
 tests/                  unit + API tests (offline)
@@ -133,7 +129,7 @@ gateway in one `BEGIN IMMEDIATE` transaction.
 - Prices for reference: Opus 5.5 US$4 in / $20 out per M tokens, cache reads $0.20; Haiku 5.5 $0.10 / $0.50.
 
 ## F4 additions
-- Table `billers` (id, name, aliases, `ref_format`, `ref_hint`, example): seeded from `seed/billers.json`, read-only for everyone else.
+- Table `billers` (id, name, aliases, `ref_format`, `ref_hint`, example): seeded from `data/seed/billers.json`, read-only for everyone else.
 - `POST /api/payee/check` `{values}` -> `{ok, problems{field: text}, display, registered_name, name_warning, fits}` (read-only; the card number is never echoed).
 - `POST /api/sessions/{sid}/edit-payee` `{values}` -> the session (422 `{field, message}` on a refusal; nothing changes).
 - `GET /api/customer` also returns `banks` and `billers` for the Save payee card.

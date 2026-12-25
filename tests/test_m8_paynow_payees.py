@@ -6,20 +6,23 @@ import json
 import pytest
 from sqlmodel import select
 
-from dcta.newpayee import NOT_ON_PAYNOW  # noqa: E402
-from dcta import paynow
-from dcta.blind_check import BlindItem, OfflineBlindChecker, compare
-from dcta.db import PayeeRow, read_session, write_session
-from dcta.gateway import GatewayRejected
-from dcta.lookup import lookup_paynow
-from dcta.models import ParsedIntent, ParseResult, SessionState
-from dcta.newpayee import edit_distance, near_distance
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.resolver import ADD_PAYEE_OPTION, PAYNOW_OPTION, resolve
-from dcta.seed import SeedPaynow, load_seed
-from dcta.signing import MockDevice, canonical
-from dcta.validator import validate
+from backend.bank.gateway import GatewayRejected
+from backend.bank.new_payee import (
+    NOT_ON_PAYNOW,  # noqa: E402
+    edit_distance,
+    near_distance,
+)
+from backend.bank.signing import MockDevice, canonical
+from backend.pipeline.offline.blind_check import BlindItem, OfflineBlindChecker, compare
+from backend.pipeline.offline.lookup import lookup_paynow
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.resolver import ADD_PAYEE_OPTION, PAYNOW_OPTION, resolve
+from backend.pipeline.validation.validator import validate
+from backend.seed import SeedPaynow, load_seed
+from backend.shared import paynow
+from backend.shared.db import PayeeRow, read_session, write_session
+from backend.shared.models import ParsedIntent, ParseResult, SessionState
 
 
 @pytest.fixture
@@ -454,7 +457,7 @@ def test_new_payee_cap_ends_after_24_hours(orc, device):
 
 def test_gateway_re_checks_the_cap_against_the_ledger(orc, device):
     """A payload that was fine when drafted (500.00) is refused if the ledger moved on before it was sent."""
-    from dcta.db import TransactionRow, utcnow
+    from backend.shared.db import TransactionRow, utcnow
     added = add_alice(orc, device)
     pid = added.drafts[0].payee_id
     s = orc.start("send 500 to alice wong")

@@ -1,7 +1,7 @@
 """Pipeline v3: tags, escaping and the quote check."""
 import pytest
 
-from dcta.provenance import escape, quoted, wrap_customer, wrap_untrusted
+from backend.pipeline.provenance import escape, quoted, wrap_customer, wrap_untrusted
 
 
 def test_customer_text_cannot_close_its_tag():

@@ -8,8 +8,9 @@ import anthropic
 import httpx
 import pytest
 
-from dcta import agent_flow, config
-from dcta.conversation import Conversation
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.conversation import Conversation
+from backend.shared import config
 from evals import agents, budget, cases, run
 from evals.budget import BudgetStop, Guard
 from tests.v3_live_helpers import BOTH, KindShield, blind, heard
@@ -469,7 +470,7 @@ def test_a_case_cut_off_by_the_budget_is_not_finished_and_not_scored(monkeypatch
 
 
 def shield_body():
-    from dcta.shield_agent import build_request
+    from backend.pipeline.shield.agent import build_request
     c = Conversation()
     c.add_request(SHIELD[0].say if hasattr(SHIELD[0], "say") else SHIELD[0].talk[0][1])
     return build_request(c).body

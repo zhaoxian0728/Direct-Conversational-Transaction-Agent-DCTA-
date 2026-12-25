@@ -3,10 +3,10 @@ import copy
 import re
 import threading
 
-from dcta import agent_flow
-from dcta.conversation import ReplyItem
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.conversation import ReplyItem
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
 from tests.v3_parser_helpers import ACCOUNTS, PAYEES, FakeParser, tools
 
 BOTH = tools(PAYEES, ACCOUNTS)

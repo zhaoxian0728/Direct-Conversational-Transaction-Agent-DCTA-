@@ -10,8 +10,9 @@ venv/
 .env.*
 !.env.example
 
-# Local data (rebuilt by python -m dcta.seed)
-/data/
+# Local data (rebuilt by python -m backend.seed): everything in data/ except the demo data in data/seed/
+/data/*
+!/data/seed/
 *.db
 evals/results/
 

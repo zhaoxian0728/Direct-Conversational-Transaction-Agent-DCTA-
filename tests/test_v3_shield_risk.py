@@ -4,10 +4,10 @@ from typing import get_args
 
 import pytest
 
-from dcta.agent_models import FlowState, ScamSignal, Signal
-from dcta.models import SessionState
-from dcta.risk import REMOVED_WARNING, SIGNAL_WARNINGS, RiskEngine, shield_warnings
-from dcta.signing import canonical
+from backend.bank.risk import REMOVED_WARNING, SIGNAL_WARNINGS, RiskEngine, shield_warnings
+from backend.bank.signing import canonical
+from backend.pipeline.agent_models import FlowState, ScamSignal, Signal
+from backend.shared.models import SessionState
 from tests.test_m3_gateway import device, orc, rejects, signed  # noqa: F401  (fixtures)
 from tests.v3_live_helpers import BOTH, Live, blind, heard
 from tests.v3_parser_helpers import final, pay

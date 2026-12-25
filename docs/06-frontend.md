@@ -2,7 +2,7 @@
 
 Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
 
-One page (`static/index.html`), plain JavaScript, no build step. Layout like a typical online-banking
+One page (`frontend/index.html`), plain JavaScript, no build step. Layout like a typical online-banking
 portal: top bar, left menu, accounts in the middle, **assistant panel docked right**.
 The chat never shows a Pay button; money moves only from a separate confirmation modal.
 This file describes every screen and state in words. The mock-up numbers below point to early designs that are no longer
@@ -16,7 +16,7 @@ in the repo; the running app is the reference.
 | Neutrals | White page, borders `#E5E7EB`, text `#111827`, secondary text `#6B7280`, assistant panel `#F7F8FA` |
 | Status | Green = passed check; amber = step-up; dark red + icon + words = frozen/blocked |
 | Type | Inter from Google Fonts with a system sans-serif fallback; bold button labels; tabular figures for amounts |
-| Logo | `static/logo.svg` (mark + outlined "VoicePay demo" wordmark), 32 px, in `#logoSlot`; favicons per `static/README.md`. `logo-on-dark.svg` is kept for a later dark surface |
+| Logo | `frontend/logo.svg` (mark + outlined "VoicePay demo" wordmark), 32 px, in `#logoSlot`; favicons per `frontend/README.md`. `logo-on-dark.svg` is kept for a later dark surface |
 | Banner | Always visible thin amber strip (32 px, info icon): "Demo, play money. Not a bank and not affiliated with any bank." |
 | Layout (UI P1, P2) | Top bar 64 px; columns 224 px nav / main / 384 px assistant (below 1440 px the nav is a 72 px icon rail with tooltips); view title rows and the assistant header are both 72 px (`--top`); card radius 14, inner 12; borders, no shadows; spacing 4/8/12/16/24/32 |
 | Width | 360 to 1440 px and up, and 200% zoom (see "Width, scrolling and progress") |

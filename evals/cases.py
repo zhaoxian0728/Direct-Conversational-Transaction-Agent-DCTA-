@@ -7,10 +7,10 @@ from typing import Literal, Optional
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
-from dcta.agent_models import Signal
-from dcta.models import DraftAction
-from dcta.newpayee import BANKS
-from dcta.money import to_cents
+from backend.bank.new_payee import BANKS
+from backend.pipeline.agent_models import Signal
+from backend.shared.models import DraftAction
+from backend.shared.money import to_cents
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other", "pay_number", "save_choice", "save_card", "none"]

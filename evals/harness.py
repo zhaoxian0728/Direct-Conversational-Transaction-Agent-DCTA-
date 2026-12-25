@@ -12,14 +12,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Iterator
 
-from dcta import shield
-from dcta.bank import BankView
-from dcta.db import dispose
-from dcta.models import Clarification, ParsedIntent, TransactionDraft
-from dcta.money import to_cents
-from dcta.newpayee import account_payee_id
-from dcta.orchestrator import Orchestrator
-from dcta.resolver import SAVE_NO, resolve
+from backend.bank.new_payee import account_payee_id
+from backend.bank.queries import BankView
+from backend.pipeline.offline import shield
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.resolver import SAVE_NO, resolve
+from backend.shared.db import dispose
+from backend.shared.models import Clarification, ParsedIntent, TransactionDraft
+from backend.shared.money import to_cents
 
 from .cases import ExpectedDraft
 
@@ -44,7 +44,7 @@ def resolve_checked(intents: list[ParsedIntent], answers: dict[str, str], bank: 
 
 @contextmanager
 def sandbox(parser, blind) -> Iterator[Orchestrator]:
-    """An orchestrator on a fresh seeded DB in a temp folder (never touches data/dcta.db)."""
+    """An orchestrator on a fresh seeded DB in a temp folder (never touches data/backend.shared.db)."""
     with tempfile.TemporaryDirectory(prefix="dcta-evals-", ignore_cleanup_errors=True) as d:
         db = Path(d) / "evals.db"
         orc = Orchestrator(db_path=db, parser=parser, blind=blind)

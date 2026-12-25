@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from dcta.speech import _parse_start
+from backend.speech import _parse_start
 from tests.test_m5_speech import FakeStt, env, factory, record, settled  # noqa: F401 - env is a fixture
 from tests.v3_live_helpers import BOTH, Live, blind, heard
 from tests.v3_parser_helpers import asks, final, pay, q

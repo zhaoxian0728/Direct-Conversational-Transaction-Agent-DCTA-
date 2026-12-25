@@ -5,14 +5,15 @@ import json
 import pytest
 from sqlmodel import select
 
-from dcta import agent_flow, config
-from dcta.agent_models import FlowResult, FlowState, ScamSignal
-from dcta.bank import BankView
-from dcta.conversation import Option, ReplyItem, ReplyRejected
-from dcta.db import AuditEventRow, LlmCallRow, SessionRow, read_session, utcnow
-from dcta.models import CheckedIntent, SessionState
-from dcta.orchestrator import PARSER_FAILURE_MESSAGE, RESTARTED, START_AGAIN, Orchestrator
-from dcta.parser import ParserNoOutput, ParserRefused, ParserUnavailable, RuleParser
+from backend.bank.queries import BankView
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import FlowResult, FlowState, ScamSignal
+from backend.pipeline.conversation import Option, ReplyItem, ReplyRejected
+from backend.pipeline.offline.parser import ParserNoOutput, ParserRefused, ParserUnavailable, RuleParser
+from backend.pipeline.orchestrator import PARSER_FAILURE_MESSAGE, RESTARTED, START_AGAIN, Orchestrator
+from backend.shared import config
+from backend.shared.db import AuditEventRow, LlmCallRow, SessionRow, read_session, utcnow
+from backend.shared.models import CheckedIntent, SessionState
 
 VISA, NRIC = "4111 1111 1111 1111", "S1234567D"
 CALL = {"model": config.SHIELD_MODEL, "purpose": "shield", "prompt_version": "shield_v1", "input_tokens": 10, "output_tokens": 2, "ms": 5,
@@ -260,7 +261,7 @@ def test_a_restart_leaves_offline_questions_open(tmp_path):
 def web(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "api.db"))
     monkeypatch.setenv("DCTA_PARSER", "rules")
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
     return TestClient(app_module.app), app_module.orc

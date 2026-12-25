@@ -1,14 +1,14 @@
 """Balances are counted payment by payment, in order, in the validator and in the gateway (both modes; docs/11)."""
 import pytest
 
-from dcta.db import AccountRow, write_session
-from dcta.gateway import GatewayRejected, MockGateway
-from dcta.models import TransactionDraft
-from dcta.money import to_cents
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.signing import MockDevice
-from dcta.validator import validate
+from backend.bank.gateway import GatewayRejected, MockGateway
+from backend.bank.signing import MockDevice
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.validation.validator import validate
+from backend.shared.db import AccountRow, write_session
+from backend.shared.models import TransactionDraft
+from backend.shared.money import to_cents
 
 
 @pytest.fixture

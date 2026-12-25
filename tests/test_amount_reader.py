@@ -2,10 +2,10 @@
 customer was asked if they meant S$5.30 or S$530.00. All offline; the agents are fakes."""
 import pytest
 
-from dcta.models import SessionState
-from dcta.numbers import extract_amounts
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared.models import SessionState
+from backend.shared.numbers import extract_amounts
 from tests.v3_live_helpers import BOTH, Live, blind, heard
 from tests.v3_parser_helpers import asks, final, pay, q
 

@@ -22,11 +22,11 @@ S and P can run at the same time because Phase 0 creates everything they share. 
 
 | File | What it is |
 |---|---|
-| `parser_v4.md` and the first shield and blind check prompts, in `dcta/prompts/` | The three prompts. The live run replaced two of them with `shield_v3.md` and `blind_v6.md` |
-| `dcta/prompts/parser_tools_v4.json` | The parser's three tools |
-| `dcta/name_rule.py` | When a payee may be used without asking |
-| `dcta/sums.py` | Works out "half of it", "the rest" |
-| `dcta/compare.py` | Compares the parser's answer with the blind check's answer |
+| `parser_v4.md` and the first shield and blind check prompts, in `backend/pipeline/prompts/` | The three prompts. The live run replaced two of them with `shield_v3.md` and `blind_v6.md` |
+| `backend/pipeline/prompts/parser_tools_v4.json` | The parser's three tools |
+| `backend/shared/name_rule.py` | When a payee may be used without asking |
+| `backend/shared/sums.py` | Works out "half of it", "the rest" |
+| `backend/pipeline/validation/compare.py` | Compares the parser's answer with the blind check's answer |
 | `evals/data/name_matching.yaml`, `validation_cases.yaml`, `robustness.yaml`, `robustness_clarify.yaml` | Test cases (DRAFT, for the owner to review) |
 | `tests/test_v3_rules.py` | Tests for the code above, and that prompts, tools and cases fit together |
 
@@ -36,19 +36,19 @@ Changing one of these needs the owner's OK, because they were checked against ea
 
 | File | Phase | Job |
 |---|---|---|
-| `dcta/agent_models.py` | 0 | Pydantic forms: `ShieldAnswer`, `ParserAnswer`, `BlindAnswer`, `AskCustomer`, `FlowResult`, `FieldProof` |
-| `dcta/conversation.py` | 0 | One conversation per request; draws it for each agent |
-| `dcta/provenance.py` | 0 | Tags text as customer, untrusted or system; quote check; escaping |
-| `dcta/llm_client.py` | 0 | One wrapper for every model call: record, replay, usage |
-| `dcta/agent_flow.py` | 0 (frame), S, P, V | The live-mode flow. Plain functions. No database writes |
-| `dcta/message_check.py` | 0 | The shared checks on text an agent writes for the customer |
-| `dcta/shield_agent.py`, `dcta/shield_check.py` | S | Shield call and its code check |
-| `dcta/parser_agent.py`, `dcta/parser_check.py` | P | Parser loop, pause and resume, and its code check |
-| `dcta/blind_agent.py` | V | Blind check call and its code check |
-| `dcta/proof.py` | V | The validator's live-mode proof rules |
+| `backend/pipeline/agent_models.py` | 0 | Pydantic forms: `ShieldAnswer`, `ParserAnswer`, `BlindAnswer`, `AskCustomer`, `FlowResult`, `FieldProof` |
+| `backend/pipeline/conversation.py` | 0 | One conversation per request; draws it for each agent |
+| `backend/pipeline/provenance.py` | 0 | Tags text as customer, untrusted or system; quote check; escaping |
+| `backend/pipeline/llm_client.py` | 0 | One wrapper for every model call: record, replay, usage |
+| `backend/pipeline/flow.py` | 0 (frame), S, P, V | The live-mode flow. Plain functions. No database writes |
+| `backend/pipeline/message_check.py` | 0 | The shared checks on text an agent writes for the customer |
+| `backend/pipeline/shield/agent.py`, `backend/pipeline/shield/check.py` | S | Shield call and its code check |
+| `backend/pipeline/parser/agent.py`, `backend/pipeline/parser/check.py` | P | Parser loop, pause and resume, and its code check |
+| `backend/pipeline/validation/agent.py` | V | Blind check call and its code check |
+| `backend/pipeline/validation/proof.py` | V | The validator's live-mode proof rules |
 
 Changed files: `config.py`, `models.py`, `orchestrator.py`, `gateway.py`, `validator.py` (0); `risk.py`, `gateway.py` (S);
-`resolver.py`, `clarify.py` (P); `orchestrator.py`, `editing.py` (V); `app.py` (0); `static/index.html` (U); `evals/` (E).
+`resolver.py`, `clarify.py` (P); `orchestrator.py`, `editing.py` (V); `backend/main.py` (0); `frontend/index.html` (U); `evals/` (E).
 
 Offline mode keeps using `shield.py`, `RuleParser`, `resolve()`, `blind_check.py` and `validator.py` as today.
 
@@ -80,11 +80,11 @@ blocks) stays in memory only.
 **Phase V, done**
 - Live mode runs the three agents whenever `use_claude()` is true. A parser or blind check passed in by a test takes
   the offline path.
-- New files beside the plan: `dcta/differences.py` (the fixed texts, what a question must offer, what a tap settles) and `tests/v3_live_helpers.py`
+- New files beside the plan: `backend/pipeline/validation/differences.py` (the fixed texts, what a question must offer, what a tap settles) and `tests/v3_live_helpers.py`
   (fakes for whole live requests, also useful for Phase E).
 - The texts, the tests and the settings have only run with fake clients. No live call was made.
 - Bank account numbers are masked in ids, saved sessions and the audit log (`tests/test_account_mask.py`). Rows a local database already
-  has keep their full numbers, and their old ids don't count for the cap, until `python -m dcta.seed` rebuilds it.
+  has keep their full numbers, and their old ids don't count for the cap, until `python -m backend.seed` rebuilds it.
 
 **Required before deployment**
 - **Set `DCTA_ID_KEY`** as a secret of the host (owner, 2026-12-24). Without it the app keeps a random key in `data/id_key`. A restart or redeploy can lose

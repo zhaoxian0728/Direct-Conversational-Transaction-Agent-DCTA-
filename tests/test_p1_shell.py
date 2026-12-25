@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "static" / "index.html"
+PAGE = ROOT / "frontend" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 BANNER = "Demo, play money. Not a bank and not affiliated with any bank."
 VIEWS = ["overview", "pay", "payees", "cards", "transactions", "audit"]
@@ -30,7 +30,7 @@ def tags():
 
 def _static(href: str) -> Path:
     assert href.startswith("/static/"), href
-    return ROOT / "static" / href.removeprefix("/static/")
+    return ROOT / "frontend" / href.removeprefix("/static/")
 
 
 def test_favicon_links_point_at_files_that_exist(tags):

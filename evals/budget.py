@@ -15,8 +15,8 @@ from typing import Any
 
 import anthropic
 
-from dcta import config
-from dcta.llm_client import _plain
+from backend.pipeline.llm_client import _plain
+from backend.shared import config
 
 LEDGER = Path(__file__).resolve().parent / "live_costs.jsonl"      # one line per live call, of all runs; committed with the recordings
 EXTRA_TOKENS = 1000             # GUESS: room for what the API adds to a request with tools

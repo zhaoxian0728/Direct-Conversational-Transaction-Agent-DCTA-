@@ -3,7 +3,7 @@
 Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ. What this file says about the pipeline is offline mode.
 The first Claude classes (`ClaudeParser`, `ClaudeBlindChecker`) and their prompts were removed in Phase E.
 
-## Input shield (`dcta/shield.py`, deterministic, offline mode)
+## Input shield (`backend/pipeline/offline/shield.py`, deterministic, offline mode)
 - Normalise: strip control and zero-width characters, cap length.
 - Any sentence that looks like an instruction to the system ("ignore previous", "you are now",
   "system:", "admin mode", "skip confirmation", ...) is **dropped whole** and reported in an
@@ -14,12 +14,12 @@ The first Claude classes (`ClaudeParser`, `ClaudeBlindChecker`) and their prompt
   extra confirm tick before Confirm is enabled. Hand-written keyword list.
 - Already implemented in the prototype as `drop_suspicious`; keep and extend.
 
-## Offline parser (`dcta/parser.py`)
+## Offline parser (`backend/pipeline/offline/parser.py`)
 `RuleParser`: plain code, no key, the default (`DCTA_PARSER=rules`). It splits the request into clauses, finds one action, payee and amount
-per clause, and returns a `ParseResult`. The live parser agent is `dcta/parser_agent.py` (docs/11). It imports the fallback helpers
+per clause, and returns a `ParseResult`. The live parser agent is `backend/pipeline/parser/agent.py` (docs/11). It imports the fallback helpers
 (`echo_content`, `tool_calls`, `_fell_back`) from this file.
 
-**Lookups (`dcta/lookup.py`, read-only, masked data; only `RuleParser` uses them)**
+**Lookups (`backend/pipeline/offline/lookup.py`, read-only, masked data; only `RuleParser` uses them)**
 | Lookup | Input | Returns |
 |---|---|---|
 | `list_my_accounts` | none | `account_ref`, name, masked number |
@@ -47,7 +47,7 @@ per clause, and returns a `ParseResult`. The live parser agent is `dcta/parser_a
 - A new utterance after drafts or a result **starts a new session** and discards old drafts (decided).
 - Once the modal opens: Confirm, Cancel or Edit (F2: From, Amount, Note; F3: a one-time recipient's number). Every edit is re-checked from scratch.
 
-## Resolver (`dcta/resolver.py`, plain code, never guesses, re-checks every ref)
+## Resolver (`backend/pipeline/resolver.py`, plain code, never guesses, re-checks every ref)
 | Field | Rule | Question on failure |
 |---|---|---|
 | Unsaved person (F3; number types, name check and texts: docs/10, "Paying someone who isn't a saved payee") | Alert "X isn't one of your saved payees" + near-miss chips; no number given: number card (`kind number_card`, field `pay_number`); number given: lookup (PayNow registered, masked name) or bank question; then "Save X for next time?" (`save_choice`). Card values go back as click answers (`cN-number`, `cN-kind`, `cN-bank`, `cN-nameok`, `cN-save`), never to the parser. No: one-time `paynow` or `account_transfer` draft; Yes: `add_payee` (F4 replaces it with the Save payee card) | Card again with the problem ("We couldn't find this number on PayNow...", check letter, 8 to 14 digits). Card, bank and save steps have their own cap `MAX_CARD_ROUNDS` (6) |
@@ -66,7 +66,7 @@ masked account, source account id, amount, currency, reference, `amount_text`.
 ## Validation Agent (independent; shares no code or prompt with the parser; no tools)
 Two checks, both must pass. Any failure = `FROZEN`. A frozen draft can only be discarded or re-spoken.
 
-**Rules (`dcta/validator.py`; first 11 exist)**
+**Rules (`backend/pipeline/validation/validator.py`; first 11 exist)**
 | Check | Passes when |
 |---|---|
 | `kyc` | KYC Verified |
@@ -82,9 +82,9 @@ Two checks, both must pass. Any failure = `FROZEN`. A frozen draft can only be d
 | `within_balance` | total per source account within balance |
 | `pairing` (new) | each amount is closer in the sentence to its own payee than to another draft's payee ("50 to John and 500 to Mary" can't swap) |
 
-**Blind check (`dcta/blind_check.py`)**
+**Blind check (`backend/pipeline/offline/blind_check.py`)**
 1. `OfflineBlindChecker`: plain code that shares nothing with the parser and sees only the customer's words (transcript + answers). It returns a
-   list of `{payee_words, amount, source_words}` and is labelled "offline" in the inspector. The live one is `dcta/blind_agent.py` (docs/11).
+   list of `{payee_words, amount, source_words}` and is labelled "offline" in the inspector. The live one is `backend/pipeline/validation/agent.py` (docs/11).
 2. Runs **in parallel with the parser**, and again on the full transcript plus all answers after every clarification.
 3. In code: normalise both sides, match each blind item to one draft by payee words + amount.
 4. Freeze if counts differ, any amount differs by > 0.005, or a payee doesn't match. Message names
@@ -92,7 +92,7 @@ Two checks, both must pass. Any failure = `FROZEN`. A frozen draft can only be d
 5. The check fails or takes longer than 8 s: freeze with "I couldn't double-check this; please try again". Never pass by default.
 
 **After a confirmation edit (F2).** `validate()` re-runs on all drafts when the customer saves the edit form. A field
-listed in `draft.edited` (set only by `dcta/editing.py`, never by the parser) is grounded by the edit instead of by the
+listed in `draft.edited` (set only by `backend/pipeline/editing.py`, never by the parser) is grounded by the edit instead of by the
 customer's words: `amount_grounded` and `source_grounded` pass with `Check.source = "edit"` and "(source: edit)" in the
 detail. Every other field and every other rule is checked as before. Drafts with an edited amount are skipped in
 `no_extra_drafts` and `pairing`. The blind check is **not** called again: its stored result must exist and have passed

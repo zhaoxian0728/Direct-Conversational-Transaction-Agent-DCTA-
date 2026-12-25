@@ -9,15 +9,15 @@ import pytest
 
 os.environ.setdefault("DCTA_PARSER", "rules")
 
-from dcta import config  # noqa: E402
-from dcta.editing import EditRejected, clean_note, parse_amount  # noqa: E402
-from dcta.gateway import GatewayRejected  # noqa: E402
-from dcta.models import SessionState  # noqa: E402
-from dcta.orchestrator import Orchestrator  # noqa: E402
-from dcta.parser import RuleParser  # noqa: E402
-from dcta.signing import MockDevice  # noqa: E402
+from backend.bank.gateway import GatewayRejected  # noqa: E402
+from backend.bank.signing import MockDevice  # noqa: E402
+from backend.pipeline.editing import EditRejected, clean_note, parse_amount  # noqa: E402
+from backend.pipeline.offline.parser import RuleParser  # noqa: E402
+from backend.pipeline.orchestrator import Orchestrator  # noqa: E402
+from backend.shared import config  # noqa: E402
+from backend.shared.models import SessionState  # noqa: E402
 
-HTML = (Path(__file__).resolve().parent.parent / "static" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
 @pytest.fixture
@@ -324,7 +324,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "t.db"))
     import importlib
 
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
     return TestClient(app_module.app)
