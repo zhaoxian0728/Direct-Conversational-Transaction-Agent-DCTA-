@@ -47,6 +47,11 @@ def test_the_page_can_shrink():
     assert 'id="asstOpen"' in HTML and "Pay with the assistant</button>" in HTML and 'aria-label="Close the assistant"' in HTML and 'id="menuBtn"' in HTML
 
 
+def test_the_chat_scrolls_instead_of_squeezing_its_boxes():
+    """A payment row has a min-height, so without this a short window cuts the row and its second line of text falls out of the box."""
+    assert "#chat > * { flex-shrink:0; }" in HTML
+
+
 def test_behind_the_scenes_and_the_offline_label_stay_reachable_on_small_screens():
     nav = HTML[HTML.index('<nav class="sidenav"'):HTML.index("</nav>")]
     assert 'id="navScenes"' in nav and "Offline mode: simple requests only" in nav

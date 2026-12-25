@@ -181,6 +181,7 @@
   .progress .v { font-size:13.5px; font-weight:600; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
   .progress .v.need { color:var(--warn); background:var(--warn-bg); border-radius:4px; padding:0 4px; display:inline-block; max-width:100%; }
   #chat { flex:1; min-height:0; overflow:auto; padding:16px 24px; display:flex; flex-direction:column; gap:12px; }
+  #chat > * { flex-shrink:0; }   /* on a short window the chat scrolls; its boxes are never squeezed smaller than their text */
   .msg { max-width:86%; padding:10px 14px; border-radius:var(--radius); white-space:pre-wrap; font-size:14px; }
   .me { align-self:flex-end; background:var(--primary-dark); color:#fff; }
   .bot { align-self:flex-start; background:#fff; border:1px solid var(--line); }
