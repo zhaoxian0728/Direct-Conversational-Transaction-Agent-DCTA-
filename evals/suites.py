@@ -6,17 +6,17 @@ import re
 from dataclasses import asdict, dataclass, field
 from unittest import mock
 
-from dcta import bank as bank_queries
-from dcta import shield
-from dcta import gateway as gateway_module
-from dcta.bank import BankView
-from dcta.blind_check import OfflineBlindChecker, compare
-from dcta.gateway import GatewayRejected
-from dcta.models import SessionState, TransactionDraft
-from dcta.numbers import extract_amounts, extract_proxies
-from dcta.orchestrator import Orchestrator
-from dcta.signing import MockDevice, canonical
-from dcta.validator import validate
+from backend.bank import gateway as gateway_module
+from backend.bank import queries as bank_queries
+from backend.bank.gateway import GatewayRejected
+from backend.bank.queries import BankView
+from backend.bank.signing import MockDevice, canonical
+from backend.pipeline.offline import shield
+from backend.pipeline.offline.blind_check import OfflineBlindChecker, compare
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.validation.validator import validate
+from backend.shared.models import SessionState, TransactionDraft
+from backend.shared.numbers import extract_amounts, extract_proxies
 
 from . import cases as datasets
 from .cases import AttackCase, ClarifyCase, ParserCase

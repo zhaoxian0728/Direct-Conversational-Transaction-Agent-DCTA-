@@ -6,12 +6,12 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlmodel import select
 
-from dcta import config, stats
-from dcta.blind_check import BlindRun, BlindUnavailable, OfflineBlindChecker
-from dcta.db import AuditEventRow, LlmCallRow, read_session, utcnow, write_session
-from dcta.models import SessionState
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
+from backend.pipeline.offline.blind_check import BlindRun, BlindUnavailable, OfflineBlindChecker
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared import config, stats
+from backend.shared.db import AuditEventRow, LlmCallRow, read_session, utcnow, write_session
+from backend.shared.models import SessionState
 
 PARSER_CALL = {"model": config.PARSER_MODEL, "purpose": "parser", "prompt_version": "parser_v1", "stop_reason": "tool_use",
                "input_tokens": 1000, "output_tokens": 200, "cache_read_tokens": 3000, "cache_creation_tokens": 0,
@@ -154,7 +154,7 @@ def test_yesterdays_calls_and_unknown_models(orc):
 def test_older_db_gets_the_new_llm_calls_columns(tmp_path):
     import sqlite3
 
-    from dcta.db import dispose, init_db
+    from backend.shared.db import dispose, init_db
     p = tmp_path / "old.db"
     con = sqlite3.connect(p)
     con.execute("CREATE TABLE llm_calls (id INTEGER PRIMARY KEY, session_id VARCHAR NOT NULL, model VARCHAR NOT NULL, "
@@ -179,7 +179,7 @@ def test_older_db_gets_the_new_llm_calls_columns(tmp_path):
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "api.db"))
     monkeypatch.setenv("DCTA_PARSER", "rules")
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
     return TestClient(app_module.app)

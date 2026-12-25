@@ -5,12 +5,12 @@ seeded bank data with `validate()` directly.
 """
 import pytest
 
-from dcta import bank as bank_queries
-from dcta.models import TransactionDraft
-from dcta.numbers import extract_amount_spans, extract_amounts
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.validator import validate
+from backend.bank import queries as bank_queries
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.validation.validator import validate
+from backend.shared.models import TransactionDraft
+from backend.shared.numbers import extract_amount_spans, extract_amounts
 
 RAIL = {"own_transfer": "Internal", "payee_transfer": "Internal", "paynow": "PayNow",
         "bill_payment": "Bill payment", "card_payment": "Card payment"}

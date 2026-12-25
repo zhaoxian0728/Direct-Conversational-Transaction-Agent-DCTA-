@@ -11,7 +11,7 @@ import random
 from decimal import Decimal
 from pathlib import Path
 
-from dcta import config
+from backend.shared import config
 
 from .cases import DATA_DIR
 

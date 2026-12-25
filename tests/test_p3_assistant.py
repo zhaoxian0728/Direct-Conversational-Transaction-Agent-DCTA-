@@ -85,7 +85,7 @@ def test_one_input_with_the_mic_inside():
 # ---------- Start again with ----------
 
 def test_start_again_with_is_prefill_only_and_matches_the_backend_message():
-    from dcta.orchestrator import START_AGAIN
+    from backend.pipeline.orchestrator import START_AGAIN
     m = re.search(r'const START_AGAIN_PREFIX = "([^"]+)";', HTML)
     assert m and START_AGAIN.startswith(m.group(1))
     plain = _fn("renderPlain")
@@ -107,8 +107,8 @@ def test_cards_page_has_no_gradient_or_card_shadow():
 
 @pytest.fixture(scope="module")
 def bank(tmp_path_factory):
-    from dcta.orchestrator import Orchestrator
-    from dcta.parser import RuleParser
+    from backend.pipeline.offline.parser import RuleParser
+    from backend.pipeline.orchestrator import Orchestrator
     return Orchestrator(db_path=tmp_path_factory.mktemp("p3") / "t.db", parser=RuleParser()).bank("CUST-0001")
 
 
@@ -120,7 +120,7 @@ def bank(tmp_path_factory):
     ("Send S$50.00 to mum", "P-MUM", 50.0),                # restartText shape (UI P4: S$ format)
 ])
 def test_prefill_phrasings_resolve_offline(bank, text, payee, amount):
-    from dcta.parser import RuleParser
-    from dcta.resolver import resolve
+    from backend.pipeline.offline.parser import RuleParser
+    from backend.pipeline.resolver import resolve
     drafts, questions = resolve(RuleParser().parse(text, bank).intents, {}, bank)
     assert not questions and [(d.payee_id, d.amount) for d in drafts] == [(payee, amount)]

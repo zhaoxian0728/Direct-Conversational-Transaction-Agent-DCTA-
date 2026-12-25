@@ -6,10 +6,12 @@ import anthropic
 import httpx
 import pytest
 
-from dcta import agent_flow, blind_agent, config
-from dcta.agent_models import BlindAnswer, FlowState
-from dcta.conversation import Conversation, Option, ReplyItem
-from dcta.llm_client import RecordingMissing
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import BlindAnswer, FlowState
+from backend.pipeline.conversation import Conversation, Option, ReplyItem
+from backend.pipeline.llm_client import RecordingMissing
+from backend.pipeline.validation import agent as blind_agent
+from backend.shared import config
 from tests.v3_live_helpers import blind, heard
 from tests.v3_parser_helpers import FakeParser, message
 

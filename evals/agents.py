@@ -14,22 +14,23 @@ from typing import Any, Literal
 
 from sqlmodel import select
 
-from dcta import agent_flow, blind_agent
-from dcta.agent_models import FlowState, ShieldAnswer
-from dcta.bank import BankView
-from dcta.conversation import NONE, Conversation, Option, Question, ReplyItem
-from dcta.db import LlmCallRow, read_session
-from dcta.llm_client import RecordingMissing
-from dcta.models import Account, Payee, SessionState
-from dcta.money import fmt
-from dcta.name_rule import _forms
-from dcta.orchestrator import Orchestrator, Session
-from dcta.parser import RuleParser
-from dcta.parser_questions import _number_option, same_number
-from dcta.blind_check import OfflineBlindChecker
-from dcta.resolver import account_option, payee_option
-from dcta.shield_check import split_parts
-from dcta.sums import BadSum, final_cents
+from backend.bank.queries import BankView
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import FlowState, ShieldAnswer
+from backend.pipeline.conversation import NONE, Conversation, Option, Question, ReplyItem
+from backend.pipeline.llm_client import RecordingMissing
+from backend.pipeline.offline.blind_check import OfflineBlindChecker
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator, Session
+from backend.pipeline.parser.questions import _number_option, same_number
+from backend.pipeline.resolver import account_option, payee_option
+from backend.pipeline.shield.check import split_parts
+from backend.pipeline.validation import agent as blind_agent
+from backend.shared.db import LlmCallRow, read_session
+from backend.shared.models import Account, Payee, SessionState
+from backend.shared.money import fmt
+from backend.shared.name_rule import _forms
+from backend.shared.sums import BadSum, final_cents
 
 from . import cases as datasets
 from .budget import BudgetStop, Guard, cost_usd

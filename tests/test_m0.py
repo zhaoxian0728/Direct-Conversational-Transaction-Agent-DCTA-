@@ -6,8 +6,8 @@ import importlib
 import pytest
 from dotenv import load_dotenv
 
-from dcta import config
-from dcta.audit import AuditLog
+from backend.shared import config
+from backend.shared.audit import AuditLog
 
 
 def test_audit_round_trips_non_ascii(tmp_path):
@@ -47,11 +47,11 @@ def test_m0_script_sp_bill_completes(tmp_path, monkeypatch):
     """M0 'done when': typed 'pay my SP bill 182.40' completes with the mock biometric."""
     monkeypatch.setenv("DCTA_PARSER", "rules")
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "t.db"))
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
 
-    from dcta.signing import MockDevice
+    from backend.bank.signing import MockDevice
 
     c = TestClient(app_module.app)
     assert c.get("/api/info").json()["parser"] == "rules"

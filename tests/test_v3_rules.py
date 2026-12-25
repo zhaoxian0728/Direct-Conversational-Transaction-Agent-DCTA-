@@ -12,13 +12,13 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dcta.compare import compare, final_blind_cents
-from dcta.name_rule import exact_matches, usable_without_asking
-from dcta.numbers import extract_amounts
-from dcta.sums import BadSum, final_cents
+from backend.pipeline.validation.compare import compare, final_blind_cents
+from backend.shared.name_rule import exact_matches, usable_without_asking
+from backend.shared.numbers import extract_amounts
+from backend.shared.sums import BadSum, final_cents
 
 ROOT = Path(__file__).resolve().parent.parent
-PROMPTS, CASES = ROOT / "dcta" / "prompts", ROOT / "evals" / "data"
+PROMPTS, CASES = ROOT / "backend" / "pipeline" / "prompts", ROOT / "evals" / "data"
 
 
 def _yaml(name: str):
@@ -48,7 +48,7 @@ def test_name_rule_ignores_capitals(text):
 
 
 def _seed() -> dict[str, list[str]]:
-    rows = [r for f in ("payees", "accounts") for r in json.loads((ROOT / "seed" / f"{f}.json").read_text(encoding="utf-8"))]
+    rows = [r for f in ("payees", "accounts") for r in json.loads((ROOT / "data" / "seed" / f"{f}.json").read_text(encoding="utf-8"))]
     return {r["id"]: [r.get("display_name") or r["name"], *r["aliases"]] for r in rows if r["customer_id"] == "CUST-0001"}
 
 

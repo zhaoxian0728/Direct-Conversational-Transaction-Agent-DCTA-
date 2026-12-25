@@ -19,9 +19,13 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from dcta import agent_flow, blind_agent, config, parser_agent, shield_agent
-from dcta.blind_check import OfflineBlindChecker
-from dcta.parser import RuleParser
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.offline.blind_check import OfflineBlindChecker
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.parser import agent as parser_agent
+from backend.pipeline.shield import agent as shield_agent
+from backend.pipeline.validation import agent as blind_agent
+from backend.shared import config
 
 from . import agents
 from .agents import AGENT_SUITES, WHOLE_REQUESTS, AgentSuite

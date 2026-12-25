@@ -1,11 +1,11 @@
-"""UI P4 (owner): one customer-facing money format, "S$106.43", from dcta.money.display()."""
+"""UI P4 (owner): one customer-facing money format, "S$106.43", from backend.shared.money.display()."""
 import os
 import re
 from pathlib import Path
 
 import pytest
 
-from dcta.money import display, fmt
+from backend.shared.money import display, fmt
 
 os.environ.setdefault("DCTA_PARSER", "rules")
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,19 +29,19 @@ def test_payload_format_is_unchanged():
 
 @pytest.mark.parametrize("module", ["clarify", "resolver", "risk", "orchestrator", "validator"])
 def test_customer_facing_modules_do_not_build_sgd_strings(module):
-    src = (ROOT / "dcta" / f"{module}.py").read_text(encoding="utf-8")
+    src = next((ROOT / "backend").rglob(f"{module}.py")).read_text(encoding="utf-8")
     assert not re.search(r'f"[^"]*SGD \{', src) and "currency} {d.amount" not in src
 
 
 @pytest.fixture(scope="module")
 def orc(tmp_path_factory):
-    from dcta.orchestrator import Orchestrator
-    from dcta.parser import RuleParser
+    from backend.pipeline.offline.parser import RuleParser
+    from backend.pipeline.orchestrator import Orchestrator
     return Orchestrator(db_path=tmp_path_factory.mktemp("money") / "t.db", parser=RuleParser())
 
 
 def test_amount_options_use_the_format_and_round_trip(orc):
-    from dcta.models import SessionState
+    from backend.shared.models import SessionState
     s = orc.start("transfer fifty to john lim")
     q = s.clarifications[0]
     assert q.options == ["S$50.00", "S$50,000.00"] and re.search(r"about S\$[\d,]+\. ", q.question)   # whole dollars

@@ -1,6 +1,6 @@
 # 04. Risk engine, signing and the mock gateway
 
-## Risk engine (`dcta/risk.py`)
+## Risk engine (`backend/bank/risk.py`)
 Same function runs twice: before the modal (so the customer sees block/step-up early) and inside the
 gateway (the one that counts). Rules read the ledger, so a conversation cannot talk past them.
 The LLM is never told the thresholds.
@@ -16,7 +16,7 @@ The LLM is never told the thresholds.
 | Single payment > S$10,000 | Step-up |
 | Today's total (Asia/Singapore day) incl. this request > S$10,000 | Step-up |
 | First payment > S$1,000 to a seeded payee added in last 24 h | Step-up |
-Blocks win over step-ups. Thresholds live in `dcta/config.py`. "> 10,000" means 10,000.00 passes, 10,000.01 steps up.
+Blocks win over step-ups. Thresholds live in `backend/shared/config.py`. "> 10,000" means 10,000.00 passes, 10,000.01 steps up.
 
 **Step-up:** 6-digit code from a mock hardware token screen. Correct code returns an approval token
 bound to the payload hash, valid 2 minutes, sent with the signed payload.
@@ -45,7 +45,7 @@ refused by the gateway as `NOT_VALIDATED`, any step-up approval token for it is 
 4. On pass, browser signs; result logged via `POST /api/sessions/{id}/biometric` (audit only).
 5. Browser sends `{payload, signature, device_id, approval_token?}` **straight to** `POST /gateway/payments`.
 
-## Gateway checks, in order (`dcta/gateway.py`)
+## Gateway checks, in order (`backend/bank/gateway.py`)
 | # | Check | Reject code |
 |---|---|---|
 | 1 | Payload present, valid JSON, canonical form | `MALFORMED` |

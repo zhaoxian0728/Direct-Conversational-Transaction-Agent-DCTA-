@@ -4,12 +4,13 @@ import json
 
 from anthropic.types.beta import BetaMessage
 
-from dcta import agent_flow, config
-from dcta.agent_models import FlowState
-from dcta.bank import BankView
-from dcta.conversation import ReplyItem
-from dcta.models import Account, Payee
-from dcta.parser_check import to_intents
+from backend.bank.queries import BankView
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import FlowState
+from backend.pipeline.conversation import ReplyItem
+from backend.pipeline.parser.check import to_intents
+from backend.shared import config
+from backend.shared.models import Account, Payee
 
 PAYEES, ACCOUNTS = "list_saved_payees", "list_my_accounts"
 

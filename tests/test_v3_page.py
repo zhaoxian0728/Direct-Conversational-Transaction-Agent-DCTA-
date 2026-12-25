@@ -7,11 +7,11 @@ import subprocess
 
 import pytest
 
-from dcta.models import SessionState
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.resolver import SKIP_OPTION, payee_option
-from dcta.risk import REMOVED_WARNING, SIGNAL_WARNINGS
+from backend.bank.risk import REMOVED_WARNING, SIGNAL_WARNINGS
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.resolver import SKIP_OPTION, payee_option
+from backend.shared.models import SessionState
 from tests.test_p1_shell import HTML, Tags
 from tests.v3_live_helpers import BOTH, Live, blind, heard
 from tests.v3_parser_helpers import asks, final, pay, q

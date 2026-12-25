@@ -5,10 +5,10 @@ SP bill was lost. The RuleParser now splits at "and" when both sides name a diff
 """
 import pytest
 
-from dcta.models import SessionState
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.resolver import resolve
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.resolver import resolve
+from backend.shared.models import SessionState
 from evals.cases import voice_cases
 
 VOICE_002 = "Move a grant to my savings and SP bill $182.40"

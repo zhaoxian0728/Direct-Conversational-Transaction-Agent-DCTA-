@@ -9,16 +9,18 @@ import pytest
 from anthropic.types.beta import BetaMessage
 from sqlmodel import select
 
-from dcta import agent_flow, config, shield
-from dcta.agent_models import FlowState, ShieldAnswer
-from dcta.conversation import Conversation, Option, ReplyItem
-from dcta.db import AuditEventRow, LlmCallRow, SessionRow, read_session
-from dcta.llm_client import RecordingMissing
-from dcta.message_check import message_problem
-from dcta.models import SessionState
-from dcta.orchestrator import STOP_TEXT, Orchestrator
-from dcta.parser import RuleParser
-from dcta.shield_check import KEPT_PAYMENT_MESSAGE, NEUTRAL_MESSAGE, CheckFailed, check
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import FlowState, ShieldAnswer
+from backend.pipeline.conversation import Conversation, Option, ReplyItem
+from backend.pipeline.llm_client import RecordingMissing
+from backend.pipeline.message_check import message_problem
+from backend.pipeline.offline import shield
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import STOP_TEXT, Orchestrator
+from backend.pipeline.shield.check import KEPT_PAYMENT_MESSAGE, NEUTRAL_MESSAGE, CheckFailed, check
+from backend.shared import config
+from backend.shared.db import AuditEventRow, LlmCallRow, SessionRow, read_session
+from backend.shared.models import SessionState
 
 MSG = "I can't do that. I'll carry on with the rest."
 
@@ -112,7 +114,7 @@ def test_the_request(monkeypatch):
 
 
 def test_the_sdk_does_not_retry():
-    from dcta.shield_agent import make_client
+    from backend.pipeline.shield.agent import make_client
     assert make_client().max_retries == 0
 
 

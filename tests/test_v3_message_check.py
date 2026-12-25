@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from dcta.message_check import message_problem
+from backend.pipeline.message_check import message_problem
 
-PROMPTS = Path(__file__).resolve().parent.parent / "dcta" / "prompts"
+PROMPTS = Path(__file__).resolve().parent.parent / "backend" / "pipeline" / "prompts"
 
 
 def _json(name, start):

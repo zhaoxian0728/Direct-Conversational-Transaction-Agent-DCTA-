@@ -9,15 +9,17 @@ import httpx
 import pytest
 from sqlmodel import select
 
-from dcta import agent_flow, config, parser_agent
-from dcta.agent_models import FlowState, ParserAnswer
-from dcta.conversation import NotScreened, ReplyItem
-from dcta.db import AuditEventRow, SessionRow, read_session
-from dcta.llm_client import RecordingMissing
-from dcta.models import SessionState
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser, _fell_back, echo_content
-from dcta.resolver import resolve
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import FlowState, ParserAnswer
+from backend.pipeline.conversation import NotScreened, ReplyItem
+from backend.pipeline.llm_client import RecordingMissing
+from backend.pipeline.offline.parser import RuleParser, _fell_back, echo_content
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.parser import agent as parser_agent
+from backend.pipeline.resolver import resolve
+from backend.shared import config
+from backend.shared.db import AuditEventRow, SessionRow, read_session
+from backend.shared.models import SessionState
 from tests.v3_parser_helpers import ACCOUNTS, PAYEES, FakeParser, Talk, asks, final, intents, message, pay, q, small_bank, tools
 
 PROMPT = (config.PROMPTS_DIR / "parser_v4.md").read_text(encoding="utf-8")

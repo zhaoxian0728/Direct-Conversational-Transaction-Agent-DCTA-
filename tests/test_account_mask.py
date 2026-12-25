@@ -8,21 +8,21 @@ import sys
 
 import pytest
 
-from dcta import config
-from dcta.gateway import GatewayRejected
-from dcta.models import SessionState
-from dcta.newpayee import account_payee_id
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.paynow import mask_accounts, mask_accounts_deep
-from dcta.signing import MockDevice
+from backend.bank.gateway import GatewayRejected
+from backend.bank.new_payee import account_payee_id
+from backend.bank.signing import MockDevice
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared import config
+from backend.shared.models import SessionState
+from backend.shared.paynow import mask_accounts, mask_accounts_deep
 from tests.test_f3_unsaved_payee import account, device, orc, pay_once, sign  # noqa: F401 - fixtures
 from tests.test_m3_gateway import signed
 from tests.v3_live_helpers import BOTH, Live, blind, heard
 from tests.v3_parser_helpers import final, pay
 
 NUMBER, KEY = "1234567890", "k" * 40
-PRINT_ID = "from dcta.newpayee import account_payee_id; print(account_payee_id('Harbour Bank', '1234567890'))"
+PRINT_ID = "from backend.bank.new_payee import account_payee_id; print(account_payee_id('Harbour Bank', '1234567890'))"
 
 
 def stored(path) -> str:
@@ -74,7 +74,9 @@ def test_without_the_setting_a_random_key_is_kept_in_the_data_folder(key_file, m
     key = key_file.read_text(encoding="utf-8")
     config._id_key_from_file.cache_clear()                               # a restart
     assert account_payee_id("Harbour Bank", NUMBER) == first and len(key) == 64 and key_file.read_text(encoding="utf-8") == key
-    assert "/data/" in (config.ROOT / ".gitignore").read_text(encoding="utf-8").split() and key not in "".join(capsys.readouterr())
+    ignored = [x for x in (config.ROOT / ".gitignore").read_text(encoding="utf-8").splitlines() if "/data/" in x and x[0] != "#"]
+    assert ignored == ["/data/*", "!/data/seed/"]                         # only the made-up demo data may reach Git
+    assert key not in "".join(capsys.readouterr())
     key_file.unlink()                                                    # lost: other ids, so the cap starts again (docs/12)
     config._id_key_from_file.cache_clear()
     assert account_payee_id("Harbour Bank", NUMBER) != first

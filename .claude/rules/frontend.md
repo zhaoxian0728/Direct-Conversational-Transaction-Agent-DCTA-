@@ -1,6 +1,6 @@
 ---
 paths:
-  - "static/**"
+  - "frontend/**"
 ---
 # Frontend rules
 - One page, plain JavaScript, no framework, no build step, no CDN that is required to run.
@@ -10,7 +10,7 @@ paths:
   background, highlights). Small grey labels `#5F6E82`; `#94A3B8` only for chevrons.
   Neutrals: white page, borders `#E5E7EB`, text `#111827`, secondary text `#6B7280`, assistant panel `#F7F8FA`.
   Font Inter (Google Fonts, system sans-serif fallback, so it is not required to run); bold button labels;
-  tabular figures for amounts. Money (UI P4, owner): one format "S$106.43" (`sgd()` in the page, `dcta.money.display()`
+  tabular figures for amounts. Money (UI P4, owner): one format "S$106.43" (`sgd()` in the page, `backend.shared.money.display()`
   in the backend); other currencies "USD 1,234.56"; limits whole ("S$10,000"). Payload amounts stay "106.43".
 - Accessibility (UI P4): text at least 4.5:1 (a test computes it); visible `:focus-visible` ring; the chat is an
   `aria-live="polite"` log; loading areas show skeletons with `aria-busy`, then an empty or error state (Try again).
@@ -18,8 +18,8 @@ paths:
   `docs/readme/`. Mock-up numbers in comments and docs are early designs that are no longer in the repo.
 - Persistent play-money notice: a thin amber strip (UI P1, owner) reading "Demo, play money. Not a bank and not affiliated
   with any bank." No bank names, logos or red brand colour.
-- Logo: `static/logo.svg` (mark + outlined "VoicePay demo" wordmark) in `#logoSlot`, 32 px tall; `logo-on-dark.svg`
-  only on a dark surface (none yet). Favicon tags as in `static/README.md`.
+- Logo: `frontend/logo.svg` (mark + outlined "VoicePay demo" wordmark) in `#logoSlot`, 32 px tall; `logo-on-dark.svg`
+  only on a dark surface (none yet). Favicon tags as in `frontend/README.md`.
 - Status colours: green = passed check, amber = step-up, dark red + icon + words = frozen/blocked.
 - The chat panel never shows a Pay button. Money moves only from the confirmation modal.
 - The confirmation modal is built from the canonical payload object only (never from LLM text),

@@ -4,9 +4,9 @@ import json
 import pytest
 from anthropic.types.beta import BetaMessage
 
-from dcta import config
-from dcta.agent_models import BlindAnswer, ShieldAnswer
-from dcta.llm_client import LlmRequest, RecordingMissing, call, request_key
+from backend.pipeline.agent_models import BlindAnswer, ShieldAnswer
+from backend.pipeline.llm_client import LlmRequest, RecordingMissing, call, request_key
+from backend.shared import config
 
 BODY = {"model": "claude-haiku-5-5", "max_tokens": 1500, "messages": [{"role": "user", "content": "hello"}], "output_format": ShieldAnswer,
         "output_config": {"effort": "low"}, "timeout": 5}

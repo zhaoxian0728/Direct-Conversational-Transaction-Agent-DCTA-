@@ -13,15 +13,15 @@ from pathlib import Path
 
 import pytest
 
-from dcta import config
-from dcta.models import SessionState
-from dcta.numbers import extract_amount_spans, extract_amounts
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.resolver import account_option, payee_option, resolve
-from dcta.speech import keyterms_for
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.resolver import account_option, payee_option, resolve
+from backend.shared import config
+from backend.shared.models import SessionState
+from backend.shared.numbers import extract_amount_spans, extract_amounts
+from backend.speech import keyterms_for
 
-PAGE = Path(__file__).resolve().parents[1] / "static" / "index.html"
+PAGE = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 CUSTOMERS = ("CUST-0001", "CUST-0002", "CUST-0003")
 
 
@@ -205,7 +205,7 @@ def test_split_request_goes_to_confirmation_with_both_checks_passing(orc, text):
 
 
 def test_offline_blind_check_still_freezes_a_swapped_payee_after_a_fragment(orc, bank):
-    from dcta.blind_check import OfflineBlindChecker, compare
+    from backend.pipeline.offline.blind_check import OfflineBlindChecker, compare
     text = "Move a grant. To my savings and then pay my SP bill. $182.40."
     s = orc.start(text)
     items = OfflineBlindChecker().check(text).result.items
@@ -245,7 +245,7 @@ def test_no_question_lists_a_payee_that_was_not_named(bank, text):
 def _page_regex(name):
     html = PAGE.read_text(encoding="utf-8")
     m = re.search(rf"const {name} = /(.+?)/;", html)
-    assert m, f"{name} not found in static/index.html"
+    assert m, f"{name} not found in frontend/index.html"
     return re.compile(m.group(1))
 
 

@@ -8,15 +8,15 @@ from datetime import timedelta
 
 import pytest
 
-from dcta import bank
-from dcta.db import AccountRow, CustomerRow, TransactionRow, utcnow, write_session
-from dcta.gateway import GatewayRejected
-from dcta.lookup import search_payees
-from dcta.models import SessionState, TransactionDraft
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.risk import RiskEngine, sg_day_start
-from dcta.signing import MockDevice
+from backend.bank import queries as bank
+from backend.bank.gateway import GatewayRejected
+from backend.bank.risk import RiskEngine, sg_day_start
+from backend.bank.signing import MockDevice
+from backend.pipeline.offline.lookup import search_payees
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared.db import AccountRow, CustomerRow, TransactionRow, utcnow, write_session
+from backend.shared.models import SessionState, TransactionDraft
 
 
 @pytest.fixture
@@ -238,7 +238,7 @@ def test_audit_rehashing_one_row_still_breaks_link(orc):
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_PARSER", "rules")
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "api.db"))
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
     return TestClient(app_module.app), app_module

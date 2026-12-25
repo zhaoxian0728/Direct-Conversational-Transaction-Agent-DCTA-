@@ -9,18 +9,17 @@ from sqlmodel import col, select
 
 os.environ.setdefault("DCTA_PARSER", "rules")
 
-from dcta.bank import load  # noqa: E402
-from dcta.db import AccountRow, PayeeRow, TransactionRow, read_session, write_session  # noqa: E402
-from dcta.gateway import GatewayRejected  # noqa: E402
-from dcta.models import SessionState, TransactionDraft  # noqa: E402
-from dcta.newpayee import (card_field_problems, card_problem, details_problem, luhn_ok, normalise_card_values,  # noqa: E402
-                           payee_fields)
-from dcta.orchestrator import Orchestrator  # noqa: E402
-from dcta.paynow import mask_deep  # noqa: E402
-from dcta.parser import RuleParser  # noqa: E402
-from dcta.resolver import save_yes  # noqa: E402
-from dcta.signing import MockDevice, build_payload, canonical  # noqa: E402
-from dcta.validator import validate  # noqa: E402
+from backend.bank.gateway import GatewayRejected  # noqa: E402
+from backend.bank.new_payee import card_field_problems, card_problem, details_problem, luhn_ok, normalise_card_values, payee_fields  # noqa: E402
+from backend.bank.queries import load  # noqa: E402
+from backend.bank.signing import MockDevice, build_payload, canonical  # noqa: E402
+from backend.pipeline.offline.parser import RuleParser  # noqa: E402
+from backend.pipeline.orchestrator import Orchestrator  # noqa: E402
+from backend.pipeline.resolver import save_yes  # noqa: E402
+from backend.pipeline.validation.validator import validate  # noqa: E402
+from backend.shared.db import AccountRow, PayeeRow, TransactionRow, read_session, write_session  # noqa: E402
+from backend.shared.models import SessionState, TransactionDraft  # noqa: E402
+from backend.shared.paynow import mask_deep  # noqa: E402
 
 CARD_NO = "4111111111111111"            # passes Luhn
 MOBILE = {"name": "Jayden", "method": "paynow", "proxy": "91234567", "proxy_kind": "mobile"}
@@ -345,7 +344,7 @@ def test_failure_after_the_insert_rolls_back_both(orc, device, monkeypatch):
     s = save_and_pay(orc, MOBILE)
     tok = approve(orc, s)
     before = orc.balances
-    from dcta import gateway as gw
+    from backend.bank import gateway as gw
 
     def boom(*a, **k):
         raise RuntimeError("payment step failed")
@@ -406,7 +405,7 @@ def test_validator_grounds_each_method_in_the_card_words(orc, card, check):
 # ---------- edit, risk, page copy ----------
 
 def test_edit_amount_over_cap_shows_the_cap_message(orc):
-    from dcta.editing import EditRejected
+    from backend.pipeline.editing import EditRejected
     s = save_and_pay(orc, MOBILE)
     with pytest.raises(EditRejected) as e:
         orc.edit_draft(s.session_id, 1, amount="800.00")
@@ -424,7 +423,7 @@ def test_edit_keeps_the_pair_and_makes_a_new_payload(orc, device):
 
 def test_page_has_the_f4_copy():
     from pathlib import Path
-    html = (Path(__file__).resolve().parent.parent / "static" / "index.html").read_text(encoding="utf-8")
+    html = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
     for text in ("Save payee", "Only a name and one way to pay", "How do you pay them?", "From what you said", "You typed this",
                  "Heard, please check", "limit for 24 hours", "Is this the right person?", "Check the new payee before we save it.",
                  "One verification saves", "New payee", "Sent, and", "is saved", "Next time just say"):
@@ -448,7 +447,7 @@ def test_edit_new_payee_rebuilds_the_pair_and_resets_the_tries(orc, device):
 
 
 def test_edit_new_payee_refuses_bad_values_and_changes_nothing(orc):
-    from dcta.editing import EditRejected
+    from backend.pipeline.editing import EditRejected
     s = save_and_pay(orc, MOBILE)
     pc = s.payload_canonical
     with pytest.raises(EditRejected):
@@ -458,7 +457,8 @@ def test_edit_new_payee_refuses_bad_values_and_changes_nothing(orc):
 
 def test_payee_check_api(orc):
     from fastapi.testclient import TestClient
-    import app as app_module
+
+    from backend import main as app_module
     app_module.orc = orc
     c = TestClient(app_module.app)
     r = c.post("/api/payee/check", json={"values": {"name": "Jay", "method": "paynow", "proxy": "91234567"}}).json()

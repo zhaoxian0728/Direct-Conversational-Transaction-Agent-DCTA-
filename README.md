@@ -314,7 +314,7 @@ Then choose how to run it by editing `.env`:
 Start the app and open **http://127.0.0.1:8000**:
 
 ```powershell
-uvicorn app:app
+uvicorn backend.main:app
 ```
 
 After changing `.env`, stop the app with Ctrl+C and start it again. Use exactly this address or `localhost`: browsers allow
@@ -374,7 +374,7 @@ them: `UNSIGNED`, `BAD_SIGNATURE` and `REPLAY`. Open **Audit trail** in the menu
 
 </details>
 
-**To start again** with fresh balances, stop the app and run `python -m dcta.seed`. This also helps if you reach the limit of 5
+**To start again** with fresh balances, stop the app and run `python -m backend.seed`. This also helps if you reach the limit of 5
 payments in 10 minutes.
 
 ## Tests
@@ -401,13 +401,23 @@ shown as "not recorded". How the tests work: [docs/08-evals-and-tests.md](docs/0
 ## Project layout
 
 ```
-app.py       web server and API routes
-dcta/        agents, checks, risk rules, gateway and audit log; the prompts are in dcta/prompts/
-static/      the web page
-seed/        made-up customers, accounts, payees and payments
-evals/       test cases, scoring and recorded AI answers
-tests/       automated tests
-docs/        design documents and decisions
+backend/            all Python code of the app
+  main.py           web server and routes
+  speech.py         speech to text
+  seed.py           fills the demo database
+  pipeline/         the AI side: can only draft payments
+    shield/         agent that screens every message
+    parser/         agent that drafts the payments
+    validation/     agent that reads the request again, and the code that compares and checks
+    offline/        the rules used instead of AI when there is no API key
+    prompts/        the prompts of the three agents
+  bank/             the bank side: gateway, risk rules, signing
+  shared/           settings, database, money, audit log
+frontend/           the web page
+data/seed/          made-up customers, accounts, payees and payments
+evals/              test cases, scoring and recorded AI answers
+tests/              automated tests
+docs/               design documents and decisions
 ```
 
 ## Documentation

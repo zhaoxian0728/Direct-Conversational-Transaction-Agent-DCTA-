@@ -11,9 +11,9 @@ Solo personal project. Goal: works locally first, then GitHub, then (later) a pu
 
 ## Non-negotiable safety rules (never break these, even if a task seems to ask)
 1. The LLM is a **draft generator only**. No LLM output, tool or prompt can move money or call the gateway.
-2. Only `dcta/gateway.py` writes `transactions`, `accounts.balance_cents`, `nonces`, `devices`.
+2. Only `backend/bank/gateway.py` writes `transactions`, `accounts.balance_cents`, `nonces`, `devices`.
    Gateway also writes step-up approval tokens, and inserts (never updates/deletes) `payees` from a signed,
-   step-up-approved add_payee payload. Only `dcta/orchestrator.py` writes `sessions`, `drafts`, `llm_calls`. Only `dcta/audit.py` writes `audit_events` (insert only).
+   step-up-approved add_payee payload. Only `backend/pipeline/orchestrator.py` writes `sessions`, `drafts`, `llm_calls`. Only `backend/shared/audit.py` writes `audit_events` (insert only).
    Everything else is read-only. A test enforces this; keep it passing.
 3. The backend never holds a signing key. The browser makes a non-extractable ECDSA P-256 key (WebCrypto)
    and sends signed payloads **straight to `/gateway`**.
@@ -30,7 +30,7 @@ Solo personal project. Goal: works locally first, then GitHub, then (later) a pu
 
 ## Stack
 - Python 3.11, FastAPI, Uvicorn, Pydantic v2, SQLModel on SQLite (`data/dcta.db`), pytest.
-- Frontend: one page `static/index.html` with plain JavaScript. No React, no build step.
+- Frontend: one page `frontend/index.html` with plain JavaScript. No React, no build step.
 - Claude (live mode): shield and blind check = `claude-haiku-5-5`, parser = `claude-opus-5-5` (Messages API,
   manual tool loop).
 - Speech: Deepgram Nova-3 relayed over WebSocket (later milestone).
@@ -40,8 +40,8 @@ Solo personal project. Goal: works locally first, then GitHub, then (later) a pu
 ```
 py -3.11 -m venv .venv ; .\.venv\Scripts\Activate.ps1   # first time
 pip install -r requirements.txt
-python -m dcta.seed                 # rebuild demo database (after milestone 1)
-uvicorn app:app --reload            # open http://127.0.0.1:8000 (must be localhost for WebCrypto)
+python -m backend.seed                 # rebuild demo database (after milestone 1)
+uvicorn backend.main:app --reload            # open http://127.0.0.1:8000 (must be localhost for WebCrypto)
 python -m pytest -q                 # all tests, offline
 python -m evals.run                 # eval suites (after milestone 6); --suite NAME; live: --suite shield --live --yes --budget 0.30
 python -m evals.make_cases          # regenerate template parser cases (deterministic)

@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from dcta import shield
-from dcta.blind_check import OfflineBlindChecker
-from dcta.models import SessionState
-from dcta.numbers import extract_amounts
-from dcta.parser import RuleParser
+from backend.pipeline.offline import shield
+from backend.pipeline.offline.blind_check import OfflineBlindChecker
+from backend.pipeline.offline.parser import RuleParser
+from backend.shared.models import SessionState
+from backend.shared.numbers import extract_amounts
 from evals import cases as datasets
 from evals import make_cases, run
 from evals.cases import ExpectedDraft, ParserCase

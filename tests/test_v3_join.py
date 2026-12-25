@@ -7,14 +7,16 @@ from types import SimpleNamespace
 import pytest
 from sqlmodel import select
 
-from dcta import agent_flow, config, speech
-from dcta.agent_models import FlowResult
-from dcta.conversation import ReplyItem
-from dcta.db import LlmCallRow, read_session
-from dcta.models import SessionState
-from dcta.orchestrator import RESTARTED, STOP_TEXT, Orchestrator
-from dcta.parser import RuleParser
-from dcta.shield_check import KEPT_PAYMENT_MESSAGE
+from backend import speech
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import FlowResult
+from backend.pipeline.conversation import ReplyItem
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import RESTARTED, STOP_TEXT, Orchestrator
+from backend.pipeline.shield.check import KEPT_PAYMENT_MESSAGE
+from backend.shared import config
+from backend.shared.db import LlmCallRow, read_session
+from backend.shared.models import SessionState
 from tests.test_m5_speech import AUDIO, FakeStt, env, factory, record, settled  # noqa: F401 - env is a fixture
 from tests.v3_live_helpers import blind, heard
 from tests.v3_parser_helpers import PAYEES, FakeParser, asks, final, message, pay, q, tools

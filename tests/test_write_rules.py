@@ -12,19 +12,21 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
-from dcta.db import WRITE_SCOPES, read_session
-from dcta.models import AnswerTurn
-from dcta.lookup import list_my_accounts, lookup_paynow, search_payees
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
+from backend.pipeline.offline.lookup import list_my_accounts, lookup_paynow, search_payees
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.shared.db import WRITE_SCOPES, read_session
+from backend.shared.models import AnswerTurn
 
 ROOT = Path(__file__).resolve().parent.parent
 WRITE_HELPERS = {"write_session", "engine", "_make_engine", "WRITE_SCOPES", "_authorizer"}
-OWNERS = {"orchestrator": "orchestrator", "gateway": "gateway", "audit": "audit", "seed": "seed"}
+OWNERS = {"pipeline/orchestrator.py": "orchestrator", "bank/gateway.py": "gateway", "shared/audit.py": "audit", "seed.py": "seed"}
+BACKEND = ROOT / "backend"
+MAY_WRITE = {BACKEND / name for name in [*OWNERS, "shared/db.py"]}
 
 
 def _modules() -> list[Path]:
-    return [ROOT / "app.py", *sorted((ROOT / "dcta").rglob("*.py")), *sorted((ROOT / "evals").rglob("*.py"))]
+    return [*sorted((ROOT / "backend").rglob("*.py")), *sorted((ROOT / "evals").rglob("*.py"))]
 
 
 def _imports_write_helpers(tree: ast.AST) -> list[str]:
@@ -44,7 +46,7 @@ def _imports_write_helpers(tree: ast.AST) -> list[str]:
 def test_only_allowed_modules_import_write_helpers():
     offenders = {}
     for path in _modules():
-        if path.stem in OWNERS or path.stem == "db":
+        if path in MAY_WRITE:
             continue
         found = _imports_write_helpers(ast.parse(path.read_text(encoding="utf-8")))
         if found:
@@ -54,7 +56,7 @@ def test_only_allowed_modules_import_write_helpers():
 
 @pytest.mark.parametrize("module", sorted(OWNERS))
 def test_writers_use_only_their_own_scope(module):
-    tree = ast.parse((ROOT / "dcta" / f"{module}.py").read_text(encoding="utf-8"))
+    tree = ast.parse((BACKEND / module).read_text(encoding="utf-8"))
     owners = {node.args[0].value if node.args and isinstance(node.args[0], ast.Constant) else "<non-literal>"
               for node in ast.walk(tree)
               if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "write_session"}

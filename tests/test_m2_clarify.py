@@ -4,12 +4,12 @@ import re
 
 import pytest
 
-from dcta import bank as bank_queries
-from dcta.bank import _recent_by_payee
-from dcta.models import AnswerTurn, ParsedIntent
-from dcta.orchestrator import Orchestrator
-from dcta.parser import RuleParser
-from dcta.resolver import resolve
+from backend.bank import queries as bank_queries
+from backend.bank.queries import _recent_by_payee
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import Orchestrator
+from backend.pipeline.resolver import resolve
+from backend.shared.models import AnswerTurn, ParsedIntent
 
 
 @pytest.fixture
@@ -115,11 +115,11 @@ from datetime import timedelta  # noqa: E402
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from dcta import config  # noqa: E402
-from dcta.db import utcnow  # noqa: E402
-from dcta.gateway import GatewayRejected  # noqa: E402
-from dcta.models import SessionState  # noqa: E402
-from dcta.signing import MockDevice  # noqa: E402
+from backend.bank.gateway import GatewayRejected  # noqa: E402
+from backend.bank.signing import MockDevice  # noqa: E402
+from backend.shared import config  # noqa: E402
+from backend.shared.db import utcnow  # noqa: E402
+from backend.shared.models import SessionState  # noqa: E402
 
 
 def only_question(s):
@@ -217,7 +217,7 @@ def test_idle_five_minutes_then_start_again(orc, typed):
 
 
 def test_changed_intent_count_drops_click_answers(tmp_path):
-    from dcta.models import ParseResult
+    from backend.shared.models import ParseResult
 
     class TwoThenOne:
         name, prompt_version, last_trace, last_calls = "fake", "fake", [], []
@@ -280,7 +280,7 @@ def client(tmp_path, monkeypatch):
 
     monkeypatch.setenv("DCTA_PARSER", "rules")
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "api.db"))
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     return TestClient(app_module.app)
 

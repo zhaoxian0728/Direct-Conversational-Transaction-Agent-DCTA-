@@ -9,19 +9,29 @@ from pathlib import Path
 import pytest
 import yaml
 
-from dcta import bank as bank_queries, config
-from dcta.db import PayeeRow, dispose, read_session, utcnow, write_session
-from dcta.editing import EditRejected, edit_recipient
-from dcta.gateway import GatewayRejected, MockGateway
-from dcta.models import SessionState, TransactionDraft
-from dcta.newpayee import (MOBILE_AS_ACCOUNT, NOT_ON_PAYNOW, RELATIONSHIPS, account_problem, card_field_problems, classify_number, kind_for,
-                           name_differs, name_warning)
-from dcta.numbers import extract_amounts, extract_proxies, normalise_proxy, said_numbers
-from dcta.orchestrator import UNREGISTERED_EXAMPLE, Orchestrator
-from dcta.parser import RuleParser
-from dcta.paynow import classify
-from dcta.resolver import number_warning, resolve
-from dcta.seed import SeedPaynow, ensure_seeded, load_seed, rebuild
+from backend.bank import queries as bank_queries
+from backend.bank.gateway import GatewayRejected, MockGateway
+from backend.bank.new_payee import (
+    MOBILE_AS_ACCOUNT,
+    NOT_ON_PAYNOW,
+    RELATIONSHIPS,
+    account_problem,
+    card_field_problems,
+    classify_number,
+    kind_for,
+    name_differs,
+    name_warning,
+)
+from backend.pipeline.editing import EditRejected, edit_recipient
+from backend.pipeline.offline.parser import RuleParser
+from backend.pipeline.orchestrator import UNREGISTERED_EXAMPLE, Orchestrator
+from backend.pipeline.resolver import number_warning, resolve
+from backend.seed import SeedPaynow, ensure_seeded, load_seed, rebuild
+from backend.shared import config
+from backend.shared.db import PayeeRow, dispose, read_session, utcnow, write_session
+from backend.shared.models import SessionState, TransactionDraft
+from backend.shared.numbers import extract_amounts, extract_proxies, normalise_proxy, said_numbers
+from backend.shared.paynow import classify
 from tests.test_f3_unsaved_payee import NO, device, orc, sign  # noqa: F401 - fixtures
 from tests.test_p1_shell import HTML
 from tests.test_ui_fixes import js
@@ -404,7 +414,7 @@ def test_a_signed_payment_to_a_number_that_left_the_directory_is_refused(orc, de
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_PARSER", "rules")
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "t.db"))
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
     return TestClient(app_module.app)

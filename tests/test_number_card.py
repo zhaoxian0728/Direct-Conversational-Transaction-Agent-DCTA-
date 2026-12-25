@@ -4,8 +4,8 @@ import re
 
 import pytest
 
-from dcta.models import SessionState
-from dcta.newpayee import plain_account
+from backend.bank.new_payee import plain_account
+from backend.shared.models import SessionState
 from tests.test_f3_unsaved_payee import NO, device, orc, sign  # noqa: F401 - fixtures
 from tests.test_v3_live import hadi, live  # noqa: F401 - live is a fixture
 

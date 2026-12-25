@@ -12,11 +12,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import DatabaseError
 from sqlmodel import func, select
 
-from dcta import bank, config
-from dcta.db import (AccountRow, AuditEventRow, CustomerRow, SessionRow, TransactionRow, read_session, utcnow,
-                     write_session)
-from dcta.money import fmt, from_cents, to_cents
-from dcta.seed import ensure_seeded, load_seed, rebuild
+from backend.bank import queries as bank
+from backend.seed import ensure_seeded, load_seed, rebuild
+from backend.shared import config
+from backend.shared.db import AccountRow, AuditEventRow, CustomerRow, SessionRow, TransactionRow, read_session, utcnow, write_session
+from backend.shared.money import fmt, from_cents, to_cents
 
 
 @pytest.fixture
@@ -119,7 +119,7 @@ def test_history_shape_and_risk_safety(db):
 # ---------------- seed validation ----------------
 
 def _copy_seed(tmp_path):
-    d = tmp_path / "seed"
+    d = tmp_path / "data" / "seed"
     shutil.copytree(config.SEED_DIR, d)
     return d
 

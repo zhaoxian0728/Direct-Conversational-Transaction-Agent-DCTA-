@@ -3,11 +3,11 @@ import json
 
 import pytest
 
-from dcta.editing import EditRejected
-from dcta.models import SessionState
-from dcta.signing import MockDevice
+from backend.bank.signing import MockDevice
+from backend.pipeline.editing import EditRejected
+from backend.shared.models import SessionState
 from tests.test_m3_gateway import rejects, set_balance, signed
-from tests.test_v3_live import GRAND, events, hadi, again, live  # noqa: F401 - live is a fixture
+from tests.test_v3_live import GRAND, again, events, hadi, live  # noqa: F401 - live is a fixture
 from tests.v3_live_helpers import BOTH, blind, heard
 from tests.v3_parser_helpers import final, pay
 

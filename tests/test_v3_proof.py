@@ -1,11 +1,12 @@
 """Phase V: every field of a live draft needs a proof that code can check again. Anything else freezes the request."""
 import pytest
 
-from dcta import agent_flow, proof
-from dcta.agent_models import FieldProof
-from dcta.models import SessionState
-from dcta.provenance import Span
-from dcta.validator import WORD_CHECKS, validate
+from backend.pipeline import flow as agent_flow
+from backend.pipeline.agent_models import FieldProof
+from backend.pipeline.provenance import Span
+from backend.pipeline.validation import proof
+from backend.pipeline.validation.validator import WORD_CHECKS, validate
+from backend.shared.models import SessionState
 from tests.v3_live_helpers import BOTH, Live, blind, heard
 from tests.v3_parser_helpers import asks, final, pay, q
 

@@ -14,22 +14,22 @@ from starlette.websockets import WebSocketDisconnect
 
 os.environ.setdefault("DCTA_PARSER", "rules")
 
-from dcta import speech  # noqa: E402
-from dcta.blind_check import OfflineBlindChecker, compare  # noqa: E402
-from dcta.db import utcnow  # noqa: E402
-from dcta.editing import EditRejected  # noqa: E402
-from dcta.gateway import GatewayRejected  # noqa: E402
-from dcta.models import SessionState  # noqa: E402
-from dcta.newpayee import BANKS, NOT_ON_PAYNOW, account_payee_id, classify_number, name_differs  # noqa: E402
-from dcta.numbers import words_to_digits  # noqa: E402
-from dcta.orchestrator import Orchestrator  # noqa: E402
-from dcta.parser import RuleParser  # noqa: E402
-from dcta.resolver import SAVE_NO, converted_to_add, resolve, save_yes  # noqa: E402
-from dcta.signing import MockDevice  # noqa: E402
-from dcta.validator import validate  # noqa: E402
+from backend import speech  # noqa: E402
+from backend.bank.gateway import GatewayRejected  # noqa: E402
+from backend.bank.new_payee import BANKS, NOT_ON_PAYNOW, account_payee_id, classify_number, name_differs  # noqa: E402
+from backend.bank.signing import MockDevice  # noqa: E402
+from backend.pipeline.editing import EditRejected  # noqa: E402
+from backend.pipeline.offline.blind_check import OfflineBlindChecker, compare  # noqa: E402
+from backend.pipeline.offline.parser import RuleParser  # noqa: E402
+from backend.pipeline.orchestrator import Orchestrator  # noqa: E402
+from backend.pipeline.resolver import SAVE_NO, converted_to_add, resolve, save_yes  # noqa: E402
+from backend.pipeline.validation.validator import validate  # noqa: E402
+from backend.shared.db import utcnow  # noqa: E402
+from backend.shared.models import SessionState  # noqa: E402
+from backend.shared.numbers import words_to_digits  # noqa: E402
 from tests.test_m5_speech import AUDIO, FakeStt, factory  # noqa: E402
 
-HTML = (Path(__file__).resolve().parent.parent / "static" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
 NO = SAVE_NO
 
 
@@ -150,8 +150,8 @@ def test_yes_with_a_bank_account_prefills_the_bank_method(orc):
 
 
 def test_converted_to_add_is_only_the_add_as_new_payee_option():
-    from dcta.models import ParsedIntent
-    from dcta.resolver import ADD_PAYEE_OPTION
+    from backend.pipeline.resolver import ADD_PAYEE_OPTION
+    from backend.shared.models import ParsedIntent
     it = ParsedIntent(action="payee_transfer", payee_name="jayden", amount=50, amount_text="50")
     assert converted_to_add([it], {"c0-save": save_yes("Jayden")}) == []          # F4: the payment is kept
     assert converted_to_add([it], {"c0-payee": ADD_PAYEE_OPTION}) == ["Jayden"]
@@ -331,7 +331,7 @@ def test_a_signed_payload_with_a_tampered_recipient_is_not_accepted(orc, device)
     s = account(orc)
     p = json.loads(s.payload_canonical)
     p["drafts"][0]["recipient"]["account"] = "5555555555"
-    from dcta.signing import canonical
+    from backend.bank.signing import canonical
     pc = canonical(p)
     with pytest.raises(GatewayRejected) as e:
         orc.gateway.submit({"payload_canonical": pc, "signature": device.sign(pc, True), "device_id": device.device_id})
@@ -430,7 +430,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("DCTA_DB_PATH", str(tmp_path / "t.db"))
     monkeypatch.setenv("DCTA_AUDIO_DIR", str(tmp_path / "audio"))
     monkeypatch.setenv("DEEPGRAM_API_KEY", "dg-test-key-0000")
-    import app as app_module
+    from backend import main as app_module
     importlib.reload(app_module)
     from fastapi.testclient import TestClient
     return TestClient(app_module.app), app_module, tmp_path / "audio"
@@ -578,7 +578,7 @@ def test_page_never_renders_llm_text_in_the_card():
 # ---------- the resolver keeps working on its own ----------
 
 def test_resolve_with_all_answers_builds_the_one_time_draft_without_the_session(orc, bank):
-    from dcta.models import ParsedIntent
+    from backend.shared.models import ParsedIntent
     it = ParsedIntent(action="payee_transfer", payee_name="jayden", amount=50, amount_text="50", currency="SGD")
     drafts, questions = resolve([it], {"c0-number": "1234567890", "c0-bank": "Harbour Bank", "c0-save": SAVE_NO}, bank)
     assert not questions and drafts[0].action == "account_transfer" and drafts[0].one_time

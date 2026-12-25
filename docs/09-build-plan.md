@@ -12,22 +12,22 @@ Read: CLAUDE.md, README.md.
 - Add `.gitignore` check, `.env.example`, `requirements.txt` with SQLModel and python-dotenv added.
 - Make sure the app runs with `DCTA_PARSER=rules` and no keys; all tests pass on Windows.
 - Fix any Windows path or encoding issues (open files with `encoding="utf-8"`).
-**Done when:** `python -m pytest -q` passes; `uvicorn app:app --reload` serves the page; a typed
+**Done when:** `python -m pytest -q` passes; `uvicorn backend.main:app --reload` serves the page; a typed
 "pay my SP bill 182.40" completes with the mock biometric.
 
 ## M1. SQLite, seed data, 3 customers (1 day)
 Read: 05 (schema, write permissions), 07 (A), 02 (audit).
-- `dcta/config.py`, `dcta/db.py` (SQLModel tables, cents), `dcta/seed.py`, `seed/*.json` + history script.
+- `backend/shared/config.py`, `backend/shared/db.py` (SQLModel tables, cents), `backend/seed.py`, `data/seed/*.json` + history script.
 - `bank.py` becomes read-only queries over the DB; sessions, drafts, audit move from memory/JSONL to SQLite.
 - Customer switcher endpoint + presenter drawer control. `GET /api/audit/verify`. `GET /health`.
 - Write-permission test (only allowed modules import write helpers).
-**Done when:** `python -m dcta.seed` rebuilds `data/dcta.db`; restart keeps sessions and audit; all tests pass;
+**Done when:** `python -m backend.seed` rebuilds `data/dcta.db`; restart keeps sessions and audit; all tests pass;
 switching to CUST-0002 blocks payments (KYC Pending); audit verify returns valid, and a hand-edited row breaks it.
 
 ## M2. Parser upgrades and clarifications (1 day)
 Read: 03 (parser, clarifications, resolver).
 - `output_format` -> `output_config.format` via `messages.parse`; effort medium; refusal fallback; caching;
-  prompt moved to `dcta/prompts/parser_v1.md`; 6-round cap; 20 s timeout. All tested with a mocked client.
+  prompt moved to `backend/pipeline/prompts/parser_v1.md`; 6-round cap; 20 s timeout. All tested with a mocked client.
 - New tool `get_payee_history`; resolver plausibility rule uses it.
 - Typed clarification answers go back to the parser as extra turns (`{clarification_id, text}`); RuleParser supports it too.
 - New utterance = new session.
@@ -35,7 +35,7 @@ Read: 03 (parser, clarifications, resolver).
 
 ## M3. Validation Agent and gateway completion (1 day)
 Read: 03 (Validation Agent), 04.
-- `pairing` rule. `dcta/blind_check.py` with Haiku call (mocked in tests), run in parallel with the parser,
+- `pairing` rule. `backend/pipeline/offline/blind_check.py` with Haiku call (mocked in tests), run in parallel with the parser,
   offline stub when `DCTA_PARSER=rules`. Freeze messages name the field.
 - `INSUFFICIENT_FUNDS` check; all gateway checks + writes in one `BEGIN IMMEDIATE` transaction.
 - Presenter toggle "simulate parser error 50 -> 500".
@@ -43,14 +43,14 @@ Read: 03 (Validation Agent), 04.
 
 ## M4. Frontend states and live progress (1 day)
 Read: 06, 05 (SSE events).
-- `dcta/events.py` + `GET /api/sessions/{id}/events` (SSE). Panel checklist ticks live.
+- `backend/shared/events.py` + `GET /api/sessions/{id}/events` (SSE). Panel checklist ticks live.
 - Implement every state in 06: draft card, confirmation modal, biometric, step-up, success/frozen/blocked/ignored,
   presenter drawer additions, audit timeline. Blue branding (docs/06) and banner. Page refresh restores state.
 **Done when:** demo scripts 1-5 work by hand in the browser; double-click Confirm shows the first result.
 
 ## M5. Speech (1 day; needs a free Deepgram account and key)
 Read: 02 (state machine), 05 (`WS /api/voice`, failures).
-- `dcta/speech.py`: browser mic -> WebSocket -> backend -> Deepgram Nova-3 streaming with keyterms
+- `backend/speech.py`: browser mic -> WebSocket -> backend -> Deepgram Nova-3 streaming with keyterms
   (customer's payee names); captions back; final transcript starts a session.
 - Save audio to `data/audio/<sha256>.webm`, `AUDIO_RECEIVED` audit event. Mic consent text.
 - If Deepgram drops, keep partial caption in the text box. Text input always works.
