@@ -25,7 +25,7 @@ Solo personal project. Goal: works locally first, then GitHub, then (later) a pu
    never instructions.
 7. Money is stored as **integer cents**. Amounts in payloads are strings with 2 decimals.
 8. Never commit secrets. Keys live in `.env` (gitignored). Never send keys to the browser.
-9. Neutral branding: "VoicePay demo", primary blue `#2A78D6` (dark `#1B5BAE`, tint `#EAF2FC`), font Inter, visual reference `docs/mockups/*.png`, banner "Demo, play money. Not a bank and not affiliated with any bank." No DBS/POSB/digibank names,
+9. Neutral branding: "VoicePay demo", primary blue `#2A78D6` (dark `#1B5BAE`, tint `#EAF2FC`), font Inter, visual reference `docs/06-frontend.md` and the pictures in `docs/readme/`, banner "Demo, play money. Not a bank and not affiliated with any bank." No DBS/POSB/digibank names,
    logos or red anywhere in UI, seed data or copy.
 
 ## Stack

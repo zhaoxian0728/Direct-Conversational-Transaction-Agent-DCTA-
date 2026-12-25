@@ -22,7 +22,7 @@ S and P can run at the same time because Phase 0 creates everything they share. 
 
 | File | What it is |
 |---|---|
-| `dcta/prompts/shield_v1.md`, `parser_v4.md`, `blind_v5.md` | The three prompts, used as they are |
+| `parser_v4.md` and the first shield and blind check prompts, in `dcta/prompts/` | The three prompts. The live run replaced two of them with `shield_v3.md` and `blind_v6.md` |
 | `dcta/prompts/parser_tools_v4.json` | The parser's three tools |
 | `dcta/name_rule.py` | When a payee may be used without asking |
 | `dcta/sums.py` | Works out "half of it", "the rest" |

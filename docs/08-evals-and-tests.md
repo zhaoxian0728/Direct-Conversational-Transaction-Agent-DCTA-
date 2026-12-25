@@ -72,6 +72,8 @@ docs/12, and every message and question an agent wrote. A missed "must be 0" mar
 - Worst case for one Opus call is about US$0.40, so an Opus run stops with up to that much unspent.
 
 ## Live run: misses (Phase L, 2026-12-24)
+The older prompts named here (`shield_v1`, `shield_v2`, `blind_v5`) and their recordings are no longer in the repo; the tag `before-restructure` has them.
+
 Tables A to F: the first run (steps 0 to 3), with Haiku 5.5 as the parser and prompts `shield_v1`, `parser_v4`, `blind_v5`. What still fails after the fixes
 is in a table of its own. After it come the Opus step and the held-out misses. "Stopped" = nothing was sent.
 

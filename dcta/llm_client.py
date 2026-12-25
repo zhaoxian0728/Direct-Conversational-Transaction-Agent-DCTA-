@@ -1,6 +1,6 @@
 """Pipeline v3: the one wrapper around every new model call: record, replay, usage (docs/11 section 2, rules 9 and 10).
 
-    reply = call("shield", LlmRequest("shield_v1", {...SDK arguments...}), lambda body: client.beta.messages.create(**body))
+    reply = call("shield", LlmRequest("shield_v3", {...SDK arguments...}), lambda body: client.beta.messages.create(**body))
 
 CLAUDE_MODE (config.claude_mode): live = call. record = call and save. record-missing = call only when nothing is saved.
 replay = never call; a missing recording raises. pytest and evals use replay.

@@ -5,8 +5,8 @@ Live mode is described in `docs/11-pipeline-v3.md`, which wins where they differ
 One page (`static/index.html`), plain JavaScript, no build step. Layout like a typical online-banking
 portal: top bar, left menu, accounts in the middle, **assistant panel docked right**.
 The chat never shows a Pay button; money moves only from a separate confirmation modal.
-The visual reference is `docs/mockups/*.png` (14 states, 01-idle to 14-presenter-drawer); this file describes
-them in words. Where mock-up text differs from a decision (banner wording, freeze message wording), the decision wins.
+This file describes every screen and state in words. The mock-up numbers below point to early designs that are no longer
+in the repo; the running app is the reference.
 
 ## Look and feel
 | Element | Choice |
@@ -147,8 +147,7 @@ only" in the top bar.
   `checking` reconnects to its stream.
 
 ## Payee and biometric flows (20 Dec)
-Owner-approved mock-ups in `docs/mockups/payee-biometric/` (README there; `flows.html?state=<id>` shows one live).
-Decisions: docs/10 "2026-12-20 (owner)". Where a mock-up differs from a decision or the frontend rule, the decision wins.
+Decisions: docs/10 "2026-12-20 (owner)".
 
 Flow A, saved payee ("Send mum 200 for dinner"):
 - a1 (`a1.png`): draft ready in the assistant with "Review and confirm".

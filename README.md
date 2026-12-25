@@ -431,6 +431,10 @@ docs/        design documents and decisions
 
 </details>
 
+## License
+
+[MIT](LICENSE): you may use, change and share this code, as long as you keep the copyright notice. It comes with no warranty.
+
 ---
 
 <p align="center">
