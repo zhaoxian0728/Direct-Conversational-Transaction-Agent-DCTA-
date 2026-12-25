@@ -233,7 +233,7 @@ def ensure_seeded(path: Path | None = None) -> bool:
         init_db(p)   # adds any table created since the DB was built
         with read_session(p) as s:
             if s.get(CustomerRow, config.DEFAULT_CUSTOMER) is not None and s.exec(select(BillerRow)).first() is not None:
-                current = True                # F4: a DB built before the biller directory is rebuilt (play money only)
+                current = True                # A DB built before the biller directory is rebuilt (play money only)
         if current:
             _add_new_directory_rows(p)
             return False

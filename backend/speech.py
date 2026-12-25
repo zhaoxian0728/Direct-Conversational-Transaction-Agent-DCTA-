@@ -1,4 +1,4 @@
-"""Speech relay (M5): browser mic -> WS /api/voice -> this module -> Deepgram Nova-3 -> captions back.
+"""Speech relay: browser mic -> WS /api/voice -> this module -> Deepgram Nova-3 -> captions back.
 
 The final transcript goes into exactly the same pipeline as typed text (`Orchestrator.start`, or
 `answer_text` when a clarifying question is open; `Orchestrator.reply` in live mode). This module drafts nothing and writes no DB table:
@@ -14,10 +14,10 @@ WS protocol (JSON text frames plus binary audio):
   server -> browser: ready | caption {text, final} | stopping {reason} | final {transcript, session}
                      | empty {message} | error {message, partial}
 
-Live mode (pipeline v3): while questions are open the start frame has the `session_id`, and `replies`: the answers already tapped, in the
+Live mode: while questions are open the start frame has the `session_id`, and `replies`: the answers already tapped, in the
 same form as `POST /reply`. The words are then the reply to every question that was not tapped, and go through the shield like typed ones.
 
-Field dictation (F3): {"type":"start", "mode":"field", "field":"number"|"name"|"amount"|"note", "session_id"?}.
+Field dictation: {"type":"start", "mode":"field", "field":"number"|"name"|"amount"|"note", "session_id"?}.
 The words go back to the page as `field {field, words, value}` and are **not** handed to the orchestrator as a request
 (no session starts, no question is answered). No audio is saved in this mode (normal mode saves data/audio/<sha>.webm).
 The only record is the audit event `field_dictated {field, words}` with NRIC/FIN masked. Keyterms: none for number and
@@ -50,7 +50,7 @@ DROPPED = "Voice stopped working. What I heard is in the box; finish it by typin
 NOT_HEARD = "I didn't catch that. Please try again, or type your request."
 NOT_TAKEN = "I couldn't use that answer. What I heard is in the box; you can send it by typing."
 START_TIMEOUT_S = 10
-# Words Deepgram should favour besides the customer's own payees. Open (docs/10): tune with the voice suite.
+# Words Deepgram should favour besides the customer's own payees. Assumption: tune with the voice suite.
 EXTRA_KEYTERMS = ("PayNow", "VoicePay", "SP Group", "Singtel", "grand")   # "grand" is often heard as "grant"
 
 
@@ -411,7 +411,7 @@ async def _hand_over(ws, orc, start: dict, text: str, audio: bytes, duration_s: 
     if not text:
         await _send(ws, {"type": "empty", "message": NOT_HEARD})
         return
-    if start["mode"] == "field":                       # F3: back to the page only; no audio file, no request
+    if start["mode"] == "field":                       # Back to the page only; no audio file, no request
         sid = start["session_id"]
         s = await asyncio.to_thread(orc.get_session, sid) if sid else None
         known = s is not None and s.customer_id == orc.customer_id

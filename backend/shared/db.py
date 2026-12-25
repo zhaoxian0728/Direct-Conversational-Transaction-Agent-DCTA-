@@ -40,12 +40,12 @@ class CustomerRow(SQLModel, table=True):
     name: str
     kyc_status: str          # Verified | Pending | Expired
     risk_rating: str         # Low | High
-    preferred_name: Optional[str] = None   # greeting name ("Wei Ming"); open (docs/10): can't be derived from the name order
+    preferred_name: Optional[str] = None   # greeting name ("Wei Ming"); assumption: can't be derived from the name order
 
 
 class AccountRow(SQLModel, table=True):
     __tablename__ = "accounts"
-    # Open (docs/10): ids are scoped per customer (composite key) so every customer uses the same stable ids.
+    # Assumption: ids are scoped per customer (composite key) so every customer uses the same stable ids.
     customer_id: str = Field(primary_key=True, foreign_key="customers.id")
     id: str = Field(primary_key=True)
     name: str
@@ -67,7 +67,7 @@ class PayeeRow(SQLModel, table=True):
     account_masked: str
     bill_ref: Optional[str] = None
     bill_ref_format: Optional[str] = None
-    # Open (docs/10): used by the resolver's 50 vs 50,000 rule when a payee has no history.
+    # Assumption: used by the resolver's 50 vs 50,000 rule when a payee has no history.
     usual_amount_cents: int
     added_at: datetime
     added_by: str = "seed"               # seed | assistant (inserted by the gateway from a signed add_payee payload)
@@ -83,7 +83,7 @@ class PaynowRow(SQLModel, table=True):
 
 
 class BillerRow(SQLModel, table=True):
-    """F4: read-only biller directory (seeded). A new bill payee picks one and adds its own reference number."""
+    """Read-only biller directory (seeded). A new bill payee picks one and adds its own reference number."""
     __tablename__ = "billers"
     id: str = Field(primary_key=True)
     name: str
@@ -146,7 +146,7 @@ class LlmCallRow(SQLModel, table=True):
     cache_read_tokens: int = 0
     ms: int = 0
     stop_reason: Optional[str] = None
-    # M6 additions (docs/05 lists the columns above): needed for "cost today" and cache-write pricing.
+    # Needed for "cost today" and cache-write pricing.
     cache_creation_tokens: int = 0
     prompt_version: Optional[str] = None
     fell_back: bool = False
@@ -195,7 +195,7 @@ class AuditEventRow(SQLModel, table=True):
 
 
 class AuditHeadRow(SQLModel, table=True):
-    """Open (docs/10): one row holding the event count and last hash, so deleting the newest event is detected."""
+    """Assumption: one row holding the event count and last hash, so deleting the newest event is detected."""
     __tablename__ = "audit_head"
     id: int = Field(default=1, primary_key=True)
     count: int = 0

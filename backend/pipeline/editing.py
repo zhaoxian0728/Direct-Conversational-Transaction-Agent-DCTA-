@@ -1,4 +1,4 @@
-"""F2: fixed-code checks for the confirmation edit form. Pure functions: no database, no LLM.
+"""Fixed-code checks for the confirmation edit form. Pure functions: no database, no LLM.
 
 The customer types From, Amount and Note into a form built by fixed code. Everything is validated here before
 the orchestrator rebuilds the draft and re-runs the validator and risk engine. Note = `TransactionDraft.reference`.
@@ -18,8 +18,8 @@ from backend.shared.money import display, fmt, to_cents
 from backend.shared.numbers import normalise_proxy
 from backend.shared.paynow import display_proxy
 
-MAX_AMOUNT_CENTS = 99_999_999_999          # 999,999,999.99 (GUESS, open: docs/10)
-# GUESS (open, docs/10): letters, digits, space and a few punctuation marks. No markup, quotes or control characters.
+MAX_AMOUNT_CENTS = 99_999_999_999          # 999,999,999.99 (an assumption)
+# Assumption: letters, digits, space and a few punctuation marks. No markup, quotes or control characters.
 NOTE_CHARS = re.compile(r"[A-Za-z0-9 .,\-'/&()#:]*")
 _AMOUNT = re.compile(r"\d{1,3}(,\d{3})+(\.\d{1,2})?|\d+(\.\d{1,2})?")
 
@@ -66,7 +66,7 @@ def clean_note(text: str) -> str | None:
 
 def edit_recipient(draft: TransactionDraft, bank: BankView, number: str, bank_name: str | None,
                    name_ok: str | None = None) -> tuple[dict, str, str]:
-    """F3: a new PayNow number or account number for a one-time recipient. Returns (field updates, masked before,
+    """A new PayNow number or account number for a one-time recipient. Returns (field updates, masked before,
     masked after) or raises EditRejected. A PayNow number is looked up again (it must be registered); the kind of
     number can't change (cancel and ask again), and a saved payee's number can't be edited here. `name_ok`: the number whose name
     warning the customer ticked."""
@@ -94,7 +94,7 @@ def edit_recipient(draft: TransactionDraft, bank: BankView, number: str, bank_na
         raise EditRejected("recipient", "Choose one of the banks in the list.")
     update = {"payee_id": account_payee_id(new_bank, value), "payee_account_masked": masked_account(new_bank, value),
               "rail": "Internal" if new_bank == "VoicePay" else "FAST", "recipient": {"bank": new_bank, "account": value}}
-    if draft.payee_display == draft.payee_account_masked:        # v3: no name was given, so the masked account is what is shown
+    if draft.payee_display == draft.payee_account_masked:        # No name was given, so the masked account is what is shown
         update["payee_display"] = update["payee_account_masked"]
     return update, draft.payee_account_masked, masked_account(new_bank, value)
 
@@ -153,13 +153,13 @@ _COVERS = {"source_account": ("source_account_id", "source_account"), "amount": 
 
 
 def recalculate(drafts: list[TransactionDraft], cents: dict[str, int]) -> list[TransactionDraft]:
-    """Pipeline v3: the drafts with the amounts code worked out again (`cents`: draft_id -> cents)."""
+    """The drafts with the amounts code worked out again (`cents`: draft_id -> cents)."""
     return [d if cents.get(d.draft_id, to_cents(d.amount)) == to_cents(d.amount)
             else d.model_copy(update={"amount": float(fmt(cents[d.draft_id]))}) for d in drafts]
 
 
 def unedited_problems(drafts: list[TransactionDraft], originals: list[TransactionDraft], recalculated: set[str]) -> list[str]:
-    """Pipeline v3: fields that differ from the first confirmed drafts although the customer did not edit them. `recalculated`: the
+    """Fields that differ from the first confirmed drafts although the customer did not edit them. `recalculated`: the
     drafts whose amount follows from an edited one."""
     first = {o.draft_id: o for o in originals}
     if [d.draft_id for d in drafts] != [o.draft_id for o in originals]:
@@ -173,6 +173,6 @@ def unedited_problems(drafts: list[TransactionDraft], originals: list[Transactio
 
 
 def cap_message(payee: str, cap_cents: int, left_cents: int, hours: int, until: str) -> str:
-    """b6b wording for the new-payee cap, built by fixed code."""
+    """The wording for the new-payee cap, built by fixed code."""
     return (f"{payee} is a new payee, so the limit is {display(cap_cents)} for the first {hours} hours. "
             f"Enter {display(max(left_cents, 0))} or less, or send the rest after {until}.")

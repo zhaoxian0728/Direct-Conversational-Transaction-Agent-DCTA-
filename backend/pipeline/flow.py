@@ -1,4 +1,4 @@
-"""Pipeline v3: the live-mode flow (docs/11 section 1). Plain functions over one state object. No database access.
+"""The live-mode flow (docs/11 section 1). Plain functions over one state object. No database access.
 
     shield -> parser, with the blind check beside it -> compare -> agreed, or one question to the customer
 
@@ -149,14 +149,14 @@ def _remove(state: FlowState, verdict: Verdict) -> None:
 
 
 def _something_left(conversation: Conversation) -> bool:
-    """GUESS: a reply to the parser's question ("the second one") means nothing once the request itself is gone."""
+    """Assumption: a reply to the parser's question ("the second one") means nothing once the request itself is gone."""
     asked_by_shield = {q.id for q in conversation.questions if q.asked_by == "shield"}
     return any(e.kept and (not e.question_ids or asked_by_shield & set(e.question_ids)) for e in conversation.said)
 
 
 def _removed_replies(state: FlowState, new: list[Said]) -> FlowResult | None:
     """A reply of this turn that was removed whole: the parser's question stays open and no round is counted; the shield's own
-    question is settled by its verdict (docs/10, 2026-12-24). GUESS: a question from an earlier turn is closed as well, because
+    question is settled by its verdict (docs/10). Assumption: a question from an earlier turn is closed as well, because
     the parser starts again."""
     whole = [e for e in new if e.question_ids and e.text and not e.kept]
     answered_now = {q for e in whole for q in e.question_ids}
@@ -198,7 +198,7 @@ class BlindRun:
             state.log += list(self._log)
 
     def drop(self, state: FlowState) -> None:
-        """The parser asked or stopped, so this reading is out of date. GUESS: wait for the try that is running (at most one 8 s
+        """The parser asked or stopped, so this reading is out of date. Assumption: wait for the try that is running (at most one 8 s
         try) so that it is counted."""
         self._dropped.set()
         self.collect(state)

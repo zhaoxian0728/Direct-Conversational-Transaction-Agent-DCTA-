@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from backend.shared import config
 
 Action = Literal["own_transfer", "payee_transfer", "paynow", "bill_payment", "card_payment", "add_payee"]
-# Draft-only (F3): a one-time payment to a bank account the customer typed. The parser never returns it.
+# Draft-only: a one-time payment to a bank account the customer typed. The parser never returns it.
 DraftAction = Literal["own_transfer", "payee_transfer", "paynow", "bill_payment", "card_payment", "add_payee", "account_transfer"]
 QuestionField = Literal["payee", "amount", "source", "reference", "new_payee", "other", "pay_number", "save_choice", "save_card"]
 
@@ -44,7 +44,7 @@ class ParsedIntent(BaseModel):
 
 
 class CheckedIntent(ParsedIntent):
-    """Pipeline v3: a payment the parser check has passed (made only by parser_check.to_intents). resolve() asks no question the
+    """A payment the parser check has passed (made only by parser/check.py to_intents). resolve() asks no question the
     parser has already settled. A class of its own, not a field of ParsedIntent: that is the form the old Claude parser fills in,
     and a model must never be able to mark its own answer as checked."""
     checked: Literal[True] = True
@@ -123,12 +123,12 @@ class TransactionDraft(BaseModel):
     reference: Optional[str] = None
     heard_payee: str
     heard_amount: str
-    # add_payee only (amount is 0, nothing is paid): {"name", "method", ...that method's fields} (see newpayee.METHOD_KEYS)
+    # add_payee only (amount is 0, nothing is paid): {"name", "method", ...that method's fields} (see new_payee.METHOD_KEYS)
     new_payee: Optional[dict[str, str]] = None
-    # F2: fields the customer changed in the edit form ("source_account", "amount", "reference"). Goes into the
+    # Fields the customer changed in the edit form ("source_account", "amount", "reference"). Goes into the
     # signed payload so the audit log and the gateway can see it. Empty for a draft nobody edited.
     edited: list[str] = Field(default_factory=list)
-    # F3: a payment to someone who isn't a saved payee, paid once ("No, just this once"). `recipient` is
+    # A payment to someone who isn't a saved payee, paid once ("No, just this once"). `recipient` is
     # {"proxy"} (PayNow) or {"bank", "account"}; `registered_name` is the PayNow directory's masked name.
     one_time: bool = False
     recipient: Optional[dict[str, str]] = None
@@ -149,7 +149,7 @@ class Clarification(BaseModel):
     field: QuestionField
     question: str
     options: list[str]
-    # F3: how the page draws it. "choice" = option buttons (default); "number_card" = alert + one number field + chips
+    # How the page draws it. "choice" = option buttons (default); "number_card" = alert + one number field + chips
     # (options = near-miss chips); "save_choice" = "Save X for next time?" (options = the two fixed answers).
     kind: Literal["choice", "number_card", "save_choice", "save_card"] = "choice"
     alert: Optional[str] = None      # amber line above the question ("Jayden isn't one of your saved payees.")
@@ -157,7 +157,7 @@ class Clarification(BaseModel):
     prefill: Optional[str] = None    # a number the customer already said, shown in the card ("From what you said")
     problem: Optional[str] = None    # why that number can't be used
     name: Optional[str] = None       # the payee name the card is about
-    # F4 (kind "save_card"): {"values": {...}, "origins": {field: said|typed}, "problems": {field: text}, "with_payment": bool}
+    # For kind "save_card": {"values": {...}, "origins": {field: said|typed}, "problems": {field: text}, "with_payment": bool}
     # Number card: {"kind": the type it opens on, "bank": the bank already named, "heard": bool}. Both cards: "registered" (masked name)
     # and "name_warning" when the PayNow name isn't the name the customer gave.
     card: Optional[dict] = None
@@ -167,7 +167,7 @@ class Check(BaseModel):
     name: str
     passed: bool
     detail: str
-    source: str = "words"      # "edit": grounded by a value the customer typed in the edit form (F2)
+    source: str = "words"      # "edit": grounded by a value the customer typed in the edit form
 
 
 class ValidationReport(BaseModel):
@@ -199,7 +199,7 @@ class SessionState(str, Enum):
     CANCELLED = "cancelled"
 
 
-# ---------- What the page sends (pipeline v3) ----------
+# ---------- What the page sends ----------
 
 MAX_REPLIES = 20                    # items in one round, far above the 4 questions a round can hold
 

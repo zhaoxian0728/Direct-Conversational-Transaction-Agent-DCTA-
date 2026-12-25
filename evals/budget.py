@@ -19,7 +19,7 @@ from backend.pipeline.llm_client import _plain
 from backend.shared import config
 
 LEDGER = Path(__file__).resolve().parent / "live_costs.jsonl"      # one line per live call, of all runs; committed with the recordings
-EXTRA_TOKENS = 1000             # GUESS: room for what the API adds to a request with tools
+EXTRA_TOKENS = 1000             # Assumption: room for what the API adds to a request with tools
 ONLY_REAL_CALLS = "a call was about to be made in a run that may not make any"
 
 
@@ -37,7 +37,7 @@ def cost_usd(usage: dict[str, Any]) -> float | None:
 
 
 def worst_case_usd(body: dict[str, Any]) -> float:
-    """GUESS: at most one token per 2 ASCII characters, or per byte of any other character. English text has 3 to 4 characters per token."""
+    """Assumption: at most one token per 2 ASCII characters, or per byte of any other character. English text has 3 to 4 characters per token."""
     p = config.PRICES_PER_MTOK[body["model"]]
     text = json.dumps(_plain({k: v for k, v in body.items() if k != "timeout"}), ensure_ascii=False)
     plain = sum(c.isascii() for c in text)

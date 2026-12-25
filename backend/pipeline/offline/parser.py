@@ -1,7 +1,7 @@
 """The offline parser. It turns free text into `ParseResult` - it never executes anything.
 
 `RuleParser` is deterministic, so the demo runs with no key. It is deliberately simple; live mode uses the parser agent
-(parser_agent.py), which also uses the fallback helpers below. Typed clarification answers come as extra turns (`AnswerTurn`)
+(parser/agent.py), which also uses the fallback helpers below. Typed clarification answers come as extra turns (`AnswerTurn`)
 and everything is drafted again.
 """
 from __future__ import annotations
@@ -264,7 +264,7 @@ class RuleParser:
 
         if proxies or re.search(r"\bpay\s?now\b", body, re.I):
             action, payee_name = "paynow", ""
-            if proxies:       # F3: "send Jayden 50 to 9123 4567": keep the name, to compare it with the registered one
+            if proxies:       # "send Jayden 50 to 9123 4567": keep the name, to compare it with the registered one
                 name = self._name_near_number(body)
                 match = self._match(name, [(a.aliases, "a") for a in accounts] + [(p.aliases, p.kind) for p in payees]) if name else None
                 if name and (match is None or match[1] == "person"):
@@ -280,7 +280,7 @@ class RuleParser:
             else:
                 action, payee_name = "payee_transfer", self._name_near_number(body, accounts=False) or self._heard_name(body)
                 found = find_accounts(body) if payee_name else []
-                if found:     # F3: "send Jayden 50 to Harbour Bank 1234567890" (an unsaved person and an account number)
+                if found:     # "send Jayden 50 to Harbour Bank 1234567890" (an unsaved person and an account number)
                     new_account, new_bank = found[0], bank_in(body)
                     amounts = extract_amounts(self._without_account(body, found[0]))
 
@@ -391,7 +391,7 @@ class RuleParser:
                 return {"paynow_proxy": None, "new_payee_account": accts[0], "new_payee_bank": bank_in(text)}
             return {}
         if intent.action == "payee_transfer" and intent.payee_name and not proxies and (accts := find_accounts(text)):
-            # F3: a bank account number typed for an unsaved person ("jayden" asked for a number)
+            # A bank account number typed for an unsaved person ("jayden" asked for a number)
             return {"new_payee_account": accts[0], "new_payee_bank": bank_in(text)}
         if intent.action == "payee_transfer" and re.fullmatch(r"\s*add(?: (?:as|a|them|him|her))*(?: (?:a|new))* payee\s*", text.lower()):
             return {"action": "add_payee"}

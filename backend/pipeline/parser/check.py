@@ -1,4 +1,4 @@
-"""Pipeline v3: the code check of the parser's answer (docs/11 section 3.2, checks 1 to 11), and its handover to resolve().
+"""The code check of the parser's answer (docs/11 section 3.2, checks 1 to 11), and its handover to resolve().
 
 No AI, and no rule about what words mean: name_rule, sums and numbers decide, or the customer does. A field is recorded with its
 proof while it is checked. Nothing here changes the parser's answer.
@@ -111,7 +111,7 @@ class _Check:
         return in_words(phrase, self.words + [t for t, _ in self.taps])
 
     def _same_words(self, p: ParserPayment, said: Callable[[ParserPayment], str | None]) -> set[int]:
-        """The payments whose questions count for `p`. GUESS: a question about several payments names the first of them, so an
+        """The payments whose questions count for `p`. Assumption: a question about several payments names the first of them, so an
         answer also counts for a later payment with the same words ("john 50 and john 20")."""
         mine = _forms(said(p) or "")
         return {p.n} | {m.n for m in self.answer.payments if m.n < p.n and mine and _forms(said(m) or "") == mine}
@@ -219,7 +219,7 @@ class _Check:
             if not said and not p.number_said:
                 self.fail(p.n, "nobody is named to receive the money. Ask the customer who should get it.")
             elif not p.number_said and not who.asked and exact_matches(said, self.everyone):
-                # GUESS: an exact saved name may only end without a ref after the customer was asked.
+                # Assumption: an exact saved name may only end without a ref after the customer was asked.
                 self.fail(p.n, "the payee is exactly a saved name. Use its ref, or ask if more than one could be meant.")
             if who.bound not in (None, NONE) and not same_number(p.number_said, who.bound):
                 self.fail(p.n, "the customer tapped another option for who gets the money. Use that one.")
@@ -288,7 +288,7 @@ class _Check:
             self.out.ask.append(Told(p.n, "amount", AMOUNT_UNSURE.format(n=p.n)))
             return
         if p.payee.ref in self.payees and _implausibly_small(a.said, float(from_cents(final)), self.bank.payee_by_id(p.payee.ref), self.bank):
-            # GUESS: the final amount is compared with the usual one; the two readings offered are of the words themselves.
+            # Assumption: the final amount is compared with the usual one; the two readings offered are of the words themselves.
             both = {fmt(value), fmt(value * 1000)}
             if not any(both <= {o.value for o in q.question.options} for q in got.asked) or not chosen:
                 self.out.ask.append(Told(p.n, "amount", AMOUNT_TWO.format(n=p.n, a=fmt(value), b=fmt(value * 1000))))
@@ -325,7 +325,7 @@ class _Check:
         return None
 
     def _no_such_account(self, missing: dict[int, str]) -> None:
-        """Check 10. GUESS: money from an account a missing destination was to fill has no account of its own to ask about, so that
+        """Check 10. Assumption: money from an account a missing destination was to fill has no account of its own to ask about, so that
         payment goes the way of the first one."""
         if not missing:
             return
@@ -390,7 +390,7 @@ def to_intents(state: FlowState, bank: BankView) -> list[CheckedIntent]:
             kind, action = KIND_OF_PAYEE[payee.kind], ACTION_FOR_KIND[payee.kind]
         elif p.number_said:
             fields, action = _number_fields(p, check_, bank)
-            if kind == "own_account" or fields.pop("chosen", False):      # GUESS: with a number, it is paid like a person's
+            if kind == "own_account" or fields.pop("chosen", False):      # Assumption: with a number, it is paid like a person's
                 kind = "person"
         out.append(CheckedIntent(
             n=p.n, action="add_payee" if p.action == "add_payee" else action, kind="person" if kind == "unknown" or p.action == "add_payee" and kind == "own_account" else kind,
@@ -408,7 +408,7 @@ def _number_fields(p: ParserPayment, check_: _Check, bank: BankView) -> tuple[di
     chosen = p.action == "pay" and any(same_number(raw, v) for v in check_._who(p).allowed)
     read = read_number(raw, chosen or bool(p.bank_said))
     problem = number_problem(read, bank)
-    bill_number = p.payee.kind in ("bill", "card") and read.type == "account" and not chosen     # GUESS: it is the bill's own number
+    bill_number = p.payee.kind in ("bill", "card") and read.type == "account" and not chosen     # Assumption: it is the bill's own number
     if problem or bill_number or read.spoken and not chosen:
         return {"number_said": said, "number_prefill": read.prefill, "number_problem": problem}, "payee_transfer"
     if read.type == "account":

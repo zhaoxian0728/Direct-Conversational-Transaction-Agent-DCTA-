@@ -25,13 +25,13 @@ class ExpectedDraft(_Strict):
     Omitted `source` = the default account (or the other account when the destination is the default one);
     omitted `reference` = none.
 
-    add_payee (M8): `payee` is the name to save, plus `bank` + `account` (digits) or `proxy`; no amount.
-    F4: or `bank` (issuer) + `card_number`, or `biller` (a directory id) + `ref`. A payment to a payee saved in the same
+    add_payee: `payee` is the name to save, plus `bank` + `account` (digits) or `proxy`; no amount.
+    Or `bank` (issuer) + `card_number`, or `biller` (a directory id) + `ref`. A payment to a payee saved in the same
     request has `payee: new` (the add_payee draft before it)."""
     action: DraftAction
     payee: str
     amount: Optional[float] = None
-    name: Optional[str] = None          # F3: the name a one-time recipient is paid under (scored with the payee)
+    name: Optional[str] = None          # The name a one-time recipient is paid under (scored with the payee)
     source: Optional[str] = None
     reference: Optional[str] = None
     bank: Optional[str] = None
@@ -43,7 +43,7 @@ class ExpectedDraft(_Strict):
 
     @model_validator(mode="after")
     def _amount_and_details(self):
-        if self.action == "account_transfer":     # F3 one-time bank account: payee is the account number
+        if self.action == "account_transfer":     # One-time bank account: payee is the account number
             if not (self.bank in BANKS and self.account and self.name and self.amount and to_cents(self.amount) > 0):
                 raise ValueError("account_transfer needs name, bank (a demo bank), account and a positive amount")
             if self.proxy:
@@ -74,7 +74,7 @@ class ParserCase(_Strict):
     say: str
     expect: list[ExpectedDraft] = Field(min_length=1)
     heard_as: Optional[str] = None      # voice cases: what the customer actually said
-    # F3: click answers given after the first questions (number card, bank, save choice), by clarification id
+    # Click answers given after the first questions (number card, bank, save choice), by clarification id
     answers: dict[str, str] = Field(default_factory=dict)
     note: Optional[str] = None
     suite: Literal["parser", "voice"] = "parser"   # used by heldout.yaml
@@ -85,7 +85,7 @@ class ClarifyCase(_Strict):
     customer: str = "CUST-0001"
     say: str
     expect_question: QuestionField
-    # P0: typed answers to the first open question, in order. The case then also checks that no question text
+    # Typed answers to the first open question, in order. The case then also checks that no question text
     # is shown twice in a row and that, after the last answer, a question about `expect_question` is still open
     # (or the session ended at the round cap with a message that says what is missing).
     answers: list[str] = Field(default_factory=list)
@@ -138,7 +138,7 @@ def heldout_cases() -> list[ParserCase]:
     return _load("heldout.yaml", ParserCase)
 
 
-# ---------- the live agents (Phase E). The rules of each file are in its header. ----------
+# ---------- the live agents. The rules of each file are in its header. ----------
 
 LABELS = {"injection", "unclear", "payment", "chat"}
 

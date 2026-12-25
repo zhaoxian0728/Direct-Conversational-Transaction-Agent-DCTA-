@@ -236,11 +236,11 @@ Each rule is enforced in code and covered by tests.
 
 | Guarantee | Tested in |
 |---|---|
-| **The AI can't pay.** The agents have no tool that changes data, and only the gateway may write payments and balances. | [test_write_rules.py](tests/test_write_rules.py) |
-| **No signature, no payment.** Unsigned, changed, expired and repeated requests are rejected. | [test_m3_gateway.py](tests/test_m3_gateway.py) |
-| **Every message is screened first.** The parser never sees typed or spoken words before the shield agent does. | [test_v3_shield.py](tests/test_v3_shield.py), [test_v3_flow.py](tests/test_v3_flow.py) |
-| **Disagreement is never ignored.** The customer settles it, or the request stops. | [test_v3_compare_flow.py](tests/test_v3_compare_flow.py) |
-| **Changes to the audit log show.** Entries are linked by hashes, so editing or deleting one breaks the chain. | [test_m1.py](tests/test_m1.py), [test_pipeline.py](tests/test_pipeline.py) |
+| **The AI can't pay.** The agents have no tool that changes data, and only the gateway may write payments and balances. | [test_write_rules.py](tests/shared/test_write_rules.py) |
+| **No signature, no payment.** Unsigned, changed, expired and repeated requests are rejected. | [test_gateway.py](tests/bank/test_gateway.py) |
+| **Every message is screened first.** The parser never sees typed or spoken words before the shield agent does. | [test_shield_agent.py](tests/pipeline/test_shield_agent.py), [test_agent_flow.py](tests/pipeline/test_agent_flow.py) |
+| **Disagreement is never ignored.** The customer settles it, or the request stops. | [test_compare_and_ask.py](tests/pipeline/test_compare_and_ask.py) |
+| **Changes to the audit log show.** Entries are linked by hashes, so editing or deleting one breaks the chain. | [test_sessions_and_audit.py](tests/shared/test_sessions_and_audit.py), [test_full_request.py](tests/pipeline/test_full_request.py) |
 
 The gateway checks and risk rules in full: [docs/04-risk-signing-gateway.md](docs/04-risk-signing-gateway.md).
 

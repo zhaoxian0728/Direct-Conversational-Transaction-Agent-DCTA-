@@ -30,7 +30,7 @@ NAME_MAX_WORDS = 4
 NAME_PROBLEM = "What name should I save the new payee under? Letters only, up to 4 words."
 ACCOUNT_PROBLEM = "That account number doesn't look right (it should have 8 to 14 digits). Please say it again."
 MOBILE_AS_ACCOUNT = "That's a mobile number. Choose Mobile to pay by PayNow."
-# The one text for a well-formed PayNow number that is not in the directory (owner's wording, docs/10, 2026-12-24).
+# The one text for a well-formed PayNow number that is not in the directory.
 NOT_ON_PAYNOW = "We couldn't find this number on PayNow. Check it, or pay by bank account instead."
 
 
@@ -58,7 +58,7 @@ def account_digits(account: str | None) -> str:
 
 
 def account_problem(account: str | None) -> str | None:
-    """A mobile number is never a bank account number (docs/10, 2026-12-24)."""
+    """A mobile number is never a bank account number (docs/10)."""
     d = account_digits(account)
     if classify(normalise_proxy(account or "")) == "mobile":
         return MOBILE_AS_ACCOUNT
@@ -82,7 +82,7 @@ def masked_account(bank: str, account: str) -> str:
 
 
 METHODS = ("paynow", "bank", "card", "bill")
-# F4: the keys a new payee may carry, by method. Anything else is rejected (fail closed); the form drops hidden fields first.
+# The keys a new payee may carry, by method. Anything else is rejected (fail closed); the form drops hidden fields first.
 METHOD_KEYS = {"paynow": {"name", "method", "bank", "proxy"}, "bank": {"name", "method", "bank", "account"},
                "card": {"name", "method", "bank", "card_number"}, "bill": {"name", "method", "biller_id", "ref"}}
 CAP_LINE = "S$500 limit for 24 hours for payees added through the assistant."
@@ -94,7 +94,7 @@ Billers = dict[str, dict]       # biller id -> {"name", "ref_format", "ref_hint"
 
 
 def method_of(np: dict) -> str | None:
-    """`method` as signed; a dict from before F4 (no `method`) is PayNow when bank is PayNow, else a bank account."""
+    """`method` as signed; an older dict without `method` is PayNow when bank is PayNow, else a bank account."""
     m = np.get("method")
     if m is not None:
         return m if m in METHODS else None
@@ -211,7 +211,7 @@ CARD_WORDS_PREFIX = "Payee details - "
 
 def card_words(np: dict[str, str], billers: Billers | None = None) -> str:
     """The Save payee card as words, appended to what the customer said so the Validation Agent and the blind check see
-    it (the same way F3 adds the typed number). Holds the full number: masked wherever the page, audit or DB sees it."""
+    it (the same way a typed number is added). Holds the full number: masked wherever the page, audit or DB sees it."""
     m = method_of(np)
     if m == "paynow":
         what = f"PayNow {np.get('proxy', '')}"
@@ -279,7 +279,7 @@ def aliases_for(name: str) -> list[str]:
 # ---------- near-miss names ("Jaden" for "Jayden") ----------
 
 NEAR_MAX_DISTANCE = 2
-NEAR_MIN_LENGTH = 4       # Open (docs/10): very short aliases ("sp", "mum") match too much at distance 2
+NEAR_MIN_LENGTH = 4       # Assumption: very short aliases ("sp", "mum") match too much at distance 2
 
 
 def edit_distance(a: str, b: str) -> int:
@@ -312,7 +312,7 @@ def near_distance(heard: str, names: list[str]) -> int | None:
     return best
 
 
-# ---------- F3: what kind of number did the customer type? ----------
+# ---------- What kind of number did the customer type? ----------
 
 BANK_CODES = {"VoicePay": "VP", "Harbour Bank": "HB", "Lion City Bank": "LC"}
 NUMBER_PROBLEM = "I can't use that number. Choose the type, then check every digit."

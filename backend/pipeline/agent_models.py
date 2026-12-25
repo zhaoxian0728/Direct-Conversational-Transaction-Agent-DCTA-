@@ -1,4 +1,4 @@
-"""Pipeline v3: the strict forms of every agent answer, and what the flow hands to the orchestrator.
+"""The strict forms of every agent answer, and what the flow hands to the orchestrator.
 
 The answer forms are field for field what backend/pipeline/prompts/{shield_v3,parser_v4,blind_v6}.md and parser_tools_v4.json describe.
 Every field is required and unknown fields are refused, so an answer that leaves something out is malformed. Rules that need
@@ -208,7 +208,7 @@ class FlowState(BaseModel):
     listed: list[str] = Field(default_factory=list)                   # list tools called since then
     pending_ask: PendingAsk | None = None
     shield_drawn: int = 0                # the last shield question the parser has been given
-    account_tries: int = 0               # question rounds that offered accounts. GUESS: counted per request
+    account_tries: int = 0               # question rounds that offered accounts. Assumption: counted per request
     failed_checks: int = 0               # in a row; a question that is shown starts the count again
     told: list[str] = Field(default_factory=list)                     # what the parser was told to ask since the last question
     message_told: bool = False           # told once to write the message about a missing account

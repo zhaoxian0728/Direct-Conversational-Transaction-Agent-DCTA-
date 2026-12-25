@@ -14,8 +14,8 @@ Checks, in order (docs/04):
      (when the risk worked out here says so, or the validated payload's own step_up_required flag: the shield's
      findings are visible only through that flag)
  10. a new payee (add_payee) is well formed, unused and not a saved name -> BAD_PAYEE
-     F4: a payment to a payee that isn't saved yet must follow that payee's add_payee draft in this same payload
-     11. balances still cover the payments -> INSUFFICIENT_FUNDS
+     A payment to a payee that isn't saved yet must follow that payee's add_payee draft in this same payload
+ 11. balances still cover the payments -> INSUFFICIENT_FUNDS
 
 An add_payee draft moves no money (amount "0.00"); the gateway inserts the payee row in the same transaction.
 Risk always steps it up, so a payee is only ever saved with a signature and a one-time code.
@@ -200,7 +200,7 @@ class MockGateway:
 
     @staticmethod
     def _check_pay_new(drafts: list[TransactionDraft], saved: set[str]) -> None:
-        """F4: a payment to a payee that isn't saved yet is only valid when this payload's own add_payee draft (earlier in
+        """A payment to a payee that isn't saved yet is only valid when this payload's own add_payee draft (earlier in
         the list) saves exactly that payee, and the payment's action, rail and shown details follow from it."""
         added: dict[str, TransactionDraft] = {}
         for d in drafts:
@@ -223,7 +223,7 @@ class MockGateway:
 
     @staticmethod
     def _check_one_time(drafts: list[TransactionDraft], view) -> None:
-        """F3: a one-time recipient is exactly what its signed `recipient` says: a registered PayNow number, or a
+        """A one-time recipient is exactly what its signed `recipient` says: a registered PayNow number, or a
         well-formed demo-bank account whose id, masked text and rail follow from it. Nothing is written to `payees`."""
         for d in drafts:
             if not d.one_time:
@@ -248,7 +248,7 @@ class MockGateway:
 
     @staticmethod
     def _check_directory(drafts: list[TransactionDraft], view) -> None:
-        """Every PayNow number this payload pays or saves is in the PayNow directory (docs/10, 2026-12-24)."""
+        """Every PayNow number this payload pays or saves is in the PayNow directory (docs/10)."""
         saved = {p.payee_id: p.paynow_proxy for p in view.payees}
         for d in drafts:
             np = d.new_payee or {}

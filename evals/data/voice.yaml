@@ -2,7 +2,7 @@
 # `say` = the transcript; `heard_as` = what the customer actually said; `expect` = what they meant.
 # This suite is report-only: known failures are allowed while the bugs are open.
 #
-# TODO(owner): add each new mishear from the demo recordings here (keep the transcript exactly as returned,
+# Add each new mishear here (keep the transcript exactly as returned,
 # punctuation included).
 
 - id: voice-001

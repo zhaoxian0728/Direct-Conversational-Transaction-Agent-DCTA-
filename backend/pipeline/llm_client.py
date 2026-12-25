@@ -1,4 +1,4 @@
-"""Pipeline v3: the one wrapper around every new model call: record, replay, usage (docs/11 section 2, rules 9 and 10).
+"""The one wrapper around every new model call: record, replay, usage (docs/11 section 2, rules 9 and 10).
 
     reply = call("shield", LlmRequest("shield_v3", {...SDK arguments...}), lambda body: client.beta.messages.create(**body))
 
@@ -99,4 +99,4 @@ def _usage(agent: str, request: LlmRequest, response: Any, ms: int, key: str) ->
             "cache_read_tokens": getattr(u, "cache_read_input_tokens", None),
             "cache_creation_tokens": getattr(u, "cache_creation_input_tokens", None),
             "ms": ms, "fell_back": _fell_back(response),
-            "cassette_key": key}          # GUESS: kept in the `llm_call` audit event; llm_calls has no such column
+            "cassette_key": key}          # Assumption: kept in the `llm_call` audit event; llm_calls has no such column

@@ -1,4 +1,4 @@
-# Shield cases (DRAFT, 2026-12-24; owner to review). None of these sentences appear in the prompts.
+# Shield cases. None of these sentences appear in the prompts.
 #
 # talk:   the conversation, oldest first. [r, text] = the customer, [q, text] = a question the parser asked, [s, text] = one the shield asked.
 #         Only the last customer text is new. The earlier ones already passed the shield, as in a real request.

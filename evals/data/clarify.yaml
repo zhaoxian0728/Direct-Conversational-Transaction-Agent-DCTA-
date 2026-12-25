@@ -1,9 +1,10 @@
-# Clarification cases (docs/07 B): 20 ambiguous + 20 clear, from the resolver rules (docs/03).
-# F3: an unsaved person's name asks for their number (pay_number), no longer "who" (payee). expect_question = the field the assistant must ask about (payee|amount|source|reference|other), or none. F4: an explicit "add X as a payee" with a missing or wrong detail shows the Save payee card (save_card).
+# Clarification cases: a request is either ambiguous (must be asked about) or clear (must not be).
+# expect_question = the field the assistant must ask about (payee|amount|source|reference|other), or none.
+# An unsaved person's name asks for their number (pay_number). An explicit "add X as a payee" with a missing or wrong detail shows the Save payee card (save_card).
 # Scored: an ambiguous case passes if a question about that field is asked; a clear case passes if no
 # question is asked and a draft is made. Customer CUST-0001 unless stated.
 
-# ---------- ambiguous (20) ----------
+# ---------- ambiguous ----------
 - {id: clar-a01, say: "send fifty to john", expect_question: payee, note: two saved Johns}
 - {id: clar-a02, say: "send 50 to john", expect_question: payee}
 - {id: clar-a03, say: "pay john 100", expect_question: payee}
@@ -25,7 +26,7 @@
 - {id: clar-a19, say: "send priya 100 and 200", expect_question: other, note: two amounts for one payee}
 - {id: clar-a20, say: "pay 80 to kumar and send 90 to john", expect_question: payee, note: second payee is one of two Johns}
 
-# ---------- clear (20) ----------
+# ---------- clear ----------
 - {id: clar-c01, say: "send 60 to john tan", expect_question: none}
 - {id: clar-c02, say: "send 2500 to john lim", expect_question: none}
 - {id: clar-c03, say: "transfer fifty to mum", expect_question: none, note: 50 vs ~800 is under the 20x gap}
@@ -47,7 +48,7 @@
 - {id: clar-c19, say: "send priya 150 from my savings", expect_question: none}
 - {id: clar-c20, say: "pay my visa 500", expect_question: none}
 
-# ---------- M8: PayNow proxies, unknown payees, new payees, near-miss names (DRAFT: owner to review) ----------
+# ---------- PayNow proxies, unknown payees, new payees, near-miss names ----------
 - {id: clar-a21, say: "paynow 20 to S1234567A", expect_question: pay_number, note: NRIC check letter wrong}
 - {id: clar-a22, say: "paynow 20 to nobody@vpay", expect_question: pay_number, note: VPA not registered}
 - {id: clar-a23, say: "paynow 20 to bob@fakebank", expect_question: pay_number, note: VPA bank not a demo bank}
@@ -63,13 +64,13 @@
 - {id: clar-c22, say: "paynow 15 to UEN 53348812W", expect_question: none}
 - {id: clar-c23, say: "Add Alice Wong, Harbour Bank 123-456-7890, as a new payee", expect_question: none}
 
-# ---------- UI proposal P0: multi-turn, no repeated questions (DRAFT: owner to review) ----------
+# ---------- several rounds: no question is repeated ----------
 - {id: clar-a32, say: "send 50", answers: ["jayden"], expect_question: pay_number, note: "typed unknown name -> unknown-payee options"}
 - {id: clar-a33, say: "send jayden 50", answers: ["jayden", "jayden"], expect_question: pay_number, note: "same answer twice: reworded, then One more try"}
 - {id: clar-a34, say: "pay 50", answers: ["bob"], expect_question: pay_number, note: "bob is not saved: Add / PayNow offered"}
 - {id: clar-a35, say: "send 80 to markus", answers: ["markus"], expect_question: pay_number, note: "near miss asked again, reworded"}
 - {id: clar-a36, say: "send jayden 50", answers: ["jayden", "jayden", "jayden"], expect_question: pay_number, note: "round cap: says who is missing"}
 
-# ---------- F3 (DRAFT: owner to review) ----------
-- {id: clar-a37, say: "send jayden 50", expect_question: pay_number, note: "DRAFT: owner to review. Unknown name, no number: the number card is asked"}
-- {id: clar-a38, say: "send jayden 50 to 9123 4567", expect_question: save_choice, note: "DRAFT: owner to review. Unknown name + spoken mobile: only the save question is asked"}
+# ---------- an unsaved name, with and without a number ----------
+- {id: clar-a37, say: "send jayden 50", expect_question: pay_number, note: "Unknown name, no number: the number card is asked"}
+- {id: clar-a38, say: "send jayden 50 to 9123 4567", expect_question: save_choice, note: "Unknown name + spoken mobile: only the save question is asked"}

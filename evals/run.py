@@ -36,7 +36,7 @@ from .suites import SuiteResult, run_all
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 SUITES = ("parser", "voice", "clarify", "validation", "injection", "gateway", "heldout")
 PARSER_MODELS = {"opus": config.PARSER_MODEL, "haiku": config.BLIND_MODEL}
-# For the estimate only (never for the budget). Calls per case are a GUESS. The rest is from the first live calls (2026-12-24): characters per token
+# For the estimate only (never for the budget). Calls per case are an assumption. The rest is from the first live calls: characters per token
 # (with the answer form), new tokens per call, answer tokens with thinking.
 CALLS = {"shield": (1, 0, 0), "blind": (0, 0, 1), "names": (1, 3, 1.5), "robustness": (1.3, 3.5, 1.7), "semantic": (1.3, 3.5, 1.7)}
 CHARS_PER_TOKEN, NEW_TOKENS, ANSWER_TOKENS = 2.3, 700, 250

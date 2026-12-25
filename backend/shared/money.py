@@ -9,7 +9,7 @@ _CENT = Decimal("0.01")
 def to_cents(value: str | int | Decimal | float) -> int:
     """'28450.00' -> 2845000. Rejects more than 2 decimal places, NaN and infinity.
 
-    Floats are accepted only for the pipeline's float amounts (until M3) and go through str() first,
+    Floats are accepted only for the pipeline's float amounts and go through str() first,
     so 182.4 becomes Decimal('182.4'), not its binary approximation.
     """
     if isinstance(value, bool):
@@ -30,7 +30,7 @@ def from_cents(cents: int) -> Decimal:
 
 
 def display(cents: int, currency: str = "SGD", whole: bool = False) -> str:
-    """Customer-facing amount (UI P4, owner): 10643 -> 'S$106.43'; whole=True -> 'S$10,000' (limits);
+    """Customer-facing amount: 10643 -> 'S$106.43'; whole=True -> 'S$10,000' (limits);
     other currencies keep their code: 'USD 1,234.56'. Payload amounts use fmt() instead."""
     d = from_cents(cents)
     num = f"{d:,.0f}" if whole else f"{d:,.2f}"

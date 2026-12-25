@@ -1,4 +1,4 @@
-"""Pipeline v3: who wrote a piece of text. Set by code only, never by a model (docs/11 section 2).
+"""Who wrote a piece of text. Set by code only, never by a model (docs/11 section 2).
 
 customer  = the customer's own words, typed or spoken, and the options they tapped
 untrusted = text from the bank or another person: PayNow names, tool results

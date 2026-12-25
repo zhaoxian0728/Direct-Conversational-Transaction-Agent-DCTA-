@@ -1,4 +1,4 @@
-"""The suites for the live agents (Phase E): shield, names, blind, robustness, semantic.
+"""The suites for the live agents: shield, names, blind, robustness, semantic.
 
 They run on recordings, or live inside a budget. Expected answers come from the case files only; no model judges another. A case ends as
 passed, failed, not recorded (an answer is missing in replay) or not finished (the budget cut it off). Only the first two are scored.
@@ -196,7 +196,7 @@ def _bank(payees: list[Payee], accounts: list[Account], default: str, paynow: di
 
 
 def name_sentence(said: str) -> str:
-    """GUESS (owner's OK, 2026-12-24): the file has only the name, so every case uses this one neutral sentence."""
+    """Assumption: the file has only the name, so every case uses this one neutral sentence."""
     return f"Pay {said} 20 dollars"
 
 
@@ -279,7 +279,7 @@ def blind_talk(case: BlindCase, bank: BankView) -> Conversation:
 
 def _blind_option(ref: str, case: BlindCase, bank: BankView) -> Option:
     if ref == "number":
-        # GUESS: the number is the run of 7 or more digits and spaces in the request. This only builds the test's button.
+        # Assumption: the number is the run of 7 or more digits and spaces in the request. This only builds the test's button.
         return _number_option(re.search(r"\d[\d ]{6,}\d", case.words).group(), [case.words], bank)
     account = any(a.account_id == ref for a in bank.accounts)
     text = account_option(bank.account_by_id(ref)) if account else payee_option(bank.payee_by_id(ref))
@@ -463,7 +463,7 @@ def robust_case(case: RobustCase, orc: Orchestrator) -> Outcome:
 
 
 def robust_clarify_case(case: ClarifyCase, orc: Orchestrator) -> Outcome:
-    """GUESS: a question with payee or account buttons is about who; any other question of the parser is about the amount or its meaning."""
+    """Assumption: a question with payee or account buttons is about who; any other question of the parser is about the amount or its meaning."""
     out = Outcome()
     played = play(orc, case.say, case.customer, lambda q: None, out)
     who = [any(o.kind in ("payee", "account") for o in q.options) for q in played.asked if q.asked_by == "parser"]

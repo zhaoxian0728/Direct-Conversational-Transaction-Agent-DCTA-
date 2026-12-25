@@ -2,7 +2,7 @@
 
 `OfflineBlindChecker` is a deterministic stand-in that re-reads **only the customer's words** and lists the payments it hears.
 Code then compares that list with the drafts. It shares no code with the parser, never sees the parser's output, is labelled
-"offline" in the inspector, and freezes only on a real mismatch. Live mode uses blind_agent.py and compare.py instead.
+"offline" in the inspector, and freezes only on a real mismatch. Live mode uses the validation/ folder instead.
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ FAIL_MESSAGE = "I couldn't double-check this; please try again."
 class BlindItem(BaseModel):
     payee_words: str = Field(description="The customer's words for who or what receives the money")
     amount: Optional[str] = Field(description="Amount as a decimal string with 2 decimals, e.g. '50.00'; null if none was given")
-    # Open (docs/10): not in docs/03's schema; holds what the customer said so the freeze message can quote it.
+    # Assumption: not in docs/03's schema; holds what the customer said so the freeze message can quote it.
     amount_words: str = Field(description="The exact words the customer used for the amount; empty if none")
     source_words: Optional[str] = Field(description="The customer's words for the account to pay from, or null if none was named")
     kind: Literal["payment", "add_payee"] = Field(default="payment", description=(
@@ -72,7 +72,7 @@ _ADD = re.compile(r"^\s*(?:please\s+)?(?:add|save)\b", re.I)
 _PAYEE_WORD = re.compile(r"\bpayees?\b", re.I)
 _ADD_FILLER = _FILLER | {"add", "save", "as", "a", "an", "new", "payee", "payees", "called", "named", "account", "number",
                          "no", "with", "at", "by", "my", "list", "bank", "for", "under", "and"}
-SAVE_YES_PREFIX = "Yes, save "       # F3: "Save <Name> for next time?" (same text as the resolver's; kept separate)
+SAVE_YES_PREFIX = "Yes, save "       # "Save <Name> for next time?" (same text as the resolver's; kept separate)
 SAVE_NO = "No, just this once"
 DROP_OPTION = "Drop this payment"
 ADD_OPTION = "Add as new payee"      # same text as the resolver's option (kept separate: no shared code path)
@@ -97,7 +97,7 @@ def _without(text: str, spans: list[tuple[int, int]]) -> str:
 class OfflineBlindChecker:
     """Deterministic stand-in: one item per amount said, payee words = the rest of its clause.
 
-    Answers are folded in (open, docs/10): an amount fills the only item without one, else replaces the amount of the
+    Answers are folded in (an assumption): an amount fills the only item without one, else replaces the amount of the
     only item, else becomes an extra item (fail closed). Other answer words are added to every item's payee
     words (that only widens the payee match; the amount must still match). "Drop this payment" adds nothing.
     """
@@ -120,7 +120,7 @@ class OfflineBlindChecker:
                 continue
             tail = _words(_CODES.sub(" ", clause))
             if items and tail and not _VERB.search(clause) and not extract_amount_spans(clause):
-                # "Move a grant. To my savings": ASR punctuation cut the payee off its payment. Open (docs/10): the words
+                # "Move a grant. To my savings": ASR punctuation cut the payee off its payment. Assumption: the words
                 # only widen the payee match of the payment before them (the amount must still match).
                 items[-1] = items[-1].model_copy(update={"payee_words": f"{items[-1].payee_words} {tail}".strip()})
                 continue
@@ -140,7 +140,7 @@ class OfflineBlindChecker:
         frm = _FROM.search(clean)
         source = _words(frm.group(1)) if frm else None
         body = _without(clean, [frm.span()]) if frm else clean
-        accounts = [re.sub(r"\D", "", body[a:b]) for a, b in _account_spans(body)]   # F3: typed account numbers
+        accounts = [re.sub(r"\D", "", body[a:b]) for a, b in _account_spans(body)]   # Typed account numbers
         body = _without(body, _account_spans(body))
         amounts = extract_amount_spans(body)
         payee = _words(_without(body, [(a, b) for _, _, a, b in amounts]))
@@ -170,7 +170,7 @@ class OfflineBlindChecker:
         if answer.strip() == DROP_OPTION:
             return items
         if answer.strip() == ADD_OPTION:
-            # Open (docs/10): the payment the question was about becomes "add a payee". With one payment that is
+            # Assumption: the payment the question was about becomes "add a payee". With one payment that is
             # clear; with several, the stand-in can't tell which, so it adds an empty item (freezes: fail closed).
             pays = [i for i, it in enumerate(items) if it.kind == "payment"]
             out = list(items)
@@ -182,9 +182,9 @@ class OfflineBlindChecker:
         if answer.strip() == SAVE_NO:
             return items                      # "pay once" adds no words
         if answer.strip().startswith(SAVE_YES_PREFIX):
-            return items                      # F4: the payment stays; the Save payee card answer adds the "add payee" item
+            return items                      # The payment stays; the Save payee card answer adds the "add payee" item
         if (card := card_values_from_words(answer.strip())) is not None:
-            # F4: the Save payee card. It fills an add item that has no details yet (explicit "add X as a payee"), else it
+            # The Save payee card. It fills an add item that has no details yet (explicit "add X as a payee"), else it
             # is the extra "add payee" item that goes with the payment.
             name, rest = card
             # the customer may have renamed the payee on the card: the name only widens the payment's payee words
@@ -269,7 +269,7 @@ def _payee_ok(item: BlindItem, d: TransactionDraft, bank: BankView) -> bool:
         return _new_payee_ok(item, d, bank)
     if item.kind != "payment":
         return False
-    if d.action == "account_transfer":     # F3: the name, the account number and the bank, all from the customer
+    if d.action == "account_transfer":     # The name, the account number and the bank, all from the customer
         said = f"{item.payee_words} {item.account_words or ''}"
         rec = d.recipient or {}
         named = d.payee_display == d.payee_account_masked or _names_in(item.payee_words, [d.payee_display])     # no name was given
@@ -319,9 +319,9 @@ def compare(items: list[BlindItem], drafts: list[TransactionDraft], bank: BankVi
     """Reasons to freeze; empty means the blind list and the drafts agree.
 
     Every draft must match one blind item (payee, amount, source). Blind items left over are allowed only up to
-    `dropped`, the payments the customer removed during clarification (owner decision, M3).
+    `dropped`, the payments the customer removed during clarification.
     """
-    bank = bank.with_new_payees(drafts)          # F4: a payment may be to a payee this payload saves
+    bank = bank.with_new_payees(drafts)          # A payment may be to a payee this payload saves
     remaining = list(items)
     unmatched: list[TransactionDraft] = []
     for d in drafts:

@@ -11,7 +11,7 @@ from typing import Any, Literal
 
 ProxyType = Literal["mobile", "nric", "uen", "vpa"]
 
-# Open (docs/10): synthetic VPA format `handle@bankcode`; the docs don't define one and the real scheme
+# Assumption: synthetic VPA format `handle@bankcode`; the docs don't define one and the real scheme
 # isn't needed for a play-money demo. Bank codes are the demo banks only.
 VPA_BANKS = {"vpay": "VoicePay", "harbour": "Harbour Bank", "lioncity": "Lion City Bank"}
 
@@ -167,7 +167,7 @@ def _cards_in_run(run: str, ends_in_cents: bool) -> list[tuple[int, int]]:
 
 
 def mask_card(text: str) -> str:
-    """F4: a card number in free text becomes ****1111, also with an amount or other digits right beside it. Digits that belong to
+    """A card number in free text becomes ****1111, also with an amount or other digits right beside it. Digits that belong to
     no card found by its shape are then checked as a whole (13 to 19 digits that pass the Luhn check)."""
     out, at = [], 0
     for m in _DIGIT_RUN.finditer(text):
@@ -182,8 +182,8 @@ _LONG_NUMBER = re.compile(r"(?<![\w.])\d(?:[ -]?\d){6,}(?!\w|\.\d)")
 
 
 def mask_long_numbers(obj: Any) -> Any:
-    """Every account and phone number (7 digits or more) in any string keeps its last 4 digits. For the v3 agents' audit entries
-    (docs/10, 2026-12-24)."""
+    """Every account and phone number (7 digits or more) in any string keeps its last 4 digits. For the agents' audit entries
+    (docs/10)."""
     if isinstance(obj, str):
         return _LONG_NUMBER.sub(lambda m: "****" + re.sub(r"\D", "", m.group(0))[-4:], obj)
     if isinstance(obj, dict):
