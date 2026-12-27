@@ -1,7 +1,5 @@
 """No repeated questions, a useful round-cap message, the "Payment in progress" rows,
 and the assistant header (one Cancel, no repeated hint line). Offline: RuleParser, temp database."""
-from pathlib import Path
-
 import pytest
 
 from backend.pipeline.clarify import ONE_MORE_TRY, avoid_repeat, missing_summary, progress_rows, rephrase
@@ -10,8 +8,7 @@ from backend.pipeline.orchestrator import Orchestrator, Session
 from backend.pipeline.resolver import ADD_PAYEE_OPTION, PAYNOW_OPTION
 from backend.shared import config
 from backend.shared.models import Clarification, ParsedIntent, SessionState
-
-PAGE = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
+from tests.helpers.page import HTML
 
 
 @pytest.fixture
@@ -196,6 +193,5 @@ def test_old_snapshot_without_new_fields_still_loads():
 # ---------- page ----------
 
 def test_page_has_one_header_cancel_and_the_strip():
-    html = PAGE.read_text(encoding="utf-8")
-    assert html.count('id="headCancel"') == 1 and 'id="progressStrip"' in html
-    assert "Answer by clicking" not in html and "Cancel request" not in html
+    assert HTML.count('id="headCancel"') == 1 and 'id="progressStrip"' in HTML
+    assert "Answer by clicking" not in HTML and "Cancel request" not in HTML

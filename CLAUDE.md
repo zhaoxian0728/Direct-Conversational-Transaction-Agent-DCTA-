@@ -26,7 +26,7 @@ Goal: works locally first (both offline and online LLM API requests), then uploa
 
 ## Stack
 - Python 3.11, FastAPI, Uvicorn, Pydantic v2, SQLModel on SQLite (`data/dcta.db`), pytest.
-- Frontend: one page `frontend/index.html` with plain JavaScript. No React, no build step.
+- Frontend: one page in three files, `frontend/index.html`, `frontend/styles.css` and `frontend/app.js` (plain JavaScript). No React, no build step.
 - Claude (live mode): shield and validation agent = `claude-haiku-5-5`, parser = `claude-opus-5-5` (Messages API, manual tool loop).
 - Speech: Deepgram Nova-3 relayed over WebSocket.
 - Developer machine is **Windows** (PowerShell). Use cross-platform paths (`pathlib`), no bash-only scripts.

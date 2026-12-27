@@ -37,7 +37,7 @@ The main choices and the reasons for them.
 | Claude Opus for the parser, Claude Haiku for the other two | The parser has the hardest job. The other two must be quick and cheap |
 | No agent framework | The flow is short and fixed. Plain functions are easier to test |
 | SQLite | No server to install, and enough for one computer |
-| One HTML page without a build step | Quick to change and to run |
+| One page in three plain files (HTML, CSS, JavaScript) without a build step | Quick to change and to run, and each file has one job |
 | Money in whole cents | Decimal fractions in computers are not exact |
 | Recorded AI answers in the repository | Anyone can repeat the scores and the demo without a key |
 | Deepgram for speech | Live captions, and it accepts payees' names as hints |

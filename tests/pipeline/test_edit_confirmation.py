@@ -16,8 +16,7 @@ from backend.pipeline.offline.parser import RuleParser  # noqa: E402
 from backend.pipeline.orchestrator import Orchestrator  # noqa: E402
 from backend.shared import config  # noqa: E402
 from backend.shared.models import SessionState  # noqa: E402
-
-HTML = (Path(__file__).resolve().parents[2] / "frontend" / "index.html").read_text(encoding="utf-8")
+from tests.helpers.page import HTML  # noqa: E402
 
 
 @pytest.fixture

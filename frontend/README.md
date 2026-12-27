@@ -1,6 +1,15 @@
 # The web page
 
-`index.html` is the whole page: plain HTML, CSS and JavaScript, no build step. The backend serves this folder at `/static`.
+One page in three files, no build step. The backend serves this folder at `/static`.
+
+| File | What |
+|---|---|
+| index.html | The structure of the page. It loads the other two |
+| styles.css | How it looks: colours, layout, screen sizes |
+| app.js | What it does: talks to the backend, draws the screens, signs payments |
+
+`app.js` is an ordinary script, not a module, and loads at the end of the page because it uses the elements above it. The browser asks for a newer
+version of each file on every visit, so a change shows after a normal reload.
 
 Logo files:
 

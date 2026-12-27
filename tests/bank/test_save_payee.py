@@ -20,6 +20,7 @@ from backend.pipeline.validation.validator import validate  # noqa: E402
 from backend.shared.db import AccountRow, PayeeRow, TransactionRow, read_session, write_session  # noqa: E402
 from backend.shared.models import SessionState, TransactionDraft  # noqa: E402
 from backend.shared.paynow import mask_deep  # noqa: E402
+from tests.helpers.page import HTML  # noqa: E402
 
 CARD_NO = "4111111111111111"            # passes Luhn
 MOBILE = {"name": "Jayden", "method": "paynow", "proxy": "91234567", "proxy_kind": "mobile"}
@@ -422,12 +423,10 @@ def test_edit_keeps_the_pair_and_makes_a_new_payload(orc, device):
 
 
 def test_page_has_the_f4_copy():
-    from pathlib import Path
-    html = (Path(__file__).resolve().parents[2] / "frontend" / "index.html").read_text(encoding="utf-8")
     for text in ("Save payee", "Only a name and one way to pay", "How do you pay them?", "From what you said", "You typed this",
                  "Heard, please check", "limit for 24 hours", "Is this the right person?", "Check the new payee before we save it.",
                  "One verification saves", "New payee", "Sent, and", "is saved", "Next time just say"):
-        assert text in html, text
+        assert text in HTML, text
 
 
 # ---------- edit from the payee check, API ----------
