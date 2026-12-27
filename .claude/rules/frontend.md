@@ -3,7 +3,7 @@ paths:
   - "frontend/**"
 ---
 # Frontend rules
-- One page, plain JavaScript, no framework, no build step, no CDN that is required to run.
+- One page in three files (`index.html`, `styles.css`, `app.js`), plain JavaScript, no framework, no build step, no CDN that is required to run.
 - Colours, font, money format, screen sizes and every state: `docs/frontend.md`. The running app and `docs/images/` are the visual reference.
 - Text has at least 4.5:1 contrast (a test computes it), so text on or in blue uses the dark blue. Visible `:focus-visible` ring. The chat is an
   `aria-live="polite"` log. Loading areas show skeletons with `aria-busy`, then an empty or error state.

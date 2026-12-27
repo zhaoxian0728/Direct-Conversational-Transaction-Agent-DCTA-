@@ -9,7 +9,6 @@
 5. Option labels split at the last bracket group ("Lee Mei Ling (Mum)" | "VoicePay ****0099").
 """
 import re
-from pathlib import Path
 
 import pytest
 
@@ -20,8 +19,8 @@ from backend.shared import config
 from backend.shared.models import SessionState
 from backend.shared.numbers import extract_amount_spans, extract_amounts
 from backend.speech import keyterms_for
+from tests.helpers.page import HTML
 
-PAGE = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
 CUSTOMERS = ("CUST-0001", "CUST-0002", "CUST-0003")
 
 
@@ -243,9 +242,8 @@ def test_no_question_lists_a_payee_that_was_not_named(bank, text):
 # ---------- 5. option labels in the page ----------
 
 def _page_regex(name):
-    html = PAGE.read_text(encoding="utf-8")
-    m = re.search(rf"const {name} = /(.+?)/;", html)
-    assert m, f"{name} not found in frontend/index.html"
+    m = re.search(rf"const {name} = /(.+?)/;", HTML)
+    assert m, f"{name} not found in the page"
     return re.compile(m.group(1))
 
 

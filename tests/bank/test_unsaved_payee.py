@@ -7,7 +7,6 @@ import os
 import re
 import sqlite3
 from datetime import timedelta
-from pathlib import Path
 
 import pytest
 from starlette.websockets import WebSocketDisconnect
@@ -27,9 +26,9 @@ from backend.pipeline.validation.validator import validate  # noqa: E402
 from backend.shared.db import utcnow  # noqa: E402
 from backend.shared.models import SessionState  # noqa: E402
 from backend.shared.numbers import words_to_digits  # noqa: E402
+from tests.helpers.page import HTML  # noqa: E402
 from tests.pipeline.test_speech import AUDIO, FakeStt, factory  # noqa: E402
 
-HTML = (Path(__file__).resolve().parents[2] / "frontend" / "index.html").read_text(encoding="utf-8")
 NO = SAVE_NO
 
 

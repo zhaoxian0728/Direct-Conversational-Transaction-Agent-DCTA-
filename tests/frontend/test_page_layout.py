@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from tests.helpers.page import HTML
+
 ROOT = Path(__file__).resolve().parents[2]
-PAGE = ROOT / "frontend" / "index.html"
-HTML = PAGE.read_text(encoding="utf-8")
 BANNER = "Demo, play money. Not a bank and not affiliated with any bank."
 VIEWS = ["overview", "pay", "payees", "cards", "transactions", "audit"]
 

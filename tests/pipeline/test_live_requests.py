@@ -10,12 +10,12 @@ from backend.pipeline.conversation import CardOpen
 from backend.pipeline.offline.parser import RuleParser
 from backend.pipeline.orchestrator import Orchestrator
 from backend.pipeline.resolver import payee_option
-from backend.shared import config
 from backend.shared.audit import AuditLog
 from backend.shared.db import AuditEventRow, LlmCallRow, read_session
 from backend.shared.models import SessionState
 from tests.bank.test_gateway import ledger_state, rejects, set_balance, signed
 from tests.helpers.live import BOTH, Live, blind, heard
+from tests.helpers.page import HTML
 from tests.helpers.parser import asks, final, pay, q
 from tests.pipeline.test_speech import FakeStt, env, factory, record  # noqa: F401 - env is a fixture
 
@@ -244,10 +244,9 @@ def test_text_and_speech_at_a_card_over_http(env, tmp_path):  # noqa: F811
 
 
 def test_the_page_keeps_the_words_in_the_box():
-    page = (config.ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    typed = page.split("async function answerTyped")[1].split("\n}")[0]
+    typed = HTML.split("async function answerTyped")[1].split("\n}")[0]
     assert typed.index(CARD_TEXT) < typed.index('$("#text").value = ""')              # it returns before the box is emptied
-    cancel = page.split("async function newRequest")[1].split("function foldCancelled")[0]
+    cancel = HTML.split("async function newRequest")[1].split("function foldCancelled")[0]
     assert '$("#text")' not in cancel
 
 

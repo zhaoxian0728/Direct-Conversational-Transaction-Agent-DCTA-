@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import mimetypes
 import time
 from pathlib import Path
 from typing import Literal
@@ -40,9 +41,22 @@ from backend.shared.models import MAX_REPLIES, ReplyItemReq
 from backend.shared.money import fmt, to_cents
 from backend.shared.paynow import display_proxy, mask_deep
 
+# Windows can have other types for these in its registry, and a browser refuses a style sheet that isn't text/css.
+mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("text/javascript", ".js")
+NO_CACHE = {"Cache-Control": "no-cache"}       # ask for a newer version every time, so the page's files always fit together
+
+
+class PageFiles(StaticFiles):
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers.update(NO_CACHE)
+        return response
+
+
 app = FastAPI(title="VoicePay demo (DCTA)")
 orc = Orchestrator(db_path=config.db_path())   # DCTA_DB_PATH overrides; seeds the DB on first run
-app.mount("/static", StaticFiles(directory=HERE / "frontend"), name="static")
+app.mount("/static", PageFiles(directory=HERE / "frontend"), name="static")
 app.state.stt_factory = speech.open_deepgram   # tests swap in a fake speech-to-text stream
 
 
@@ -148,7 +162,7 @@ def _wrap(fn, *a):
 
 @app.get("/")
 def index():
-    return FileResponse(HERE / "frontend" / "index.html")
+    return FileResponse(HERE / "frontend" / "index.html", headers=NO_CACHE)
 
 
 @app.get("/api/info")

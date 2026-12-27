@@ -1,6 +1,6 @@
 # Frontend
 
-One page, `frontend/index.html`: plain HTML, CSS and JavaScript without a build step. It looks like an ordinary online bank, with the
+One page in three files, `frontend/index.html`, `frontend/styles.css` and `frontend/app.js`: plain HTML, CSS and JavaScript without a build step. It looks like an ordinary online bank, with the
 assistant as a panel on the right. The chat never has a Pay button. Money moves only from the confirmation screen.
 
 ## Look

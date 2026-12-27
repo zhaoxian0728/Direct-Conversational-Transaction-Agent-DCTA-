@@ -122,7 +122,7 @@ def test_private_labels_are_recognised(text):
 
 def test_no_private_labels():
     found = []
-    for path in tracked("*.py", "*.md", "*.html", "*.yaml", "*.yml", "*.txt", ".env.example"):
+    for path in tracked("*.py", "*.md", "*.html", "*.css", "*.js", "*.yaml", "*.yml", "*.txt", ".env.example"):
         if name(path) in ALLOWED or "prompts" in path.parts or path == Path(__file__).resolve():
             continue
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

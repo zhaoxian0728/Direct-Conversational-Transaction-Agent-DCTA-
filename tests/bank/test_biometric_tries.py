@@ -1,7 +1,6 @@
 """Three biometric tries per payload. The backend counts; the page cannot reset the count."""
 import os
 import re
-from pathlib import Path
 
 import pytest
 
@@ -13,8 +12,8 @@ from backend.pipeline.offline.parser import RuleParser  # noqa: E402
 from backend.pipeline.orchestrator import BIO_CANCELLED, Orchestrator  # noqa: E402
 from backend.shared import config  # noqa: E402
 from backend.shared.models import SessionState  # noqa: E402
+from tests.helpers.page import HTML  # noqa: E402
 
-HTML = (Path(__file__).resolve().parents[2] / "frontend" / "index.html").read_text(encoding="utf-8")
 EXACT = "We couldn't verify it's you after 3 tries, so we cancelled this payment. Nothing was sent."
 
 
